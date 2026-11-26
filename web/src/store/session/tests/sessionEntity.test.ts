@@ -5,6 +5,7 @@ import {
   clearFavorites,
   clearSession,
   replaceFavoritesListSnapshot,
+  replaceFavoritesSelection,
   replaceFavoritesSummary,
   replaceSession,
   selectFavoriteIds,
@@ -20,6 +21,7 @@ import type { Show } from '~/types';
 const show = (id: number): Show => ({ id, name: `Show ${id}` }) as Show;
 
 const EMPTY_FAVORITES = {
+  selection: { page: 1 },
   ids: [],
   pendingToggles: {},
   shows: null,
@@ -57,12 +59,13 @@ describe('session entity', () => {
     expect(selectIsAuthenticated(store.getState())).toBe(false);
   });
 
-  it('clearFavorites resets ids, pending toggles, shows and total count', () => {
+  it('clearFavorites resets the selection, ids, toggles, shows and total count', () => {
     store.dispatch(replaceFavoritesSummary({ count: 2, ids: [7, 3] }));
     store.dispatch(
       replaceFavoritesListSnapshot({ shows: [show(7)], totalCount: 2 }),
     );
     store.dispatch(beginFavoriteToggle({ id: 9, target: true }));
+    store.dispatch(replaceFavoritesSelection({ page: 3 }));
 
     store.dispatch(clearFavorites());
 

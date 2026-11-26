@@ -44,6 +44,7 @@ describe('favorites entity', () => {
 
   it('starts with no favorites and no fetched page', () => {
     expect(store.getState().favorites).toEqual({
+      selection: { page: 1 },
       ids: [],
       pendingToggles: {},
       shows: null,

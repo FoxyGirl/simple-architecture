@@ -2,9 +2,17 @@ import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
 import type { FavoritesListSnapshot, FavoritesSummary } from '~/types';
 
-import type { FavoritesState, PendingToggle } from './types';
+import { initializeFavoritesSelection } from './initialize';
+import type {
+  FavoritesSelection,
+  FavoritesState,
+  PendingToggle,
+} from './types';
+
+const EMPTY_SELECTION: FavoritesSelection = { page: 1 };
 
 const EMPTY_STATE: FavoritesState = {
+  selection: EMPTY_SELECTION,
   ids: [],
   pendingToggles: {},
   shows: null,
@@ -13,8 +21,21 @@ const EMPTY_STATE: FavoritesState = {
 
 const favoritesSlice = createSlice({
   name: 'favorites',
-  initialState: EMPTY_STATE,
+  // The URL seeds the requested page once, when the store is created; after
+  // that the store is the single source of truth and the URL mirrors it.
+  initialState: {
+    ...EMPTY_STATE,
+    selection: initializeFavoritesSelection(),
+  },
   reducers: {
+    // The requested page region: a Task writes it together with the load it
+    // describes, so the payload and overlay regions are never touched.
+    replaceFavoritesSelection(
+      state,
+      action: PayloadAction<FavoritesSelection>,
+    ) {
+      state.selection = action.payload;
+    },
     // Backend-synced state: the summary and the backend-owned part of the
     // fetched list envelope store their payloads verbatim — the backend is
     // the source of truth, so nothing is merged or recomputed client-side.
@@ -41,9 +62,9 @@ const favoritesSlice = createSlice({
       delete state.pendingToggles[action.payload];
     },
     // The auth Tasks reset the Entity on sign-in, logout and a failed boot
-    // restore, so no ids, pending overlay or list snapshot of a previous
-    // user survives a user switch.
-    clearFavorites: () => ({ ...EMPTY_STATE }),
+    // restore, so no ids, pending overlay, list snapshot or page selection of
+    // a previous user survives a user switch.
+    clearFavorites: () => ({ ...EMPTY_STATE, selection: { page: 1 } }),
   },
 });
 
@@ -51,6 +72,7 @@ export const {
   beginFavoriteToggle,
   clearFavorites,
   replaceFavoritesListSnapshot,
+  replaceFavoritesSelection,
   replaceFavoritesSummary,
   settleFavoriteToggle,
 } = favoritesSlice.actions;

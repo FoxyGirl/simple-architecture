@@ -4,7 +4,12 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { vi } from 'vitest';
 
 import type { Show } from '~/types';
-import { replaceFavoritesSummary, replaceSession, store } from '~/store';
+import {
+  replaceFavoritesSelection,
+  replaceFavoritesSummary,
+  replaceSession,
+  store,
+} from '~/store';
 
 import type { FavoritesLocationState } from '../../types';
 
@@ -71,10 +76,11 @@ export type FavoritesBackend = ReturnType<typeof createFavoritesBackend>;
 export type FavoritesEntry =
   string | { pathname: string; state?: FavoritesLocationState };
 
-// Every suite starts from a clean Entity and mock history.
+// Every suite starts from a clean Entity, the first list page and mock history.
 export const resetFavorites = (backend: FavoritesBackend) => {
   backend.reset();
   store.dispatch(replaceFavoritesSummary(backend.summary()));
+  store.dispatch(replaceFavoritesSelection({ page: 1 }));
   vi.clearAllMocks();
   cleanup();
 };

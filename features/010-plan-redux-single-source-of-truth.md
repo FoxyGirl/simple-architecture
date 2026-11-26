@@ -340,66 +340,73 @@ User-visible behavior is identical.
 
 **Tasks:**
 
-- [ ] Write the Entity tests first (red) in
-      `store/favorites/tests/favoritesEntity.test.ts`:
-      `replaceFavoritesSelection` writes `favorites.selection` without
-      touching the payload; `selectFavoritesPage` exposes the page;
-      `clearFavorites` resets the region to `{ page: 1 }` with a fresh object;
+- [x] Write the Entity tests first (red) in
+      `store/favorites/tests/favoritesSelection.test.ts` (selection region and
+      boot initialization split into their own suite to stay within
+      `max-lines`; `favoritesEntity.test.ts` only gains the new initial-state
+      assertion): `replaceFavoritesSelection` writes `favorites.selection`
+      without touching the payload; `selectFavoritesPage` exposes the page;
+      `clearFavorites` resets the region to `{ page: 1 }`;
       `initializeFavoritesSelection()` parses the `page` parameter only for
-      the `/favorites` boot path (stubbed `window.location`), otherwise 1.
-- [ ] Extend the favorites slice/types/selectors with the
+      the `/favorites` boot path (stubbed `window.location`), otherwise 1,
+      plus a module-reset test proving the boot seeding.
+- [x] Extend the favorites slice/types/selectors with the
       `selection: { page: number }` region and `replaceFavoritesSelection`,
       leaving the list snapshot and the `pendingToggles` overlay untouched;
-      update the `store/favorites` and root `store` barrels.
-- [ ] Write the task tests first (red) in
+      update the `store/favorites` and root `store` barrels. The route path is
+      the new shared `FAVORITES_PATH` constant in `~/constants`, also used by
+      the route table in `App.tsx`.
+- [x] Write the task tests first (red) in
       `pages/FavoritesPage/logic/tasks/tests/applyFavoritesPage.test.ts`
-      (stub `requestJson`): dispatches the selection, delegates to the
-      existing fetch, returns the discriminated result; implement
+      (stub `requestJson`): dispatches the page before requesting, delegates
+      to the existing fetch, returns the discriminated result; implemented
       `applyFavoritesPage.ts`.
-- [ ] Add `logic/useFavoritesUrlSync.ts`: `syncUrl(page, mode)` writing the
-      `page` parameter with `state: location.state`, the location effect
-      (parsed page differs from the store -> `applyFavoritesPage(parsed)`
-      without a URL write; equal -> ensure the page is loaded, deduped via a
-      `lastLoadedPage` ref), and the out-of-range correction (after
-      `hasLoaded`, `page > pageCount` -> select `pageCount` with a replace).
-- [ ] Rewire `logic/useFavoritesPage.ts`: read the page via
+- [x] Add `logic/useFavoritesUrlSync.ts` (`useSyncFavoritesUrl` writes the
+      `page` with `state: location.state`; `useFavoritesUrlSync` runs the
+      parsed URL page on mount/history navigation through a URL-only effect
+      with a latest-state ref, mirroring the HomePage hook), and the
+      out-of-range correction inside the presenter (after `hasLoaded`,
+      `page > pageCount` -> select `pageCount` with a replace) with the
+      `lastLoadedPage` dedupe living in `useFavoritesPage`.
+- [x] Rewire `logic/useFavoritesPage.ts`: read the page via
       `selectFavoritesPage` (the `favorites.selection.page` region), derive
       `pageCount` from `selectFavoritesTotalCount` as today, and turn
       `selectPage` into `syncUrl(nextPage, 'push')` +
       `applyFavoritesPage(nextPage)` with local `isLoading`; the mount fetch
-      and the removal refetch target the store page; delete
-      `logic/useUrlFavoriteState.ts`.
-- [ ] Rework the FavoritesPage suites keeping external assertions:
+      targets the store page; deleted `logic/useUrlFavoriteState.ts`.
+- [x] Rework the FavoritesPage suites keeping external assertions:
       `favoritesPagination.test.tsx`, `FavoritesPage.test.tsx`,
-      `favoritesLoading.test.tsx`, the removal/toast suites and
-      `favoritesHarness.tsx` as needed.
-- [ ] Full verification sweep: `npm run typecheck`, `npm run lint`,
+      `favoritesLoading.test.tsx`, the removal/toast suites pass unchanged;
+      `favoritesHarness.tsx` only resets the selection for suite determinism,
+      and `store/session/tests/sessionEntity.test.ts` gains the selection in
+      the `clearFavorites` expectation (a required consequence of the shape).
+- [x] Full verification sweep: `npm run typecheck`, `npm run lint`,
       `npm run test`, `npm run test:e2e` (including `e2e/favorites.spec.js`
       unchanged).
 
 **Tests:**
 
-- [ ] Favorites Entity and `applyFavoritesPage` task suites green.
-- [ ] Reworked component suites green, including: deep link `/favorites?page=N`
+- [x] Favorites Entity and `applyFavoritesPage` task suites green.
+- [x] Reworked component suites green, including: deep link `/favorites?page=N`
       loads page N exactly once, back/forward restores the list without an
       extra URL write, out-of-range correction replaces to the last page,
       "Back to Home" navigation state survives page writes.
-- [ ] `e2e/favorites.spec.js` passes unchanged.
+- [x] `e2e/favorites.spec.js` passes unchanged (39/39, exit 0).
 
 **When ready:** Both pages are store-driven; `useUrlSearchState` and
 `useUrlFavoriteState` no longer exist; all four verification commands pass.
 
 **Acceptance Criteria:**
 
-- [ ] The favorites page number is stored in the `favorites.selection`
+- [x] The favorites page number is stored in the `favorites.selection`
       region, initialized from the URL only when booting on `/favorites`, and
       read through `selectFavoritesPage`.
-- [ ] Page selection produces one dispatch, at most one `/api/favorites`
+- [x] Page selection produces one dispatch, at most one `/api/favorites`
       request, and one push URL write carrying `location.state`; the write
       never touches the list snapshot or the pending overlay.
-- [ ] `useUrlFavoriteState.ts` is deleted; soft removal, optimistic toggle,
+- [x] `useUrlFavoriteState.ts` is deleted; soft removal, optimistic toggle,
       and clamping behavior are unchanged.
-- [ ] `npm run typecheck`, `npm run lint`, `npm run test`, and
+- [x] `npm run typecheck`, `npm run lint`, `npm run test`, and
       `npm run test:e2e` pass.
 
 ## Coverage Check

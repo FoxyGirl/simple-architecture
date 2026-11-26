@@ -18,17 +18,20 @@ export type { ShowsState } from './shows';
 export {
   beginFavoriteToggle,
   clearFavorites,
+  initializeFavoritesSelection,
   replaceFavoritesListSnapshot,
+  replaceFavoritesSelection,
   replaceFavoritesSummary,
   selectFavoriteIds,
   selectFavoritesCount,
   selectFavoriteShows,
   selectFavoritesHasLoaded,
+  selectFavoritesPage,
   selectFavoritesTotalCount,
   selectPendingFavoriteIds,
   settleFavoriteToggle,
 } from './favorites';
-export type { FavoritesState } from './favorites';
+export type { FavoritesSelection, FavoritesState } from './favorites';
 export {
   clearSession,
   replaceSession,

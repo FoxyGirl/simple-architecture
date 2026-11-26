@@ -40,3 +40,7 @@ export const selectFavoritesTotalCount = (
 /** Whether a favorites list page has been fetched (the shows mirror is set). */
 export const selectFavoritesHasLoaded = (state: RootState): boolean =>
   state.favorites.shows !== null;
+
+/** The requested favorites list page — the page, not the full selection. */
+export const selectFavoritesPage = (state: RootState): number =>
+  state.favorites.selection.page;

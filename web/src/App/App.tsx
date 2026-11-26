@@ -1,5 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 
+import { FAVORITES_PATH } from '~/constants';
+
 import { FavoritesPage } from '../pages/FavoritesPage';
 import { HomePage } from '../pages/HomePage';
 import { SignInPage } from '../pages/SignInPage';
@@ -30,7 +32,7 @@ export const App = () => {
             }
           />
           <Route
-            path="/favorites"
+            path={FAVORITES_PATH}
             element={
               isAuthenticated ? (
                 <FavoritesPage />

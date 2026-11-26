@@ -17,7 +17,6 @@ export const HomePage = () => {
     inputRef,
     retry,
     clearSearch,
-    favoritesButton,
     onQueryChange,
     clearQuery,
     selectGenre,
@@ -49,17 +48,7 @@ export const HomePage = () => {
           onClear={clearQuery}
         />
 
-        {favoritesButton === null ? (
-          <p className={styles.favoritesPrompt}>
-            Please sign in to add your favorite shows to your Favorites list and
-            keep track of the ones you love!
-          </p>
-        ) : (
-          <FavoritesCountButton
-            count={favoritesButton.count}
-            onClick={favoritesButton.onClick}
-          />
-        )}
+        <FavoritesCountButton />
       </section>
 
       <ShowSearchResults

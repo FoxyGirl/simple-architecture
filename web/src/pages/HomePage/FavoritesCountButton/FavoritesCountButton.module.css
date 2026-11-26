@@ -44,3 +44,17 @@
   color: var(--text-secondary);
   letter-spacing: 0.2px;
 }
+
+.prompt {
+  max-width: 460px;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+@media (min-width: 1024px) {
+  .prompt {
+    font-size: 12px;
+  }
+}

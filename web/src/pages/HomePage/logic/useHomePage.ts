@@ -9,7 +9,6 @@ import type { LoadingScope } from '../types';
 import { useSearchDraft } from './useSearchDraft';
 import { useSearchState } from './useSearchState';
 import { useSelectionActions } from './useSelectionActions';
-import { useShowFavorites } from './useShowFavorites';
 import { useShowsRequest } from './useShowsRequest';
 import { useSyncUrl, useUrlSync } from './useUrlSync';
 
@@ -87,8 +86,6 @@ export const useHomePage = () => {
     loadingScope = pendingQuery === lastSuccessQuery ? 'cards' : 'full';
   }
 
-  const { favoritesButton } = useShowFavorites();
-
   // The results' empty-state action: clearing applies the idle selection,
   // discards the in-flight fetch and drops the URL parameter with a replace.
   const clearSearch = () => {
@@ -102,7 +99,6 @@ export const useHomePage = () => {
     errorMessage,
     query,
     inputRef,
-    favoritesButton,
     onQueryChange,
     clearQuery,
     selectGenre,

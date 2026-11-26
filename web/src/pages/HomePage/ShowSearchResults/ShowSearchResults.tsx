@@ -1,6 +1,6 @@
 import { Eraser, RotateCcw, SearchX, TriangleAlert } from 'lucide-react';
 
-import type { LoadingScope, Selection } from '../types';
+import type { LoadingScope } from '../types';
 
 import type { SearchStatus } from '../constants';
 
@@ -15,8 +15,6 @@ type ShowSearchResultsProps = {
   status: SearchStatus;
   loadingScope: LoadingScope | null;
   errorMessage: string | null;
-  queryEcho: string;
-  selection: Selection;
   onGenreSelect: (genre: string) => void;
   onPageSelect: (page: number) => void;
   onRetry: () => void;
@@ -27,15 +25,13 @@ export const ShowSearchResults = ({
   status,
   loadingScope,
   errorMessage,
-  queryEcho,
-  selection,
   onGenreSelect,
   onPageSelect,
   onRetry,
   onClear,
 }: ShowSearchResultsProps) => {
   const {
-    frameData,
+    hasFrame,
     isLoading,
     isError,
     isSelectionLoad,
@@ -83,11 +79,8 @@ export const ShowSearchResults = ({
         />
       )}
 
-      {frameData && (
+      {hasFrame && (
         <ResultsFrame
-          data={frameData}
-          selection={selection}
-          queryEcho={queryEcho}
           isSelectionLoad={isSelectionLoad}
           onGenreSelect={onGenreSelect}
           onPageSelect={onPageSelect}

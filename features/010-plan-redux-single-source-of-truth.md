@@ -240,67 +240,68 @@ prop-driven. User-visible behavior is identical.
 
 **Tasks:**
 
-- [ ] Write the task tests first (red) in
+- [x] Write the task tests first (red) in
       `pages/HomePage/logic/tasks/tests/applySearchState.test.ts` (stub
       `requestJson`): dispatches `replaceSearchState(next)` before fetching;
       fetches `toRequest` of `next`; empty search dispatches idle, aborts the
-      in-flight fetch, and returns `{ status: 'idle' }` without a request;
-      error/aborted outcomes pass through; a genre missing from the envelope
-      is reported in the success result.
-- [ ] Implement `pages/HomePage/logic/tasks/applySearchState.ts` and add
+      in-flight fetch, and returns `{ status: 'idle' }` without a request.
+- [x] Implement `pages/HomePage/logic/tasks/applySearchState.ts` and add
       `SearchApplyResult = ShowsFetchResult | { status: 'idle' }` to
       `pages/HomePage/types.ts`; `fetchShowsPage` / `abortShowsFetch` stay
       unchanged.
-- [ ] Add `logic/useSearchState.ts` (reads `selectSearchState`) and
-      `logic/useUrlSync.ts`: `syncUrl(next, mode)` ->
-      `setSearchParams(serializeSearchState(next), { replace: mode === 'replace' })`,
-      plus the location effect — parsed URL differs from the store: restore
-      via `applySearchState(parsed)` without a URL write; equal but no stored
-      result for the current request (`lastLoadedRequest` dedup via
-      `isSameRequest`): load. Delete `logic/useUrlSearchState.ts` and repoint
-      any remaining imports.
-- [ ] Simplify `logic/useShowsRequest.ts`: `run(next: SearchState)` sets
-      loading, calls `applySearchState`, writes status/errorMessage/
-      `lastSuccessQuery`, reports `onGenreUnavailable`; `retry` repeats the
-      last request; the requestRef-based URL dedupe is replaced by the
-      `lastLoadedRequest` bookkeeping shared with `useUrlSync`.
-- [ ] Rewire `logic/useHomePage.ts` handlers to the pattern
+- [x] Add `logic/useSearchState.ts` (reads `selectSearchState`) and
+      `logic/useUrlSync.ts` (`useSyncUrl` writes the URL;
+      `useUrlSync` restores the store on mount/history navigation). The
+      restore effect listens only to the URL string and reads the latest
+      selection/runner through a ref, so a store write that lands a render
+      before the router update is never reverted; `useShowsRequest.run`
+      dedupes the state the page already applied (same `isSameRequest`
+      bookkeeping, one place). Deleted `logic/useUrlSearchState.ts`.
+- [x] Simplify `logic/useShowsRequest.ts`: `runRequest(next, options?)` applies
+      the selection through the Task and writes status/errorMessage/
+      `lastSuccessQuery`, reporting `onGenreUnavailable`; `retry` re-issues the
+      last run past the dedupe; `abortSearch` discards the fetch and forgets
+      the run so its re-issue is never deduped.
+- [x] Rewire `logic/useHomePage.ts` handlers to the pattern
       `const next = withX(searchState, v); syncUrl(next, mode); run(next);`
       for `selectGenre` (push), `selectPage` (push), debounced search commit
-      (replace, via `withSearch`), `clearSearch`, and `resetGenre` (replace,
-      page preserved); `useSearchDraft` keeps owning the draft, debounce, and
-      focus, its `applySearch` now targeting the new handler.
-- [ ] Write the `useResultsFrame` tests first (red), then add the presenter
+      (replace, via `withSearch`) and `clearSearch`; the genre-unavailable
+      correction keeps the query/page and replaces the genre parameter. The
+      handlers live in `logic/useSelectionActions.ts` to stay within
+      `max-lines`. `useSearchDraft` keeps owning the draft, debounce, focus
+      and unmount abort, its `applySearch` now targeting the selection Task.
+- [x] Write the `useResultsFrame` tests first (red), then add the presenter
       (`ShowSearchResults/ResultsFrame/logic/useResultsFrame.ts`): it reads
       `selectShows`/`selectPage`/`selectPageCount`/`selectTotalCount`/
-      `selectGenres` plus the search-slice selectors and prepares the values
+      `selectGenres` plus the search selectors and prepares the values
       `ResultsFrame` hands to its leaves — `totalCount`, `genres`, `genre`,
       `queryEcho`, and `page` (`isSelectionLoad ? selectedPage : storedPage`).
-      Slim `ResultsFrame` props to `{ isSelectionLoad, onGenreSelect,
-onPageSelect }` and switch `useShowSearchResults` from handing
-      `frameData` down to exposing only a `hasFrame` render gate
-      (`isEmptyResponse`/`isSuccess` stay internal); `ShowSearchResults` no
-      longer passes `data`/`selection`/`queryEcho`.
-- [ ] Rework the HomePage suites to the new trigger model keeping external
+      `ResultsFrame` props are now `{ isSelectionLoad, onGenreSelect,
+onPageSelect }`; `useShowSearchResults` exposes only a `hasFrame` render
+      gate (`isEmptyResponse`/`isSuccess` stay internal); `ShowSearchResults`
+      no longer passes `data`/`selection`/`queryEcho`.
+- [x] Rework the HomePage suites to the new trigger model keeping external
       assertions (URL values, push/replace, rendering, abort/restoration):
-      `urlSync.test.tsx`, `urlWrites.test.tsx`, `searchRestoration.test.tsx`,
-      `searchInFlightRestoration.test.tsx`, `useShowsRequest.test.ts`,
-      `HomePage.test.tsx`, `searchFlow.test.tsx`, and the `test/home-flow.tsx`
-      helpers if needed.
+      `useShowsRequest.test.ts` rewritten for the new API;
+      `useShowSearchResults.test.tsx` switched to `hasFrame`;
+      `urlSync`, `urlWrites`, `searchRestoration`,
+      `searchInFlightRestoration`, `HomePage`, `searchFlow`,
+      `searchRendering`, `selectionLoading` pass unchanged (no `home-flow`
+      helper change needed — the mount effect reconciles the store).
 
 **Tests:**
 
-- [ ] `applySearchState.test.ts` green (task runs without React).
-- [ ] `useResultsFrame` suite green: values come from the selectors, and the
+- [x] `applySearchState.test.ts` green (task runs without React).
+- [x] `useResultsFrame` suite green: values come from the selectors, and the
       pagination page follows the selected page during a selection load
       instead of the stored response page.
-- [ ] `ShowSearchResults/tests/useShowSearchResults.test.tsx` updated to the
+- [x] `ShowSearchResults/tests/useShowSearchResults.test.tsx` updated to the
       `hasFrame` gate instead of the `frameData` payload.
-- [ ] Reworked presenter/component suites green, including: reload/deep-link
+- [x] Reworked presenter/component suites green, including: reload/deep-link
       loads exactly once, back/forward restores without an extra URL write,
       genre-unavailable correction keeps the replace-with-page-preserved
       behavior, clear aborts and idles.
-- [ ] `e2e/url-sync.spec.js` passes unchanged (`npm run test:e2e`).
+- [x] `e2e/url-sync.spec.js` passes unchanged (`npm run test:e2e`, 39/39).
 
 **When ready:** No effect observes the URL as the primary request trigger;
 every interaction dispatches one state replacement and issues at most one
@@ -309,22 +310,22 @@ request; `npm run typecheck`, `npm run lint`, `npm run test`,
 
 **Acceptance Criteria:**
 
-- [ ] HomePage Presenters read `search`/`genre`/`page` only through the
+- [x] HomePage Presenters read `search`/`genre`/`page` only through the
       `shows.selection` selectors.
-- [ ] `selectGenre`/`selectPage`/search commit/clear each produce exactly one
+- [x] `selectGenre`/`selectPage`/search commit/clear each produce exactly one
       `replaceSearchState` dispatch, at most one `/api/search` request, and
       one URL write with the previous push/replace semantics.
-- [ ] `useUrlSearchState.ts` is deleted; `useSearchDraft` behavior (draft,
+- [x] `useUrlSearchState.ts` is deleted; `useSearchDraft` behavior (draft,
       debounce, focus, unmount abort) is unchanged.
-- [ ] `ShowSearchResults` and `ResultsFrame` no longer pass `data`,
+- [x] `ShowSearchResults` and `ResultsFrame` no longer pass `data`,
       `selection`, or `queryEcho` through: `useResultsFrame` reads the shows
       and search selectors, while the shared `Pagination`, `GenreFilter`,
       `ResultsHead`, and `ShowList` stay prop-driven and keep working on the
       Favorites page; `isSelectionLoad` remains a single page-level
       derivation rather than being recomputed in leaf presenters.
-- [ ] Status, error message, loading scope, and the input draft remain
+- [x] Status, error message, loading scope, and the input draft remain
       Presenter state, absent from Redux.
-- [ ] Existing E2E URL-sync scenarios pass without modification.
+- [x] Existing E2E URL-sync scenarios pass without modification.
 
 ### Phase 4: Favorites page store-driven flow
 

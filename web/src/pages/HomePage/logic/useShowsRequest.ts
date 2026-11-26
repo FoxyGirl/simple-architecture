@@ -1,29 +1,28 @@
 import { useCallback, useRef, useState } from 'react';
 
-import { isSameRequest } from '~/utils';
-
-import type { SearchRequest, ShowsFetchResult } from '../types';
+import { isSameRequest, toRequest, type SearchState } from '~/utils';
 
 import { STATUS, type SearchStatus } from '../constants';
+import type { SearchRequest } from '../types';
 
-import { abortShowsFetch, fetchShowsPage } from './tasks/fetchShowsPage';
+import { applySearchState } from './tasks/applySearchState';
+import { abortShowsFetch } from './tasks/fetchShowsPage';
 
 export type RunShowsRequestOptions = {
   onGenreUnavailable?: () => void;
 };
 
 /**
- * The Task-invocation coordination owned by the page presenter: every run
- * remembers its request — genre/page selections and retries build on it —
- * and owns the request status plus error message the page derives its
- * presentation from. The hook is the only writer of that status; a
- * superseded (aborted) run reports nothing, the newer run owns the screen.
- * The coordination stays private: `runRequest` dedupes identical requests
- * (resolving `null`), `onGenreUnavailable` reports a missing genre, `retry`
- * bypasses the dedupe.
+ * The Task-invocation coordination owned by the page presenter: `runRequest`
+ * applies the next selection through the Task (dispatch + load) and owns the
+ * request status, error message and last successful query the page derives its
+ * presentation from. An identical selection is deduped, `retry` re-issues the
+ * last run past the dedupe, and `abortSearch` discards the in-flight fetch and
+ * forgets the run so its re-issue is never deduped.
  */
 export const useShowsRequest = (initialStatus: SearchStatus) => {
-  const requestRef = useRef<SearchRequest | null>(null);
+  const issuedRef = useRef<SearchRequest | null>(null);
+  const lastStateRef = useRef<SearchState | null>(null);
   // The query whose payload the Entity currently holds; the page compares a
   // pending query against it to decide how much of the screen to skeleton.
   const [lastSuccessQuery, setLastSuccessQuery] = useState<string | null>(null);
@@ -32,65 +31,72 @@ export const useShowsRequest = (initialStatus: SearchStatus) => {
 
   const execute = useCallback(
     async (
-      request: SearchRequest,
+      next: SearchState,
       options?: RunShowsRequestOptions,
-    ): Promise<ShowsFetchResult> => {
-      requestRef.current = request;
-      setStatus(STATUS.LOADING);
+    ): Promise<void> => {
+      lastStateRef.current = next;
       setErrorMessage(null);
 
-      const result = await fetchShowsPage(request);
+      const request = toRequest(next.search, next);
+
+      if (!request.query) {
+        setStatus(STATUS.IDLE);
+        await applySearchState(next);
+
+        return;
+      }
+
+      setStatus(STATUS.LOADING);
+
+      const result = await applySearchState(next);
 
       // A superseded run leaves the status to the newer one in flight.
-      if (result.status === 'aborted') return result;
+      if (result.status === 'aborted' || result.status === 'idle') return;
 
       if (result.status === 'error') {
         setStatus(STATUS.ERROR);
         setErrorMessage(result.message);
 
-        return result;
+        return;
       }
 
       setLastSuccessQuery(request.query);
       setStatus(STATUS.SUCCESS);
 
-      // An unavailable genre is reported only while this run owns the screen.
-      if (
-        request.genre &&
-        !result.page.genres.includes(request.genre) &&
-        requestRef.current === request
-      ) {
+      if (request.genre && !result.page.genres.includes(request.genre)) {
         options?.onGenreUnavailable?.();
       }
-
-      return result;
     },
     [],
   );
 
-  // The URL-driven entry point: a request identical to the last run is deduped.
+  // The interaction entry point: a selection identical to the last run is a
+  // no-op, so handlers and the URL synchronization can call it freely.
   const runRequest = useCallback(
-    (
-      request: SearchRequest,
-      options?: RunShowsRequestOptions,
-    ): Promise<ShowsFetchResult | null> =>
-      isSameRequest(requestRef.current, request)
-        ? Promise.resolve(null)
-        : execute(request, options),
+    (next: SearchState, options?: RunShowsRequestOptions) => {
+      const request = toRequest(next.search, next);
+
+      if (isSameRequest(issuedRef.current, request)) return;
+
+      issuedRef.current = request;
+      void execute(next, options);
+    },
     [execute],
   );
 
-  // Retry re-issues the current request past the dedupe: a failed run repeats.
-  const retry = () => {
-    const current = requestRef.current;
-    if (current) void execute(current);
-  };
+  // Retry re-issues the last run past the dedupe: a failed run repeats.
+  const retry = useCallback(() => {
+    const next = lastStateRef.current;
 
-  // Discarding a search aborts through the Task layer, never directly. The
-  // aborted request never completed, so it must not dedupe its re-issue.
+    if (next) void execute(next);
+  }, [execute]);
+
+  // Discarding a search aborts through the Task layer, never directly, and
+  // forgets the run so the same selection fetches again when re-applied.
   const abortSearch = useCallback(() => {
     abortShowsFetch();
-    requestRef.current = null;
+    issuedRef.current = null;
+    lastStateRef.current = null;
   }, []);
 
   return {

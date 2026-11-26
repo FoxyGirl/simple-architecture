@@ -13,8 +13,6 @@ export const HomePage = () => {
     status,
     loadingScope,
     errorMessage,
-    selection,
-    search,
     query,
     inputRef,
     retry,
@@ -68,8 +66,6 @@ export const HomePage = () => {
         status={status}
         loadingScope={loadingScope}
         errorMessage={errorMessage}
-        queryEcho={search}
-        selection={selection}
         onGenreSelect={selectGenre}
         onPageSelect={selectPage}
         onRetry={retry}

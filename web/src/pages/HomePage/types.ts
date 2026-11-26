@@ -5,15 +5,6 @@ import type { SearchPage } from '~/types';
 export type { SearchRequest } from '~/utils';
 
 /**
- * The genre/page selection the UI holds. It is mirrored by the last
- * `SearchRequest`, so a selection always describes the data on screen.
- */
-export type Selection = {
-  genre: string;
-  page: number;
-};
-
-/**
  * Which part of the results a loading state replaces. `'full'` covers a load
  * that invalidates the whole block (the query changed), `'cards'` a selection
  * load (genre/page) that only replaces the show cards.
@@ -39,3 +30,10 @@ export type ShowsFetchResult =
   | { status: 'success'; page: SearchPage }
   | { status: 'error'; message: string }
   | { status: 'aborted' };
+
+/**
+ * The outcome of an `applySearchState` run: the fetch result, or `'idle'`
+ * when the selection described an empty search — the store was updated and
+ * the in-flight fetch discarded instead of loading.
+ */
+export type SearchApplyResult = ShowsFetchResult | { status: 'idle' };

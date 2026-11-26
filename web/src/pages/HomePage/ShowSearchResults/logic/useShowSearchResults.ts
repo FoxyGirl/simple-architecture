@@ -15,9 +15,9 @@ type ShowSearchResultsDataParams = {
  * skeletonize the cards. Anything else only echoes the data of a successful
  * status, so a new query or a failed request never renders a stale page. The
  * status and scope stay inputs from the page presenter: they are its
- * request-scoped state, which the Entity must not carry. Every derived value
- * the View renders by is prepared here; `frameData` is the stored page
- * narrowed to the runs that render the results frame, `null` otherwise.
+ * request-scoped state, which the Entity must not carry. `hasFrame` is the
+ * render gate for the results subtree; the subtree reads its own data through
+ * its presenter, so no page payload passes through this component.
  */
 export const useShowSearchResults = ({
   status,
@@ -47,7 +47,7 @@ export const useShowSearchResults = ({
   const isEmptyResponse = !isLoading && isSuccess && isDataEmpty;
 
   return {
-    frameData: hasFrame ? data : null,
+    hasFrame,
     isLoading,
     isError,
     isSelectionLoad,

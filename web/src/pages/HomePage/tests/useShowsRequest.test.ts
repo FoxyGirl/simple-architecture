@@ -2,10 +2,10 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/api/request';
+import { store } from '~/store';
 import { searchCalls, stubApi } from '~/test/api-mock';
 import type { SearchPage } from '~/types';
-
-import type { SearchRequest } from '../types';
+import type { SearchState } from '~/utils';
 
 import { STATUS } from '../constants';
 import {
@@ -28,8 +28,8 @@ const page = (genres: string[]): SearchPage => ({
   genres,
 });
 
-const office: SearchRequest = { query: 'office', genre: undefined, page: 1 };
-const horror: SearchRequest = { query: 'office', genre: 'Horror', page: 1 };
+const office: SearchState = { search: 'office', genre: 'All genres', page: 1 };
+const horror: SearchState = { search: 'office', genre: 'Horror', page: 1 };
 
 describe('useShowsRequest', () => {
   beforeEach(() => {
@@ -43,37 +43,45 @@ describe('useShowsRequest', () => {
 
   const render = () => renderHook(() => useShowsRequest(STATUS.IDLE));
 
-  const run = (
+  const run = async (
     result: { current: ReturnType<typeof useShowsRequest> },
-    request: SearchRequest,
+    next: SearchState,
     options?: RunShowsRequestOptions,
-  ) => act(() => result.current.runRequest(request, options));
+  ) => {
+    await act(async () => {
+      result.current.runRequest(next, options);
+    });
+  };
 
-  it('runs the request through the Task and reports success', async () => {
+  it('runs the selection through the Task and reports success', async () => {
     const { result } = render();
+    await run(result, office);
 
-    const outcome = await run(result, office);
-
-    expect(outcome?.status).toBe('success');
     expect(result.current.status).toBe(STATUS.SUCCESS);
     expect(result.current.lastSuccessQuery).toBe('office');
     expect(searchCalls(api)).toHaveLength(1);
+    expect(store.getState().shows.selection).toEqual(office);
   });
 
-  it('dedupes an identical request against the last run', async () => {
+  it('dedupes an identical selection against the last run', async () => {
     const { result } = render();
-
     await run(result, office);
-    const deduped = await run(result, { ...office });
+    await run(result, { ...office });
 
-    expect(deduped).toBeNull();
     expect(searchCalls(api)).toHaveLength(1);
+  });
+
+  it('applies the idle selection without a request', async () => {
+    const { result } = render();
+    await run(result, { search: '', genre: 'All genres', page: 1 });
+
+    expect(result.current.status).toBe(STATUS.IDLE);
+    expect(searchCalls(api)).toHaveLength(0);
   });
 
   it('reports a genre the fetched page does not carry', async () => {
     const { result } = render();
     const onGenreUnavailable = vi.fn();
-
     await run(result, horror, { onGenreUnavailable });
 
     expect(onGenreUnavailable).toHaveBeenCalledTimes(1);
@@ -83,15 +91,13 @@ describe('useShowsRequest', () => {
     stubApi(api, { search: () => page(['Horror']) });
     const { result } = render();
     const onGenreUnavailable = vi.fn();
-
     await run(result, horror, { onGenreUnavailable });
 
     expect(onGenreUnavailable).not.toHaveBeenCalled();
   });
 
-  it('retry re-issues the request the dedupe would skip', async () => {
+  it('retry re-issues the selection the dedupe would skip', async () => {
     const { result } = render();
-
     await run(result, office);
     await act(async () => {
       result.current.retry();
@@ -103,10 +109,9 @@ describe('useShowsRequest', () => {
 
   it('does not dedupe a re-issue after the search was discarded', async () => {
     const { result } = render();
-
     await run(result, office);
     act(() => result.current.abortSearch());
-    await run(result, { ...office });
+    await run(result, office);
 
     expect(searchCalls(api)).toHaveLength(2);
   });

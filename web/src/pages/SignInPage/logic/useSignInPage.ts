@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-import { readFromHome } from '~/pages/utils';
+import { readFromHome } from '~/utils';
 
 import { isEmail } from '../utils';
 

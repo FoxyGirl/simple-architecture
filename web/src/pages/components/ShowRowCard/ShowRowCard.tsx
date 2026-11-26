@@ -3,7 +3,7 @@ import { ChevronRight, Star } from 'lucide-react';
 
 import type { Show } from '~/types';
 
-import { formatNetwork, formatRating, formatYear } from '../../utils';
+import { formatNetwork, formatRating, formatYear } from '~/utils';
 import { FavoriteButton } from '../FavoriteButton';
 import { ShowStatusBadge } from '../ShowStatusBadge';
 

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 
-import { readFromHome } from '~/pages/utils';
+import { readFromHome } from '~/utils';
 import { selectIsAuthenticated } from '~/store';
 
 import { restoreSession } from './tasks/restoreSession';

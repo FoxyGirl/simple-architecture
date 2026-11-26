@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 
 import { selectFavoriteShows, selectFavoritesCount } from '~/store';
 
-import { pluralize, readFromHome } from '~/pages/utils';
+import { pluralize, readFromHome } from '~/utils';
 import { syncFavoritesSummary } from '~/pages/tasks/syncFavoritesSummary';
 import { fetchFavoritesPage } from './tasks/fetchFavoritesPage';
 import { useSoftRemoval } from './useSoftRemoval';

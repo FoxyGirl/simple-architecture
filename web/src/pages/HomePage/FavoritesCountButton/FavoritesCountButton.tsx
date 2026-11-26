@@ -1,6 +1,6 @@
 import { Heart } from 'lucide-react';
 
-import { pluralize } from '../../utils';
+import { pluralize } from '~/utils';
 
 import styles from './FavoritesCountButton.module.css';
 

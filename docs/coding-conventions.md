@@ -201,10 +201,10 @@ else. For production, self-host with `@fontsource/sora` and `@fontsource/inter`.
 
 Imports that cross directory boundaries MUST use an alias instead of a deep relative path.
 
-| Alias     | Target         | Example                                                   |
-| --------- | -------------- | --------------------------------------------------------- |
-| `~`       | `web/src`      | `import { formatShow } from '~/pages/utils/show-format';` |
-| `@server` | `server/` root | `import { getCachedShows } from '@server/cache';`         |
+| Alias     | Target         | Example                                           |
+| --------- | -------------- | ------------------------------------------------- |
+| `~`       | `web/src`      | `import { formatYear } from '~/utils';`           |
+| `@server` | `server/` root | `import { getCachedShows } from '@server/cache';` |
 
 - `~` is the frontend source root (`web/src`), so any file can cross folders
   with `~/...`. `@server` is the backend alias and always resolves to the

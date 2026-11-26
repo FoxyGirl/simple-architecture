@@ -1,6 +1,6 @@
 import type { SearchRequest, Selection, UrlSearchState } from '../types';
 import { ALL_GENRES } from '../ShowSearchResults/constants';
-import { parsePageParam } from '../../utils';
+import { parsePageParam } from '~/utils';
 
 const PARAM_KEYS = ['search', 'genre', 'page'] as const;
 

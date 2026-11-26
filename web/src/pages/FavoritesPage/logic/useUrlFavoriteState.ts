@@ -7,7 +7,7 @@ import {
   selectFavoritesTotalCount,
 } from '~/store/favorites/selectors';
 
-import { parsePageParam } from '../../utils';
+import { parsePageParam } from '~/utils';
 import { RESULTS_PER_PAGE } from '../constants';
 
 // Builds the search params for the given page: page 1 omits the parameter,

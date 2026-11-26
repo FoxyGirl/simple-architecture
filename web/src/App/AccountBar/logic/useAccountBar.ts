@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 
 import { notify } from '~/notification';
 import type { SignInLocationState } from '~/pages/types';
-import { readFromHome } from '~/pages/utils';
+import { readFromHome } from '~/utils';
 import { selectSessionEmail } from '~/store';
 
 import type { AccountBarAccount } from '../types';

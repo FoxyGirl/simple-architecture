@@ -1,17 +1,19 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { SearchPage } from '~/types';
+
 import { favoritesReducer } from '../../favorites';
 import { sessionReducer } from '../../session';
-import { showsReducer } from '../../shows';
 import {
   initializeSearchState,
+  replaceSearchResult,
   replaceSearchState,
-  searchReducer,
   selectSearchGenre,
   selectSearchQuery,
   selectSearchState,
   selectSelectedPage,
+  showsReducer,
 } from '..';
 
 /** Point jsdom at the URL a page would boot with. */
@@ -19,14 +21,9 @@ const bootAt = (search: string) => {
   window.history.replaceState(null, '', `/${search}`);
 };
 
-// A store owning the search entity: the Entity is independent of any other
-// module, so its suite exercises it in isolation. The other reducers are
-// mounted only because the RootState selectors are typed against the whole
-// store shape.
 const createTestStore = () =>
   configureStore({
     reducer: {
-      search: searchReducer,
       shows: showsReducer,
       favorites: favoritesReducer,
       session: sessionReducer,
@@ -34,6 +31,14 @@ const createTestStore = () =>
   });
 
 const selection = { search: 'world', genre: 'Drama', page: 2 };
+
+const result: SearchPage = {
+  shows: [],
+  page: 3,
+  pageCount: 5,
+  totalCount: 11,
+  genres: ['Comedy'],
+};
 
 describe('initializeSearchState', () => {
   afterEach(() => bootAt(''));
@@ -56,7 +61,6 @@ describe('initializeSearchState', () => {
 
   it('trims the search and defaults invalid values', () => {
     bootAt('?search=+office+&page=abc');
-
     expect(initializeSearchState()).toEqual({
       search: 'office',
       genre: 'All genres',
@@ -64,19 +68,19 @@ describe('initializeSearchState', () => {
     });
   });
 
-  it('seeds the slice from the URL when the Entity module is created', async () => {
+  it('seeds the selection when the Entity module is created', async () => {
     bootAt('?search=world&genre=Drama&page=2');
     vi.resetModules();
 
     const booted = await import('..');
 
-    expect(booted.searchReducer(undefined, { type: 'init' })).toEqual(
+    expect(booted.showsReducer(undefined, { type: 'init' }).selection).toEqual(
       selection,
     );
   });
 });
 
-describe('search entity', () => {
+describe('shows selection region', () => {
   let store: ReturnType<typeof createTestStore>;
 
   beforeEach(() => {
@@ -85,26 +89,16 @@ describe('search entity', () => {
 
   it('replaces the whole selection on every write', () => {
     store.dispatch(replaceSearchState(selection));
-    expect(store.getState().search).toEqual(selection);
+    expect(store.getState().shows.selection).toEqual(selection);
 
     store.dispatch(
       replaceSearchState({ search: 'friends', genre: 'All genres', page: 1 }),
     );
-    expect(store.getState().search).toEqual({
+    expect(store.getState().shows.selection).toEqual({
       search: 'friends',
       genre: 'All genres',
       page: 1,
     });
-  });
-
-  it('holds no request-status or UI-related field', () => {
-    store.dispatch(replaceSearchState(selection));
-
-    expect(Object.keys(store.getState().search).sort()).toEqual([
-      'genre',
-      'page',
-      'search',
-    ]);
   });
 
   it('exposes the selection through selectors', () => {
@@ -115,5 +109,12 @@ describe('search entity', () => {
     expect(selectSearchQuery(state)).toBe('world');
     expect(selectSearchGenre(state)).toBe('Drama');
     expect(selectSelectedPage(state)).toBe(2);
+  });
+
+  it('leaves the result untouched when the selection changes', () => {
+    store.dispatch(replaceSearchResult(result));
+    store.dispatch(replaceSearchState(selection));
+
+    expect(store.getState().shows.result).toEqual(result);
   });
 });

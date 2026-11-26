@@ -1,6 +1,4 @@
-import { parseSearchState } from '~/utils';
-
-import type { SearchState } from './types';
+import { parseSearchState, type SearchState } from '~/utils';
 
 /**
  * The boot-time Entity initialization: the applied selection the URL

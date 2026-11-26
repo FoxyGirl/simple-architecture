@@ -4,7 +4,6 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import type { SearchPage, Show } from '~/types';
 
 import { favoritesReducer } from '../../favorites';
-import { searchReducer } from '../../search';
 import { sessionReducer } from '../../session';
 import {
   replaceSearchResult,
@@ -28,15 +27,14 @@ const result: SearchPage = {
 };
 
 // A store owning the shows entity: the Entity is independent of any other
-// module, so its suite exercises it in isolation. The favorites, search and
-// session reducers are mounted only because the RootState selectors are typed
-// against the whole store shape.
+// module, so its suite exercises it in isolation. The favorites and session
+// reducers are mounted only because the RootState selectors are typed against
+// the whole store shape.
 const createTestStore = () =>
   configureStore({
     reducer: {
       shows: showsReducer,
       favorites: favoritesReducer,
-      search: searchReducer,
       session: sessionReducer,
     },
   });
@@ -48,20 +46,21 @@ describe('shows entity', () => {
     store = createTestStore();
   });
 
-  it('starts with an empty search result', () => {
+  it('starts with an empty result and the boot selection', () => {
     expect(store.getState().shows).toEqual({
-      shows: [],
-      page: 1,
-      pageCount: 1,
-      totalCount: 0,
-      genres: [],
+      selection: { search: '', genre: 'All genres', page: 1 },
+      result: { shows: [], page: 1, pageCount: 1, totalCount: 0, genres: [] },
     });
   });
 
-  it('holds no request-status or UI-related field', () => {
+  it('keeps the selection and the result as separate regions', () => {
     store.dispatch(replaceSearchResult(result));
 
     expect(Object.keys(store.getState().shows).sort()).toEqual([
+      'result',
+      'selection',
+    ]);
+    expect(Object.keys(store.getState().shows.result).sort()).toEqual([
       'genres',
       'page',
       'pageCount',
@@ -70,13 +69,21 @@ describe('shows entity', () => {
     ]);
   });
 
-  it('stores a fetched search result', () => {
+  it('stores a fetched search result verbatim', () => {
     store.dispatch(replaceSearchResult(result));
 
-    expect(store.getState().shows).toEqual(result);
+    expect(store.getState().shows.result).toEqual(result);
   });
 
-  it('exposes the shows list and the metadata through selectors', () => {
+  it('leaves the selection untouched when a result lands', () => {
+    const selection = store.getState().shows.selection;
+
+    store.dispatch(replaceSearchResult(result));
+
+    expect(store.getState().shows.selection).toBe(selection);
+  });
+
+  it('exposes the result through selectors', () => {
     store.dispatch(replaceSearchResult(result));
     const state = store.getState();
 

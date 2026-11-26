@@ -12,8 +12,9 @@
 > rule, plus the shared pure foundation (the `ALL_GENRES` constant and the
 > URL codec with selection transitions) moved out of `pages/` so the Entity
 > may consume it; the app keeps working exactly as before. Phase 2 adds the
-> `search` Entity slice with boot-time initialization from `window.location`
-> (still unconsumed, fully tested). Phase 3 flips the HomePage onto the
+> `selection` region to the `shows` Entity slice with boot-time initialization
+> from `window.location` (still unconsumed, fully tested). Phase 3 flips the
+> HomePage onto the
 > store-driven flow: one task per interaction (dispatch + load), explicit
 > `syncUrl` in the handlers, mount/history synchronization as the only
 > remaining URL -> store path, and `useUrlSearchState` deleted. Phase 4
@@ -50,11 +51,23 @@
 >   compliant with "Presenters never dispatch, tasks never read the store".
 >   `applySearchState` with an empty search dispatches the idle state and
 >   aborts the in-flight fetch, returning `{ status: 'idle' }`.
-> - Boot-time initialization: the `search` slice starts at
+> - Domain slice shape: the `shows` Entity holds `{ selection, result }` —
+>   the URL-derived selection region and the verbatim `SearchPage` payload
+>   region. `replaceSearchResult` replaces only `result`, `replaceSearchState`
+>   only `selection`, so a response can never wipe the selection the run was
+>   issued for; the nesting also keeps the payload verbatim and names the
+>   requested page (`selection.page`) apart from the served page
+>   (`result.page`). This is a deliberate refinement of the PRD wording
+>   "a new Entity slice": the selection lives inside the domain slice instead
+>   of a separate top-level slice, so the store keeps the `shows` /
+>   `favorites` / `session` shape and the Favorites selection mirrors it as
+>   `favorites.selection`.
+> - Boot-time initialization: `shows.selection` starts at
 >   `initializeSearchState()` = `parseSearchState(window.location.search)`;
->   the favorites `page` starts at `initializeFavoritesPageState()` (parses
->   the `page` parameter only when `window.location.pathname` is the
->   `/favorites` route, otherwise 1). `clearFavorites` resets the page to 1.
+>   `favorites.selection.page` starts at `initializeFavoritesSelection()`
+>   (parses the `page` parameter only when `window.location.pathname` is the
+>   `/favorites` route, otherwise 1). `clearFavorites` resets the region to
+>   `{ page: 1 }`.
 > - Duplicate-request protection: the mount/history synchronization effect
 >   dedupes through a Presenter-held `lastLoadedRequest` (`isSameRequest`) /
 >   `lastLoadedPage` reference, so boot initialization + mount sync + handler
@@ -105,7 +118,7 @@ behavior is unchanged.
       read only to initialize the store on load and to synchronize it on
       history navigation; selection-changing tasks dispatch the next state
       and load the data in one operation. Update the State line in `AGENTS.md`
-      (new `search` slice, favorites `page`).
+      (the `shows.selection` / `favorites.selection` regions).
 - [x] Write the tests first (red): port `pages/HomePage/tests/urlState.test.ts`
       to `web/src/utils/tests/search-url.test.ts` against the new string-based
       `parseSearchState(search: string)` signature, and add cases for
@@ -145,60 +158,71 @@ store-ownership rule; runtime behavior is identical (no E2E change needed).
       genre/page; genre resets page) and are unit-tested.
 - [x] `npm run typecheck`, `npm run lint`, `npm run test` pass.
 
-### Phase 2: Search Entity slice with boot-time URL initialization
+### Phase 2: Selection region in the shows Entity with boot-time URL initialization
 
-**Goal:** A new `search` Redux Entity slice holds the applied HomePage
-selection, initialized from `window.location.search` when the store is
-created, with a single `replaceSearchState` action and selectors. Not yet
-consumed by Presenters; the app behavior is unchanged.
+**Goal:** The `shows` Entity slice gains a `selection` region holding the
+applied HomePage selection (`{ search, genre, page }`), initialized from
+`window.location.search` when the store is created, next to the existing
+`result` region (`SearchPage`, stored verbatim). `replaceSearchState` writes
+only `selection` and `replaceSearchResult` only `result`. Not yet consumed by
+Presenters; the app behavior is unchanged.
 
-**Affects:** frontend (`web/src/store/`)
+**Affects:** frontend (`web/src/store/shows/`)
 
 **Tasks:**
 
-- [x] Write the tests first (red) in `web/src/store/search/tests/searchEntity.test.ts`:
-      `replaceSearchState` replaces the whole selection; selectors return the
-      stored values; `initializeSearchState()` parses a stubbed
-      `window.location.search` (via `history.replaceState` or `vi.stubGlobal`)
-      including defaults for missing/invalid parameters.
-- [x] Add `web/src/store/search/types.ts` with
-      `SearchState = { search: string; genre: string; page: number }`
-      (Phase 1 already defines the shape in `~/utils/search-url.ts` next to
-      the codec it belongs to — re-export it from the slice's `types.ts`
-      instead of redeclaring it).
-- [x] Add `web/src/store/search/initialize.ts` with
+- [x] Write the tests first (red) in
+      `web/src/store/shows/tests/showsSelection.test.ts` and update
+      `showsEntity.test.ts`: `replaceSearchState` replaces the whole selection
+      without touching the result, `replaceSearchResult` replaces the result
+      without touching the selection; selection selectors return the stored
+      values; `initializeSearchState()` parses a stubbed
+      `window.location.search` (via `history.replaceState`), including
+      defaults for missing/invalid parameters.
+- [x] Reshape `web/src/store/shows/types.ts` into
+      `ShowsState = { selection: SearchState; result: SearchPage }`
+      (`SearchState` stays owned by `~/utils/search-url.ts` next to the codec
+      it belongs to — import it, do not redeclare it).
+- [x] Add `web/src/store/shows/initialize.ts` with
       `initializeSearchState(): SearchState` calling
       `parseSearchState(window.location.search)` from `~/utils`.
-- [x] Add `web/src/store/search/searchSlice.ts` (initialState:
-      `initializeSearchState()`, reducer `replaceSearchState`) and
-      `selectors.ts` (`selectSearchState`, `selectSearchQuery`,
-      `selectSearchGenre`, `selectSelectedPage`); publish through
-      `store/search/index.ts`.
-- [x] Wire `searchReducer` into `web/src/store/store.ts` and re-export the
-      actions/selectors/types from `web/src/store/index.ts` (the singleton
-      store smoke test and the isolated shows/favorites test stores were
-      updated to mount the new reducer — a required consequence of the
-      selectors' `RootState` type).
+- [x] Reshape `web/src/store/shows/showsSlice.ts`: initialState
+      `{ selection: initializeSearchState(), result: EMPTY_RESULT }`,
+      reducers `replaceSearchResult` (assigns `state.result`) and
+      `replaceSearchState` (assigns `state.selection`); add the selection
+      selectors (`selectSearchState`, `selectSearchQuery`,
+      `selectSearchGenre`, `selectSelectedPage`) to `selectors.ts` and
+      repoint the result selectors to `state.shows.result`; publish through
+      `store/shows/index.ts`.
+- [x] Keep the store at three reducers (`shows`, `favorites`, `session`) and
+      re-export the new actions/selectors/initializer from
+      `web/src/store/index.ts`; update the singleton store smoke test and the
+      isolated entity test stores for the nested shape.
 
 **Tests:**
 
-- [x] `searchEntity.test.ts` green: reducer, selectors, initialization from a
-      stubbed location, default fallbacks, plus a module-reset test proving
-      the slice seeds itself from the boot URL.
-- [x] The existing store and app suites still pass (the slice is additive).
+- [x] `showsSelection.test.ts` green: selection reducer, selection selectors,
+      initialization from a stubbed location, default fallbacks, plus a
+      module-reset test proving the region seeds itself from the boot URL.
+- [x] `showsEntity.test.ts` green: the two regions are separate, the result
+      is stored verbatim, a landing result leaves the selection identity
+      untouched.
+- [x] The existing store and app suites still pass.
 
-**When ready:** The store boots with the selection parsed from the browser
+**When ready:** The store boots with `shows.selection` parsed from the browser
 URL; `npm run typecheck`, `npm run lint`, `npm run test` pass; no Presenter
-reads or writes the slice yet.
+reads or writes the selection region yet.
 
 **Acceptance Criteria:**
 
-- [x] On app boot the `search` slice equals `parseSearchState(window.location.search)`.
-- [x] `replaceSearchState` is the only mutation path and replaces the whole
-      selection state.
-- [x] Selectors expose `search`, `genre`, `page`, and the full `SearchState`.
+- [x] On app boot `shows.selection` equals `parseSearchState(window.location.search)`.
+- [x] `replaceSearchState` touches only `selection`; `replaceSearchResult`
+      touches only `result`; the two regions can never overwrite each other.
+- [x] Selectors expose the selection (`search`, `genre`, requested `page`)
+      and the verbatim result separately.
 - [x] The slice imports nothing from `pages/` and contains no presentation
-      logic; existing behavior and suites are unaffected.
+      logic; the store keeps the `shows` / `favorites` / `session` shape and
+      existing behavior and suites are unaffected.
 
 ### Phase 3: HomePage store-driven flow
 
@@ -286,7 +310,7 @@ request; `npm run typecheck`, `npm run lint`, `npm run test`,
 **Acceptance Criteria:**
 
 - [ ] HomePage Presenters read `search`/`genre`/`page` only through the
-      `search` slice selectors.
+      `shows.selection` selectors.
 - [ ] `selectGenre`/`selectPage`/search commit/clear each produce exactly one
       `replaceSearchState` dispatch, at most one `/api/search` request, and
       one URL write with the previous push/replace semantics.
@@ -304,9 +328,10 @@ request; `npm run typecheck`, `npm run lint`, `npm run test`,
 
 ### Phase 4: Favorites page store-driven flow
 
-**Goal:** The favorites list page number lives in the favorites Entity
-(boot-initialized from the URL on the `/favorites` route), page selection
-runs through `applyFavoritesPage` (dispatch + load) with explicit `syncUrl`
+**Goal:** The favorites list page number lives in a `selection` region of the
+favorites Entity (boot-initialized from the URL on the `/favorites` route),
+mirroring the shows Entity's shape; page selection runs through
+`applyFavoritesPage` (dispatch + load) with explicit `syncUrl`
 preserving `location.state`, and `useUrlFavoriteState` is deleted.
 User-visible behavior is identical.
 
@@ -315,18 +340,20 @@ User-visible behavior is identical.
 **Tasks:**
 
 - [ ] Write the Entity tests first (red) in
-      `store/favorites/tests/favoritesEntity.test.ts`: `replaceFavoritesPage`
-      stores the page; `selectFavoritesPage` exposes it; `clearFavorites`
-      resets it to 1; `initializeFavoritesPageState()` parses the `page`
-      parameter only for the `/favorites` boot path (stubbed
-      `window.location`), otherwise returns 1.
-- [ ] Extend the favorites slice/types/selectors/initialization with the
-      `page` field and `replaceFavoritesPage`; update the `store/favorites`
-      and root `store` barrels.
+      `store/favorites/tests/favoritesEntity.test.ts`:
+      `replaceFavoritesSelection` writes `favorites.selection` without
+      touching the payload; `selectFavoritesPage` exposes the page;
+      `clearFavorites` resets the region to `{ page: 1 }` with a fresh object;
+      `initializeFavoritesSelection()` parses the `page` parameter only for
+      the `/favorites` boot path (stubbed `window.location`), otherwise 1.
+- [ ] Extend the favorites slice/types/selectors with the
+      `selection: { page: number }` region and `replaceFavoritesSelection`,
+      leaving the list snapshot and the `pendingToggles` overlay untouched;
+      update the `store/favorites` and root `store` barrels.
 - [ ] Write the task tests first (red) in
       `pages/FavoritesPage/logic/tasks/tests/applyFavoritesPage.test.ts`
-      (stub `requestJson`): dispatches the page, delegates to the existing
-      fetch, returns the discriminated result; implement
+      (stub `requestJson`): dispatches the selection, delegates to the
+      existing fetch, returns the discriminated result; implement
       `applyFavoritesPage.ts`.
 - [ ] Add `logic/useFavoritesUrlSync.ts`: `syncUrl(page, mode)` writing the
       `page` parameter with `state: location.state`, the location effect
@@ -335,11 +362,12 @@ User-visible behavior is identical.
       `lastLoadedPage` ref), and the out-of-range correction (after
       `hasLoaded`, `page > pageCount` -> select `pageCount` with a replace).
 - [ ] Rewire `logic/useFavoritesPage.ts`: read the page via
-      `selectFavoritesPage`, derive `pageCount` from
-      `selectFavoritesTotalCount` as today, and turn `selectPage` into
-      `syncUrl(nextPage, 'push')` + `applyFavoritesPage(nextPage)` with local
-      `isLoading`; the mount fetch and the removal refetch target the store
-      page; delete `logic/useUrlFavoriteState.ts`.
+      `selectFavoritesPage` (the `favorites.selection.page` region), derive
+      `pageCount` from `selectFavoritesTotalCount` as today, and turn
+      `selectPage` into `syncUrl(nextPage, 'push')` +
+      `applyFavoritesPage(nextPage)` with local `isLoading`; the mount fetch
+      and the removal refetch target the store page; delete
+      `logic/useUrlFavoriteState.ts`.
 - [ ] Rework the FavoritesPage suites keeping external assertions:
       `favoritesPagination.test.tsx`, `FavoritesPage.test.tsx`,
       `favoritesLoading.test.tsx`, the removal/toast suites and
@@ -362,10 +390,12 @@ User-visible behavior is identical.
 
 **Acceptance Criteria:**
 
-- [ ] The favorites page number is stored in the Entity, initialized from the
-      URL only when booting on `/favorites`, and read through a selector.
+- [ ] The favorites page number is stored in the `favorites.selection`
+      region, initialized from the URL only when booting on `/favorites`, and
+      read through `selectFavoritesPage`.
 - [ ] Page selection produces one dispatch, at most one `/api/favorites`
-      request, and one push URL write carrying `location.state`.
+      request, and one push URL write carrying `location.state`; the write
+      never touches the list snapshot or the pending overlay.
 - [ ] `useUrlFavoriteState.ts` is deleted; soft removal, optimistic toggle,
       and clamping behavior are unchanged.
 - [ ] `npm run typecheck`, `npm run lint`, `npm run test`, and
@@ -389,3 +419,8 @@ User-visible behavior is identical.
 - Plan-level refinement (beyond the PRD): no store data passes through the
   HomePage presenters as props; `useResultsFrame` reads the selectors while
   the shared leaves stay prop-driven -> Phase 3.
+- Plan-level refinement (beyond the PRD's "a new Entity slice" wording): the
+  selection lives in a `selection` region of the domain slice — `shows` keeps
+  `{ selection, result }`, `favorites` gains `selection` — so the store stays
+  `shows` / `favorites` / `session` and the Favorites selection mirrors the
+  shows shape -> Phases 2, 4.

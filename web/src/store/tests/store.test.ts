@@ -14,24 +14,15 @@ const result: SearchPage = {
 
 // Plain store smoke — no React involved.
 describe('store', () => {
-  it('is created with the search, shows, favorites and session entities only', () => {
+  it('is created with the shows, favorites and session entities only', () => {
     expect(Object.keys(store.getState()).sort()).toEqual([
       'favorites',
-      'search',
       'session',
       'shows',
     ]);
-    expect(store.getState().search).toEqual({
-      search: '',
-      genre: 'All genres',
-      page: 1,
-    });
     expect(store.getState().shows).toEqual({
-      shows: [],
-      page: 1,
-      pageCount: 1,
-      totalCount: 0,
-      genres: [],
+      selection: { search: '', genre: 'All genres', page: 1 },
+      result: { shows: [], page: 1, pageCount: 1, totalCount: 0, genres: [] },
     });
     expect(store.getState().session).toEqual({ email: null });
   });
@@ -39,7 +30,7 @@ describe('store', () => {
   it('round-trips a search result through dispatch and the selectors', () => {
     store.dispatch(replaceSearchResult(result));
 
-    expect(store.getState().shows).toEqual(result);
+    expect(store.getState().shows.result).toEqual(result);
     expect(selectShows(store.getState())).toEqual(result.shows);
   });
 });

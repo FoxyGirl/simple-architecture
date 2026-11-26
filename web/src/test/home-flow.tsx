@@ -109,8 +109,8 @@ export const remountHomePage = (entries: string[] = ['/']) =>
     </Provider>,
   );
 
-// The Entity's current content, straight from the store the Presenter reads.
-export const storedPage = () => store.getState().shows;
+// The Entity's current result region, straight from the store the Presenter reads.
+export const storedPage = () => store.getState().shows.result;
 
 // The router state rendered by the LocationProbe.
 export const currentLocation = () =>

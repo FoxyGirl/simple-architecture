@@ -36,7 +36,7 @@ describe('fetchShowsPage Task', () => {
       page: 2,
     });
     expect(result).toEqual({ status: 'success', page: PAGE_OK });
-    expect(store.getState().shows).toEqual(PAGE_OK);
+    expect(store.getState().shows.result).toEqual(PAGE_OK);
   });
 
   it('on a request failure returns an error result and dispatches nothing', async () => {
@@ -52,7 +52,7 @@ describe('fetchShowsPage Task', () => {
       status: 'error',
       message: 'API request failed with status 500',
     });
-    expect(store.getState().shows).toEqual(SENTINEL);
+    expect(store.getState().shows.result).toEqual(SENTINEL);
   });
 
   it('exposes a plain function interface — no React hooks, no other state', async () => {

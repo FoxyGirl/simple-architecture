@@ -54,7 +54,7 @@ describe('fetchShowsPage Task cancellation', () => {
 
     await expect(runOlder).resolves.toEqual({ status: 'aborted' });
     expect(await runNewer).toEqual({ status: 'success', page: PAGE_NEWER });
-    expect(store.getState().shows).toEqual(PAGE_NEWER);
+    expect(store.getState().shows.result).toEqual(PAGE_NEWER);
   });
 
   it('an aborted run settles as aborted and leaves the store untouched', async () => {
@@ -71,7 +71,7 @@ describe('fetchShowsPage Task cancellation', () => {
     abortShowsFetch();
 
     await expect(run).resolves.toEqual({ status: 'aborted' });
-    expect(store.getState().shows).toEqual(SENTINEL);
+    expect(store.getState().shows.result).toEqual(SENTINEL);
   });
 
   it('a response that resolves after its request was aborted never dispatches', async () => {
@@ -83,6 +83,6 @@ describe('fetchShowsPage Task cancellation', () => {
     pending.resolve(PAGE_OK);
 
     await expect(run).resolves.toEqual({ status: 'aborted' });
-    expect(store.getState().shows).toEqual(SENTINEL);
+    expect(store.getState().shows.result).toEqual(SENTINEL);
   });
 });

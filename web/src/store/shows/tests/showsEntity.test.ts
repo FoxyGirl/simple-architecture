@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import type { SearchPage, Show } from '~/types';
 
 import { favoritesReducer } from '../../favorites';
+import { searchReducer } from '../../search';
 import { sessionReducer } from '../../session';
 import {
   replaceSearchResult,
@@ -27,14 +28,15 @@ const result: SearchPage = {
 };
 
 // A store owning the shows entity: the Entity is independent of any other
-// module, so its suite exercises it in isolation. The favorites and session
-// reducers are mounted only because the RootState selectors are typed against
-// the whole store shape.
+// module, so its suite exercises it in isolation. The favorites, search and
+// session reducers are mounted only because the RootState selectors are typed
+// against the whole store shape.
 const createTestStore = () =>
   configureStore({
     reducer: {
       shows: showsReducer,
       favorites: favoritesReducer,
+      search: searchReducer,
       session: sessionReducer,
     },
   });

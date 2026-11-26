@@ -14,12 +14,18 @@ const result: SearchPage = {
 
 // Plain store smoke — no React involved.
 describe('store', () => {
-  it('is created with the shows, favorites and session entities only', () => {
+  it('is created with the search, shows, favorites and session entities only', () => {
     expect(Object.keys(store.getState()).sort()).toEqual([
       'favorites',
+      'search',
       'session',
       'shows',
     ]);
+    expect(store.getState().search).toEqual({
+      search: '',
+      genre: 'All genres',
+      page: 1,
+    });
     expect(store.getState().shows).toEqual({
       shows: [],
       page: 1,

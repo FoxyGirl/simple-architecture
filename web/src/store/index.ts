@@ -1,6 +1,15 @@
 export { store } from './store';
 export type { AppDispatch, RootState } from './types';
 export {
+  initializeSearchState,
+  replaceSearchState,
+  selectSearchGenre,
+  selectSearchQuery,
+  selectSearchState,
+  selectSelectedPage,
+} from './search';
+export type { SearchState } from './search';
+export {
   replaceSearchResult,
   selectGenres,
   selectPage,

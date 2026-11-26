@@ -156,32 +156,36 @@ consumed by Presenters; the app behavior is unchanged.
 
 **Tasks:**
 
-- [ ] Write the tests first (red) in `web/src/store/search/tests/searchEntity.test.ts`:
+- [x] Write the tests first (red) in `web/src/store/search/tests/searchEntity.test.ts`:
       `replaceSearchState` replaces the whole selection; selectors return the
       stored values; `initializeSearchState()` parses a stubbed
       `window.location.search` (via `history.replaceState` or `vi.stubGlobal`)
       including defaults for missing/invalid parameters.
-- [ ] Add `web/src/store/search/types.ts` with
+- [x] Add `web/src/store/search/types.ts` with
       `SearchState = { search: string; genre: string; page: number }`
       (Phase 1 already defines the shape in `~/utils/search-url.ts` next to
       the codec it belongs to — re-export it from the slice's `types.ts`
       instead of redeclaring it).
-- [ ] Add `web/src/store/search/initialize.ts` with
+- [x] Add `web/src/store/search/initialize.ts` with
       `initializeSearchState(): SearchState` calling
       `parseSearchState(window.location.search)` from `~/utils`.
-- [ ] Add `web/src/store/search/searchSlice.ts` (initialState:
+- [x] Add `web/src/store/search/searchSlice.ts` (initialState:
       `initializeSearchState()`, reducer `replaceSearchState`) and
       `selectors.ts` (`selectSearchState`, `selectSearchQuery`,
       `selectSearchGenre`, `selectSelectedPage`); publish through
       `store/search/index.ts`.
-- [ ] Wire `searchReducer` into `web/src/store/store.ts` and re-export the
-      actions/selectors/types from `web/src/store/index.ts`.
+- [x] Wire `searchReducer` into `web/src/store/store.ts` and re-export the
+      actions/selectors/types from `web/src/store/index.ts` (the singleton
+      store smoke test and the isolated shows/favorites test stores were
+      updated to mount the new reducer — a required consequence of the
+      selectors' `RootState` type).
 
 **Tests:**
 
-- [ ] `searchEntity.test.ts` green: reducer, selectors, initialization from a
-      stubbed location, default fallbacks.
-- [ ] The existing store and app suites still pass (the slice is additive).
+- [x] `searchEntity.test.ts` green: reducer, selectors, initialization from a
+      stubbed location, default fallbacks, plus a module-reset test proving
+      the slice seeds itself from the boot URL.
+- [x] The existing store and app suites still pass (the slice is additive).
 
 **When ready:** The store boots with the selection parsed from the browser
 URL; `npm run typecheck`, `npm run lint`, `npm run test` pass; no Presenter
@@ -189,11 +193,11 @@ reads or writes the slice yet.
 
 **Acceptance Criteria:**
 
-- [ ] On app boot the `search` slice equals `parseSearchState(window.location.search)`.
-- [ ] `replaceSearchState` is the only mutation path and replaces the whole
+- [x] On app boot the `search` slice equals `parseSearchState(window.location.search)`.
+- [x] `replaceSearchState` is the only mutation path and replaces the whole
       selection state.
-- [ ] Selectors expose `search`, `genre`, `page`, and the full `SearchState`.
-- [ ] The slice imports nothing from `pages/` and contains no presentation
+- [x] Selectors expose `search`, `genre`, `page`, and the full `SearchState`.
+- [x] The slice imports nothing from `pages/` and contains no presentation
       logic; existing behavior and suites are unaffected.
 
 ### Phase 3: HomePage store-driven flow
@@ -249,7 +253,7 @@ prop-driven. User-visible behavior is identical.
       `ResultsFrame` hands to its leaves — `totalCount`, `genres`, `genre`,
       `queryEcho`, and `page` (`isSelectionLoad ? selectedPage : storedPage`).
       Slim `ResultsFrame` props to `{ isSelectionLoad, onGenreSelect,
-  onPageSelect }` and switch `useShowSearchResults` from handing
+onPageSelect }` and switch `useShowSearchResults` from handing
       `frameData` down to exposing only a `hasFrame` render gate
       (`isEmptyResponse`/`isSuccess` stay internal); `ShowSearchResults` no
       longer passes `data`/`selection`/`queryEcho`.

@@ -5,7 +5,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { syncFavoritesSummary } from '~/pages/tasks/syncFavoritesSummary';
 import { selectFavoritesCount, selectSessionEmail } from '~/store';
 
-import type { FavoritesLocationState } from '../../../types';
+import type { HomeReturnState } from '../../../types';
 
 export const useFavoritesCountButton = () => {
   const email = useSelector(selectSessionEmail);
@@ -20,7 +20,7 @@ export const useFavoritesCountButton = () => {
   }, [email]);
 
   const goToFavorites = () => {
-    const state: FavoritesLocationState = { fromHome: `${pathname}${search}` };
+    const state: HomeReturnState = { fromHome: `${pathname}${search}` };
 
     navigate('/favorites', { state });
   };

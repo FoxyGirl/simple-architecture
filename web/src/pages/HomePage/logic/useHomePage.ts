@@ -49,6 +49,7 @@ export const useHomePage = () => {
   // navigation; every interaction writes it explicitly through `syncUrl`.
   useUrlSync({ selection, runRequest: runWithCorrection });
 
+  // TODO: как можно перевести в таски?
   const { applySearch, selectGenre, selectPage } = useSelectionActions({
     selection,
     syncUrl,

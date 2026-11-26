@@ -1,15 +1,9 @@
 /**
- * Router navigation state carried by the Favorites entry: the HomePage URL
- * it was opened from, so "Back to Home" can restore that exact view.
+ * Router navigation state carried by the entries that detour away from the
+ * HomePage — Favorites and Sign In. `fromHome` remembers the HomePage URL the
+ * entry was opened from, so either exit can restore that exact view. It lives
+ * in Router state, not the Entity, so it also survives a page reload.
  */
-export type FavoritesLocationState = {
-  fromHome: string;
-};
-
-/**
- * Router navigation state carried by the Sign In entry: the HomePage URL the
- * `/login` entry was opened from, so either exit can restore that exact view.
- */
-export type SignInLocationState = {
+export type HomeReturnState = {
   fromHome: string;
 };

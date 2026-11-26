@@ -2,7 +2,7 @@ import { useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import { notify } from '~/notification';
-import type { SignInLocationState } from '~/pages/types';
+import type { HomeReturnState } from '~/pages/types';
 import { readFromHome } from '~/utils';
 import { selectSessionEmail } from '~/store';
 
@@ -35,7 +35,7 @@ export const useAccountBar = () => {
       return;
     }
 
-    const state: SignInLocationState = {
+    const state: HomeReturnState = {
       fromHome: `${location.pathname}${location.search}`,
     };
 

@@ -11,7 +11,7 @@ import {
   store,
 } from '~/store';
 
-import type { FavoritesLocationState } from '../../types';
+import type { HomeReturnState } from '../../types';
 
 import { FavoritesPage } from '..';
 import { LocationProbe } from '../../../test/location-probe';
@@ -74,7 +74,7 @@ export const createFavoritesBackend = () => {
 export type FavoritesBackend = ReturnType<typeof createFavoritesBackend>;
 
 export type FavoritesEntry =
-  string | { pathname: string; state?: FavoritesLocationState };
+  string | { pathname: string; state?: HomeReturnState };
 
 // Every suite starts from a clean Entity, the first list page and mock history.
 export const resetFavorites = (backend: FavoritesBackend) => {

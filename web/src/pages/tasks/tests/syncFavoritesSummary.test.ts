@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/api/request';
-import { selectFavoriteIds, selectFavoritesCount, store } from '~/store';
+import { store } from '~/store';
+import { selectFavoriteIds, selectFavoritesCount } from '~/store/favorites';
 import { apiCalls, stubApi } from '~/test/api-mock';
 import type { FavoritesSummary } from '~/types';
 

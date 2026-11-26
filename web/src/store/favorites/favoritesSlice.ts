@@ -3,18 +3,14 @@ import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import type { FavoritesListSnapshot, FavoritesSummary } from '~/types';
 
 import { initializeFavoritesSelection } from './initialize';
-import type {
-  FavoritesSelection,
-  FavoritesState,
-  PendingToggle,
-} from './types';
+import type { FavoritesSelection, FavoritesState } from './types';
 
 const EMPTY_SELECTION: FavoritesSelection = { page: 1 };
 
 const EMPTY_STATE: FavoritesState = {
   selection: EMPTY_SELECTION,
   ids: [],
-  pendingToggles: {},
+  pendingToggleIds: [],
   shows: null,
   totalCount: 0,
 };
@@ -51,15 +47,8 @@ const favoritesSlice = createSlice({
       state.shows = action.payload.shows;
       state.totalCount = action.payload.totalCount;
     },
-    // Transient overlay: the toggle Task marks a write in flight with its
-    // optimistic target and settles it when the request completes — a
-    // success replaces the ids with the backend summary, a failure simply
-    // drops the mark, which restores the mirrored ids (the rollback).
-    beginFavoriteToggle(state, action: PayloadAction<PendingToggle>) {
-      state.pendingToggles[action.payload.id] = action.payload.target;
-    },
-    settleFavoriteToggle(state, action: PayloadAction<number>) {
-      delete state.pendingToggles[action.payload];
+    setPendingToggleIds(state, action: PayloadAction<number[]>) {
+      state.pendingToggleIds = action.payload;
     },
     // The auth Tasks reset the Entity on sign-in, logout and a failed boot
     // restore, so no ids, pending overlay, list snapshot or page selection of
@@ -69,11 +58,10 @@ const favoritesSlice = createSlice({
 });
 
 export const {
-  beginFavoriteToggle,
   clearFavorites,
   replaceFavoritesListSnapshot,
   replaceFavoritesSelection,
   replaceFavoritesSummary,
-  settleFavoriteToggle,
+  setPendingToggleIds,
 } = favoritesSlice.actions;
 export const favoritesReducer = favoritesSlice.reducer;

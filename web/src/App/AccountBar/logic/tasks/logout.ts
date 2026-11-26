@@ -1,6 +1,7 @@
 import { toErrorMessage } from '~/api/errors';
 import { buildApiUrl, requestJson } from '~/api/request';
-import { clearFavorites, clearSession, store } from '~/store';
+import { clearSession, store } from '~/store';
+import { clearFavorites } from '~/store/favorites';
 import type { AuthSession } from '~/types';
 
 import type { LogoutResult } from './types';

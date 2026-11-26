@@ -4,7 +4,8 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/api/request';
-import { replaceFavoritesSummary, replaceSession, store } from '~/store';
+import { replaceSession, store } from '~/store';
+import { replaceFavoritesSummary } from '~/store/favorites';
 import { stubApi } from '~/test/api-mock';
 
 import { HomePage } from '../HomePage';

@@ -4,13 +4,12 @@ import { ApiError } from '~/api/errors';
 import { requestJson } from '~/api/request';
 import {
   clearSession,
-  replaceFavoritesSummary,
   replaceSession,
-  selectFavoriteIds,
   selectIsAuthenticated,
   selectSessionEmail,
   store,
 } from '~/store';
+import { replaceFavoritesSummary, selectFavoriteIds } from '~/store/favorites';
 import { apiCalls, stubApi } from '~/test/api-mock';
 
 import { restoreSession } from '../restoreSession';

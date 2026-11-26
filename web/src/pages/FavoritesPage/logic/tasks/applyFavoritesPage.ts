@@ -1,4 +1,5 @@
-import { replaceFavoritesSelection, store } from '~/store';
+import { store } from '~/store';
+import { replaceFavoritesSelection } from '~/store/favorites';
 
 import { fetchFavoritesPage } from './fetchFavoritesPage';
 

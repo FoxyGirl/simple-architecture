@@ -94,7 +94,7 @@ describe('favorites selection region', () => {
     expect(store.getState().favorites).toEqual({
       selection: { page: 1 },
       ids: [],
-      pendingToggles: {},
+      pendingToggleIds: [],
       shows: null,
       totalCount: 0,
     });

@@ -2,7 +2,8 @@ import { cleanup, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/api/request';
-import { replaceFavoritesSummary, selectFavoriteIds, store } from '~/store';
+import { store } from '~/store';
+import { replaceFavoritesSummary, selectFavoriteIds } from '~/store/favorites';
 import { apiCalls, stubApi } from '~/test/api-mock';
 
 import {

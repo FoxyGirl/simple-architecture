@@ -1,16 +1,5 @@
 import type { Show } from '~/types';
 
-/**
- * The optimistic mark of an in-flight toggle write: the show id and the
- * favorite state the write targets. The toggle Task begins it before the
- * request and settles it when the request completes — it never holds
- * authoritative data.
- */
-export type PendingToggle = {
-  id: number;
-  target: boolean;
-};
-
 /** The requested favorites list page, mirrored by the URL. */
 export type FavoritesSelection = {
   page: number;
@@ -33,7 +22,7 @@ export type FavoritesSelection = {
 export type FavoritesState = {
   selection: FavoritesSelection;
   ids: number[];
-  pendingToggles: Record<number, boolean>;
+  pendingToggleIds: number[];
   shows: Show[] | null;
   totalCount: number;
 };

@@ -3,12 +3,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/api/request';
 import { notify } from '~/notification';
+import { store } from '~/store';
 import {
   replaceFavoritesSummary,
   selectFavoriteIds,
   selectPendingFavoriteIds,
-  store,
-} from '~/store';
+} from '~/store/favorites';
 import { favoriteWrites, stubApi } from '~/test/api-mock';
 
 import {

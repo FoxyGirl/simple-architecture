@@ -3,12 +3,11 @@ import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/api/request';
+import { store } from '~/store';
 import {
-  beginFavoriteToggle,
   replaceFavoritesSummary,
-  settleFavoriteToggle,
-  store,
-} from '~/store';
+  setPendingToggleIds,
+} from '~/store/favorites';
 import { stubApi } from '~/test/api-mock';
 
 import { useShowList } from '../logic/useShowList';
@@ -32,7 +31,7 @@ const wrapper = ({ children }: { children: React.ReactNode }) => (
 describe('useShowList pending favorite toggles', () => {
   beforeEach(() => {
     store.dispatch(replaceFavoritesSummary(emptySummary));
-    store.dispatch(settleFavoriteToggle(7));
+    store.dispatch(setPendingToggleIds([]));
     api.mockReset();
     stubApi(api);
   });
@@ -43,7 +42,7 @@ describe('useShowList pending favorite toggles', () => {
 
   it('reports the in-flight ids of the stored favorites path', () => {
     act(() => {
-      store.dispatch(beginFavoriteToggle({ id: 7, target: true }));
+      store.dispatch(setPendingToggleIds([7]));
     });
 
     const { result } = renderHook(() => useShowList({ shows: [] }), {
@@ -54,7 +53,7 @@ describe('useShowList pending favorite toggles', () => {
     expect(result.current.isPending(8)).toBe(false);
 
     act(() => {
-      store.dispatch(settleFavoriteToggle(7));
+      store.dispatch(setPendingToggleIds([]));
     });
 
     expect(result.current.isPending(7)).toBe(false);
@@ -62,7 +61,7 @@ describe('useShowList pending favorite toggles', () => {
 
   it('reports the same pending registry for an injected favorites aspect', () => {
     act(() => {
-      store.dispatch(beginFavoriteToggle({ id: 7, target: false }));
+      store.dispatch(setPendingToggleIds([7]));
     });
 
     const { result } = renderHook(
@@ -78,7 +77,7 @@ describe('useShowList pending favorite toggles', () => {
     expect(result.current.isPending(7)).toBe(true);
 
     act(() => {
-      store.dispatch(settleFavoriteToggle(7));
+      store.dispatch(setPendingToggleIds([]));
     });
 
     expect(result.current.isPending(7)).toBe(false);

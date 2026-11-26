@@ -1,6 +1,7 @@
 import { toErrorMessage } from '~/api/errors';
 import { buildApiUrl, requestJson } from '~/api/request';
-import { replaceFavoritesListSnapshot, store } from '~/store';
+import { store } from '~/store';
+import { replaceFavoritesListSnapshot } from '~/store/favorites';
 import type { FavoritesListPage } from '~/types';
 
 import type { FavoritesListResult } from '../../types';

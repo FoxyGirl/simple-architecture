@@ -15,22 +15,7 @@ export {
   selectTotalCount,
 } from './shows';
 export type { ShowsState } from './shows';
-export {
-  beginFavoriteToggle,
-  clearFavorites,
-  initializeFavoritesSelection,
-  replaceFavoritesListSnapshot,
-  replaceFavoritesSelection,
-  replaceFavoritesSummary,
-  selectFavoriteIds,
-  selectFavoritesCount,
-  selectFavoriteShows,
-  selectFavoritesHasLoaded,
-  selectFavoritesPage,
-  selectFavoritesTotalCount,
-  selectPendingFavoriteIds,
-  settleFavoriteToggle,
-} from './favorites';
+// TODO: remove actions
 export type { FavoritesSelection, FavoritesState } from './favorites';
 export {
   clearSession,

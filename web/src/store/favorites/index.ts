@@ -1,12 +1,11 @@
 export { initializeFavoritesSelection } from './initialize';
 export {
-  beginFavoriteToggle,
   clearFavorites,
   favoritesReducer,
   replaceFavoritesListSnapshot,
   replaceFavoritesSelection,
   replaceFavoritesSummary,
-  settleFavoriteToggle,
+  setPendingToggleIds,
 } from './favoritesSlice';
 export {
   selectFavoriteIds,
@@ -17,8 +16,4 @@ export {
   selectFavoritesTotalCount,
   selectPendingFavoriteIds,
 } from './selectors';
-export type {
-  FavoritesSelection,
-  FavoritesState,
-  PendingToggle,
-} from './types';
+export type { FavoritesSelection, FavoritesState } from './types';

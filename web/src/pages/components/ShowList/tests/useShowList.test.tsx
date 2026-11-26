@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/api/request';
 import { notify } from '~/notification';
-import { replaceFavoritesSummary, selectFavoriteIds, store } from '~/store';
+import { store } from '~/store';
+import { replaceFavoritesSummary, selectFavoriteIds } from '~/store/favorites';
 import { favoriteWrites, stubApi } from '~/test/api-mock';
 import type { Show } from '~/types';
 

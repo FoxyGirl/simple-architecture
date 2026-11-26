@@ -3,11 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/api/request';
 import { notify } from '~/notification';
+import { store } from '~/store';
 import {
   replaceFavoritesSummary,
   selectPendingFavoriteIds,
-  store,
-} from '~/store';
+} from '~/store/favorites';
 import { stubApi } from '~/test/api-mock';
 
 import { click, page1 } from '../../../test/home-flow';

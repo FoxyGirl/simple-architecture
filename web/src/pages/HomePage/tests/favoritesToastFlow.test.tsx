@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/api/request';
 import { notify } from '~/notification';
-import { replaceFavoritesSummary, store } from '~/store';
+import { store } from '~/store';
+import { replaceFavoritesSummary } from '~/store/favorites';
 import { stubApi } from '~/test/api-mock';
 
 import {

@@ -4,12 +4,11 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { vi } from 'vitest';
 
 import type { Show } from '~/types';
+import { replaceSession, store } from '~/store';
 import {
   replaceFavoritesSelection,
   replaceFavoritesSummary,
-  replaceSession,
-  store,
-} from '~/store';
+} from '~/store/favorites';
 
 import type { HomeReturnState } from '../../types';
 

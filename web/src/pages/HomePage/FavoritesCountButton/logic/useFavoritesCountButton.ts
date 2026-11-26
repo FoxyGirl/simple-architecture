@@ -3,7 +3,8 @@ import { useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import { syncFavoritesSummary } from '~/pages/tasks/syncFavoritesSummary';
-import { selectFavoritesCount, selectSessionEmail } from '~/store';
+import { selectSessionEmail } from '~/store';
+import { selectFavoritesCount } from '~/store/favorites';
 
 import type { HomeReturnState } from '../../../types';
 

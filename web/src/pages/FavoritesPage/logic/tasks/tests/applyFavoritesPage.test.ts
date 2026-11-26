@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/api/request';
-import { selectFavoriteShows, selectFavoritesPage, store } from '~/store';
+import { store } from '~/store';
+import { selectFavoriteShows, selectFavoritesPage } from '~/store/favorites';
 import { favoritesPageRequests, stubApi } from '~/test/api-mock';
 import type { FavoritesListPage, Show } from '~/types';
 

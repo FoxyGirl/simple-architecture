@@ -8,7 +8,7 @@ import {
   selectFavoritesHasLoaded,
   selectFavoritesPage,
   selectFavoritesTotalCount,
-} from '~/store';
+} from '~/store/favorites';
 
 import { pluralize, readFromHome } from '~/utils';
 import { syncFavoritesSummary } from '~/pages/tasks/syncFavoritesSummary';

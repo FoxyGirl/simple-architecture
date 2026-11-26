@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiError } from '~/api/errors';
 import { requestJson } from '~/api/request';
-import { clearFavorites, clearSession, store } from '~/store';
+import { clearSession, store } from '~/store';
+import { clearFavorites } from '~/store/favorites';
 import { stubApi } from '~/test/api-mock';
 import type { AuthSession } from '~/types';
 

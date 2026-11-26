@@ -7,12 +7,11 @@ import { requestJson } from '~/api/request';
 import { notify } from '~/notification';
 import {
   clearSession,
-  replaceFavoritesSummary,
   replaceSession,
-  selectFavoriteIds,
   selectSessionEmail,
   store,
 } from '~/store';
+import { replaceFavoritesSummary, selectFavoriteIds } from '~/store/favorites';
 import { apiCalls, stubApi } from '~/test/api-mock';
 
 import { useAccountBar } from '../logic/useAccountBar';

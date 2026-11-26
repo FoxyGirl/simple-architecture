@@ -2,7 +2,8 @@ import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/api/request';
-import { clearFavorites, clearSession, store } from '~/store';
+import { clearSession, store } from '~/store';
+import { clearFavorites } from '~/store/favorites';
 import { lastSearchCall, searchSelection, stubApi } from '~/test/api-mock';
 
 import { homeHeading, location, renderAt } from './routesHarness';

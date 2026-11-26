@@ -1,11 +1,10 @@
 import { toErrorMessage } from '~/api/errors';
 import { buildApiUrl, requestJson } from '~/api/request';
+import { store } from '~/store';
 import {
-  beginFavoriteToggle,
   replaceFavoritesSummary,
-  settleFavoriteToggle,
-  store,
-} from '~/store';
+  setPendingToggleIds,
+} from '~/store/favorites';
 import type { FavoritesSummary, Show } from '~/types';
 
 import type { FavoritesSummaryResult } from './types';
@@ -42,19 +41,39 @@ export const toggleShowFavorite = async (
   show: Show,
   isFavorite: boolean,
 ): Promise<FavoritesSummaryResult> => {
-  store.dispatch(beginFavoriteToggle({ id: show.id, target: !isFavorite }));
+  // store.dispatch(beginFavoriteToggle(show.id));
+  const favoriteIds = store.getState().favorites.ids;
+  const optimisticIds = isFavorite
+    ? favoriteIds.filter((id) => id !== show.id)
+    : [...favoriteIds, show.id];
+  const optimisticSummary: FavoritesSummary = {
+    count: optimisticIds.length,
+    ids: optimisticIds,
+  };
+  store.dispatch(replaceFavoritesSummary(optimisticSummary));
+
+  const pendingToggleIds = store.getState().favorites.pendingToggleIds;
+  const newPendingToggleIds = [...pendingToggleIds, show.id];
+  store.dispatch(setPendingToggleIds(newPendingToggleIds));
 
   try {
     const summary = isFavorite
       ? await removeFavoriteShow(show.id)
       : await addFavoriteShow(show);
 
-    store.dispatch(replaceFavoritesSummary(summary));
-
     return { status: 'success', summary };
   } catch (error) {
+    const restoredSummary: FavoritesSummary = {
+      count: favoriteIds.length,
+      ids: favoriteIds,
+    };
+
+    store.dispatch(replaceFavoritesSummary(restoredSummary));
+
     return { status: 'error', message: toErrorMessage(error) };
   } finally {
-    store.dispatch(settleFavoriteToggle(show.id));
+    const pendingToggleIds = store.getState().favorites.pendingToggleIds;
+    const restoredPendingIds = pendingToggleIds.filter((id) => id !== show.id);
+    store.dispatch(setPendingToggleIds(restoredPendingIds));
   }
 };

@@ -1,8 +1,9 @@
 import { useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
+import { parseSearchState, serializeSearchState } from '~/utils';
+
 import { ALL_GENRES } from '../ShowSearchResults/constants';
-import { parseSearchState, serializeSearchState } from './urlState';
 
 /**
  * The HomePage URL as application state: the current values plus the writes
@@ -12,7 +13,7 @@ import { parseSearchState, serializeSearchState } from './urlState';
  */
 export const useUrlSearchState = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { search, genre, page } = parseSearchState(searchParams);
+  const { search, genre, page } = parseSearchState(searchParams.toString());
 
   const applySearch = useCallback(
     (value: string) => {

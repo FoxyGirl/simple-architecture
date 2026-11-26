@@ -17,23 +17,23 @@ Prettier, husky) lives at the root; root scripts forward to the workspaces.
 
 Stack:
 
-| Concern  | Choice                                                                            |
-| -------- | --------------------------------------------------------------------------------- |
-| Build    | Vite 7                                                                            |
-| UI       | React 19                                                                          |
-| Language | TypeScript 6 (`strict`, `noUncheckedIndexedAccess`)                               |
-| Routing  | React Router 7 (`react-router-dom`)                                               |
-| State    | Redux Toolkit + react-redux (store and Entity in `web/src/store/`)                |
-| Icons    | lucide-react                                                                      |
-| Classes  | clsx                                                                              |
-| Toasts   | sonner — `notify` API in `web/src/notification/`, outlet in `App/Toaster`         |
-| API      | Express backend (`server/`): TVmaze search + favorites; browser calls `/api` only |
-| Backend  | Express 5 (`server/`, TypeScript ESM run with tsx, port 3001)                     |
-| Tests    | Vitest (both workspaces), supertest, Playwright (E2E)                             |
-| Lint     | ESLint 9 (flat config) + typescript-eslint + `eslint-config-prettier`             |
-| Format   | Prettier 3                                                                        |
-| Hooks    | husky 9 + lint-staged 17 (pre-commit)                                             |
-| Design   | pen.dev canvas — `design/ScreenScout-design.pen`                                  |
+| Concern  | Choice                                                                                                                                       |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Build    | Vite 7                                                                                                                                       |
+| UI       | React 19                                                                                                                                     |
+| Language | TypeScript 6 (`strict`, `noUncheckedIndexedAccess`)                                                                                          |
+| Routing  | React Router 7 (`react-router-dom`)                                                                                                          |
+| State    | Redux Toolkit + react-redux (store and Entity in `web/src/store/`; the store is the single source of truth, the URL is its secondary mirror) |
+| Icons    | lucide-react                                                                                                                                 |
+| Classes  | clsx                                                                                                                                         |
+| Toasts   | sonner — `notify` API in `web/src/notification/`, outlet in `App/Toaster`                                                                    |
+| API      | Express backend (`server/`): TVmaze search + favorites; browser calls `/api` only                                                            |
+| Backend  | Express 5 (`server/`, TypeScript ESM run with tsx, port 3001)                                                                                |
+| Tests    | Vitest (both workspaces), supertest, Playwright (E2E)                                                                                        |
+| Lint     | ESLint 9 (flat config) + typescript-eslint + `eslint-config-prettier`                                                                        |
+| Format   | Prettier 3                                                                                                                                   |
+| Hooks    | husky 9 + lint-staged 17 (pre-commit)                                                                                                        |
+| Design   | pen.dev canvas — `design/ScreenScout-design.pen`                                                                                             |
 
 Node 24 / npm 11. Vite 7 requires Node 20.19+ or 22.12+.
 

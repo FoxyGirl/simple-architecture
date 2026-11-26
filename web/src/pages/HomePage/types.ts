@@ -1,32 +1,15 @@
 import type { SearchPage } from '~/types';
 
+// The request shape belongs to the shared URL codec that produces it; it is
+// re-exported here for the page's own consumers (presenters and tasks).
+export type { SearchRequest } from '~/utils';
+
 /**
  * The genre/page selection the UI holds. It is mirrored by the last
  * `SearchRequest`, so a selection always describes the data on screen.
  */
 export type Selection = {
   genre: string;
-  page: number;
-};
-
-/**
- * The HomePage state the URL carries: the applied query, the genre filter
- * (with "All genres" as the default) and the results page. Defaults are
- * omitted from the serialized URL.
- */
-export type UrlSearchState = {
-  search: string;
-  genre: string;
-  page: number;
-};
-
-/**
- * One `/api/search` request: the query plus the genre/page selection already
- * mapped onto the request parameters (an undefined genre means "All genres").
- */
-export type SearchRequest = {
-  query: string;
-  genre: string | undefined;
   page: number;
 };
 

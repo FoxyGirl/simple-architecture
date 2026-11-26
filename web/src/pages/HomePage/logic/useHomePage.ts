@@ -1,9 +1,10 @@
 import { useEffect } from 'react';
 
+import { toRequest } from '~/utils';
+
 import { STATUS, type SearchStatus } from '../constants';
 import type { LoadingScope } from '../types';
 
-import { toRequest } from './urlState';
 import { useSearchDraft } from './useSearchDraft';
 import { useShowFavorites } from './useShowFavorites';
 import { useShowsRequest } from './useShowsRequest';

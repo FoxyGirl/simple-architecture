@@ -65,6 +65,16 @@
 > - `useSearchDraft` (input draft, debounce, focus) is unchanged local
 >   Presenter state; only its commit target changes from a URL write to
 >   task + `syncUrl`.
+> - Pass-through reduction: `ResultsFrame` gets a `useResultsFrame`
+>   presenter that reads the shows + search selectors itself, so the
+>   intermediate `ShowSearchResults`/`ResultsFrame` stop forwarding `data`,
+>   `selection`, and `queryEcho`. The shared leaf components — including
+>   `Pagination`, which the Favorites page also uses against a different
+>   slice with a derived page count — stay prop-driven, and `isSelectionLoad`
+>   stays a single page-level derivation passed down instead of being
+>   recomputed per leaf. `pageCount`/`totalCount` are already Entity data
+>   (`selectPageCount`/`selectTotalCount`); this step changes who reads them,
+>   not where they live.
 >
 > **Constraints carried through every phase:** source files <= 120 lines
 > (ESLint `max-lines`), TypeScript strict (`noUncheckedIndexedAccess`,
@@ -89,34 +99,36 @@ behavior is unchanged.
 
 **Tasks:**
 
-- [ ] Amend `docs/architecture.md`: the Entity owns the URL-derived selection
+- [x] Amend `docs/architecture.md`: the Entity owns the URL-derived selection
       state (search/genre/page, favorites page) alongside backend-owned
       payloads; the URL is a secondary mirror written by the Presenter and
       read only to initialize the store on load and to synchronize it on
       history navigation; selection-changing tasks dispatch the next state
       and load the data in one operation. Update the State line in `AGENTS.md`
       (new `search` slice, favorites `page`).
-- [ ] Write the tests first (red): port `pages/HomePage/tests/urlState.test.ts`
+- [x] Write the tests first (red): port `pages/HomePage/tests/urlState.test.ts`
       to `web/src/utils/tests/search-url.test.ts` against the new string-based
       `parseSearchState(search: string)` signature, and add cases for
       `withSearch` / `withGenre` / `withPage` / `isSameSearchState`.
-- [ ] Create `web/src/constants.ts` with `ALL_GENRES`; re-export it from
+- [x] Create `web/src/constants.ts` with `ALL_GENRES`; re-export it from
       `pages/HomePage/ShowSearchResults/constants.ts` so existing consumers
       (GenreFilter, ResultsHead) are untouched.
-- [ ] Move `parseSearchState`, `serializeSearchState`, `toRequest`,
+- [x] Move `parseSearchState`, `serializeSearchState`, `toRequest`,
       `isSameRequest`, `hasSearchParams` from `pages/HomePage/logic/urlState.ts`
       into `web/src/utils/search-url.ts`, publish them through the `~/utils`
       barrel, and delete `urlState.ts`; repoint the HomePage imports.
-- [ ] Add the transition helpers to `web/src/utils/search-url.ts`:
+- [x] Add the transition helpers to `web/src/utils/search-url.ts`:
       `withSearch(state, query)` (resets genre/page), `withGenre(state, genre)`
       (resets page), `withPage(state, page)`, `isSameSearchState(a, b)`.
 
 **Tests:**
 
-- [ ] `utils/tests/search-url.test.ts` covers parse (defaults for missing and
+- [x] `utils/tests/search-url.test.ts` covers parse (defaults for missing and
       invalid values), serialize (default omission), `toRequest`,
-      `isSameRequest`, `hasSearchParams`, and all four transition helpers.
-- [ ] All pre-existing suites (`npm run test`) pass with the relocated
+      `isSameRequest`, `hasSearchParams`, and all four transition helpers
+      (the transitions live in the sibling `search-state.test.ts` suite to
+      stay within the 120-line limit).
+- [x] All pre-existing suites (`npm run test`) pass with the relocated
       imports; the ported assertions are unchanged in substance.
 
 **When ready:** `npm run typecheck`, `npm run lint`, `npm run test` pass;
@@ -125,13 +137,13 @@ store-ownership rule; runtime behavior is identical (no E2E change needed).
 
 **Acceptance Criteria:**
 
-- [ ] `docs/architecture.md` and `AGENTS.md` describe the store as the owner
+- [x] `docs/architecture.md` and `AGENTS.md` describe the store as the owner
       of the synchronized selection state and the URL as its secondary mirror.
-- [ ] `ALL_GENRES` and the URL codec live outside `pages/` and are importable
+- [x] `ALL_GENRES` and the URL codec live outside `pages/` and are importable
       by the Entity without violating the dependency direction.
-- [ ] The transition helpers encode the reset rules (search resets
+- [x] The transition helpers encode the reset rules (search resets
       genre/page; genre resets page) and are unit-tested.
-- [ ] `npm run typecheck`, `npm run lint`, `npm run test` pass.
+- [x] `npm run typecheck`, `npm run lint`, `npm run test` pass.
 
 ### Phase 2: Search Entity slice with boot-time URL initialization
 
@@ -150,7 +162,10 @@ consumed by Presenters; the app behavior is unchanged.
       `window.location.search` (via `history.replaceState` or `vi.stubGlobal`)
       including defaults for missing/invalid parameters.
 - [ ] Add `web/src/store/search/types.ts` with
-      `SearchState = { search: string; genre: string; page: number }`.
+      `SearchState = { search: string; genre: string; page: number }`
+      (Phase 1 already defines the shape in `~/utils/search-url.ts` next to
+      the codec it belongs to — re-export it from the slice's `types.ts`
+      instead of redeclaring it).
 - [ ] Add `web/src/store/search/initialize.ts` with
       `initializeSearchState(): SearchState` calling
       `parseSearchState(window.location.search)` from `~/utils`.
@@ -187,7 +202,11 @@ reads or writes the slice yet.
 the next selection with the shared transition helpers, write the URL via
 explicit `syncUrl`, and run `applySearchState` (dispatch + load in one task).
 Mount/history synchronization replaces the URL-observation trigger;
-`useUrlSearchState` is deleted. User-visible behavior is identical.
+`useUrlSearchState` is deleted. The results subtree stops receiving store data
+through props: a `useResultsFrame` presenter reads the shows and search
+selectors, so `ShowSearchResults`/`ResultsFrame` no longer pass `data`,
+`selection`, or `queryEcho` through, while the shared leaf components stay
+prop-driven. User-visible behavior is identical.
 
 **Affects:** frontend (`web/src/pages/HomePage/`)
 
@@ -210,7 +229,8 @@ Mount/history synchronization replaces the URL-observation trigger;
       plus the location effect — parsed URL differs from the store: restore
       via `applySearchState(parsed)` without a URL write; equal but no stored
       result for the current request (`lastLoadedRequest` dedup via
-      `isSameRequest`): load.
+      `isSameRequest`): load. Delete `logic/useUrlSearchState.ts` and repoint
+      any remaining imports.
 - [ ] Simplify `logic/useShowsRequest.ts`: `run(next: SearchState)` sets
       loading, calls `applySearchState`, writes status/errorMessage/
       `lastSuccessQuery`, reports `onGenreUnavailable`; `retry` repeats the
@@ -222,7 +242,17 @@ Mount/history synchronization replaces the URL-observation trigger;
       (replace, via `withSearch`), `clearSearch`, and `resetGenre` (replace,
       page preserved); `useSearchDraft` keeps owning the draft, debounce, and
       focus, its `applySearch` now targeting the new handler.
-- [ ] Delete `logic/useUrlSearchState.ts` and repoint any remaining imports.
+- [ ] Write the `useResultsFrame` tests first (red), then add the presenter
+      (`ShowSearchResults/ResultsFrame/logic/useResultsFrame.ts`): it reads
+      `selectShows`/`selectPage`/`selectPageCount`/`selectTotalCount`/
+      `selectGenres` plus the search-slice selectors and prepares the values
+      `ResultsFrame` hands to its leaves — `totalCount`, `genres`, `genre`,
+      `queryEcho`, and `page` (`isSelectionLoad ? selectedPage : storedPage`).
+      Slim `ResultsFrame` props to `{ isSelectionLoad, onGenreSelect,
+  onPageSelect }` and switch `useShowSearchResults` from handing
+      `frameData` down to exposing only a `hasFrame` render gate
+      (`isEmptyResponse`/`isSuccess` stay internal); `ShowSearchResults` no
+      longer passes `data`/`selection`/`queryEcho`.
 - [ ] Rework the HomePage suites to the new trigger model keeping external
       assertions (URL values, push/replace, rendering, abort/restoration):
       `urlSync.test.tsx`, `urlWrites.test.tsx`, `searchRestoration.test.tsx`,
@@ -233,6 +263,11 @@ Mount/history synchronization replaces the URL-observation trigger;
 **Tests:**
 
 - [ ] `applySearchState.test.ts` green (task runs without React).
+- [ ] `useResultsFrame` suite green: values come from the selectors, and the
+      pagination page follows the selected page during a selection load
+      instead of the stored response page.
+- [ ] `ShowSearchResults/tests/useShowSearchResults.test.tsx` updated to the
+      `hasFrame` gate instead of the `frameData` payload.
 - [ ] Reworked presenter/component suites green, including: reload/deep-link
       loads exactly once, back/forward restores without an extra URL write,
       genre-unavailable correction keeps the replace-with-page-preserved
@@ -253,6 +288,12 @@ request; `npm run typecheck`, `npm run lint`, `npm run test`,
       one URL write with the previous push/replace semantics.
 - [ ] `useUrlSearchState.ts` is deleted; `useSearchDraft` behavior (draft,
       debounce, focus, unmount abort) is unchanged.
+- [ ] `ShowSearchResults` and `ResultsFrame` no longer pass `data`,
+      `selection`, or `queryEcho` through: `useResultsFrame` reads the shows
+      and search selectors, while the shared `Pagination`, `GenreFilter`,
+      `ResultsHead`, and `ShowList` stay prop-driven and keep working on the
+      Favorites page; `isSelectionLoad` remains a single page-level
+      derivation rather than being recomputed in leaf presenters.
 - [ ] Status, error message, loading scope, and the input draft remain
       Presenter state, absent from Redux.
 - [ ] Existing E2E URL-sync scenarios pass without modification.
@@ -341,3 +382,6 @@ User-visible behavior is identical.
 - PRD "status/error/draft stay Presenter-owned" -> Phase 3 (asserted),
   enforced in all presenter tasks.
 - PRD "E2E unchanged, four verification commands pass" -> Phases 3, 4.
+- Plan-level refinement (beyond the PRD): no store data passes through the
+  HomePage presenters as props; `useResultsFrame` reads the selectors while
+  the shared leaves stay prop-driven -> Phase 3.

@@ -1,11 +1,12 @@
 import { useCallback, useRef, useState } from 'react';
 
+import { isSameRequest } from '~/utils';
+
 import type { SearchRequest, ShowsFetchResult } from '../types';
 
 import { STATUS, type SearchStatus } from '../constants';
 
 import { abortShowsFetch, fetchShowsPage } from './tasks/fetchShowsPage';
-import { isSameRequest } from './urlState';
 
 export type RunShowsRequestOptions = {
   onGenreUnavailable?: () => void;

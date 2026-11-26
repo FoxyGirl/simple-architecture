@@ -5,19 +5,28 @@ import {
   isSameRequest,
   parseSearchState,
   serializeSearchState,
-} from '../logic/urlState';
-
-const params = (query: string) => new URLSearchParams(query);
+  toRequest,
+} from '../search-url';
 
 describe('parseSearchState', () => {
   it('reads the applied search, genre and page', () => {
-    expect(parseSearchState(params('search=world&genre=Drama&page=2'))).toEqual(
-      { search: 'world', genre: 'Drama', page: 2 },
-    );
+    expect(parseSearchState('?search=world&genre=Drama&page=2')).toEqual({
+      search: 'world',
+      genre: 'Drama',
+      page: 2,
+    });
+  });
+
+  it('accepts a query string without the leading question mark', () => {
+    expect(parseSearchState('search=world')).toEqual({
+      search: 'world',
+      genre: 'All genres',
+      page: 1,
+    });
   });
 
   it('falls back to the defaults for a bare URL', () => {
-    expect(parseSearchState(params(''))).toEqual({
+    expect(parseSearchState('')).toEqual({
       search: '',
       genre: 'All genres',
       page: 1,
@@ -25,7 +34,7 @@ describe('parseSearchState', () => {
   });
 
   it('trims the search and defaults invalid values', () => {
-    expect(parseSearchState(params('search=+office+&page=abc'))).toEqual({
+    expect(parseSearchState('?search=+office+&page=abc')).toEqual({
       search: 'office',
       genre: 'All genres',
       page: 1,
@@ -56,15 +65,35 @@ describe('serializeSearchState', () => {
 
   it('round-trips a state through parse and serialize', () => {
     const state = { search: 'world', genre: 'Comedy', page: 3 };
-    expect(parseSearchState(serializeSearchState(state))).toEqual(state);
+    expect(parseSearchState(serializeSearchState(state).toString())).toEqual(
+      state,
+    );
+  });
+});
+
+describe('toRequest', () => {
+  it('maps the default genre onto an undefined request filter', () => {
+    expect(toRequest('world', { genre: 'All genres', page: 2 })).toEqual({
+      query: 'world',
+      genre: undefined,
+      page: 2,
+    });
+  });
+
+  it('carries a concrete genre as the request filter', () => {
+    expect(toRequest('world', { genre: 'Drama', page: 1 })).toEqual({
+      query: 'world',
+      genre: 'Drama',
+      page: 1,
+    });
   });
 });
 
 describe('url state helpers', () => {
   it('detects whether any synchronized parameter is present', () => {
-    expect(hasSearchParams(params(''))).toBe(false);
-    expect(hasSearchParams(params('search='))).toBe(true);
-    expect(hasSearchParams(params('page=2'))).toBe(true);
+    expect(hasSearchParams('')).toBe(false);
+    expect(hasSearchParams('?search=')).toBe(true);
+    expect(hasSearchParams('?page=2')).toBe(true);
   });
 
   it('compares requests field by field', () => {

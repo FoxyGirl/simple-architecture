@@ -1,3 +1,3 @@
-export const RESULTS_PER_PAGE = 3;
+export { ALL_GENRES } from '~/constants';
 
-export const ALL_GENRES = 'All genres';
+export const RESULTS_PER_PAGE = 3;

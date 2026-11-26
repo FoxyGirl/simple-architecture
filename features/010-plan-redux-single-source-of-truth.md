@@ -1,0 +1,343 @@
+# Plan: Redux Store as the Single Source of Truth for View State
+
+**PRD:** features/010-prd-redux-single-source-of-truth.md
+
+**Date:** 2026-11-26
+
+> **Approach.** The feature is a frontend-only refactor with a hard
+> behavior-preservation gate: the existing Playwright specs
+> (`e2e/url-sync.spec.js`, `e2e/favorites.spec.js`) and the external
+> assertions of the reworked unit suites must pass unchanged. Phase 1 is the
+> tracer bullet — the documentation amendment that unblocks the new ownership
+> rule, plus the shared pure foundation (the `ALL_GENRES` constant and the
+> URL codec with selection transitions) moved out of `pages/` so the Entity
+> may consume it; the app keeps working exactly as before. Phase 2 adds the
+> `search` Entity slice with boot-time initialization from `window.location`
+> (still unconsumed, fully tested). Phase 3 flips the HomePage onto the
+> store-driven flow: one task per interaction (dispatch + load), explicit
+> `syncUrl` in the handlers, mount/history synchronization as the only
+> remaining URL -> store path, and `useUrlSearchState` deleted. Phase 4
+> applies the same pattern to the Favorites page and removes
+> `useUrlFavoriteState`. Every phase leaves the app fully functional, so work
+> can stop after any completed phase.
+>
+> **Testing.** Red -> green per AGENTS.md: each phase writes its automated
+> tests before the implementation. No new E2E is required — the behavior is
+> contractually identical, so the existing E2E specs run as the regression
+> gate in Phases 3 and 4. Unit/component suites keep rendering inside
+> `MemoryRouter`: `window.location` is empty there, so the mount-time URL ->
+> store synchronization (not the boot-time slice initialization) hydrates the
+> store in tests; the initialization functions are covered separately as pure
+> functions against a stubbed location.
+>
+> **Key decisions (recorded, user-approved):**
+>
+> - The store is the single source of truth; the URL is a secondary mirror.
+>   `docs/architecture.md` and `AGENTS.md` are amended first (Phase 1) since
+>   the current Entity wording forbids URL-derived state.
+> - URL synchronization is explicit: each Presenter handler calls
+>   `syncUrl(next, 'push' | 'replace')` with the same `next` state it hands to
+>   the task — no store-observation effect derives the URL, so push/replace
+>   intent stays visible at the call site. History semantics are preserved:
+>   search commit/clear and the unknown-genre correction replace; genre/page
+>   changes push; Favorites writes carry `location.state`.
+> - Selection transitions (`withSearch` resets genre/page, `withGenre` resets
+>   page, `withPage`) are pure helpers in `~/utils` shared by the Presenter
+>   (for `syncUrl`) and the tasks (for the dispatch), so store and URL can
+>   never disagree about the next state.
+> - Tasks receive the next state as an explicit argument and dispatch it
+>   (`replaceSearchState` / `replaceFavoritesPage`) before loading —
+>   compliant with "Presenters never dispatch, tasks never read the store".
+>   `applySearchState` with an empty search dispatches the idle state and
+>   aborts the in-flight fetch, returning `{ status: 'idle' }`.
+> - Boot-time initialization: the `search` slice starts at
+>   `initializeSearchState()` = `parseSearchState(window.location.search)`;
+>   the favorites `page` starts at `initializeFavoritesPageState()` (parses
+>   the `page` parameter only when `window.location.pathname` is the
+>   `/favorites` route, otherwise 1). `clearFavorites` resets the page to 1.
+> - Duplicate-request protection: the mount/history synchronization effect
+>   dedupes through a Presenter-held `lastLoadedRequest` (`isSameRequest`) /
+>   `lastLoadedPage` reference, so boot initialization + mount sync + handler
+>   calls produce at most one request per view.
+> - The unknown-genre correction and the favorites out-of-range page
+>   correction stay Presenter-side decisions (replace writes) driven by the
+>   task result / loaded page count, as today.
+> - `useSearchDraft` (input draft, debounce, focus) is unchanged local
+>   Presenter state; only its commit target changes from a URL write to
+>   task + `syncUrl`.
+>
+> **Constraints carried through every phase:** source files <= 120 lines
+> (ESLint `max-lines`), TypeScript strict (`noUncheckedIndexedAccess`,
+> `verbatimModuleSyntax`, `erasableSyntaxOnly`), object shapes as `type`
+> aliases in the owning `types.ts`, extensionless import specifiers, `index.ts`
+> barrels, Views never touching the router or the store, the Entity never
+> importing from `pages/`, Tasks plain functions with explicit arguments,
+> navigation only at Presenter level, the React memoization rules of
+> `rules/react-memoization.md`, and no commits (the user commits). No visual
+> changes: the pen.dev canvas is untouched.
+
+## Implementation Phases
+
+### Phase 1: Documentation amendment and shared pure foundation
+
+**Goal:** The new ownership rule is documented, and every pure helper the
+Entity and the Presenters must share (`ALL_GENRES`, the URL codec, the
+selection transitions) lives in a shared location with unit tests. The app
+behavior is unchanged.
+
+**Affects:** frontend (docs + shared modules only)
+
+**Tasks:**
+
+- [ ] Amend `docs/architecture.md`: the Entity owns the URL-derived selection
+      state (search/genre/page, favorites page) alongside backend-owned
+      payloads; the URL is a secondary mirror written by the Presenter and
+      read only to initialize the store on load and to synchronize it on
+      history navigation; selection-changing tasks dispatch the next state
+      and load the data in one operation. Update the State line in `AGENTS.md`
+      (new `search` slice, favorites `page`).
+- [ ] Write the tests first (red): port `pages/HomePage/tests/urlState.test.ts`
+      to `web/src/utils/tests/search-url.test.ts` against the new string-based
+      `parseSearchState(search: string)` signature, and add cases for
+      `withSearch` / `withGenre` / `withPage` / `isSameSearchState`.
+- [ ] Create `web/src/constants.ts` with `ALL_GENRES`; re-export it from
+      `pages/HomePage/ShowSearchResults/constants.ts` so existing consumers
+      (GenreFilter, ResultsHead) are untouched.
+- [ ] Move `parseSearchState`, `serializeSearchState`, `toRequest`,
+      `isSameRequest`, `hasSearchParams` from `pages/HomePage/logic/urlState.ts`
+      into `web/src/utils/search-url.ts`, publish them through the `~/utils`
+      barrel, and delete `urlState.ts`; repoint the HomePage imports.
+- [ ] Add the transition helpers to `web/src/utils/search-url.ts`:
+      `withSearch(state, query)` (resets genre/page), `withGenre(state, genre)`
+      (resets page), `withPage(state, page)`, `isSameSearchState(a, b)`.
+
+**Tests:**
+
+- [ ] `utils/tests/search-url.test.ts` covers parse (defaults for missing and
+      invalid values), serialize (default omission), `toRequest`,
+      `isSameRequest`, `hasSearchParams`, and all four transition helpers.
+- [ ] All pre-existing suites (`npm run test`) pass with the relocated
+      imports; the ported assertions are unchanged in substance.
+
+**When ready:** `npm run typecheck`, `npm run lint`, `npm run test` pass;
+`pages/HomePage/logic/urlState.ts` no longer exists; documentation states the
+store-ownership rule; runtime behavior is identical (no E2E change needed).
+
+**Acceptance Criteria:**
+
+- [ ] `docs/architecture.md` and `AGENTS.md` describe the store as the owner
+      of the synchronized selection state and the URL as its secondary mirror.
+- [ ] `ALL_GENRES` and the URL codec live outside `pages/` and are importable
+      by the Entity without violating the dependency direction.
+- [ ] The transition helpers encode the reset rules (search resets
+      genre/page; genre resets page) and are unit-tested.
+- [ ] `npm run typecheck`, `npm run lint`, `npm run test` pass.
+
+### Phase 2: Search Entity slice with boot-time URL initialization
+
+**Goal:** A new `search` Redux Entity slice holds the applied HomePage
+selection, initialized from `window.location.search` when the store is
+created, with a single `replaceSearchState` action and selectors. Not yet
+consumed by Presenters; the app behavior is unchanged.
+
+**Affects:** frontend (`web/src/store/`)
+
+**Tasks:**
+
+- [ ] Write the tests first (red) in `web/src/store/search/tests/searchEntity.test.ts`:
+      `replaceSearchState` replaces the whole selection; selectors return the
+      stored values; `initializeSearchState()` parses a stubbed
+      `window.location.search` (via `history.replaceState` or `vi.stubGlobal`)
+      including defaults for missing/invalid parameters.
+- [ ] Add `web/src/store/search/types.ts` with
+      `SearchState = { search: string; genre: string; page: number }`.
+- [ ] Add `web/src/store/search/initialize.ts` with
+      `initializeSearchState(): SearchState` calling
+      `parseSearchState(window.location.search)` from `~/utils`.
+- [ ] Add `web/src/store/search/searchSlice.ts` (initialState:
+      `initializeSearchState()`, reducer `replaceSearchState`) and
+      `selectors.ts` (`selectSearchState`, `selectSearchQuery`,
+      `selectSearchGenre`, `selectSelectedPage`); publish through
+      `store/search/index.ts`.
+- [ ] Wire `searchReducer` into `web/src/store/store.ts` and re-export the
+      actions/selectors/types from `web/src/store/index.ts`.
+
+**Tests:**
+
+- [ ] `searchEntity.test.ts` green: reducer, selectors, initialization from a
+      stubbed location, default fallbacks.
+- [ ] The existing store and app suites still pass (the slice is additive).
+
+**When ready:** The store boots with the selection parsed from the browser
+URL; `npm run typecheck`, `npm run lint`, `npm run test` pass; no Presenter
+reads or writes the slice yet.
+
+**Acceptance Criteria:**
+
+- [ ] On app boot the `search` slice equals `parseSearchState(window.location.search)`.
+- [ ] `replaceSearchState` is the only mutation path and replaces the whole
+      selection state.
+- [ ] Selectors expose `search`, `genre`, `page`, and the full `SearchState`.
+- [ ] The slice imports nothing from `pages/` and contains no presentation
+      logic; existing behavior and suites are unaffected.
+
+### Phase 3: HomePage store-driven flow
+
+**Goal:** Every HomePage interaction goes through the store: handlers compute
+the next selection with the shared transition helpers, write the URL via
+explicit `syncUrl`, and run `applySearchState` (dispatch + load in one task).
+Mount/history synchronization replaces the URL-observation trigger;
+`useUrlSearchState` is deleted. User-visible behavior is identical.
+
+**Affects:** frontend (`web/src/pages/HomePage/`)
+
+**Tasks:**
+
+- [ ] Write the task tests first (red) in
+      `pages/HomePage/logic/tasks/tests/applySearchState.test.ts` (stub
+      `requestJson`): dispatches `replaceSearchState(next)` before fetching;
+      fetches `toRequest` of `next`; empty search dispatches idle, aborts the
+      in-flight fetch, and returns `{ status: 'idle' }` without a request;
+      error/aborted outcomes pass through; a genre missing from the envelope
+      is reported in the success result.
+- [ ] Implement `pages/HomePage/logic/tasks/applySearchState.ts` and add
+      `SearchApplyResult = ShowsFetchResult | { status: 'idle' }` to
+      `pages/HomePage/types.ts`; `fetchShowsPage` / `abortShowsFetch` stay
+      unchanged.
+- [ ] Add `logic/useSearchState.ts` (reads `selectSearchState`) and
+      `logic/useUrlSync.ts`: `syncUrl(next, mode)` ->
+      `setSearchParams(serializeSearchState(next), { replace: mode === 'replace' })`,
+      plus the location effect — parsed URL differs from the store: restore
+      via `applySearchState(parsed)` without a URL write; equal but no stored
+      result for the current request (`lastLoadedRequest` dedup via
+      `isSameRequest`): load.
+- [ ] Simplify `logic/useShowsRequest.ts`: `run(next: SearchState)` sets
+      loading, calls `applySearchState`, writes status/errorMessage/
+      `lastSuccessQuery`, reports `onGenreUnavailable`; `retry` repeats the
+      last request; the requestRef-based URL dedupe is replaced by the
+      `lastLoadedRequest` bookkeeping shared with `useUrlSync`.
+- [ ] Rewire `logic/useHomePage.ts` handlers to the pattern
+      `const next = withX(searchState, v); syncUrl(next, mode); run(next);`
+      for `selectGenre` (push), `selectPage` (push), debounced search commit
+      (replace, via `withSearch`), `clearSearch`, and `resetGenre` (replace,
+      page preserved); `useSearchDraft` keeps owning the draft, debounce, and
+      focus, its `applySearch` now targeting the new handler.
+- [ ] Delete `logic/useUrlSearchState.ts` and repoint any remaining imports.
+- [ ] Rework the HomePage suites to the new trigger model keeping external
+      assertions (URL values, push/replace, rendering, abort/restoration):
+      `urlSync.test.tsx`, `urlWrites.test.tsx`, `searchRestoration.test.tsx`,
+      `searchInFlightRestoration.test.tsx`, `useShowsRequest.test.ts`,
+      `HomePage.test.tsx`, `searchFlow.test.tsx`, and the `test/home-flow.tsx`
+      helpers if needed.
+
+**Tests:**
+
+- [ ] `applySearchState.test.ts` green (task runs without React).
+- [ ] Reworked presenter/component suites green, including: reload/deep-link
+      loads exactly once, back/forward restores without an extra URL write,
+      genre-unavailable correction keeps the replace-with-page-preserved
+      behavior, clear aborts and idles.
+- [ ] `e2e/url-sync.spec.js` passes unchanged (`npm run test:e2e`).
+
+**When ready:** No effect observes the URL as the primary request trigger;
+every interaction dispatches one state replacement and issues at most one
+request; `npm run typecheck`, `npm run lint`, `npm run test`,
+`npm run test:e2e` pass.
+
+**Acceptance Criteria:**
+
+- [ ] HomePage Presenters read `search`/`genre`/`page` only through the
+      `search` slice selectors.
+- [ ] `selectGenre`/`selectPage`/search commit/clear each produce exactly one
+      `replaceSearchState` dispatch, at most one `/api/search` request, and
+      one URL write with the previous push/replace semantics.
+- [ ] `useUrlSearchState.ts` is deleted; `useSearchDraft` behavior (draft,
+      debounce, focus, unmount abort) is unchanged.
+- [ ] Status, error message, loading scope, and the input draft remain
+      Presenter state, absent from Redux.
+- [ ] Existing E2E URL-sync scenarios pass without modification.
+
+### Phase 4: Favorites page store-driven flow
+
+**Goal:** The favorites list page number lives in the favorites Entity
+(boot-initialized from the URL on the `/favorites` route), page selection
+runs through `applyFavoritesPage` (dispatch + load) with explicit `syncUrl`
+preserving `location.state`, and `useUrlFavoriteState` is deleted.
+User-visible behavior is identical.
+
+**Affects:** frontend (`web/src/store/favorites/`, `web/src/pages/FavoritesPage/`)
+
+**Tasks:**
+
+- [ ] Write the Entity tests first (red) in
+      `store/favorites/tests/favoritesEntity.test.ts`: `replaceFavoritesPage`
+      stores the page; `selectFavoritesPage` exposes it; `clearFavorites`
+      resets it to 1; `initializeFavoritesPageState()` parses the `page`
+      parameter only for the `/favorites` boot path (stubbed
+      `window.location`), otherwise returns 1.
+- [ ] Extend the favorites slice/types/selectors/initialization with the
+      `page` field and `replaceFavoritesPage`; update the `store/favorites`
+      and root `store` barrels.
+- [ ] Write the task tests first (red) in
+      `pages/FavoritesPage/logic/tasks/tests/applyFavoritesPage.test.ts`
+      (stub `requestJson`): dispatches the page, delegates to the existing
+      fetch, returns the discriminated result; implement
+      `applyFavoritesPage.ts`.
+- [ ] Add `logic/useFavoritesUrlSync.ts`: `syncUrl(page, mode)` writing the
+      `page` parameter with `state: location.state`, the location effect
+      (parsed page differs from the store -> `applyFavoritesPage(parsed)`
+      without a URL write; equal -> ensure the page is loaded, deduped via a
+      `lastLoadedPage` ref), and the out-of-range correction (after
+      `hasLoaded`, `page > pageCount` -> select `pageCount` with a replace).
+- [ ] Rewire `logic/useFavoritesPage.ts`: read the page via
+      `selectFavoritesPage`, derive `pageCount` from
+      `selectFavoritesTotalCount` as today, and turn `selectPage` into
+      `syncUrl(nextPage, 'push')` + `applyFavoritesPage(nextPage)` with local
+      `isLoading`; the mount fetch and the removal refetch target the store
+      page; delete `logic/useUrlFavoriteState.ts`.
+- [ ] Rework the FavoritesPage suites keeping external assertions:
+      `favoritesPagination.test.tsx`, `FavoritesPage.test.tsx`,
+      `favoritesLoading.test.tsx`, the removal/toast suites and
+      `favoritesHarness.tsx` as needed.
+- [ ] Full verification sweep: `npm run typecheck`, `npm run lint`,
+      `npm run test`, `npm run test:e2e` (including `e2e/favorites.spec.js`
+      unchanged).
+
+**Tests:**
+
+- [ ] Favorites Entity and `applyFavoritesPage` task suites green.
+- [ ] Reworked component suites green, including: deep link `/favorites?page=N`
+      loads page N exactly once, back/forward restores the list without an
+      extra URL write, out-of-range correction replaces to the last page,
+      "Back to Home" navigation state survives page writes.
+- [ ] `e2e/favorites.spec.js` passes unchanged.
+
+**When ready:** Both pages are store-driven; `useUrlSearchState` and
+`useUrlFavoriteState` no longer exist; all four verification commands pass.
+
+**Acceptance Criteria:**
+
+- [ ] The favorites page number is stored in the Entity, initialized from the
+      URL only when booting on `/favorites`, and read through a selector.
+- [ ] Page selection produces one dispatch, at most one `/api/favorites`
+      request, and one push URL write carrying `location.state`.
+- [ ] `useUrlFavoriteState.ts` is deleted; soft removal, optimistic toggle,
+      and clamping behavior are unchanged.
+- [ ] `npm run typecheck`, `npm run lint`, `npm run test`, and
+      `npm run test:e2e` pass.
+
+## Coverage Check
+
+- PRD "store holds selection / selectors" -> Phases 2, 3, 4.
+- PRD "boot initialization from URL (both routes, defaults)" -> Phases 2, 4.
+- PRD "unified task pattern, single dispatch, at most one request" ->
+  Phases 3, 4.
+- PRD "explicit URL sync, preserved push/replace and navigation state" ->
+  Phases 1 (helpers), 3, 4.
+- PRD "back/forward and mount synchronization, dedupe" -> Phases 3, 4.
+- PRD "removal of `useUrlSearchState` / `useUrlFavoriteState`" -> Phases 3, 4.
+- PRD "shared helpers relocated and tested" -> Phase 1.
+- PRD "documentation amendments" -> Phase 1.
+- PRD "status/error/draft stay Presenter-owned" -> Phase 3 (asserted),
+  enforced in all presenter tasks.
+- PRD "E2E unchanged, four verification commands pass" -> Phases 3, 4.

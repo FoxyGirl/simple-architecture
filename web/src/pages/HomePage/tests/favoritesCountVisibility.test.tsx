@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/api/request';
 import { store } from '~/store';
-import { clearSession, replaceSession } from '~/store/session';
+import { clearSession, setSession } from '~/store/session';
 import { setFavoritesIds } from '~/store/favorites';
 import { apiCalls, stubApi } from '~/test/api-mock';
 
@@ -67,7 +67,7 @@ describe('HomePage favorites visibility', () => {
     expect(signInPrompt()).toBeVisible();
 
     await act(async () => {
-      store.dispatch(replaceSession({ email: 'ada@example.com' }));
+      store.dispatch(setSession({ email: 'ada@example.com' }));
     });
     await settle();
 
@@ -77,14 +77,14 @@ describe('HomePage favorites visibility', () => {
   });
 
   it('re-syncs when the signed-in email changes', async () => {
-    store.dispatch(replaceSession({ email: 'ada@example.com' }));
+    store.dispatch(setSession({ email: 'ada@example.com' }));
     renderHomePage();
     await settle();
 
     expect(countSyncs()).toHaveLength(1);
 
     await act(async () => {
-      store.dispatch(replaceSession({ email: 'grace@example.com' }));
+      store.dispatch(setSession({ email: 'grace@example.com' }));
     });
     await settle();
 

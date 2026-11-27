@@ -3,7 +3,7 @@ import { Provider } from 'react-redux';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { store } from '~/store';
-import { clearSession, replaceSession } from '~/store/session';
+import { clearSession, setSession } from '~/store/session';
 
 import { useShowList } from '../logic/useShowList';
 
@@ -31,7 +31,7 @@ describe('useShowList session gate', () => {
   });
 
   it('allows the stored favorites path while signed in', () => {
-    store.dispatch(replaceSession({ email: 'ada@example.com' }));
+    store.dispatch(setSession({ email: 'ada@example.com' }));
 
     expect(renderStoredList().result.current.canFavorite).toBe(true);
   });

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { store } from '~/store';
 import {
   clearSession,
-  replaceSession,
+  setSession,
   selectIsAuthenticated,
   selectSessionEmail,
 } from '~/store/session';
@@ -41,19 +41,19 @@ describe('session entity', () => {
     expect(selectIsAuthenticated(store.getState())).toBe(false);
   });
 
-  it('replaceSession stores the backend email verbatim', () => {
-    store.dispatch(replaceSession({ email: 'ada@example.com' }));
+  it('setSession stores the backend email verbatim', () => {
+    store.dispatch(setSession({ email: 'ada@example.com' }));
 
     expect(selectSessionEmail(store.getState())).toBe('ada@example.com');
     expect(selectIsAuthenticated(store.getState())).toBe(true);
 
-    store.dispatch(replaceSession({ email: null }));
+    store.dispatch(setSession({ email: null }));
 
     expect(selectIsAuthenticated(store.getState())).toBe(false);
   });
 
   it('clearSession returns to the signed-out state', () => {
-    store.dispatch(replaceSession({ email: 'ada@example.com' }));
+    store.dispatch(setSession({ email: 'ada@example.com' }));
 
     store.dispatch(clearSession());
 

@@ -5,7 +5,7 @@ import { vi } from 'vitest';
 
 import type { Show } from '~/types';
 import { store } from '~/store';
-import { replaceSession } from '~/store/session';
+import { setSession } from '~/store/session';
 import { setFavoritesSelection, setFavoritesIds } from '~/store/favorites';
 
 import { FavoritesPage } from '..';
@@ -80,7 +80,7 @@ export const resetFavorites = (backend: FavoritesBackend) => {
 export const renderFavoritesPage = (entries: string[] = ['/favorites']) => {
   // The Favorites route is signed-in only (guarded in App), so its suites
   // render the session the boot restore would have produced.
-  store.dispatch(replaceSession({ email: 'ada@example.com' }));
+  store.dispatch(setSession({ email: 'ada@example.com' }));
 
   return render(
     <Provider store={store}>

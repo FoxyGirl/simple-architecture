@@ -6,11 +6,7 @@ import { ApiError } from '~/api/errors';
 import { requestJson } from '~/api/request';
 import { notify } from '~/notification';
 import { store } from '~/store';
-import {
-  clearSession,
-  replaceSession,
-  selectSessionEmail,
-} from '~/store/session';
+import { clearSession, setSession, selectSessionEmail } from '~/store/session';
 import { setFavoritesIds, selectFavoriteIds } from '~/store/favorites';
 import { apiCalls, stubApi } from '~/test/api-mock';
 
@@ -75,7 +71,7 @@ describe('useAccountBar', () => {
   });
 
   it('exposes the signed-in email and logs out through the Task', async () => {
-    store.dispatch(replaceSession({ email: 'ada@example.com' }));
+    store.dispatch(setSession({ email: 'ada@example.com' }));
     store.dispatch(setFavoritesIds({ count: 1, ids: [7] }));
     stubApi(api, { logout: () => ({ email: null }) });
     const { result } = renderBar();
@@ -97,7 +93,7 @@ describe('useAccountBar', () => {
   });
 
   it('keeps the session and reports a failed logout', async () => {
-    store.dispatch(replaceSession({ email: 'ada@example.com' }));
+    store.dispatch(setSession({ email: 'ada@example.com' }));
     stubApi(api, {
       logout: () => {
         throw new ApiError('Logout failed', 500);

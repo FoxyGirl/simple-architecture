@@ -3,11 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '~/api/errors';
 import { requestJson } from '~/api/request';
 import { store } from '~/store';
-import {
-  clearSession,
-  replaceSession,
-  selectSessionEmail,
-} from '~/store/session';
+import { clearSession, setSession, selectSessionEmail } from '~/store/session';
 import { setFavoritesIds, selectFavoriteIds } from '~/store/favorites';
 import { apiCalls, stubApi } from '~/test/api-mock';
 
@@ -21,7 +17,7 @@ vi.mock('~/api/request', async (importOriginal) => {
 const api = vi.mocked(requestJson);
 
 const signIn = () => {
-  store.dispatch(replaceSession({ email: 'ada@example.com' }));
+  store.dispatch(setSession({ email: 'ada@example.com' }));
   store.dispatch(setFavoritesIds({ count: 1, ids: [7] }));
 };
 

@@ -5,7 +5,7 @@ import { requestJson } from '~/api/request';
 import { store } from '~/store';
 import {
   clearSession,
-  replaceSession,
+  setSession,
   selectIsAuthenticated,
   selectSessionEmail,
 } from '~/store/session';
@@ -51,7 +51,7 @@ describe('restoreSession', () => {
         throw new ApiError('Authentication required', 401);
       },
     });
-    store.dispatch(replaceSession({ email: 'old@example.com' }));
+    store.dispatch(setSession({ email: 'old@example.com' }));
 
     const result = await restoreSession();
 

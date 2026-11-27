@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
 
 import { store } from '~/store';
-import { replaceSession } from '~/store/session';
+import { setSession } from '~/store/session';
 import { replaceSearchResult, replaceSearchState } from '~/store/shows';
 
 import type { SearchPage, Show } from '~/types';
@@ -97,7 +97,7 @@ export const renderHomePage = (selection: SearchState = IDLE_SEARCH_STATE) => {
   store.dispatch(replaceSearchState(selection));
   // The favorites aspect is a signed-in feature; the suites that drive it
   // render the signed-in user the auth Task would have restored.
-  store.dispatch(replaceSession({ email: 'ada@example.com' }));
+  store.dispatch(setSession({ email: 'ada@example.com' }));
 
   return remountHomePage();
 };

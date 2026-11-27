@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/api/request';
 import { store } from '~/store';
-import { replaceSession } from '~/store/session';
+import { setSession } from '~/store/session';
 import { setFavoritesIds } from '~/store/favorites';
 import { stubApi } from '~/test/api-mock';
 
@@ -43,7 +43,7 @@ describe('HomePage favorites count button', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     store.dispatch(setFavoritesIds({ count: 0, ids: [] }));
-    store.dispatch(replaceSession({ email: 'ada@example.com' }));
+    store.dispatch(setSession({ email: 'ada@example.com' }));
     api.mockReset();
     stubApi(api, { favoritesCount: () => ({ count: 2, ids: [1, 2] }) });
   });

@@ -1,7 +1,7 @@
 import { toErrorMessage } from '~/api/errors';
 import { buildApiUrl, requestJson } from '~/api/request';
 import { store } from '~/store';
-import { replaceSession } from '~/store/session';
+import { setSession } from '~/store/session';
 import { clearFavorites } from '~/store/favorites';
 import type { AuthSession } from '~/types';
 
@@ -27,7 +27,7 @@ export const signIn = async (email: string): Promise<SignInResult> => {
     const session = await login(email);
 
     store.dispatch(clearFavorites());
-    store.dispatch(replaceSession(session));
+    store.dispatch(setSession(session));
 
     return { status: 'success', session };
   } catch (error) {

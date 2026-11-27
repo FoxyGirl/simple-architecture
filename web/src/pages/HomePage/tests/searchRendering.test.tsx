@@ -11,6 +11,7 @@ import {
   card,
   chip,
   click,
+  officeGenres,
   page1,
   page2,
   renderHomePage,
@@ -31,7 +32,7 @@ describe('HomePage envelope-driven rendering', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     api.mockReset();
-    stubApi(api, { search: () => page1 });
+    stubApi(api, { search: () => page1, genres: () => officeGenres });
     renderHomePage();
     typeQuery('office');
   });

@@ -6,15 +6,20 @@ import type { SearchRequest } from '../types';
 
 import { applySearchState } from './tasks/applySearchState';
 import { abortShowsFetch } from './tasks/fetchShowsPage';
+import { abortGenresFetch, fetchGenres } from './tasks/fetchGenres';
 
 /**
  * The Task-invocation coordination of the page presenter's query-level runs:
  * `runRequest` applies the next selection through the Task (dispatch + load)
  * and keeps the in-flight flag locally — the plain-function shape the
- * Favorites page uses. Selection loads inside the results frame run their own
- * Task calls. An identical selection is deduped, `retry` re-issues the given
- * selection past the dedupe, and `abortSearch` discards the in-flight fetch
- * and forgets the run so its re-issue is never deduped.
+ * Favorites page uses. A query-level run also reloads the genre list, which
+ * depends only on the search term: both resources load in parallel and the
+ * loading flag waits for both, so the results frame never renders the chips
+ * of a previous query. Selection loads inside the results frame run their own
+ * Task calls and never touch the genres. An identical selection is deduped,
+ * `retry` re-issues the given selection past the dedupe, and `abortSearch`
+ * discards the in-flight fetches and forgets the run so its re-issue is never
+ * deduped.
  */
 export const useShowsRequest = (startsWithLoading: boolean) => {
   const issuedRef = useRef<SearchRequest | null>(null);
@@ -28,7 +33,7 @@ export const useShowsRequest = (startsWithLoading: boolean) => {
     const request = toRequest(next.search, next);
 
     // An empty search is the idle state: the selection is stored, the
-    // in-flight fetch discarded and nothing loads.
+    // in-flight fetches discarded and nothing loads.
     if (!request.query) {
       setIsLoading(false);
       await applySearchState(next);
@@ -38,7 +43,7 @@ export const useShowsRequest = (startsWithLoading: boolean) => {
 
     setIsLoading(true);
 
-    await applySearchState(next);
+    await Promise.all([applySearchState(next), fetchGenres(request.query)]);
 
     if (runId !== runIdRef.current) return;
 
@@ -73,6 +78,7 @@ export const useShowsRequest = (startsWithLoading: boolean) => {
   // forgets the run so the same selection fetches again when re-applied.
   const abortSearch = useCallback(() => {
     abortShowsFetch();
+    abortGenresFetch();
     issuedRef.current = null;
     setIsLoading(false);
   }, []);

@@ -1,11 +1,14 @@
 export {
   setShowsError,
+  setShowsGenres,
+  setShowsGenresError,
   setShowsResult,
   setShowsSelection,
   showsReducer,
 } from './showsSlice';
 export {
   selectGenres,
+  selectGenresError,
   selectPage,
   selectPageCount,
   selectSearchGenre,

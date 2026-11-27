@@ -6,11 +6,12 @@ import type { SearchPage, Show } from '~/types';
 import type { SearchState } from '~/utils';
 
 import { stubApi } from '../../../test/api-mock';
-import { card, chip } from '../../../test/home-flow';
+import { card, chip, officeGenres } from '../../../test/home-flow';
 
 // Fixtures and the deferred-search harness of the in-flight restoration
 // suites: responses resolve only when the suite says so, and reject like a
-// real fetch when their signal aborts.
+// real fetch when their signal aborts. The genre list resolves immediately —
+// only the page fetch is deferred.
 
 export const RESTORATION_SELECTION: SearchState = {
   search: 'office',
@@ -26,7 +27,6 @@ export const dramaPage2: SearchPage = {
   page: 2,
   pageCount: 2,
   totalCount: 4,
-  genres: ['Comedy', 'Drama'],
 };
 
 export const comedyPage: SearchPage = {
@@ -34,7 +34,6 @@ export const comedyPage: SearchPage = {
   page: 1,
   pageCount: 1,
   totalCount: 1,
-  genres: ['Comedy', 'Drama'],
 };
 
 type PendingSearch = {
@@ -65,6 +64,7 @@ export const stubDeferredSearch = (mock: Mock): void => {
           reject(Object.assign(new Error('Aborted'), { name: 'AbortError' }));
         });
       }),
+    genres: () => officeGenres,
     favoritesCount: () => ({ count: 0, ids: [] }),
   });
 };

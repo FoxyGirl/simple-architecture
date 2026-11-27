@@ -30,7 +30,6 @@ const searchFixture = [
   result(17, 'Drama G', ['Drama'], 3),
 ];
 const fixtureShows = searchFixture.map((entry) => entry.show);
-const ALL_PRESENT = ['Comedy', 'Crime', 'Drama', 'Fantasy', 'Romance'];
 
 describe('GET /api/search', () => {
   let mockedFetch: Mock;
@@ -59,7 +58,6 @@ describe('GET /api/search', () => {
       page: 1,
       pageCount: 3,
       totalCount: 7,
-      genres: ALL_PRESENT,
     });
 
     const second = await get('/api/search?q=shows&page=2');
@@ -79,7 +77,6 @@ describe('GET /api/search', () => {
     ]);
     expect(response.body.totalCount).toBe(4);
     expect(response.body.pageCount).toBe(2);
-    expect(response.body.genres).toEqual(ALL_PRESENT);
   });
 
   it('clamps out-of-range pages to the first and last page', async () => {

@@ -14,6 +14,7 @@ import {
   chip,
   click,
   comedyPage,
+  officeGenres,
   page1,
   page2,
   renderHomePage,
@@ -36,7 +37,7 @@ describe('HomePage server-driven request flow', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     api.mockReset();
-    stubApi(api, { search: () => page1 });
+    stubApi(api, { search: () => page1, genres: () => officeGenres });
     renderHomePage();
     typeQuery('office');
   });

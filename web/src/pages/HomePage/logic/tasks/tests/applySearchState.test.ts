@@ -3,8 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { requestJson } from '~/api/request';
 import { store } from '~/store';
 import {
+  selectGenresError,
   selectShowsError,
   setShowsError,
+  setShowsGenresError,
   setShowsResult,
   setShowsSelection,
 } from '~/store/shows';
@@ -67,8 +69,9 @@ describe('applySearchState Task', () => {
     expect(selectionAtRequest).toEqual(OFFICE);
   });
 
-  it('stores an idle selection, aborts and clears the error', async () => {
+  it('stores an idle selection, aborts and clears both failure regions', async () => {
     store.dispatch(setShowsError('older failure'));
+    store.dispatch(setShowsGenresError('older genres failure'));
     stubApi(api, { search: () => PAGE_OK });
 
     const result = await applySearchState(EMPTY_SELECTION);
@@ -77,6 +80,7 @@ describe('applySearchState Task', () => {
     expect(store.getState().shows.selection).toEqual(EMPTY_SELECTION);
     expect(store.getState().shows.result).toEqual(SENTINEL);
     expect(selectShowsError(store.getState())).toBeNull();
+    expect(selectGenresError(store.getState())).toBeNull();
     expect(api).not.toHaveBeenCalled();
   });
 });

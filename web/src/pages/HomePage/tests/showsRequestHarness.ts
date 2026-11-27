@@ -5,12 +5,11 @@ import type { SearchState } from '~/utils';
 
 import { useShowsRequest } from '../logic/useShowsRequest';
 
-export const page = (genres: string[]): SearchPage => ({
+export const page = (): SearchPage => ({
   shows: [],
   page: 1,
   pageCount: 1,
   totalCount: 0,
-  genres,
 });
 
 export const office: SearchState = {

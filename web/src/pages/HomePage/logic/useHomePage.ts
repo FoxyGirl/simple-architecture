@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { useSelector } from 'react-redux';
 
-import { selectShowsError, selectSearchState } from '~/store/shows';
+import {
+  selectGenresError,
+  selectShowsError,
+  selectSearchState,
+} from '~/store/shows';
 import { withSearch } from '~/utils';
 
 import { STATUS, type SearchStatus } from '../constants';
@@ -12,7 +16,11 @@ import { useShowsRequest } from './useShowsRequest';
 export const useHomePage = () => {
   const selection = useSelector(selectSearchState);
   const { search } = selection;
-  const errorMessage = useSelector(selectShowsError);
+  // A query-level run loads the page and its genre list in parallel; either
+  // failure surfaces as the page error, and the retry re-runs both.
+  const showsError = useSelector(selectShowsError);
+  const genresError = useSelector(selectGenresError);
+  const errorMessage = showsError ?? genresError;
 
   // The Task writes the request error into the Entity; the page only derives
   // its presentation status from it, the loading flag stays local.

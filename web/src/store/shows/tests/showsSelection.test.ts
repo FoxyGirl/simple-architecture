@@ -31,7 +31,6 @@ const result: SearchPage = {
   page: 3,
   pageCount: 5,
   totalCount: 11,
-  genres: ['Comedy'],
 };
 
 describe('shows initial selection', () => {

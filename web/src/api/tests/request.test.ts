@@ -8,7 +8,6 @@ const envelope = {
   page: 1,
   pageCount: 1,
   totalCount: 0,
-  genres: [],
 };
 
 const fetchResponse = (

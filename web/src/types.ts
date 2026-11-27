@@ -52,16 +52,17 @@ export type Show = {
   updated: number;
 };
 
-/**
- * The backend `GET /api/search` envelope: the requested page slice plus the
- * metadata the UI renders — the total match count and the genres present in
- * the unfiltered result set.
- */
+/** The backend `GET /api/search` envelope: the page slice plus its metadata. */
 export type SearchPage = {
   shows: Show[];
   page: number;
   pageCount: number;
   totalCount: number;
+};
+
+/** The `GET /api/search/genres` response: the genres present in the
+ * unfiltered result set of a query — fetched once per debounced search. */
+export type GenresResponse = {
   genres: string[];
 };
 
@@ -76,8 +77,7 @@ export type FavoritesSummary = {
 
 /**
  * The backend `GET /api/favorites` list envelope: one favorites page plus
- * the metadata the pagination renders — the same shape as the search page
- * without the genre list.
+ * the metadata the pagination renders — the same shape as the search page.
  */
 export type FavoritesListPage = {
   shows: Show[];

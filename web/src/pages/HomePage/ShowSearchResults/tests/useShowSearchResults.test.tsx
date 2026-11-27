@@ -1,9 +1,13 @@
-import { renderHook } from '@testing-library/react';
+import { renderHook, act } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { store } from '~/store';
-import { setShowsError, setShowsResult } from '~/store/shows';
+import {
+  setShowsError,
+  setShowsGenresError,
+  setShowsResult,
+} from '~/store/shows';
 import type { SearchPage, Show } from '~/types';
 
 import { STATUS, type SearchStatus } from '../../constants';
@@ -18,7 +22,6 @@ const storedPage: SearchPage = {
   page: 2,
   pageCount: 3,
   totalCount: 7,
-  genres: ['Comedy', 'Drama'],
 };
 
 const emptyPage: SearchPage = { ...storedPage, shows: [], totalCount: 0 };
@@ -30,6 +33,7 @@ const render = (
 ) => {
   store.dispatch(setShowsResult(page));
   store.dispatch(setShowsError(error));
+  store.dispatch(setShowsGenresError(null));
 
   return renderHook(() => useShowSearchResults({ status }), {
     wrapper: ({ children }) => <Provider store={store}>{children}</Provider>,
@@ -71,6 +75,17 @@ describe('useShowSearchResults', () => {
     expect(result.current.hasDataFrame).toBe(false);
     expect(result.current.isError).toBe(true);
     expect(result.current.errorMessage).toBe(message);
+  });
+
+  it('surfaces the genres failure of a query-level run as the error message', () => {
+    const { result } = render(storedPage, STATUS.ERROR);
+
+    act(() => {
+      store.dispatch(setShowsGenresError('genres request failed'));
+    });
+
+    expect(result.current.isError).toBe(true);
+    expect(result.current.errorMessage).toBe('genres request failed');
   });
 
   it('reports the idle state without a frame', () => {

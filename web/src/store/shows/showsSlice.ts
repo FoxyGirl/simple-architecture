@@ -10,13 +10,14 @@ const EMPTY_RESULT: SearchPage = {
   page: 1,
   pageCount: 1,
   totalCount: 0,
-  genres: [],
 };
 
 const EMPTY_STATE: ShowsState = {
   selection: { ...IDLE_SEARCH_STATE },
   result: EMPTY_RESULT,
+  genres: [],
   error: null,
+  genresError: null,
 };
 
 const showsSlice = createSlice({
@@ -33,11 +34,24 @@ const showsSlice = createSlice({
       state.result = action.payload;
       state.error = null;
     },
+    // The genre list belongs to the query alone: only a query-level run
+    // replaces it, so a genre or page selection keeps the chips stable. A
+    // fresh list is proof the last genres failure is over.
+    setShowsGenres(state, action: PayloadAction<string[]>) {
+      state.genres = action.payload;
+      state.genresError = null;
+    },
     // The Task reports a failed run as data any presenter can read through
     // the selector; deciding whether it becomes a panel, a toast or nothing
     // stays with the Presenter.
     setShowsError(state, action: PayloadAction<string | null>) {
       state.error = action.payload;
+    },
+    // The genres failure lives in its own region: the shows and genres runs
+    // of one query settle independently, and a success of one must never
+    // clear the failure of the other.
+    setShowsGenresError(state, action: PayloadAction<string | null>) {
+      state.genresError = action.payload;
     },
     // A Task dispatches the whole next selection computed by a shared
     // transition (withSearch / withGenre / withPage), so a stale field can
@@ -48,6 +62,11 @@ const showsSlice = createSlice({
   },
 });
 
-export const { setShowsError, setShowsResult, setShowsSelection } =
-  showsSlice.actions;
+export const {
+  setShowsError,
+  setShowsGenres,
+  setShowsGenresError,
+  setShowsResult,
+  setShowsSelection,
+} = showsSlice.actions;
 export const showsReducer = showsSlice.reducer;

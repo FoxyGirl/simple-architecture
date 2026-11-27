@@ -20,3 +20,13 @@ export type ShowsFetchResult =
  * the in-flight fetch discarded instead of loading.
  */
 export type SearchApplyResult = ShowsFetchResult | { status: 'idle' };
+
+/**
+ * The outcome of a genres-fetch Task run, returned to the caller.
+ * `'aborted'` means the request was superseded or cancelled and stored
+ * nothing; `'error'` carries the message the request layer reported.
+ */
+export type GenresFetchResult =
+  | { status: 'success'; genres: string[] }
+  | { status: 'error'; message: string }
+  | { status: 'aborted' };

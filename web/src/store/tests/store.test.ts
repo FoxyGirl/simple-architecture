@@ -10,7 +10,6 @@ const result: SearchPage = {
   page: 1,
   pageCount: 2,
   totalCount: 4,
-  genres: ['Comedy', 'Drama'],
 };
 
 // Plain store smoke — no React involved.
@@ -23,8 +22,10 @@ describe('store', () => {
     ]);
     expect(store.getState().shows).toEqual({
       selection: { search: '', genre: 'All genres', page: 1 },
-      result: { shows: [], page: 1, pageCount: 1, totalCount: 0, genres: [] },
+      result: { shows: [], page: 1, pageCount: 1, totalCount: 0 },
+      genres: [],
       error: null,
+      genresError: null,
     });
     expect(store.getState().session).toEqual({ email: null });
   });

@@ -53,17 +53,15 @@ describe('buildSearchPage', () => {
       page: 1,
       pageCount: 3,
       totalCount: 7,
-      genres: ALL_PRESENT,
     });
   });
 
-  it('filters by genre while reporting the unfiltered genres', () => {
+  it('filters by genre and counts only the matching shows', () => {
     const page = buildSearchPage(shows, 'Drama', 1);
 
     expect(page.shows).toEqual([shows[0], shows[2], shows[4]]);
     expect(page.totalCount).toBe(4);
     expect(page.pageCount).toBe(2);
-    expect(page.genres).toEqual(ALL_PRESENT);
   });
 
   it('clamps out-of-range pages into [1, pageCount]', () => {
@@ -83,7 +81,6 @@ describe('buildSearchPage', () => {
       page: 1,
       pageCount: 1,
       totalCount: 0,
-      genres: [],
     });
   });
 });

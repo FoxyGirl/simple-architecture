@@ -9,6 +9,7 @@ import type { SearchState } from '~/utils';
 import {
   card,
   chip,
+  officeGenres,
   remountHomePage,
   renderHomePage,
   settle,
@@ -26,15 +27,11 @@ vi.mock('~/api/request', async (importOriginal) => {
 
 const api = vi.mocked(requestJson);
 
-const show = (id: number, name: string): Show =>
-  ({ id, name, genres: ['Drama'] }) as Show;
-
 const dramaPage2: SearchPage = {
-  shows: [show(13, 'Drama Four')],
+  shows: [{ id: 13, name: 'Drama Four', genres: ['Drama'] } as Show],
   page: 2,
   pageCount: 2,
   totalCount: 4,
-  genres: ['Comedy', 'Drama'],
 };
 
 const SELECTION: SearchState = { search: 'office', genre: 'Drama', page: 2 };
@@ -56,6 +53,7 @@ describe('HomePage store restoration', () => {
     api.mockReset();
     stubApi(api, {
       search: () => dramaPage2,
+      genres: () => officeGenres,
       favoritesCount: () => ({ count: 0, ids: [] }),
     });
   });

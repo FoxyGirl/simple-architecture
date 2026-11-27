@@ -18,13 +18,16 @@ export const selectPageCount = (state: RootState): number =>
 export const selectTotalCount = (state: RootState): number =>
   state.shows.result.totalCount;
 
-/** The genres present in the current unfiltered result set. */
-export const selectGenres = (state: RootState): SearchPage['genres'] =>
-  state.shows.result.genres;
+/** The genres present in the unfiltered result set of the applied query. */
+export const selectGenres = (state: RootState): string[] => state.shows.genres;
 
 /** The message of the last failed shows request; null while none failed. */
 export const selectShowsError = (state: RootState): string | null =>
   state.shows.error;
+
+/** The message of the last failed genres request; null while none failed. */
+export const selectGenresError = (state: RootState): string | null =>
+  state.shows.genresError;
 
 /** The applied selection the HomePage presents and loads. */
 export const selectSearchState = (state: RootState): SearchState =>

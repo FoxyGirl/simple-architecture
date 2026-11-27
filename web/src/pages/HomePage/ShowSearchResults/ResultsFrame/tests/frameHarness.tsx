@@ -4,6 +4,7 @@ import { Provider } from 'react-redux';
 import { store } from '~/store';
 import {
   setShowsError,
+  setShowsGenres,
   setShowsResult,
   setShowsSelection,
 } from '~/store/shows';
@@ -20,7 +21,6 @@ export const envelope = (over: Partial<SearchPage> = {}): SearchPage => ({
   page: 1,
   pageCount: 1,
   totalCount: 0,
-  genres: ['Comedy', 'Drama'],
   ...over,
 });
 
@@ -32,6 +32,10 @@ export const storedPage = envelope({
   totalCount: 7,
 });
 
+// The genre list of the query — its own Entity region, which the frame's
+// selection loads never replace.
+export const storedGenres = ['Comedy', 'Drama'];
+
 export const selection: SearchState = {
   search: 'office',
   genre: 'Drama',
@@ -40,6 +44,7 @@ export const selection: SearchState = {
 
 export const resetFrame = () => {
   store.dispatch(setShowsResult(storedPage));
+  store.dispatch(setShowsGenres(storedGenres));
   store.dispatch(setShowsSelection(selection));
   store.dispatch(setShowsError(null));
 };

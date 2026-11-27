@@ -10,10 +10,11 @@ genre, paginate results, and view show details.
 The repository is an npm-workspaces monorepo with two packages: `web/`
 (the React frontend) and `server/` (an Express backend serving the
 `/api/search` endpoint — TVmaze proxying with a 5-minute cache, genre
-filtering and pagination — plus the favorites endpoints under
-`/api/favorites`: add, remove, count and a paginated list, served from a
-plain in-memory storage and never from TVmaze). Shared tooling (ESLint,
-Prettier, husky) lives at the root; root scripts forward to the workspaces.
+filtering and pagination — the query-scoped `/api/search/genres` genre
+list, plus the favorites endpoints under `/api/favorites`: add, remove,
+count and a paginated list, served from a plain in-memory storage and
+never from TVmaze). Shared tooling (ESLint, Prettier, husky) lives at the
+root; root scripts forward to the workspaces.
 
 Stack:
 

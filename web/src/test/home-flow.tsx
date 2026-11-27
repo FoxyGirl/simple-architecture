@@ -7,11 +7,13 @@ import { store } from '~/store';
 import { setSession } from '~/store/session';
 import {
   setShowsError,
+  setShowsGenres,
+  setShowsGenresError,
   setShowsResult,
   setShowsSelection,
 } from '~/store/shows';
 
-import type { SearchPage, Show } from '~/types';
+import type { GenresResponse, SearchPage, Show } from '~/types';
 import { IDLE_SEARCH_STATE, type SearchState } from '~/utils';
 
 import { HomePage } from '../pages/HomePage';
@@ -31,16 +33,14 @@ const envelope = (over: Partial<SearchPage> = {}): SearchPage => ({
   page: 1,
   pageCount: 1,
   totalCount: 0,
-  genres: [],
   ...over,
 });
 
-// Six shows over two pages; the genre list comes from the backend.
+// Six shows over two pages; the genre list arrives from its own endpoint.
 export const page1 = envelope({
   shows: [show(1, 'Show One'), show(2, 'Show Two'), show(3, 'Show Three')],
   totalCount: 6,
   pageCount: 2,
-  genres: ['Comedy', 'Drama'],
 });
 
 export const page2 = envelope({
@@ -48,15 +48,16 @@ export const page2 = envelope({
   page: 2,
   totalCount: 6,
   pageCount: 2,
-  genres: ['Comedy', 'Drama'],
 });
 
 // What the backend returns for the "Comedy" genre of the same query.
 export const comedyPage = envelope({
   shows: [show(10, 'Comedy Only')],
   totalCount: 1,
-  genres: ['Comedy', 'Drama'],
 });
+
+// The genre list the backend serves for the shared query.
+export const officeGenres: GenresResponse = { genres: ['Comedy', 'Drama'] };
 
 const input = () =>
   screen.getByRole('textbox', { name: 'Search for TV shows' });
@@ -89,16 +90,15 @@ export const click = async (element: HTMLElement) => {
   await flush();
 };
 
-// Renders HomePage against the application store the Tasks dispatch into, so
-// the suites can both drive and inspect the shows Entity. The reset empties
-// the result region and seeds the selection the page mounts with — the store
-// is the single source of truth. The presenter navigates through the Router,
-// so the page renders inside a MemoryRouter (the count suite adds route stubs
-// of its own).
+// Renders HomePage against the application store the Tasks dispatch into; the
+// reset empties the result and genres regions and seeds the selection to
+// mount with — the store is the single source of truth.
 export const renderHomePage = (selection: SearchState = IDLE_SEARCH_STATE) => {
   store.dispatch(setShowsResult(envelope()));
+  store.dispatch(setShowsGenres([]));
   store.dispatch(setShowsSelection(selection));
   store.dispatch(setShowsError(null));
+  store.dispatch(setShowsGenresError(null));
   // The favorites aspect is a signed-in feature; the suites that drive it
   // render the signed-in user the auth Task would have restored.
   store.dispatch(setSession({ email: 'ada@example.com' }));

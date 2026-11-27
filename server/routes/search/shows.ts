@@ -12,12 +12,13 @@ export type SearchPage = {
   page: number;
   pageCount: number;
   totalCount: number;
-  genres: string[];
 };
 
 /**
  * The sorted, deduplicated list of genres present in a result set. The UI
  * prepends its own "All genres" chip, so this list stays purely presentational.
+ * Served by `GET /api/search/genres`, which the UI calls once per query —
+ * genres depend on `q` alone, not on the genre/page selection.
  */
 export const collectGenres = (shows: Show[]): string[] => {
   const present = new Set<string>();
@@ -41,8 +42,9 @@ export const filterShowsByGenre = (shows: Show[], genre?: string): Show[] => {
 
 /**
  * Build the `GET /api/search` envelope from the full (unpaginated, cached)
- * result set: `genres` describes the unfiltered set so the UI can render its
- * chips, while the page metadata describes the genre-filtered match list.
+ * result set: the page metadata describes the genre-filtered match list. The
+ * genre list itself is served separately by `GET /api/search/genres`, which
+ * the UI requests once per query rather than with every selection change.
  */
 export const buildSearchPage = (
   shows: Show[],
@@ -58,6 +60,5 @@ export const buildSearchPage = (
     page,
     pageCount,
     totalCount: filtered.length,
-    genres: collectGenres(shows),
   };
 };

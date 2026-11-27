@@ -24,7 +24,7 @@ const api = vi.mocked(requestJson);
 describe('useShowsRequest', () => {
   beforeEach(() => {
     api.mockReset();
-    stubApi(api, { search: () => page(['Comedy', 'Drama']) });
+    stubApi(api, { search: () => page() });
   });
 
   afterEach(() => {
@@ -80,7 +80,7 @@ describe('useShowsRequest', () => {
     expect(result.current.isLoading).toBe(true);
 
     await act(async () => {
-      resolvePage(page(['Comedy']));
+      resolvePage(page());
     });
 
     expect(result.current.isLoading).toBe(false);

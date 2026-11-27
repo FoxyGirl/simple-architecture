@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 
 import { syncFavoritesSummary } from '~/pages/tasks/syncFavoritesSummary';
-import { selectSessionEmail } from '~/store';
+import { selectSessionEmail } from '~/store/session';
 import { selectFavoritesCount } from '~/store/favorites';
 
 export const useFavoritesCountButton = () => {

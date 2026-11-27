@@ -9,7 +9,7 @@ import {
   selectSelectedPage,
   selectShows,
   selectTotalCount,
-} from '~/store';
+} from '~/store/shows';
 
 type UseResultsFrameParams = {
   isSelectionLoad: boolean;

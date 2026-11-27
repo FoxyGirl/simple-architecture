@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/api/request';
-import { replaceSearchResult, replaceSearchState, store } from '~/store';
+import { store } from '~/store';
+import { replaceSearchResult, replaceSearchState } from '~/store/shows';
 import { lastSearchCall, searchSelection, stubApi } from '~/test/api-mock';
 
 import { applySearchState } from '../applySearchState';

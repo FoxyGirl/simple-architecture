@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 
 import { LOGIN_PATH } from '~/constants';
 import { notify } from '~/notification';
-import { selectSessionEmail } from '~/store';
+import { selectSessionEmail } from '~/store/session';
 
 import type { AccountBarAccount } from '../types';
 

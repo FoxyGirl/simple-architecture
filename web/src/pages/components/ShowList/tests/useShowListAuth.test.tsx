@@ -2,7 +2,8 @@ import { renderHook } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { clearSession, replaceSession, store } from '~/store';
+import { store } from '~/store';
+import { clearSession, replaceSession } from '~/store/session';
 
 import { useShowList } from '../logic/useShowList';
 

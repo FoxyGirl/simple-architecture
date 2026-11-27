@@ -1,4 +1,5 @@
-import { replaceSearchState, store } from '~/store';
+import { store } from '~/store';
+import { replaceSearchState } from '~/store/shows';
 import { toRequest, type SearchState } from '~/utils';
 
 import type { SearchApplyResult } from '../../types';

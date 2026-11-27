@@ -4,7 +4,8 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { vi } from 'vitest';
 
 import type { Show } from '~/types';
-import { replaceSession, store } from '~/store';
+import { store } from '~/store';
+import { replaceSession } from '~/store/session';
 import { setFavoritesSelection, setFavoritesIds } from '~/store/favorites';
 
 import { FavoritesPage } from '..';

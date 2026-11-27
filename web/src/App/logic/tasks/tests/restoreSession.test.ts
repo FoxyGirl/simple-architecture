@@ -2,13 +2,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiError } from '~/api/errors';
 import { requestJson } from '~/api/request';
+import { store } from '~/store';
 import {
   clearSession,
   replaceSession,
   selectIsAuthenticated,
   selectSessionEmail,
-  store,
-} from '~/store';
+} from '~/store/session';
 import { setFavoritesIds, selectFavoriteIds } from '~/store/favorites';
 import { apiCalls, stubApi } from '~/test/api-mock';
 

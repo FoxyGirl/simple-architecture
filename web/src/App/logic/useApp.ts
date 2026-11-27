@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 
-import { selectIsAuthenticated } from '~/store';
+import { selectIsAuthenticated } from '~/store/session';
 
 import { restoreSession } from './tasks/restoreSession';
 

@@ -1,6 +1,6 @@
 import { useSelector } from 'react-redux';
 
-import { selectSearchState } from '~/store';
+import { selectSearchState } from '~/store/shows';
 import type { SearchState } from '~/utils';
 
 /**

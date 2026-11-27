@@ -1,6 +1,7 @@
 import { toErrorMessage } from '~/api/errors';
 import { buildApiUrl, requestJson } from '~/api/request';
-import { replaceSession, store } from '~/store';
+import { store } from '~/store';
+import { replaceSession } from '~/store/session';
 import { clearFavorites } from '~/store/favorites';
 import type { AuthSession } from '~/types';
 

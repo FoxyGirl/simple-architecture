@@ -7,7 +7,7 @@ import {
   selectPageCount,
   selectShows,
   selectTotalCount,
-} from '~/store';
+} from '~/store/shows';
 
 /**
  * The current search result assembled from the shows Entity's selectors —

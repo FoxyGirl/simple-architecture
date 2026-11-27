@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiError } from '~/api/errors';
 import { requestJson } from '~/api/request';
-import { clearSession, selectSessionEmail, store } from '~/store';
+import { store } from '~/store';
+import { clearSession, selectSessionEmail } from '~/store/session';
 import { setFavoritesIds, selectFavoriteIds } from '~/store/favorites';
 import { apiCalls, stubApi } from '~/test/api-mock';
 

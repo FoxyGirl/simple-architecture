@@ -3,12 +3,9 @@ import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
 
-import {
-  replaceSearchResult,
-  replaceSearchState,
-  replaceSession,
-  store,
-} from '~/store';
+import { store } from '~/store';
+import { replaceSession } from '~/store/session';
+import { replaceSearchResult, replaceSearchState } from '~/store/shows';
 
 import type { SearchPage, Show } from '~/types';
 import { IDLE_SEARCH_STATE, type SearchState } from '~/utils';

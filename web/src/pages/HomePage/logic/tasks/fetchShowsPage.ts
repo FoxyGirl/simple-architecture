@@ -1,6 +1,7 @@
 import { toErrorMessage } from '~/api/errors';
 import { buildApiUrl, requestJson } from '~/api/request';
-import { replaceSearchResult, store } from '~/store';
+import { store } from '~/store';
+import { replaceSearchResult } from '~/store/shows';
 import type { QueryParam, SearchPage } from '~/types';
 
 import type { SearchRequest, ShowsFetchResult } from '../../types';

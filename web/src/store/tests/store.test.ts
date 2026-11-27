@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import type { SearchPage, Show } from '~/types';
 
-import { replaceSearchResult, selectShows, store } from '..';
+import { store } from '..';
+import { replaceSearchResult, selectShows } from '../shows';
 
 const result: SearchPage = {
   shows: [{ id: 1, name: 'Show One', genres: ['Drama'] } as Show],

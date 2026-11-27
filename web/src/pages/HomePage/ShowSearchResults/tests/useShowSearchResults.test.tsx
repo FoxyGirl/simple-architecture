@@ -2,7 +2,8 @@ import { renderHook } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { replaceSearchResult, store } from '~/store';
+import { store } from '~/store';
+import { replaceSearchResult } from '~/store/shows';
 import type { SearchPage, Show } from '~/types';
 
 import { STATUS, type SearchStatus } from '../../constants';

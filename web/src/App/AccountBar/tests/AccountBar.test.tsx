@@ -2,12 +2,12 @@ import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/api/request';
+import { store } from '~/store';
 import {
   clearSession,
   replaceSession,
   selectSessionEmail,
-  store,
-} from '~/store';
+} from '~/store/session';
 import { stubApi } from '~/test/api-mock';
 import buttonStyles from '~/ui-kit/Button/Button.module.css';
 

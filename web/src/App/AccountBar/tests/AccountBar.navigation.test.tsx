@@ -1,7 +1,8 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { clearSession, store } from '~/store';
+import { store } from '~/store';
+import { clearSession } from '~/store/session';
 
 import { location, renderBar } from './accountBarHarness';
 

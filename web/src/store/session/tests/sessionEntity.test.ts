@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import { store } from '~/store';
 import {
   clearSession,
   replaceSession,
   selectIsAuthenticated,
   selectSessionEmail,
-  store,
-} from '~/store';
+} from '~/store/session';
 import {
   clearFavorites,
   setFavorites,

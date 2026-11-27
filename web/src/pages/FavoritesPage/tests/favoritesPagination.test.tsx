@@ -34,23 +34,20 @@ describe('FavoritesPage pagination', () => {
     stubFavoritesApi(api, backend);
   });
 
-  it('loads the list page the Entity carries on mount', async () => {
+  it('loads the first page on mount, replacing a stored selection', async () => {
     store.dispatch(setFavoritesSelection({ page: 2 }));
-    await mountFavorites('Show Four');
+    await mountFavorites('Show One');
 
-    expect(lastPageRequest()).toBe(2);
-    expect(screen.getByText('Page 2 of 2')).toBeInTheDocument();
+    expect(favoritesPageRequests(api)).toEqual([1]);
+    expect(screen.getByText('Page 1 of 2')).toBeInTheDocument();
   });
 
-  it('corrects a stored page beyond the fetched total to the last page', async () => {
-    // The stored page goes out first: the total is unknown until the answer
-    // lands, and only then does the fetched total repair the selection.
+  it('resets a stored page beyond the fetched total to the first page', async () => {
     store.dispatch(setFavoritesSelection({ page: 9 }));
-    await mountFavorites('Show Four');
+    await mountFavorites('Show One');
 
-    expect(favoritesPageRequests(api)[0]).toBe(9);
-    await screen.findByText('Page 2 of 2');
-    await vi.waitFor(() => expect(lastPageRequest()).toBe(2));
+    expect(favoritesPageRequests(api)).toEqual([1]);
+    expect(screen.getByText('Page 1 of 2')).toBeInTheDocument();
   });
 
   it('page changes load the new page', async () => {

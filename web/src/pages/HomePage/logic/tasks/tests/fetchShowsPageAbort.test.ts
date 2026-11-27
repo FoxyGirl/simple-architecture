@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/api/request';
 import { store } from '~/store';
-import { setShowsResult } from '~/store/shows';
+import { selectShowsError, setShowsError, setShowsResult } from '~/store/shows';
 import { lastSearchCall, stubApi } from '~/test/api-mock';
 
 import { abortShowsFetch, fetchShowsPage } from '../fetchShowsPage';
@@ -58,7 +58,8 @@ describe('fetchShowsPage Task cancellation', () => {
     expect(store.getState().shows.result).toEqual(PAGE_NEWER);
   });
 
-  it('an aborted run settles as aborted and leaves the store untouched', async () => {
+  it('an aborted run settles as aborted and leaves the stored error untouched', async () => {
+    store.dispatch(setShowsError('older failure'));
     stubApi(api, {
       search: (call) =>
         new Promise((_, reject) => {
@@ -73,6 +74,7 @@ describe('fetchShowsPage Task cancellation', () => {
 
     await expect(run).resolves.toEqual({ status: 'aborted' });
     expect(store.getState().shows.result).toEqual(SENTINEL);
+    expect(selectShowsError(store.getState())).toBe('older failure');
   });
 
   it('a response that resolves after its request was aborted never dispatches', async () => {

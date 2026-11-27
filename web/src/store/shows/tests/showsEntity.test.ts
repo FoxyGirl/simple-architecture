@@ -6,11 +6,13 @@ import type { SearchPage, Show } from '~/types';
 import { favoritesReducer } from '../../favorites';
 import { sessionReducer } from '../../session';
 import {
+  setShowsError,
   setShowsResult,
   selectGenres,
   selectPage,
   selectPageCount,
   selectShows,
+  selectShowsError,
   selectTotalCount,
   showsReducer,
 } from '..';
@@ -46,17 +48,19 @@ describe('shows entity', () => {
     store = createTestStore();
   });
 
-  it('starts with an empty result and the boot selection', () => {
+  it('starts with an empty result, no error and the boot selection', () => {
     expect(store.getState().shows).toEqual({
       selection: { search: '', genre: 'All genres', page: 1 },
       result: { shows: [], page: 1, pageCount: 1, totalCount: 0, genres: [] },
+      error: null,
     });
   });
 
-  it('keeps the selection and the result as separate regions', () => {
+  it('keeps the selection, the result and the error as separate regions', () => {
     store.dispatch(setShowsResult(result));
 
     expect(Object.keys(store.getState().shows).sort()).toEqual([
+      'error',
       'result',
       'selection',
     ]);
@@ -92,5 +96,19 @@ describe('shows entity', () => {
     expect(selectPageCount(state)).toBe(3);
     expect(selectTotalCount(state)).toBe(7);
     expect(selectGenres(state)).toEqual(['Comedy', 'Drama']);
+  });
+
+  it('stores the last failure message and exposes it through a selector', () => {
+    store.dispatch(setShowsError('offline'));
+
+    expect(store.getState().shows.error).toBe('offline');
+    expect(selectShowsError(store.getState())).toBe('offline');
+  });
+
+  it('a fresh result clears the previous failure', () => {
+    store.dispatch(setShowsError('offline'));
+    store.dispatch(setShowsResult(result));
+
+    expect(selectShowsError(store.getState())).toBeNull();
   });
 });

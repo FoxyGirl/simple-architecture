@@ -2,7 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/api/request';
 import { store } from '~/store';
-import { setShowsResult, setShowsSelection } from '~/store/shows';
+import {
+  selectShowsError,
+  setShowsError,
+  setShowsResult,
+  setShowsSelection,
+} from '~/store/shows';
 import { lastSearchCall, searchSelection, stubApi } from '~/test/api-mock';
 
 import { applySearchState } from '../applySearchState';
@@ -62,7 +67,8 @@ describe('applySearchState Task', () => {
     expect(selectionAtRequest).toEqual(OFFICE);
   });
 
-  it('stores an idle selection and aborts instead of loading', async () => {
+  it('stores an idle selection, aborts and clears the error', async () => {
+    store.dispatch(setShowsError('older failure'));
     stubApi(api, { search: () => PAGE_OK });
 
     const result = await applySearchState(EMPTY_SELECTION);
@@ -70,6 +76,7 @@ describe('applySearchState Task', () => {
     expect(result).toEqual({ status: 'idle' });
     expect(store.getState().shows.selection).toEqual(EMPTY_SELECTION);
     expect(store.getState().shows.result).toEqual(SENTINEL);
+    expect(selectShowsError(store.getState())).toBeNull();
     expect(api).not.toHaveBeenCalled();
   });
 });

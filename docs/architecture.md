@@ -35,7 +35,7 @@ Presenter is responsible for presentation logic, application state coordination,
 - MUST coordinate application state by consuming data from the Redux Store through selectors.
 - MUST orchestrate business operations and data fetching by invoking Tasks.
 - MUST determine when and under which conditions Tasks should be executed, based on component lifecycle and user interactions.
-- MUST handle the presentation-related consequences of Task execution, including loading states, error states, and updating the View.
+- MUST handle the presentation-related consequences of Task execution, including loading states, error states, and updating the View. A request error the Entity stores MAY be read through a selector; the decision whether it becomes a panel, a toast or nothing stays with the Presenter.
 - MUST NOT implement business logic or duplicate business rules encapsulated in Tasks.
 - MUST NOT perform data fetching directly or make HTTP requests. All data fetching MUST be initiated through Tasks.
 - MUST NOT dispatch Redux actions directly. Redux state mutations MUST be performed by Tasks using `store.dispatch`.
@@ -106,6 +106,11 @@ It is responsible for storing, managing, and providing access to application dat
   and the shows and total count of the fetched favorites page), and MUST NOT
   store the request-scoped pagination metadata of a fetched envelope (the page
   and page count the backend returned) — the Presenter owns that.
+- MAY store the message of the last failed request for the data it owns (for
+  example the shows search error) as backend-owned outcome data, exposed
+  through a selector, so any Presenter can read it without prop threading.
+  Loading flags and the decision whether that message renders as a panel, a
+  toast or nothing stay with the Presenter.
 - MUST expose data to Presenters through Redux selectors.
 - MUST provide actions and reducers for updating application state.
 - MUST define and maintain the types of its state and data models.
@@ -188,7 +193,7 @@ The rules below govern two contracts: the View ↔ its Presenter
    MUST NOT reach into any other state of the consuming Presenter.
 3. Behavior owned by a hook is triggered through the hook's own API, never by
    the Presenter inspecting hook internals: rules fire via callbacks
-   (`onGenreUnavailable`), skipped work reports through a documented result
+   (`onToggleFailed`), skipped work reports through a documented result
    (`null` = no run started), focus and abort effects run inside the hook.
 4. The Presenter destructures only the fields it consumes from each hook;
    forwarding a hook's whole return object is a leak of its internals.

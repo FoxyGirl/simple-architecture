@@ -3,11 +3,10 @@ import { Provider } from 'react-redux';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { store } from '~/store';
-import { setShowsResult } from '~/store/shows';
+import { setShowsError, setShowsResult } from '~/store/shows';
 import type { SearchPage, Show } from '~/types';
 
 import { STATUS, type SearchStatus } from '../../constants';
-import type { LoadingScope } from '../../types';
 
 import { useShowSearchResults } from '../logic/useShowSearchResults';
 
@@ -27,11 +26,12 @@ const emptyPage: SearchPage = { ...storedPage, shows: [], totalCount: 0 };
 const render = (
   page: SearchPage,
   status: SearchStatus,
-  loadingScope: LoadingScope | null,
+  error: string | null = null,
 ) => {
   store.dispatch(setShowsResult(page));
+  store.dispatch(setShowsError(error));
 
-  return renderHook(() => useShowSearchResults({ status, loadingScope }), {
+  return renderHook(() => useShowSearchResults({ status }), {
     wrapper: ({ children }) => <Provider store={store}>{children}</Provider>,
   });
 };
@@ -42,46 +42,41 @@ describe('useShowSearchResults', () => {
   });
 
   it('exposes the frame on a successful result', () => {
-    const { result } = render(storedPage, STATUS.SUCCESS, null);
+    const { result } = render(storedPage, STATUS.SUCCESS);
 
-    expect(result.current.hasFrame).toBe(true);
+    expect(result.current.hasDataFrame).toBe(true);
     expect(result.current.isEmptyResponse).toBe(false);
+    expect(result.current.isLoading).toBe(false);
+    expect(result.current.errorMessage).toBeNull();
   });
 
   it('reports an empty success without a frame', () => {
-    const { result } = render(emptyPage, STATUS.SUCCESS, null);
+    const { result } = render(emptyPage, STATUS.SUCCESS);
 
-    expect(result.current.hasFrame).toBe(false);
+    expect(result.current.hasDataFrame).toBe(false);
     expect(result.current.isEmptyResponse).toBe(true);
   });
 
-  it('keeps the frame during a cards-scoped selection load', () => {
-    const { result } = render(storedPage, STATUS.LOADING, 'cards');
+  it('invalidates the whole block during a query load', () => {
+    const { result } = render(storedPage, STATUS.LOADING);
 
-    expect(result.current.hasFrame).toBe(true);
+    expect(result.current.hasDataFrame).toBe(false);
     expect(result.current.isLoading).toBe(true);
-    expect(result.current.isSelectionLoad).toBe(true);
   });
 
-  it('invalidates the whole block during a full load', () => {
-    const { result } = render(storedPage, STATUS.LOADING, 'full');
+  it('reports an error without a frame and exposes its message', () => {
+    const message = 'TVmaze search failed with status 502';
+    const { result } = render(storedPage, STATUS.ERROR, message);
 
-    expect(result.current.hasFrame).toBe(false);
-    expect(result.current.isLoading).toBe(true);
-    expect(result.current.isSelectionLoad).toBe(false);
-  });
-
-  it('reports an error without a frame', () => {
-    const { result } = render(storedPage, STATUS.ERROR, null);
-
-    expect(result.current.hasFrame).toBe(false);
+    expect(result.current.hasDataFrame).toBe(false);
     expect(result.current.isError).toBe(true);
+    expect(result.current.errorMessage).toBe(message);
   });
 
   it('reports the idle state without a frame', () => {
-    const { result } = render(storedPage, STATUS.IDLE, null);
+    const { result } = render(storedPage, STATUS.IDLE);
 
-    expect(result.current.hasFrame).toBe(false);
+    expect(result.current.hasDataFrame).toBe(false);
     expect(result.current.isIdle).toBe(true);
   });
 });

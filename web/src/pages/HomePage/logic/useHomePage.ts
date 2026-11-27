@@ -1,53 +1,37 @@
 import { useCallback, useEffect, useRef } from 'react';
+import { useSelector } from 'react-redux';
 
-import { ALL_GENRES } from '~/constants';
-import { withGenre, type SearchState } from '~/utils';
+import { selectShowsError, selectSearchState } from '~/store/shows';
+import { withSearch } from '~/utils';
 
 import { STATUS, type SearchStatus } from '../constants';
-import type { LoadingScope } from '../types';
 
 import { useSearchDraft } from './useSearchDraft';
-import { useSearchState } from './useSearchState';
-import { useSelectionActions } from './useSelectionActions';
 import { useShowsRequest } from './useShowsRequest';
 
 export const useHomePage = () => {
-  const selection = useSearchState();
+  const selection = useSelector(selectSearchState);
   const { search } = selection;
+  const errorMessage = useSelector(selectShowsError);
 
-  // The request status is written by the Task coordination alone; a mount
-  // whose store already carries a search starts out loading its restoration.
+  // The Task writes the request error into the Entity; the page only derives
+  // its presentation status from it, the loading flag stays local.
   const {
     runRequest,
-    retry,
+    retry: retrySelection,
     abortSearch,
-    lastSuccessQuery,
-    status: requestStatus,
-    errorMessage,
-  } = useShowsRequest(search ? STATUS.LOADING : STATUS.IDLE);
-
-  // A successful run can reveal that the requested genre does not exist; the
-  // correction keeps the query and page and re-runs with the default genre.
-  const runWithCorrection = useCallback(
-    (next: SearchState) => {
-      runRequest(next, {
-        onGenreUnavailable: () => {
-          runRequest(withGenre(next, ALL_GENRES));
-        },
-      });
-    },
-    [runRequest],
-  );
+    isLoading,
+  } = useShowsRequest(Boolean(search));
 
   // The store is the single source of truth: a mount runs the selection the
   // Entity carries, so revisiting the page within a session restores its
   // results while a fresh boot starts idle. The latest selection and runner
   // are read through a ref so the effect fires exactly once, for the store
   // state the page mounted with, and `runRequest` dedupes what is applied.
-  const latestRef = useRef({ selection, runRequest: runWithCorrection });
+  const latestRef = useRef({ selection, runRequest });
 
   useEffect(() => {
-    latestRef.current = { selection, runRequest: runWithCorrection };
+    latestRef.current = { selection, runRequest };
   });
 
   useEffect(() => {
@@ -56,10 +40,13 @@ export const useHomePage = () => {
     latest.runRequest(latest.selection);
   }, []);
 
-  const { applySearch, selectGenre, selectPage } = useSelectionActions({
-    selection,
-    runRequest: runWithCorrection,
-  });
+  // A query edit invalidates the previous genre and page.
+  const applySearch = useCallback(
+    (value: string) => {
+      runRequest(withSearch(selection, value));
+    },
+    [selection, runRequest],
+  );
 
   // The search field is a controlled presentational component: the draft,
   // its debounce, the focus handling and the unmount abort all live at
@@ -74,23 +61,20 @@ export const useHomePage = () => {
     abortSearch,
   });
 
-  let status: SearchStatus = search ? requestStatus : STATUS.IDLE;
-  if (draft !== null) {
-    status = draft ? STATUS.LOADING : STATUS.IDLE;
-  }
+  const getSearchStatus = (): SearchStatus => {
+    if (draft === '' || (draft === null && !search)) {
+      return STATUS.IDLE;
+    }
+    if (draft || isLoading) {
+      return STATUS.LOADING;
+    }
+    if (errorMessage) {
+      return STATUS.ERROR;
+    }
+    return STATUS.SUCCESS;
+  };
 
-  // Which part of the screen the loading replaces: the same query as the
-  // stored page means only the selection (genre/page) changed, so the head,
-  // filters and pagination stay and only the cards are swapped. A different
-  // query invalidates the whole results block.
-  let loadingScope: LoadingScope | null = null;
-  if (status === STATUS.LOADING) {
-    // The store search is the query of every request the page issues; a
-    // pending draft is the query the next one is about to carry.
-    const pendingQuery = draft ?? search;
-
-    loadingScope = pendingQuery === lastSuccessQuery ? 'cards' : 'full';
-  }
+  const status = getSearchStatus();
 
   // The results' empty-state action: clearing applies the idle selection and
   // discards the in-flight fetch.
@@ -101,15 +85,11 @@ export const useHomePage = () => {
 
   return {
     status,
-    loadingScope,
-    errorMessage,
     query,
     inputRef,
     onQueryChange,
     clearQuery,
-    selectGenre,
-    selectPage,
-    retry,
+    retry: () => retrySelection(selection),
     clearSearch,
   };
 };

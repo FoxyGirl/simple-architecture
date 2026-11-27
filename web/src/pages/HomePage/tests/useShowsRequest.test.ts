@@ -1,35 +1,25 @@
-import { act, renderHook } from '@testing-library/react';
+import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/api/request';
 import { store } from '~/store';
 import { searchCalls, stubApi } from '~/test/api-mock';
 import type { SearchPage } from '~/types';
-import type { SearchState } from '~/utils';
 
-import { STATUS } from '../constants';
 import {
-  useShowsRequest,
-  type RunShowsRequestOptions,
-} from '../logic/useShowsRequest';
+  office,
+  page,
+  renderShowsRequest,
+  runSelection,
+} from './showsRequestHarness';
 
 vi.mock('~/api/request', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~/api/request')>();
+
   return { ...actual, requestJson: vi.fn() };
 });
 
 const api = vi.mocked(requestJson);
-
-const page = (genres: string[]): SearchPage => ({
-  shows: [],
-  page: 1,
-  pageCount: 1,
-  totalCount: 0,
-  genres,
-});
-
-const office: SearchState = { search: 'office', genre: 'All genres', page: 1 };
-const horror: SearchState = { search: 'office', genre: 'Horror', page: 1 };
 
 describe('useShowsRequest', () => {
   beforeEach(() => {
@@ -41,78 +31,58 @@ describe('useShowsRequest', () => {
     vi.clearAllMocks();
   });
 
-  const render = () => renderHook(() => useShowsRequest(STATUS.IDLE));
+  it('runs the selection through the Task and settles the loading flag', async () => {
+    const { result } = renderShowsRequest();
+    await runSelection(result, office);
 
-  const run = async (
-    result: { current: ReturnType<typeof useShowsRequest> },
-    next: SearchState,
-    options?: RunShowsRequestOptions,
-  ) => {
-    await act(async () => {
-      result.current.runRequest(next, options);
-    });
-  };
-
-  it('runs the selection through the Task and reports success', async () => {
-    const { result } = render();
-    await run(result, office);
-
-    expect(result.current.status).toBe(STATUS.SUCCESS);
-    expect(result.current.lastSuccessQuery).toBe('office');
+    expect(result.current.isLoading).toBe(false);
     expect(searchCalls(api)).toHaveLength(1);
     expect(store.getState().shows.selection).toEqual(office);
   });
 
+  it('starts out loading when the page mounts on a stored search', () => {
+    const { result } = renderShowsRequest(true);
+
+    expect(result.current.isLoading).toBe(true);
+  });
+
   it('dedupes an identical selection against the last run', async () => {
-    const { result } = render();
-    await run(result, office);
-    await run(result, { ...office });
+    const { result } = renderShowsRequest();
+    await runSelection(result, office);
+    await runSelection(result, { ...office });
 
     expect(searchCalls(api)).toHaveLength(1);
   });
 
   it('applies the idle selection without a request', async () => {
-    const { result } = render();
-    await run(result, { search: '', genre: 'All genres', page: 1 });
+    const { result } = renderShowsRequest();
+    await runSelection(result, { search: '', genre: 'All genres', page: 1 });
 
-    expect(result.current.status).toBe(STATUS.IDLE);
+    expect(result.current.isLoading).toBe(false);
     expect(searchCalls(api)).toHaveLength(0);
   });
 
-  it('reports a genre the fetched page does not carry', async () => {
-    const { result } = render();
-    const onGenreUnavailable = vi.fn();
-    await run(result, horror, { onGenreUnavailable });
+  it('keeps the loading flag until the request settles', async () => {
+    let resolvePage!: (page: SearchPage) => void;
 
-    expect(onGenreUnavailable).toHaveBeenCalledTimes(1);
-  });
-
-  it('stays silent when the fetched page carries the genre', async () => {
-    stubApi(api, { search: () => page(['Horror']) });
-    const { result } = render();
-    const onGenreUnavailable = vi.fn();
-    await run(result, horror, { onGenreUnavailable });
-
-    expect(onGenreUnavailable).not.toHaveBeenCalled();
-  });
-
-  it('retry re-issues the selection the dedupe would skip', async () => {
-    const { result } = render();
-    await run(result, office);
-    await act(async () => {
-      result.current.retry();
+    stubApi(api, {
+      search: () =>
+        new Promise<SearchPage>((resolve) => {
+          resolvePage = resolve;
+        }),
     });
 
-    expect(searchCalls(api)).toHaveLength(2);
-    expect(result.current.status).toBe(STATUS.SUCCESS);
-  });
+    const { result } = renderShowsRequest();
 
-  it('does not dedupe a re-issue after the search was discarded', async () => {
-    const { result } = render();
-    await run(result, office);
-    act(() => result.current.abortSearch());
-    await run(result, office);
+    act(() => {
+      result.current.runRequest(office);
+    });
+    expect(result.current.isLoading).toBe(true);
 
-    expect(searchCalls(api)).toHaveLength(2);
+    await act(async () => {
+      resolvePage(page(['Comedy']));
+    });
+
+    expect(result.current.isLoading).toBe(false);
   });
 });

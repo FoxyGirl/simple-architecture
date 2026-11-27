@@ -1,7 +1,7 @@
 import { toErrorMessage } from '~/api/errors';
 import { buildApiUrl, requestJson } from '~/api/request';
 import { store } from '~/store';
-import { setShowsResult } from '~/store/shows';
+import { setShowsError, setShowsResult } from '~/store/shows';
 import type { QueryParam, SearchPage } from '~/types';
 
 import type { SearchRequest, ShowsFetchResult } from '../../types';
@@ -38,9 +38,12 @@ let inFlight: AbortController | null = null;
 
 /**
  * The shows-fetch Task: fetches one search-result page through the request
- * layer and stores it in the Entity on success. All request data arrives
- * through the explicit `request` argument; the outcome is returned to the
- * caller and never read back from the store.
+ * layer and stores it in the Entity on success. A failure stores its message
+ * in the Entity's error region as well, so any presenter can read it through
+ * a selector; whether it becomes a panel, a toast or nothing stays the
+ * caller's decision. All request data arrives through the explicit `request`
+ * argument; the outcome is returned to the caller and never read back from
+ * the store.
  */
 export const fetchShowsPage = async (
   request: SearchRequest,
@@ -55,7 +58,9 @@ export const fetchShowsPage = async (
 
     // A response that arrives after its request was superseded must not
     // overwrite the newer data the next run already stored.
-    if (controller.signal.aborted) return { status: 'aborted' };
+    if (controller.signal.aborted) {
+      return { status: 'aborted' };
+    }
 
     store.dispatch(setShowsResult(page));
 
@@ -63,7 +68,11 @@ export const fetchShowsPage = async (
   } catch (error) {
     if (isAbortError(error)) return { status: 'aborted' };
 
-    return { status: 'error', message: toErrorMessage(error) };
+    const message = toErrorMessage(error);
+
+    store.dispatch(setShowsError(message));
+
+    return { status: 'error', message };
   } finally {
     if (inFlight === controller) inFlight = null;
   }

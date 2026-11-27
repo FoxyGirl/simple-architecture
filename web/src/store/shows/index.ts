@@ -1,4 +1,9 @@
-export { setShowsResult, setShowsSelection, showsReducer } from './showsSlice';
+export {
+  setShowsError,
+  setShowsResult,
+  setShowsSelection,
+  showsReducer,
+} from './showsSlice';
 export {
   selectGenres,
   selectPage,
@@ -8,6 +13,7 @@ export {
   selectSearchState,
   selectSelectedPage,
   selectShows,
+  selectShowsError,
   selectTotalCount,
 } from './selectors';
 export type { ShowsState } from './types';

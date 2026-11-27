@@ -22,6 +22,10 @@ export const selectTotalCount = (state: RootState): number =>
 export const selectGenres = (state: RootState): SearchPage['genres'] =>
   state.shows.result.genres;
 
+/** The message of the last failed shows request; null while none failed. */
+export const selectShowsError = (state: RootState): string | null =>
+  state.shows.error;
+
 /** The applied selection the HomePage presents and loads. */
 export const selectSearchState = (state: RootState): SearchState =>
   state.shows.selection;

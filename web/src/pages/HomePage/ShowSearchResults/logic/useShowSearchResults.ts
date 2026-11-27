@@ -1,57 +1,42 @@
-import { STATUS, type SearchStatus } from '../../constants';
-import type { LoadingScope } from '../../types';
+import { useSelector } from 'react-redux';
 
-import { useStoredSearchPage } from './useStoredSearchPage';
+import { selectTotalCount, selectShowsError } from '~/store/shows';
+
+import { STATUS, type SearchStatus } from '../../constants';
 
 type ShowSearchResultsDataParams = {
   status: SearchStatus;
-  loadingScope: LoadingScope | null;
 };
 
 /**
  * The ShowSearchResults presenter: the shows themselves are Entity data read
  * through its selectors — the Entity keeps the last successful page while a
- * new selection loads, so a cards-scoped load can keep the results frame and
- * skeletonize the cards. Anything else only echoes the data of a successful
- * status, so a new query or a failed request never renders a stale page. The
- * status and scope stay inputs from the page presenter: they are its
- * request-scoped state, which the Entity must not carry. `hasFrame` is the
- * render gate for the results subtree; the subtree reads its own data through
- * its presenter, so no page payload passes through this component.
+ * query loads, so the results block only echoes the data of a successful
+ * status. Selection loads (genre/page) are owned by the ResultsFrame subtree,
+ * which keeps its own frame on screen and skeletonizes only the cards, so they
+ * never reach this component: `hasDataFrame` is the render gate for that subtree.
  */
 export const useShowSearchResults = ({
   status,
-  loadingScope,
 }: ShowSearchResultsDataParams) => {
-  const storedResult = useStoredSearchPage();
+  const totalCount = useSelector(selectTotalCount);
+  const errorMessage = useSelector(selectShowsError);
 
-  const data =
-    status === STATUS.SUCCESS || loadingScope === 'cards' ? storedResult : null;
-
-  const isDataEmpty = data === null || data.shows.length === 0;
+  const isDataEmpty = status === STATUS.SUCCESS && totalCount === 0;
   const isIdle = status === STATUS.IDLE;
   const isLoading = status === STATUS.LOADING;
   const isError = status === STATUS.ERROR;
-  const isSuccess = status === STATUS.SUCCESS && data !== null;
+  const isSuccess = status === STATUS.SUCCESS;
 
-  // A selection load keeps the frame of the stored page on screen and only
-  // the cards are skeletonized; anything else invalidates the whole block.
-  const isSelectionLoad =
-    isLoading && loadingScope === 'cards' && data !== null;
-
-  // The frame renders the stored page on success with results, or while a
-  // selection load swaps the cards of that stored page.
-  const hasFrame =
-    data !== null && (isSelectionLoad || (isSuccess && !isDataEmpty));
-
+  const hasDataFrame = isSuccess && !isDataEmpty;
   const isEmptyResponse = !isLoading && isSuccess && isDataEmpty;
 
   return {
-    hasFrame,
+    hasDataFrame,
     isLoading,
     isError,
-    isSelectionLoad,
     isEmptyResponse,
     isIdle,
+    errorMessage,
   };
 };

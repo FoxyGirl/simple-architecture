@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/api/request';
 import { store } from '~/store';
-import { setShowsResult } from '~/store/shows';
+import { selectShowsError, setShowsError, setShowsResult } from '~/store/shows';
 import { lastSearchCall, searchSelection, stubApi } from '~/test/api-mock';
 
 import { abortShowsFetch, fetchShowsPage } from '../fetchShowsPage';
@@ -27,6 +27,7 @@ describe('fetchShowsPage Task', () => {
   });
 
   it('requests the explicit query/genre/page and stores the result', async () => {
+    store.dispatch(setShowsError('stale failure'));
     stubApi(api, { search: () => PAGE_OK });
 
     const result = await fetchShowsPage(REQUEST);
@@ -38,9 +39,10 @@ describe('fetchShowsPage Task', () => {
     });
     expect(result).toEqual({ status: 'success', page: PAGE_OK });
     expect(store.getState().shows.result).toEqual(PAGE_OK);
+    expect(selectShowsError(store.getState())).toBeNull();
   });
 
-  it('on a request failure returns an error result and dispatches nothing', async () => {
+  it('on a request failure reports the message and stores it as the error', async () => {
     stubApi(api, {
       search: () => {
         throw new Error('API request failed with status 500');
@@ -54,6 +56,9 @@ describe('fetchShowsPage Task', () => {
       message: 'API request failed with status 500',
     });
     expect(store.getState().shows.result).toEqual(SENTINEL);
+    expect(selectShowsError(store.getState())).toBe(
+      'API request failed with status 500',
+    );
   });
 
   it('exposes a plain function interface — no React hooks, no other state', async () => {

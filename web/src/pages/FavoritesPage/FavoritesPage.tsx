@@ -67,7 +67,7 @@ export const FavoritesPage = () => {
         {isLoading && <SkeletonCards count={RESULTS_PER_PAGE} />}
         {isFavoritesVisible && (
           <ShowList
-            shows={shows || []}
+            shows={shows}
             isFavorite={isFavorite}
             isRemoved={isRemoved}
             onToggleFavorite={toggleFavorite}

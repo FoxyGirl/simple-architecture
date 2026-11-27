@@ -11,16 +11,12 @@ import styles from './HomePage.module.css';
 export const HomePage = () => {
   const {
     status,
-    loadingScope,
-    errorMessage,
     query,
     inputRef,
     retry,
     clearSearch,
     onQueryChange,
     clearQuery,
-    selectGenre,
-    selectPage,
   } = useHomePage();
 
   return (
@@ -53,10 +49,6 @@ export const HomePage = () => {
 
       <ShowSearchResults
         status={status}
-        loadingScope={loadingScope}
-        errorMessage={errorMessage}
-        onGenreSelect={selectGenre}
-        onPageSelect={selectPage}
         onRetry={retry}
         onClear={clearSearch}
       />

@@ -1,5 +1,5 @@
 import { store } from '~/store';
-import { setShowsSelection } from '~/store/shows';
+import { setShowsError, setShowsSelection } from '~/store/shows';
 import { toRequest, type SearchState } from '~/utils';
 
 import type { SearchApplyResult } from '../../types';
@@ -19,6 +19,7 @@ export const applySearchState = async (
 
   if (!next.search) {
     abortShowsFetch();
+    store.dispatch(setShowsError(null));
 
     return { status: 'idle' };
   }

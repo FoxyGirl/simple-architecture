@@ -1,12 +1,11 @@
 import { configureStore } from '@reduxjs/toolkit';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import type { SearchPage } from '~/types';
 
 import { favoritesReducer } from '../../favorites';
 import { sessionReducer } from '../../session';
 import {
-  initializeSearchState,
   replaceSearchResult,
   replaceSearchState,
   selectSearchGenre,
@@ -15,11 +14,6 @@ import {
   selectSelectedPage,
   showsReducer,
 } from '..';
-
-/** Point jsdom at the URL a page would boot with. */
-const bootAt = (search: string) => {
-  window.history.replaceState(null, '', `/${search}`);
-};
 
 const createTestStore = () =>
   configureStore({
@@ -40,43 +34,13 @@ const result: SearchPage = {
   genres: ['Comedy'],
 };
 
-describe('initializeSearchState', () => {
-  afterEach(() => bootAt(''));
-
-  it('parses the applied selection from the boot URL', () => {
-    bootAt('?search=world&genre=Drama&page=2');
-
-    expect(initializeSearchState()).toEqual(selection);
-  });
-
-  it('falls back to the defaults for a bare URL', () => {
-    bootAt('');
-
-    expect(initializeSearchState()).toEqual({
+describe('shows initial selection', () => {
+  it('starts from the idle defaults', () => {
+    expect(showsReducer(undefined, { type: 'init' }).selection).toEqual({
       search: '',
       genre: 'All genres',
       page: 1,
     });
-  });
-
-  it('trims the search and defaults invalid values', () => {
-    bootAt('?search=+office+&page=abc');
-    expect(initializeSearchState()).toEqual({
-      search: 'office',
-      genre: 'All genres',
-      page: 1,
-    });
-  });
-
-  it('seeds the selection when the Entity module is created', async () => {
-    bootAt('?search=world&genre=Drama&page=2');
-    vi.resetModules();
-
-    const booted = await import('..');
-
-    expect(booted.showsReducer(undefined, { type: 'init' }).selection).toEqual(
-      selection,
-    );
   });
 });
 

@@ -1,4 +1,3 @@
-export { initializeFavoritesSelection } from './initialize';
 export {
   clearFavorites,
   favoritesReducer,

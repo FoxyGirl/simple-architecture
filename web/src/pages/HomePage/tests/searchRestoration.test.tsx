@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { requestJson } from '~/api/request';
 import { searchCalls, searchSelection, stubApi } from '~/test/api-mock';
 import type { SearchPage, Show } from '~/types';
+import type { SearchState } from '~/utils';
 
 import {
   card,
@@ -36,7 +37,7 @@ const dramaPage2: SearchPage = {
   genres: ['Comedy', 'Drama'],
 };
 
-const URL = '/?search=office&genre=Drama&page=2';
+const SELECTION: SearchState = { search: 'office', genre: 'Drama', page: 2 };
 
 const input = () =>
   screen.getByRole('textbox', { name: 'Search for TV shows' });
@@ -49,7 +50,7 @@ const expectRestoredView = () => {
   expect(storedPage()).toEqual(dramaPage2);
 };
 
-describe('HomePage URL restoration', () => {
+describe('HomePage store restoration', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     api.mockReset();
@@ -73,8 +74,8 @@ describe('HomePage URL restoration', () => {
     expect(screen.queryByText('Page 2 of 2')).toBeNull();
   });
 
-  it('mounting a parameterized URL restores and fetches that page', async () => {
-    renderHomePage([URL]);
+  it('mounting a stored selection restores and fetches that page', async () => {
+    renderHomePage(SELECTION);
     await settle();
 
     expect(searchCalls(api)).toHaveLength(1);
@@ -87,7 +88,7 @@ describe('HomePage URL restoration', () => {
   });
 
   it('typing and deleting a character restores the applied page without a refetch', async () => {
-    renderHomePage([URL]);
+    renderHomePage(SELECTION);
     await settle();
 
     const callsBefore = searchCalls(api).length;
@@ -105,12 +106,12 @@ describe('HomePage URL restoration', () => {
     expect(searchCalls(api)).toHaveLength(callsBefore);
   });
 
-  it('remounting with the same URL restores the view and fetches again', async () => {
-    const view = renderHomePage([URL]);
+  it('remounting re-runs the stored selection and fetches again', async () => {
+    const view = renderHomePage(SELECTION);
     await settle();
 
     view.unmount();
-    remountHomePage([URL]);
+    remountHomePage();
     await settle();
 
     expect(searchCalls(api)).toHaveLength(2);

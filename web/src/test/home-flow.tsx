@@ -3,12 +3,17 @@ import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
 
-import { replaceSearchResult, replaceSession, store } from '~/store';
+import {
+  replaceSearchResult,
+  replaceSearchState,
+  replaceSession,
+  store,
+} from '~/store';
 
 import type { SearchPage, Show } from '~/types';
+import { IDLE_SEARCH_STATE, type SearchState } from '~/utils';
 
 import { HomePage } from '../pages/HomePage';
-import { LocationProbe } from './location-probe';
 
 // Shared helpers for the HomePage server-driven search-flow test suites.
 // NOTE: favorites mocking lives in the suites themselves — vi.mock does
@@ -86,24 +91,25 @@ export const click = async (element: HTMLElement) => {
 
 // Renders HomePage against the application store the Tasks dispatch into, so
 // the suites can both drive and inspect the shows Entity. The reset empties
-// the Entity — every suite starts from the documented fresh-start state. The
-// presenter navigates through the Router, so the page renders inside a
-// MemoryRouter (the count suite adds route stubs of its own).
-export const renderHomePage = (entries: string[] = ['/']) => {
+// the result region and seeds the selection the page mounts with — the store
+// is the single source of truth. The presenter navigates through the Router,
+// so the page renders inside a MemoryRouter (the count suite adds route stubs
+// of its own).
+export const renderHomePage = (selection: SearchState = IDLE_SEARCH_STATE) => {
   store.dispatch(replaceSearchResult(envelope()));
+  store.dispatch(replaceSearchState(selection));
   // The favorites aspect is a signed-in feature; the suites that drive it
   // render the signed-in user the auth Task would have restored.
   store.dispatch(replaceSession({ email: 'ada@example.com' }));
 
-  return remountHomePage(entries);
+  return remountHomePage();
 };
 
 // A navigation within the running app: the Entity survives the remount.
-export const remountHomePage = (entries: string[] = ['/']) =>
+export const remountHomePage = () =>
   render(
     <Provider store={store}>
-      <MemoryRouter initialEntries={entries}>
-        <LocationProbe />
+      <MemoryRouter initialEntries={['/']}>
         <HomePage />
       </MemoryRouter>
     </Provider>,
@@ -111,10 +117,3 @@ export const remountHomePage = (entries: string[] = ['/']) =>
 
 // The Entity's current result region, straight from the store the Presenter reads.
 export const storedPage = () => store.getState().shows.result;
-
-// The router state rendered by the LocationProbe.
-export const currentLocation = () =>
-  screen.getByTestId('location').textContent ?? '';
-
-export const navigationType = () =>
-  screen.getByTestId('navigation-type').textContent ?? '';

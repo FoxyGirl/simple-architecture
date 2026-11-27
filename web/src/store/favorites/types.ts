@@ -1,12 +1,12 @@
 import type { Show } from '~/types';
 
-/** The requested favorites list page, mirrored by the URL. */
+/** The requested favorites list page. */
 export type FavoritesSelection = {
   page: number;
 };
 
 /**
- * The favorites Entity state: the URL-derived selection of the list page, the
+ * The favorites Entity state: the selection of the list page, the
  * backend-synced mirror and the transient overlay of in-flight toggles. The
  * favorite `ids` — what the heart states read — plus the shows and total count
  * of the last fetched favorites page are stored verbatim as the backend

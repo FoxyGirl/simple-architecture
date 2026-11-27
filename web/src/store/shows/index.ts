@@ -1,4 +1,3 @@
-export { initializeSearchState } from './initialize';
 export {
   replaceSearchResult,
   replaceSearchState,

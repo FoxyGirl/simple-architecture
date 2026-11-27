@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
 import { ALL_GENRES } from '~/constants';
 import { withGenre, type SearchState } from '~/utils';
@@ -10,13 +10,12 @@ import { useSearchDraft } from './useSearchDraft';
 import { useSearchState } from './useSearchState';
 import { useSelectionActions } from './useSelectionActions';
 import { useShowsRequest } from './useShowsRequest';
-import { useSyncUrl, useUrlSync } from './useUrlSync';
 
 export const useHomePage = () => {
   const selection = useSearchState();
   const { search } = selection;
 
-  // The request status is written by the Task coordination alone; a boot
+  // The request status is written by the Task coordination alone; a mount
   // whose store already carries a search starts out loading its restoration.
   const {
     runRequest,
@@ -27,32 +26,38 @@ export const useHomePage = () => {
     errorMessage,
   } = useShowsRequest(search ? STATUS.LOADING : STATUS.IDLE);
 
-  const syncUrl = useSyncUrl();
-
   // A successful run can reveal that the requested genre does not exist; the
-  // correction keeps the query and page and replaces the genre parameter.
+  // correction keeps the query and page and re-runs with the default genre.
   const runWithCorrection = useCallback(
     (next: SearchState) => {
       runRequest(next, {
         onGenreUnavailable: () => {
-          const corrected = withGenre(next, ALL_GENRES);
-
-          syncUrl(corrected, 'replace');
-          runRequest(corrected);
+          runRequest(withGenre(next, ALL_GENRES));
         },
       });
     },
-    [runRequest, syncUrl],
+    [runRequest],
   );
 
-  // The URL is secondary: it seeds the store on mount and on history
-  // navigation; every interaction writes it explicitly through `syncUrl`.
-  useUrlSync({ selection, runRequest: runWithCorrection });
+  // The store is the single source of truth: a mount runs the selection the
+  // Entity carries, so revisiting the page within a session restores its
+  // results while a fresh boot starts idle. The latest selection and runner
+  // are read through a ref so the effect fires exactly once, for the store
+  // state the page mounted with, and `runRequest` dedupes what is applied.
+  const latestRef = useRef({ selection, runRequest: runWithCorrection });
 
-  // TODO: как можно перевести в таски?
+  useEffect(() => {
+    latestRef.current = { selection, runRequest: runWithCorrection };
+  });
+
+  useEffect(() => {
+    const latest = latestRef.current;
+
+    latest.runRequest(latest.selection);
+  }, []);
+
   const { applySearch, selectGenre, selectPage } = useSelectionActions({
     selection,
-    syncUrl,
     runRequest: runWithCorrection,
   });
 
@@ -87,8 +92,8 @@ export const useHomePage = () => {
     loadingScope = pendingQuery === lastSuccessQuery ? 'cards' : 'full';
   }
 
-  // The results' empty-state action: clearing applies the idle selection,
-  // discards the in-flight fetch and drops the URL parameter with a replace.
+  // The results' empty-state action: clearing applies the idle selection and
+  // discards the in-flight fetch.
   const clearSearch = () => {
     abortSearch();
     applySearch('');

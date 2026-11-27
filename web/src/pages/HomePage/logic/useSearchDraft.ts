@@ -16,10 +16,10 @@ type SearchDraftParams = {
 
 /**
  * The search-field aspect of the page presenter: the draft is what the user
- * typed, `applied` records the URL value it was typed against, so an external
- * URL change (back/forward, a programmatic clear) wins over a stale draft.
+ * typed, `applied` records the store value it was typed against, so an
+ * external store change (a programmatic clear) wins over a stale draft.
  * The pending draft is derived, not reported: `null` while the input matches
- * the applied search, otherwise the trimmed text whose debounced URL write is
+ * the applied search, otherwise the trimmed text whose debounced apply is
  * inevitable — the page derives its presentation status from it in the same
  * render. The hook also owns the field's focus (an externally emptied search
  * returns focus to the input) and discards the in-flight fetch when the page
@@ -53,7 +53,7 @@ export const useSearchDraft = ({
   }
 
   // The request is inevitable once a draft differs from the applied search,
-  // so only the debounced write needs scheduling here.
+  // so only the debounced apply needs scheduling here.
   useEffect(() => {
     if (draft.applied !== search) return;
 
@@ -67,9 +67,8 @@ export const useSearchDraft = ({
     };
   }, [draft, search, applySearch]);
 
-  // An externally emptied search (the results' empty-state action, a back
-  // navigation to the idle URL) returns focus to the input, matching the
-  // field's own clear button.
+  // An externally emptied search (the results' empty-state action) returns
+  // focus to the input, matching the field's own clear button.
   useEffect(() => {
     if (!search) inputRef.current?.focus();
   }, [search]);

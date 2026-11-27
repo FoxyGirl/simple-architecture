@@ -1,9 +1,7 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
 import type { SearchPage } from '~/types';
-import type { SearchState } from '~/utils';
-
-import { initializeSearchState } from './initialize';
+import { IDLE_SEARCH_STATE, type SearchState } from '~/utils';
 
 const EMPTY_RESULT: SearchPage = {
   shows: [],
@@ -15,10 +13,10 @@ const EMPTY_RESULT: SearchPage = {
 
 const showsSlice = createSlice({
   name: 'shows',
-  // The URL seeds the selection once, when the store is created; after that
-  // the store is the single source of truth and the URL mirrors it.
+  // The store is the single source of truth for the selection: a fresh app
+  // starts idle, and only the Tasks the Presenter runs ever change it.
   initialState: {
-    selection: initializeSearchState(),
+    selection: { ...IDLE_SEARCH_STATE },
     result: EMPTY_RESULT,
   },
   reducers: {

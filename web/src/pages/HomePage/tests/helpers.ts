@@ -3,6 +3,7 @@ import { expect } from 'vitest';
 import type { Mock } from 'vitest';
 
 import type { SearchPage, Show } from '~/types';
+import type { SearchState } from '~/utils';
 
 import { stubApi } from '../../../test/api-mock';
 import { card, chip } from '../../../test/home-flow';
@@ -11,7 +12,11 @@ import { card, chip } from '../../../test/home-flow';
 // suites: responses resolve only when the suite says so, and reject like a
 // real fetch when their signal aborts.
 
-export const RESTORATION_URL = '/?search=office&genre=Drama&page=2';
+export const RESTORATION_SELECTION: SearchState = {
+  search: 'office',
+  genre: 'Drama',
+  page: 2,
+};
 
 const show = (id: number, name: string): Show =>
   ({ id, name, genres: ['Drama'] }) as Show;
@@ -70,7 +75,7 @@ export const resolveNextSearch = (page: SearchPage): void => {
   pending.settle(page);
 };
 
-// The applied page of `RESTORATION_URL`, filters and pagination included.
+// The applied page of `RESTORATION_SELECTION`, filters and pagination included.
 export const expectRestoredView = (): void => {
   expect(
     screen.getByRole('textbox', { name: 'Search for TV shows' }),

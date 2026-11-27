@@ -43,11 +43,9 @@ Presenter is responsible for presentation logic, application state coordination,
 - MAY delegate specific responsibilities to smaller, specialized hooks and pure utility functions.
 - SHOULD expose a minimal, explicit interface containing only what the View needs to render and handle user interactions.
 - MUST use the Router for navigation. Navigation decisions and actions MUST be handled at the Presenter level.
-- MUST write the URL after each store-changing selection interaction, as an
-  explicit mirror write: a replace for debounced search writes and
-  corrections, a push for genre and page changes. The URL MUST NOT be the
-  primary request trigger — requests start from explicit Task calls and from
-  the mount/history synchronization that restores the store from the URL.
+- MUST NOT read or write URL query parameters to carry selection state — the
+  Redux store is the single source of truth, and requests start only from
+  explicit Task calls.
 - MUST obtain application data from Entity through Redux selectors.
 - MUST pass all required data to Tasks explicitly through function arguments.
 - MUST NOT delegate application state reading to Tasks.
@@ -100,15 +98,10 @@ It is responsible for storing, managing, and providing access to application dat
 
 - MUST use Redux Toolkit for application state management.
 - MUST own and maintain the application data stored in the Redux Store.
-- MUST own the URL-derived selection state as application state — the applied
+- MUST own the applied selection state as application state — the applied
   search term, genre and page of the HomePage, and the favorites list page.
-  The store is the single source of truth for these values; the URL is their
-  secondary mirror: it is read only to initialize the store on page load and
-  to synchronize it on history navigation, and it is written by the Presenter
-  after the store changes.
-- MAY initialize a slice from the browser URL when the store is created
-  (boot-time initialization), through a pure parse function owned by the
-  slice and shared with the Presenter.
+  The store is the single source of truth for these values; a fresh app
+  starts from the documented default selection.
 - MUST store backend-owned payloads verbatim (for example the favorite ids,
   and the shows and total count of the fetched favorites page), and MUST NOT
   store the request-scoped pagination metadata of a fetched envelope (the page

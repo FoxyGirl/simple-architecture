@@ -1,5 +1,5 @@
 import { configureStore } from '@reduxjs/toolkit';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import type { Show } from '~/types';
 
@@ -8,7 +8,6 @@ import { sessionReducer } from '../../session';
 import {
   clearFavorites,
   favoritesReducer,
-  initializeFavoritesSelection,
   replaceFavoritesListSnapshot,
   replaceFavoritesSelection,
   replaceFavoritesSummary,
@@ -16,11 +15,6 @@ import {
   selectFavoritesCount,
   selectFavoritesPage,
 } from '..';
-
-/** Point jsdom at the URL a page would boot with. */
-const bootAt = (path: string) => {
-  window.history.replaceState(null, '', path);
-};
 
 const createTestStore = () =>
   configureStore({
@@ -33,36 +27,11 @@ const createTestStore = () =>
 
 const show = (id: number): Show => ({ id, name: `Show ${id}` }) as Show;
 
-describe('initializeFavoritesSelection', () => {
-  afterEach(() => bootAt('/'));
-
-  it('reads the page from the URL on the favorites route', () => {
-    bootAt('/favorites?page=2');
-
-    expect(initializeFavoritesSelection()).toEqual({ page: 2 });
-  });
-
-  it('ignores a page parameter on other routes', () => {
-    bootAt('/?page=2');
-
-    expect(initializeFavoritesSelection()).toEqual({ page: 1 });
-  });
-
-  it('defaults an invalid page to the first', () => {
-    bootAt('/favorites?page=abc');
-
-    expect(initializeFavoritesSelection()).toEqual({ page: 1 });
-  });
-
-  it('seeds the selection when the Entity module is created', async () => {
-    bootAt('/favorites?page=2');
-    vi.resetModules();
-
-    const booted = await import('..');
-
-    expect(
-      booted.favoritesReducer(undefined, { type: 'init' }).selection,
-    ).toEqual({ page: 2 });
+describe('favorites initial selection', () => {
+  it('starts from the first page', () => {
+    expect(favoritesReducer(undefined, { type: 'init' }).selection).toEqual({
+      page: 1,
+    });
   });
 });
 

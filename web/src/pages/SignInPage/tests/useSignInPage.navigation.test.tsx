@@ -6,13 +6,12 @@ import { requestJson } from '~/api/request';
 import { stubApi } from '~/test/api-mock';
 
 import { useSignInPage } from '../logic/useSignInPage';
-import { change, navigate, resetRouter, route, submit } from './signInHarness';
+import { change, navigate, resetRouter, submit } from './signInHarness';
 
 vi.mock('react-router-dom', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react-router-dom')>();
   return {
     ...actual,
-    useLocation: () => route,
     useNavigate: () => navigate,
   };
 });
@@ -42,7 +41,7 @@ describe('useSignInPage navigation', () => {
 
   afterEach(cleanup);
 
-  it('navigates home on a successful sign-in with no carried URL', async () => {
+  it('navigates to the bare Home on a successful sign-in', async () => {
     stubApi(api, { login: () => ({ email: 'ada@example.com' }) });
     const { result } = renderPage();
 
@@ -51,18 +50,7 @@ describe('useSignInPage navigation', () => {
     expect(navigate).toHaveBeenCalledWith('/');
   });
 
-  it('navigates to the carried Home URL on success', async () => {
-    route.state = { fromHome: '/?search=world&genre=Drama&page=2' };
-    stubApi(api, { login: () => ({ email: 'ada@example.com' }) });
-    const { result } = renderPage();
-
-    await submitEmail(result, 'ada@example.com');
-
-    expect(navigate).toHaveBeenCalledWith('/?search=world&genre=Drama&page=2');
-  });
-
-  it('keeps the carried URL through an invalid submit and a rejected login', async () => {
-    route.state = { fromHome: '/?search=world&page=2' };
+  it('stays put through an invalid submit and a rejected login', async () => {
     stubApi(api, {
       login: () => {
         throw new ApiError('Rejected', 400);
@@ -85,6 +73,6 @@ describe('useSignInPage navigation', () => {
     await act(async () => {
       await result.current.onSubmit(submit());
     });
-    expect(navigate).toHaveBeenCalledWith('/?search=world&page=2');
+    expect(navigate).toHaveBeenCalledWith('/');
   });
 });

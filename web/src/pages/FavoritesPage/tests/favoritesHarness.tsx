@@ -10,8 +10,6 @@ import {
   replaceFavoritesSummary,
 } from '~/store/favorites';
 
-import type { HomeReturnState } from '../../types';
-
 import { FavoritesPage } from '..';
 import { LocationProbe } from '../../../test/location-probe';
 
@@ -72,9 +70,6 @@ export const createFavoritesBackend = () => {
 
 export type FavoritesBackend = ReturnType<typeof createFavoritesBackend>;
 
-export type FavoritesEntry =
-  string | { pathname: string; state?: HomeReturnState };
-
 // Every suite starts from a clean Entity, the first list page and mock history.
 export const resetFavorites = (backend: FavoritesBackend) => {
   backend.reset();
@@ -84,9 +79,7 @@ export const resetFavorites = (backend: FavoritesBackend) => {
   cleanup();
 };
 
-export const renderFavoritesPage = (
-  entries: FavoritesEntry[] = ['/favorites'],
-) => {
+export const renderFavoritesPage = (entries: string[] = ['/favorites']) => {
   // The Favorites route is signed-in only (guarded in App), so its suites
   // render the session the boot restore would have produced.
   store.dispatch(replaceSession({ email: 'ada@example.com' }));
@@ -107,12 +100,10 @@ export const renderFavoritesPage = (
 export const heading = (name: string) => screen.findByRole('heading', { name });
 export const button = (name: string) => screen.getByRole('button', { name });
 export const location = () => screen.getByTestId('location').textContent ?? '';
-export const navigationType = () =>
-  screen.getByTestId('navigation-type').textContent ?? '';
 
 export const mountFavorites = async (
   first = 'Show One',
-  entries: FavoritesEntry[] = ['/favorites'],
+  entries: string[] = ['/favorites'],
 ) => {
   renderFavoritesPage(entries);
   await heading(first);

@@ -5,6 +5,6 @@ import type { SearchState } from '~/utils';
 
 /**
  * The applied selection the HomePage coordinates. The Entity is its single
- * source of truth; the URL only written its mirror and seeds it on load.
+ * source of truth.
  */
 export const useSearchState = (): SearchState => useSelector(selectSearchState);

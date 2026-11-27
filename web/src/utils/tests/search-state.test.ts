@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  isSameSearchState,
-  withGenre,
-  withPage,
-  withSearch,
-} from '../search-url';
+import { withGenre, withPage, withSearch } from '../search-state';
 
 describe('selection transitions', () => {
   const state = { search: 'world', genre: 'Drama', page: 3 };
@@ -32,14 +27,5 @@ describe('selection transitions', () => {
       genre: 'Drama',
       page: 2,
     });
-  });
-
-  it('isSameSearchState compares the selection field by field', () => {
-    expect(isSameSearchState(state, { ...state })).toBe(true);
-    expect(isSameSearchState(state, { ...state, page: 1 })).toBe(false);
-    expect(isSameSearchState(state, { ...state, genre: 'Comedy' })).toBe(false);
-    expect(isSameSearchState(state, { ...state, search: 'office' })).toBe(
-      false,
-    );
   });
 });

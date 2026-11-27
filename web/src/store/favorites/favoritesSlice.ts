@@ -2,7 +2,6 @@ import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
 import type { FavoritesListSnapshot, FavoritesSummary } from '~/types';
 
-import { initializeFavoritesSelection } from './initialize';
 import type { FavoritesSelection, FavoritesState } from './types';
 
 const EMPTY_SELECTION: FavoritesSelection = { page: 1 };
@@ -17,12 +16,9 @@ const EMPTY_STATE: FavoritesState = {
 
 const favoritesSlice = createSlice({
   name: 'favorites',
-  // The URL seeds the requested page once, when the store is created; after
-  // that the store is the single source of truth and the URL mirrors it.
-  initialState: {
-    ...EMPTY_STATE,
-    selection: initializeFavoritesSelection(),
-  },
+  // The store is the single source of truth for the requested page: a fresh
+  // app starts on the first page, and only the page Task ever changes it.
+  initialState: EMPTY_STATE,
   reducers: {
     // The requested page region: a Task writes it together with the load it
     // describes, so the payload and overlay regions are never touched.

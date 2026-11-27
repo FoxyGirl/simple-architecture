@@ -12,7 +12,7 @@ import { Toaster } from './Toaster';
 import styles from './App.module.css';
 
 export const App = () => {
-  const { isSessionReady, isAuthenticated, favoritesExit } = useApp();
+  const { isSessionReady, isAuthenticated } = useApp();
 
   return (
     <div className={styles.app}>
@@ -37,7 +37,7 @@ export const App = () => {
               isAuthenticated ? (
                 <FavoritesPage />
               ) : isSessionReady ? (
-                <Navigate to={favoritesExit} replace />
+                <Navigate to="/" replace />
               ) : null
             }
           />

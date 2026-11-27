@@ -71,7 +71,7 @@ export const useShowsRequest = (initialStatus: SearchStatus) => {
   );
 
   // The interaction entry point: a selection identical to the last run is a
-  // no-op, so handlers and the URL synchronization can call it freely.
+  // no-op, so handlers and the mount restoration can call it freely.
   const runRequest = useCallback(
     (next: SearchState, options?: RunShowsRequestOptions) => {
       const request = toRequest(next.search, next);

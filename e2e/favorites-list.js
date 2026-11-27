@@ -56,11 +56,10 @@ export const favoritesPaginationFlow = async (page, request, email) => {
   await expect(pageInfo(page, 'Page 1 of 1')).toBeVisible();
   await expect(subhead(page, '3 shows saved to your list.')).toBeVisible();
 
-  // The reload must keep the remembered Home URL and the count must reflect
-  // the removal made on the other page: Back to Home restores the
-  // parameterized HomePage instead of stepping through old history.
+  // Back to Home lands on the bare Home (the reload reset the store), and
+  // the count reflects the removal made on the other page.
   await page.getByRole('button', { name: 'Back to Home' }).click();
-  await expect(page).toHaveURL(/\/\?search=space&page=2$/);
+  await expect(page).toHaveURL(/\/$/);
   await expect(searchInput(page)).toBeVisible();
   await expect(countButton(page, 3)).toBeVisible();
 };

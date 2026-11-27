@@ -1,17 +1,13 @@
-import { useLocation, useNavigationType } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 
-// Renders the router state the URL-sync suites assert against.
+// Renders the router location the navigation suites assert against.
 export const LocationProbe = () => {
   const location = useLocation();
-  const navigationType = useNavigationType();
 
   return (
-    <>
-      <output data-testid="location">
-        {location.pathname}
-        {location.search}
-      </output>
-      <output data-testid="navigation-type">{navigationType}</output>
-    </>
+    <output data-testid="location">
+      {location.pathname}
+      {location.search}
+    </output>
   );
 };

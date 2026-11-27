@@ -2,6 +2,7 @@ import { cleanup, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/api/request';
+import { ALL_GENRES } from '~/constants';
 import { searchCalls } from '~/test/api-mock';
 
 import {
@@ -32,6 +33,8 @@ vi.mock('~/api/request', async (importOriginal) => {
 
 const api = vi.mocked(requestJson);
 
+const OFFICE_SELECTION = { search: 'office', genre: ALL_GENRES, page: 1 };
+
 // A selection load (genre or page) keeps the results frame on screen — the
 // head, the chips and the pagination never unmount — and swaps only the
 // cards. A different query invalidates the whole block instead.
@@ -49,7 +52,7 @@ describe('HomePage selection loading', () => {
   });
 
   it('a genre change keeps the head, chips and pagination and swaps only the cards', async () => {
-    renderHomePage(['/?search=office']);
+    renderHomePage(OFFICE_SELECTION);
     resolveNextSearch(page1);
     await settle();
     expect(card('Show One')).toBeInTheDocument();
@@ -75,7 +78,7 @@ describe('HomePage selection loading', () => {
   });
 
   it('a page change keeps the frame and shows the selected page immediately', async () => {
-    renderHomePage(['/?search=office']);
+    renderHomePage(OFFICE_SELECTION);
     resolveNextSearch(page1);
     await settle();
 
@@ -95,7 +98,7 @@ describe('HomePage selection loading', () => {
   });
 
   it('a new search replaces the whole results block with skeletons', async () => {
-    renderHomePage(['/?search=office']);
+    renderHomePage(OFFICE_SELECTION);
     resolveNextSearch(page1);
     await settle();
 

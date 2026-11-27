@@ -90,12 +90,19 @@ export const useFavoritesPage = () => {
       ? 'Shows you mark with the heart button live here.'
       : `${favoritesCount} ${pluralize(favoritesCount, 'show')} saved to your list.`;
 
+  const isEmptyFavoritesList = !isLoading && shows?.length === 0;
+  const isPaginationVisible = shows !== null && shows.length > 0;
+  const isFavoritesVisible = shows !== null && !isLoading;
+
   return {
     shows,
     page,
     pageCount,
     isLoading,
     subHeadText,
+    isEmptyFavoritesList,
+    isPaginationVisible,
+    isFavoritesVisible,
     isFavorite,
     isRemoved,
     toggleFavorite,

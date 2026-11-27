@@ -1,6 +1,7 @@
 import { useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
 
+import { LOGIN_PATH } from '~/constants';
 import { notify } from '~/notification';
 import { selectSessionEmail } from '~/store';
 
@@ -21,10 +22,10 @@ export const useAccountBar = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const isSignInPage = location.pathname === '/login';
+  const isSignInPage = location.pathname === LOGIN_PATH;
 
   const goToSignIn = () => {
-    navigate('/login');
+    navigate(LOGIN_PATH);
   };
 
   const goToHome = () => {

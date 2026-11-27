@@ -1,6 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 
-import { FAVORITES_PATH } from '~/constants';
+import { FAVORITES_PATH, LOGIN_PATH } from '~/constants';
 
 import { FavoritesPage } from '../pages/FavoritesPage';
 import { HomePage } from '../pages/HomePage';
@@ -22,7 +22,7 @@ export const App = () => {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route
-            path="/login"
+            path={LOGIN_PATH}
             element={
               isAuthenticated ? (
                 <Navigate to="/" replace />

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { requestJson } from '~/api/request';
 import { store } from '~/store';
 import {
-  replaceFavoritesSummary,
+  setFavoritesIds,
   selectFavoriteIds,
   selectPendingFavoriteIds,
 } from '~/store/favorites';
@@ -44,7 +44,7 @@ const deferredSummary = () => {
 describe('toggleShowFavorite pending overlay', () => {
   beforeEach(() => {
     api.mockReset();
-    store.dispatch(replaceFavoritesSummary(cleared));
+    store.dispatch(setFavoritesIds(cleared));
   });
 
   it('marks the toggle pending before the request and settles it after', async () => {
@@ -66,7 +66,7 @@ describe('toggleShowFavorite pending overlay', () => {
   });
 
   it('rolls the overlay back when a held request fails', async () => {
-    store.dispatch(replaceFavoritesSummary(added));
+    store.dispatch(setFavoritesIds(added));
     const gate = deferredSummary();
     stubApi(api, { removeFavorite: () => gate.promise });
 

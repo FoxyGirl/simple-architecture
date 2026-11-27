@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '~/api/errors';
 import { requestJson } from '~/api/request';
 import { clearSession, selectSessionEmail, store } from '~/store';
-import { replaceFavoritesSummary, selectFavoriteIds } from '~/store/favorites';
+import { setFavoritesIds, selectFavoriteIds } from '~/store/favorites';
 import { apiCalls, stubApi } from '~/test/api-mock';
 
 import { signIn } from '../signIn';
@@ -19,7 +19,7 @@ describe('signIn', () => {
   beforeEach(() => {
     api.mockReset();
     store.dispatch(clearSession());
-    store.dispatch(replaceFavoritesSummary({ count: 1, ids: [7] }));
+    store.dispatch(setFavoritesIds({ count: 1, ids: [7] }));
   });
 
   it('POSTs the trimmed email, clears the favorites and stores the session', async () => {

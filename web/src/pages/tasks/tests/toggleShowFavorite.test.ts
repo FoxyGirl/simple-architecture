@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { requestJson } from '~/api/request';
 import { store } from '~/store';
 import {
-  replaceFavoritesSummary,
+  setFavoritesIds,
   selectFavoriteIds,
   selectPendingFavoriteIds,
 } from '~/store/favorites';
@@ -33,7 +33,7 @@ describe('toggleShowFavorite task', () => {
   beforeEach(() => {
     api.mockReset();
     // Empty the Entity — every test starts from a clean favorites mirror.
-    store.dispatch(replaceFavoritesSummary(cleared));
+    store.dispatch(setFavoritesIds(cleared));
   });
 
   it('adds a non-favorite show through the backend', async () => {

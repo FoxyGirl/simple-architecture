@@ -9,9 +9,9 @@ import {
 } from '~/store';
 import {
   clearFavorites,
-  replaceFavoritesListSnapshot,
-  replaceFavoritesSelection,
-  replaceFavoritesSummary,
+  setFavorites,
+  setFavoritesSelection,
+  setFavoritesIds,
   selectFavoriteIds,
   selectFavoritesCount,
   selectFavoriteShows,
@@ -62,12 +62,10 @@ describe('session entity', () => {
   });
 
   it('clearFavorites resets the selection, ids, pending ids, shows and total count', () => {
-    store.dispatch(replaceFavoritesSummary({ count: 2, ids: [7, 3] }));
-    store.dispatch(
-      replaceFavoritesListSnapshot({ shows: [show(7)], totalCount: 2 }),
-    );
+    store.dispatch(setFavoritesIds({ count: 2, ids: [7, 3] }));
+    store.dispatch(setFavorites({ shows: [show(7)], totalCount: 2 }));
     store.dispatch(setPendingToggleIds([9]));
-    store.dispatch(replaceFavoritesSelection({ page: 3 }));
+    store.dispatch(setFavoritesSelection({ page: 3 }));
 
     store.dispatch(clearFavorites());
 

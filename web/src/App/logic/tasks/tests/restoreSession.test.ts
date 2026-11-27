@@ -9,7 +9,7 @@ import {
   selectSessionEmail,
   store,
 } from '~/store';
-import { replaceFavoritesSummary, selectFavoriteIds } from '~/store/favorites';
+import { setFavoritesIds, selectFavoriteIds } from '~/store/favorites';
 import { apiCalls, stubApi } from '~/test/api-mock';
 
 import { restoreSession } from '../restoreSession';
@@ -25,7 +25,7 @@ describe('restoreSession', () => {
   beforeEach(() => {
     api.mockReset();
     store.dispatch(clearSession());
-    store.dispatch(replaceFavoritesSummary({ count: 1, ids: [7] }));
+    store.dispatch(setFavoritesIds({ count: 1, ids: [7] }));
   });
 
   it('restores the session from GET /api/auth/me', async () => {

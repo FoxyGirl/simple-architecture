@@ -5,7 +5,7 @@ import { requestJson } from '~/api/request';
 import { notify } from '~/notification';
 import { store } from '~/store';
 import {
-  replaceFavoritesSummary,
+  setFavoritesIds,
   selectFavoriteIds,
   selectPendingFavoriteIds,
 } from '~/store/favorites';
@@ -44,7 +44,7 @@ const searchAsGuest = async () => {
 describe('HomePage favorites toggle', () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    store.dispatch(replaceFavoritesSummary(emptySummary));
+    store.dispatch(setFavoritesIds(emptySummary));
     api.mockReset();
     stubApi(api, {
       search: () => page1,

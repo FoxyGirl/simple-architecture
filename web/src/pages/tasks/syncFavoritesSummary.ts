@@ -2,7 +2,7 @@ import { toErrorMessage } from '~/api/errors';
 import { buildApiUrl, requestJson } from '~/api/request';
 import type { FavoritesSummaryResult } from '~/pages/tasks/types';
 import { store } from '~/store';
-import { replaceFavoritesSummary } from '~/store/favorites';
+import { setFavoritesIds } from '~/store/favorites';
 import type { FavoritesSummary } from '~/types';
 
 /**
@@ -23,7 +23,7 @@ export const syncFavoritesSummary =
     try {
       const summary = await fetchFavoritesCount();
 
-      store.dispatch(replaceFavoritesSummary(summary));
+      store.dispatch(setFavoritesIds(summary));
 
       return { status: 'success', summary };
     } catch (error) {

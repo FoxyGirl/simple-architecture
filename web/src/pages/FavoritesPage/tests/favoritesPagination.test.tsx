@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/api/request';
 import { store } from '~/store';
-import { replaceFavoritesSelection } from '~/store/favorites';
+import { setFavoritesSelection } from '~/store/favorites';
 import { favoritesPageRequests } from '~/test/api-mock';
 
 import {
@@ -35,7 +35,7 @@ describe('FavoritesPage pagination', () => {
   });
 
   it('loads the list page the Entity carries on mount', async () => {
-    store.dispatch(replaceFavoritesSelection({ page: 2 }));
+    store.dispatch(setFavoritesSelection({ page: 2 }));
     await mountFavorites('Show Four');
 
     expect(lastPageRequest()).toBe(2);
@@ -45,7 +45,7 @@ describe('FavoritesPage pagination', () => {
   it('corrects a stored page beyond the fetched total to the last page', async () => {
     // The stored page goes out first: the total is unknown until the answer
     // lands, and only then does the fetched total repair the selection.
-    store.dispatch(replaceFavoritesSelection({ page: 9 }));
+    store.dispatch(setFavoritesSelection({ page: 9 }));
     await mountFavorites('Show Four');
 
     expect(favoritesPageRequests(api)[0]).toBe(9);

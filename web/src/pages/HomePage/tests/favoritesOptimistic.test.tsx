@@ -5,7 +5,7 @@ import { requestJson } from '~/api/request';
 import { notify } from '~/notification';
 import { store } from '~/store';
 import {
-  replaceFavoritesSummary,
+  setFavoritesIds,
   selectFavoriteIds,
   selectPendingFavoriteIds,
 } from '~/store/favorites';
@@ -36,7 +36,7 @@ const api = vi.mocked(requestJson);
 describe('HomePage optimistic favorites toggle', () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    store.dispatch(replaceFavoritesSummary(emptySummary));
+    store.dispatch(setFavoritesIds(emptySummary));
     api.mockReset();
     vi.mocked(notify.success).mockClear();
     vi.mocked(notify.info).mockClear();

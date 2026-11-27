@@ -11,7 +11,7 @@ import {
   selectSessionEmail,
   store,
 } from '~/store';
-import { replaceFavoritesSummary, selectFavoriteIds } from '~/store/favorites';
+import { setFavoritesIds, selectFavoriteIds } from '~/store/favorites';
 import { apiCalls, stubApi } from '~/test/api-mock';
 
 import { useAccountBar } from '../logic/useAccountBar';
@@ -50,7 +50,7 @@ describe('useAccountBar', () => {
     route.pathname = '/';
     vi.mocked(notify.error).mockClear();
     store.dispatch(clearSession());
-    store.dispatch(replaceFavoritesSummary({ count: 0, ids: [] }));
+    store.dispatch(setFavoritesIds({ count: 0, ids: [] }));
   });
 
   afterEach(() => {
@@ -76,7 +76,7 @@ describe('useAccountBar', () => {
 
   it('exposes the signed-in email and logs out through the Task', async () => {
     store.dispatch(replaceSession({ email: 'ada@example.com' }));
-    store.dispatch(replaceFavoritesSummary({ count: 1, ids: [7] }));
+    store.dispatch(setFavoritesIds({ count: 1, ids: [7] }));
     stubApi(api, { logout: () => ({ email: null }) });
     const { result } = renderBar();
 

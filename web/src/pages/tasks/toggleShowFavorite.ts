@@ -1,10 +1,7 @@
 import { toErrorMessage } from '~/api/errors';
 import { buildApiUrl, requestJson } from '~/api/request';
 import { store } from '~/store';
-import {
-  replaceFavoritesSummary,
-  setPendingToggleIds,
-} from '~/store/favorites';
+import { setFavoritesIds, setPendingToggleIds } from '~/store/favorites';
 import type { FavoritesSummary, Show } from '~/types';
 
 import type { FavoritesSummaryResult } from './types';
@@ -50,7 +47,7 @@ export const toggleShowFavorite = async (
     count: optimisticIds.length,
     ids: optimisticIds,
   };
-  store.dispatch(replaceFavoritesSummary(optimisticSummary));
+  store.dispatch(setFavoritesIds(optimisticSummary));
 
   const pendingToggleIds = store.getState().favorites.pendingToggleIds;
   const newPendingToggleIds = [...pendingToggleIds, show.id];
@@ -68,7 +65,7 @@ export const toggleShowFavorite = async (
       ids: favoriteIds,
     };
 
-    store.dispatch(replaceFavoritesSummary(restoredSummary));
+    store.dispatch(setFavoritesIds(restoredSummary));
 
     return { status: 'error', message: toErrorMessage(error) };
   } finally {

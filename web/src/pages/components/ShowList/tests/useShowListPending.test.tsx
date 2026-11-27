@@ -4,10 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/api/request';
 import { store } from '~/store';
-import {
-  replaceFavoritesSummary,
-  setPendingToggleIds,
-} from '~/store/favorites';
+import { setFavoritesIds, setPendingToggleIds } from '~/store/favorites';
 import { stubApi } from '~/test/api-mock';
 
 import { useShowList } from '../logic/useShowList';
@@ -30,7 +27,7 @@ const wrapper = ({ children }: { children: React.ReactNode }) => (
 
 describe('useShowList pending favorite toggles', () => {
   beforeEach(() => {
-    store.dispatch(replaceFavoritesSummary(emptySummary));
+    store.dispatch(setFavoritesIds(emptySummary));
     store.dispatch(setPendingToggleIds([]));
     api.mockReset();
     stubApi(api);

@@ -5,10 +5,7 @@ import { vi } from 'vitest';
 
 import type { Show } from '~/types';
 import { replaceSession, store } from '~/store';
-import {
-  replaceFavoritesSelection,
-  replaceFavoritesSummary,
-} from '~/store/favorites';
+import { setFavoritesSelection, setFavoritesIds } from '~/store/favorites';
 
 import { FavoritesPage } from '..';
 import { LocationProbe } from '../../../test/location-probe';
@@ -73,8 +70,8 @@ export type FavoritesBackend = ReturnType<typeof createFavoritesBackend>;
 // Every suite starts from a clean Entity, the first list page and mock history.
 export const resetFavorites = (backend: FavoritesBackend) => {
   backend.reset();
-  store.dispatch(replaceFavoritesSummary(backend.summary()));
-  store.dispatch(replaceFavoritesSelection({ page: 1 }));
+  store.dispatch(setFavoritesIds(backend.summary()));
+  store.dispatch(setFavoritesSelection({ page: 1 }));
   vi.clearAllMocks();
   cleanup();
 };

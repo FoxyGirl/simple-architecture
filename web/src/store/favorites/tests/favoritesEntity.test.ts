@@ -7,8 +7,8 @@ import { showsReducer } from '../../shows';
 import { sessionReducer } from '../../session';
 import {
   favoritesReducer,
-  replaceFavoritesListSnapshot,
-  replaceFavoritesSummary,
+  setFavorites,
+  setFavoritesIds,
   selectFavoriteIds,
   selectFavoritesCount,
   selectFavoriteShows,
@@ -52,17 +52,17 @@ describe('favorites entity', () => {
     expect(selectFavoritesHasLoaded(store.getState())).toBe(false);
   });
 
-  it('replaceFavoritesSummary stores the ids verbatim and derives the count', () => {
-    store.dispatch(replaceFavoritesSummary({ count: 2, ids: [7, 3] }));
+  it('setFavoritesIds stores the ids verbatim and derives the count', () => {
+    store.dispatch(setFavoritesIds({ count: 2, ids: [7, 3] }));
 
     expect(selectFavoriteIds(store.getState())).toEqual([7, 3]);
     expect(selectFavoritesCount(store.getState())).toBe(2);
   });
 
-  it('replaceFavoritesListSnapshot stores the fetched shows and total count verbatim', () => {
+  it('setFavorites stores the fetched shows and total count verbatim', () => {
     const shows = [show(1, 'Show One'), show(2, 'Show Two')];
 
-    store.dispatch(replaceFavoritesListSnapshot({ shows, totalCount: 5 }));
+    store.dispatch(setFavorites({ shows, totalCount: 5 }));
 
     expect(selectFavoriteShows(store.getState())).toEqual(shows);
     expect(selectFavoritesTotalCount(store.getState())).toBe(5);
@@ -70,7 +70,7 @@ describe('favorites entity', () => {
   });
 
   it('setPendingToggleIds records the in-flight ids without touching the summary', () => {
-    store.dispatch(replaceFavoritesSummary({ count: 2, ids: [7, 3] }));
+    store.dispatch(setFavoritesIds({ count: 2, ids: [7, 3] }));
 
     store.dispatch(setPendingToggleIds([5, 7]));
 
@@ -85,12 +85,12 @@ describe('favorites entity', () => {
   });
 
   it('stores a summary replaced while a toggle is pending verbatim', () => {
-    store.dispatch(replaceFavoritesSummary({ count: 1, ids: [7] }));
+    store.dispatch(setFavoritesIds({ count: 1, ids: [7] }));
     store.dispatch(setPendingToggleIds([5]));
 
     // The Task owns the optimistic summary; the Entity only mirrors what it
     // receives and keeps the pending registry independent of the ids.
-    store.dispatch(replaceFavoritesSummary({ count: 0, ids: [] }));
+    store.dispatch(setFavoritesIds({ count: 0, ids: [] }));
 
     expect(selectFavoriteIds(store.getState())).toEqual([]);
     expect(selectPendingFavoriteIds(store.getState())).toEqual([5]);

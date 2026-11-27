@@ -8,9 +8,9 @@ import { sessionReducer } from '../../session';
 import {
   clearFavorites,
   favoritesReducer,
-  replaceFavoritesListSnapshot,
-  replaceFavoritesSelection,
-  replaceFavoritesSummary,
+  setFavorites,
+  setFavoritesSelection,
+  setFavoritesIds,
   selectFavoriteShows,
   selectFavoritesCount,
   selectFavoritesPage,
@@ -44,10 +44,10 @@ describe('favorites selection region', () => {
 
   it('writes the selection without touching the payload or the overlay', () => {
     const shows = [show(1)];
-    store.dispatch(replaceFavoritesSummary({ count: 1, ids: [1] }));
-    store.dispatch(replaceFavoritesListSnapshot({ shows, totalCount: 4 }));
+    store.dispatch(setFavoritesIds({ count: 1, ids: [1] }));
+    store.dispatch(setFavorites({ shows, totalCount: 4 }));
 
-    store.dispatch(replaceFavoritesSelection({ page: 2 }));
+    store.dispatch(setFavoritesSelection({ page: 2 }));
 
     expect(selectFavoritesPage(store.getState())).toBe(2);
     expect(selectFavoriteShows(store.getState())).toBe(shows);
@@ -55,7 +55,7 @@ describe('favorites selection region', () => {
   });
 
   it('clearing the favorites resets the selection to the first page', () => {
-    store.dispatch(replaceFavoritesSelection({ page: 3 }));
+    store.dispatch(setFavoritesSelection({ page: 3 }));
 
     store.dispatch(clearFavorites());
 

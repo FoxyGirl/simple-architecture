@@ -1,9 +1,9 @@
 export {
   clearFavorites,
   favoritesReducer,
-  replaceFavoritesListSnapshot,
-  replaceFavoritesSelection,
-  replaceFavoritesSummary,
+  setFavorites,
+  setFavoritesIds,
+  setFavoritesSelection,
   setPendingToggleIds,
 } from './favoritesSlice';
 export {

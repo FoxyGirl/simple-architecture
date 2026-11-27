@@ -8,7 +8,7 @@ import {
   selectSessionEmail,
   store,
 } from '~/store';
-import { replaceFavoritesSummary, selectFavoriteIds } from '~/store/favorites';
+import { setFavoritesIds, selectFavoriteIds } from '~/store/favorites';
 import { apiCalls, stubApi } from '~/test/api-mock';
 
 import { logout } from '../logout';
@@ -22,7 +22,7 @@ const api = vi.mocked(requestJson);
 
 const signIn = () => {
   store.dispatch(replaceSession({ email: 'ada@example.com' }));
-  store.dispatch(replaceFavoritesSummary({ count: 1, ids: [7] }));
+  store.dispatch(setFavoritesIds({ count: 1, ids: [7] }));
 };
 
 describe('logout', () => {

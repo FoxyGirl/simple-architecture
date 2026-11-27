@@ -1,5 +1,5 @@
 import { store } from '~/store';
-import { replaceFavoritesSelection } from '~/store/favorites';
+import { setFavoritesSelection } from '~/store/favorites';
 
 import { fetchFavoritesPage } from './fetchFavoritesPage';
 
@@ -10,7 +10,7 @@ import { fetchFavoritesPage } from './fetchFavoritesPage';
  * caller.
  */
 export const applyFavoritesPage = (page: number) => {
-  store.dispatch(replaceFavoritesSelection({ page }));
+  store.dispatch(setFavoritesSelection({ page }));
 
   return fetchFavoritesPage(page);
 };

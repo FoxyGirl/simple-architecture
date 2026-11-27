@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/api/request';
 import { clearSession, replaceSession, store } from '~/store';
-import { replaceFavoritesSummary } from '~/store/favorites';
+import { setFavoritesIds } from '~/store/favorites';
 import { apiCalls, stubApi } from '~/test/api-mock';
 
 import {
@@ -38,7 +38,7 @@ const countSyncs = () =>
 describe('HomePage favorites visibility', () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    store.dispatch(replaceFavoritesSummary({ count: 0, ids: [] }));
+    store.dispatch(setFavoritesIds({ count: 0, ids: [] }));
     store.dispatch(clearSession());
     api.mockReset();
     stubApi(api, { favoritesCount: () => ({ count: 2, ids: [1, 2] }) });

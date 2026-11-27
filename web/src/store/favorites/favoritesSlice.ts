@@ -22,10 +22,7 @@ const favoritesSlice = createSlice({
   reducers: {
     // The requested page region: a Task writes it together with the load it
     // describes, so the payload and overlay regions are never touched.
-    replaceFavoritesSelection(
-      state,
-      action: PayloadAction<FavoritesSelection>,
-    ) {
+    setFavoritesSelection(state, action: PayloadAction<FavoritesSelection>) {
       state.selection = action.payload;
     },
     // Backend-synced state: the summary and the backend-owned part of the
@@ -33,13 +30,10 @@ const favoritesSlice = createSlice({
     // the source of truth, so nothing is merged or recomputed client-side.
     // The optimistic overlay of the in-flight toggles is applied on top of
     // the verbatim ids by the selectors, never stored into them.
-    replaceFavoritesSummary(state, action: PayloadAction<FavoritesSummary>) {
+    setFavoritesIds(state, action: PayloadAction<FavoritesSummary>) {
       state.ids = action.payload.ids;
     },
-    replaceFavoritesListSnapshot(
-      state,
-      action: PayloadAction<FavoritesListSnapshot>,
-    ) {
+    setFavorites(state, action: PayloadAction<FavoritesListSnapshot>) {
       state.shows = action.payload.shows;
       state.totalCount = action.payload.totalCount;
     },
@@ -54,10 +48,10 @@ const favoritesSlice = createSlice({
 });
 
 export const {
-  clearFavorites,
-  replaceFavoritesListSnapshot,
-  replaceFavoritesSelection,
-  replaceFavoritesSummary,
+  setFavorites,
+  setFavoritesIds,
+  setFavoritesSelection,
   setPendingToggleIds,
+  clearFavorites,
 } = favoritesSlice.actions;
 export const favoritesReducer = favoritesSlice.reducer;

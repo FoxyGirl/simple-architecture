@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/api/request';
 import { store } from '~/store';
-import { replaceSearchResult } from '~/store/shows';
+import { setShowsResult } from '~/store/shows';
 import { lastSearchCall, searchSelection, stubApi } from '~/test/api-mock';
 
 import { abortShowsFetch, fetchShowsPage } from '../fetchShowsPage';
@@ -19,7 +19,7 @@ const api = vi.mocked(requestJson);
 describe('fetchShowsPage Task', () => {
   beforeEach(() => {
     api.mockReset();
-    store.dispatch(replaceSearchResult(SENTINEL));
+    store.dispatch(setShowsResult(SENTINEL));
   });
 
   afterEach(() => {

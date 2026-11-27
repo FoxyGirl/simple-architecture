@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { SearchPage, Show } from '~/types';
 
 import { store } from '..';
-import { replaceSearchResult, selectShows } from '../shows';
+import { setShowsResult, selectShows } from '../shows';
 
 const result: SearchPage = {
   shows: [{ id: 1, name: 'Show One', genres: ['Drama'] } as Show],
@@ -29,7 +29,7 @@ describe('store', () => {
   });
 
   it('round-trips a search result through dispatch and the selectors', () => {
-    store.dispatch(replaceSearchResult(result));
+    store.dispatch(setShowsResult(result));
 
     expect(store.getState().shows.result).toEqual(result);
     expect(selectShows(store.getState())).toEqual(result.shows);

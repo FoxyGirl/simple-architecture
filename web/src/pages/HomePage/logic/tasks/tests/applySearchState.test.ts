@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/api/request';
 import { store } from '~/store';
-import { replaceSearchResult, replaceSearchState } from '~/store/shows';
+import { setShowsResult, setShowsSelection } from '~/store/shows';
 import { lastSearchCall, searchSelection, stubApi } from '~/test/api-mock';
 
 import { applySearchState } from '../applySearchState';
@@ -24,8 +24,8 @@ const OFFICE = { search: 'office', genre: 'Comedy', page: 2 };
 describe('applySearchState Task', () => {
   beforeEach(() => {
     api.mockReset();
-    store.dispatch(replaceSearchResult(SENTINEL));
-    store.dispatch(replaceSearchState(EMPTY_SELECTION));
+    store.dispatch(setShowsResult(SENTINEL));
+    store.dispatch(setShowsSelection(EMPTY_SELECTION));
   });
 
   afterEach(() => {

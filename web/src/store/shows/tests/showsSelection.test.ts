@@ -6,8 +6,8 @@ import type { SearchPage } from '~/types';
 import { favoritesReducer } from '../../favorites';
 import { sessionReducer } from '../../session';
 import {
-  replaceSearchResult,
-  replaceSearchState,
+  setShowsResult,
+  setShowsSelection,
   selectSearchGenre,
   selectSearchQuery,
   selectSearchState,
@@ -52,11 +52,11 @@ describe('shows selection region', () => {
   });
 
   it('replaces the whole selection on every write', () => {
-    store.dispatch(replaceSearchState(selection));
+    store.dispatch(setShowsSelection(selection));
     expect(store.getState().shows.selection).toEqual(selection);
 
     store.dispatch(
-      replaceSearchState({ search: 'friends', genre: 'All genres', page: 1 }),
+      setShowsSelection({ search: 'friends', genre: 'All genres', page: 1 }),
     );
     expect(store.getState().shows.selection).toEqual({
       search: 'friends',
@@ -66,7 +66,7 @@ describe('shows selection region', () => {
   });
 
   it('exposes the selection through selectors', () => {
-    store.dispatch(replaceSearchState(selection));
+    store.dispatch(setShowsSelection(selection));
     const state = store.getState();
 
     expect(selectSearchState(state)).toEqual(selection);
@@ -76,8 +76,8 @@ describe('shows selection region', () => {
   });
 
   it('leaves the result untouched when the selection changes', () => {
-    store.dispatch(replaceSearchResult(result));
-    store.dispatch(replaceSearchState(selection));
+    store.dispatch(setShowsResult(result));
+    store.dispatch(setShowsSelection(selection));
 
     expect(store.getState().shows.result).toEqual(result);
   });

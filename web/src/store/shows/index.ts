@@ -1,8 +1,4 @@
-export {
-  replaceSearchResult,
-  replaceSearchState,
-  showsReducer,
-} from './showsSlice';
+export { setShowsResult, setShowsSelection, showsReducer } from './showsSlice';
 export {
   selectGenres,
   selectPage,

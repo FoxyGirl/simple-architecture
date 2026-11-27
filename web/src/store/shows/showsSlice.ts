@@ -23,17 +23,17 @@ const showsSlice = createSlice({
     // The Entity only stores what a Task fetched: the result region is
     // replaced wholesale, so superseded data can never linger, while the
     // selection the run belongs to stays untouched.
-    replaceSearchResult(state, action: PayloadAction<SearchPage>) {
+    setShowsResult(state, action: PayloadAction<SearchPage>) {
       state.result = action.payload;
     },
     // A Task dispatches the whole next selection computed by a shared
     // transition (withSearch / withGenre / withPage), so a stale field can
     // never linger from a previous view.
-    replaceSearchState(state, action: PayloadAction<SearchState>) {
+    setShowsSelection(state, action: PayloadAction<SearchState>) {
       state.selection = action.payload;
     },
   },
 });
 
-export const { replaceSearchResult, replaceSearchState } = showsSlice.actions;
+export const { setShowsResult, setShowsSelection } = showsSlice.actions;
 export const showsReducer = showsSlice.reducer;

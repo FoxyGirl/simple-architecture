@@ -1,7 +1,7 @@
 import { toErrorMessage } from '~/api/errors';
 import { buildApiUrl, requestJson } from '~/api/request';
 import { store } from '~/store';
-import { replaceSearchResult } from '~/store/shows';
+import { setShowsResult } from '~/store/shows';
 import type { QueryParam, SearchPage } from '~/types';
 
 import type { SearchRequest, ShowsFetchResult } from '../../types';
@@ -57,7 +57,7 @@ export const fetchShowsPage = async (
     // overwrite the newer data the next run already stored.
     if (controller.signal.aborted) return { status: 'aborted' };
 
-    store.dispatch(replaceSearchResult(page));
+    store.dispatch(setShowsResult(page));
 
     return { status: 'success', page };
   } catch (error) {

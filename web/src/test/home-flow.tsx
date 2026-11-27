@@ -5,7 +5,7 @@ import { vi } from 'vitest';
 
 import { store } from '~/store';
 import { setSession } from '~/store/session';
-import { replaceSearchResult, replaceSearchState } from '~/store/shows';
+import { setShowsResult, setShowsSelection } from '~/store/shows';
 
 import type { SearchPage, Show } from '~/types';
 import { IDLE_SEARCH_STATE, type SearchState } from '~/utils';
@@ -93,8 +93,8 @@ export const click = async (element: HTMLElement) => {
 // so the page renders inside a MemoryRouter (the count suite adds route stubs
 // of its own).
 export const renderHomePage = (selection: SearchState = IDLE_SEARCH_STATE) => {
-  store.dispatch(replaceSearchResult(envelope()));
-  store.dispatch(replaceSearchState(selection));
+  store.dispatch(setShowsResult(envelope()));
+  store.dispatch(setShowsSelection(selection));
   // The favorites aspect is a signed-in feature; the suites that drive it
   // render the signed-in user the auth Task would have restored.
   store.dispatch(setSession({ email: 'ada@example.com' }));

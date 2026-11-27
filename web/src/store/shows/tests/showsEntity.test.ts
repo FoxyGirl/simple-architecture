@@ -6,7 +6,7 @@ import type { SearchPage, Show } from '~/types';
 import { favoritesReducer } from '../../favorites';
 import { sessionReducer } from '../../session';
 import {
-  replaceSearchResult,
+  setShowsResult,
   selectGenres,
   selectPage,
   selectPageCount,
@@ -54,7 +54,7 @@ describe('shows entity', () => {
   });
 
   it('keeps the selection and the result as separate regions', () => {
-    store.dispatch(replaceSearchResult(result));
+    store.dispatch(setShowsResult(result));
 
     expect(Object.keys(store.getState().shows).sort()).toEqual([
       'result',
@@ -70,7 +70,7 @@ describe('shows entity', () => {
   });
 
   it('stores a fetched search result verbatim', () => {
-    store.dispatch(replaceSearchResult(result));
+    store.dispatch(setShowsResult(result));
 
     expect(store.getState().shows.result).toEqual(result);
   });
@@ -78,13 +78,13 @@ describe('shows entity', () => {
   it('leaves the selection untouched when a result lands', () => {
     const selection = store.getState().shows.selection;
 
-    store.dispatch(replaceSearchResult(result));
+    store.dispatch(setShowsResult(result));
 
     expect(store.getState().shows.selection).toBe(selection);
   });
 
   it('exposes the result through selectors', () => {
-    store.dispatch(replaceSearchResult(result));
+    store.dispatch(setShowsResult(result));
     const state = store.getState();
 
     expect(selectShows(state)).toEqual(result.shows);

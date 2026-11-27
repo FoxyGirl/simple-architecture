@@ -3,7 +3,7 @@ import { Provider } from 'react-redux';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { store } from '~/store';
-import { replaceSearchResult } from '~/store/shows';
+import { setShowsResult } from '~/store/shows';
 import type { SearchPage, Show } from '~/types';
 
 import { STATUS, type SearchStatus } from '../../constants';
@@ -29,7 +29,7 @@ const render = (
   status: SearchStatus,
   loadingScope: LoadingScope | null,
 ) => {
-  store.dispatch(replaceSearchResult(page));
+  store.dispatch(setShowsResult(page));
 
   return renderHook(() => useShowSearchResults({ status, loadingScope }), {
     wrapper: ({ children }) => <Provider store={store}>{children}</Provider>,
@@ -38,7 +38,7 @@ const render = (
 
 describe('useShowSearchResults', () => {
   beforeEach(() => {
-    store.dispatch(replaceSearchResult(storedPage));
+    store.dispatch(setShowsResult(storedPage));
   });
 
   it('exposes the frame on a successful result', () => {

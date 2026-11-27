@@ -1,5 +1,5 @@
 import { store } from '~/store';
-import { replaceSearchState } from '~/store/shows';
+import { setShowsSelection } from '~/store/shows';
 import { toRequest, type SearchState } from '~/utils';
 
 import type { SearchApplyResult } from '../../types';
@@ -15,7 +15,7 @@ import { abortShowsFetch, fetchShowsPage } from './fetchShowsPage';
 export const applySearchState = async (
   next: SearchState,
 ): Promise<SearchApplyResult> => {
-  store.dispatch(replaceSearchState(next));
+  store.dispatch(setShowsSelection(next));
 
   if (!next.search) {
     abortShowsFetch();

@@ -3,7 +3,7 @@ import { Provider } from 'react-redux';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { store } from '~/store';
-import { replaceSearchResult, replaceSearchState } from '~/store/shows';
+import { setShowsResult, setShowsSelection } from '~/store/shows';
 import type { SearchPage, Show } from '~/types';
 
 import { useResultsFrame } from '../ResultsFrame/logic/useResultsFrame';
@@ -28,8 +28,8 @@ const render = (isSelectionLoad: boolean) =>
 
 describe('useResultsFrame', () => {
   beforeEach(() => {
-    store.dispatch(replaceSearchResult(storedPage));
-    store.dispatch(replaceSearchState(selection));
+    store.dispatch(setShowsResult(storedPage));
+    store.dispatch(setShowsSelection(selection));
   });
 
   it('prepares the result and selection values from the store', () => {

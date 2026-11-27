@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/api/request';
 import { store } from '~/store';
-import { replaceSearchResult } from '~/store/shows';
+import { setShowsResult } from '~/store/shows';
 import { searchCalls, searchSelection, stubApi } from '~/test/api-mock';
 
 import {
@@ -62,7 +62,7 @@ describe('HomePage envelope-driven rendering', () => {
     expect(storedPage()).toEqual(page1);
 
     act(() => {
-      store.dispatch(replaceSearchResult(page2));
+      store.dispatch(setShowsResult(page2));
     });
 
     expect(card('Show Four')).toBeInTheDocument();

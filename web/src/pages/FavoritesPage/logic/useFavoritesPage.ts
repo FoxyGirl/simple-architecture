@@ -10,6 +10,7 @@ import {
   selectFavoritesTotalCount,
 } from '~/store/favorites';
 
+import { notify } from '~/notification';
 import { pluralize } from '~/utils';
 
 import { RESULTS_PER_PAGE } from '../constants';
@@ -32,8 +33,19 @@ export const useFavoritesPage = () => {
 
   useEffect(() => {
     const initFavorites = async () => {
-      void syncFavoritesSummary();
-      await initialGetFavorites();
+      const [syncResult, result] = await Promise.all([
+        syncFavoritesSummary(),
+        initialGetFavorites(),
+      ]);
+
+      if (syncResult.status === 'error') {
+        notify.error(syncResult.message);
+      }
+
+      if (result.status === 'error') {
+        notify.error(`Getting favorites Error: ${result.message}`);
+      }
+
       setIsLoading(false);
     };
 
@@ -44,7 +56,10 @@ export const useFavoritesPage = () => {
     if (page === nextPage) return;
 
     setIsLoading(true);
-    await applyFavoritesPage(nextPage);
+    const result = await applyFavoritesPage(nextPage);
+    if (result.status === 'error') {
+      notify.error(result.message);
+    }
     setIsLoading(false);
   };
 

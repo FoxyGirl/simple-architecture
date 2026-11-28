@@ -61,7 +61,9 @@ export const fetchGenres = async (
 
     return { status: 'error', message };
   } finally {
-    if (inFlight === controller) inFlight = null;
+    if (inFlight === controller) {
+      inFlight = null;
+    }
   }
 };
 

@@ -32,7 +32,7 @@ export const applySearchState = async (
     return { status: 'idle' };
   }
 
-  const result = await fetchShowsPage(toRequest(next.search, next));
+  const result = await fetchShowsPage(toRequest(next));
 
   return result;
 };

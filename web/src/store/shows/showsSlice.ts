@@ -53,9 +53,6 @@ const showsSlice = createSlice({
     setShowsGenresError(state, action: PayloadAction<string | null>) {
       state.genresError = action.payload;
     },
-    // A Task dispatches the whole next selection computed by a shared
-    // transition (withSearch / withGenre / withPage), so a stale field can
-    // never linger from a previous view.
     setShowsSelection(state, action: PayloadAction<SearchState>) {
       state.selection = action.payload;
     },

@@ -29,9 +29,10 @@ const removeFavoriteShow = (id: number): Promise<FavoritesSummary> =>
  * the count before the backend responds. A success stores the `{ count, ids }`
  * summary the response carries verbatim, then settles the mark; a failure
  * only settles it, which rolls the overlay back to the mirrored ids. The
- * current favorite state arrives through the explicit `isFavorite` argument —
- * the Task never reads the store, it only mutates it through
- * `store.dispatch`; the outcome is returned for the caller (toasts build on
+ * current favorite state arrives through the explicit `isFavorite` argument;
+ * the ids it mirrors and the pending marks it settles are read from the
+ * store at the call moment, and the store is only mutated through
+ * `store.dispatch`. The outcome is returned for the caller (toasts build on
  * it).
  */
 export const toggleShowFavorite = async (

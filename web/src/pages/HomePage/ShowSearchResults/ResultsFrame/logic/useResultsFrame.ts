@@ -11,16 +11,18 @@ import {
   selectShows,
   selectTotalCount,
 } from '~/store/shows';
-import { withGenre, withPage, type SearchState } from '~/utils';
 
-import { applySearchState } from '../../../logic/tasks/applySearchState';
+import { applyShowsGenre } from './tasks/applyShowsGenre';
+import { applyShowsPage } from './tasks/applyShowsPage';
 
 /**
  * The ResultsFrame presenter: reads the result and the applied selection from
  * the Entity and prepares every value its leaves render. It also owns the
- * selection loads of the frame — a genre or page change runs the selection
- * Task and keeps only the in-flight flag locally, the plain-function shape the
- * Favorites page uses. During such a load the frame still shows the stored
+ * selection loads of the frame — a genre or page change is an imperative
+ * async function over its Task, the plain-function shape the Favorites page
+ * uses: the Task reads the rest of the applied selection from the store
+ * itself, so the handler passes only the changed value and keeps the
+ * in-flight flag locally. During such a load the frame still shows the stored
  * page's cards and metadata, but the pagination already follows the requested
  * page and the chips the requested genre, so the new selection reads as
  * pending on the old frame.
@@ -40,28 +42,33 @@ export const useResultsFrame = () => {
   // the loading state the newer run already set.
   const runIdRef = useRef(0);
 
-  async function runSelection(next: SearchState): Promise<void> {
+  const selectPage = async (nextPage: number) => {
+    if (nextPage === selection.page) return;
+
     const runId = ++runIdRef.current;
 
     setIsSelectionLoad(true);
-
-    await applySearchState(next);
+    await applyShowsPage(nextPage);
 
     if (runId !== runIdRef.current) return;
 
     setIsSelectionLoad(false);
-  }
-
-  const selectPage = (nextPage: number) => {
-    if (nextPage === selection.page) return;
-
-    void runSelection(withPage(selection, nextPage));
   };
 
-  const selectGenre = (nextGenre: string) => {
+  const selectGenre = async (nextGenre: string) => {
     if (nextGenre === selection.genre) return;
 
-    void runSelection(withGenre(selection, nextGenre));
+    const runId = ++runIdRef.current;
+
+    setIsSelectionLoad(true);
+    await applyShowsGenre(nextGenre);
+
+    if (runId !== runIdRef.current) {
+      console.log('selectGenre RETURN');
+      return;
+    }
+
+    setIsSelectionLoad(false);
   };
 
   return {

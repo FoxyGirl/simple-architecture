@@ -40,10 +40,10 @@ describe('useShowsRequest', () => {
     expect(store.getState().shows.selection).toEqual(office);
   });
 
-  it('starts out loading when the page mounts on a stored search', () => {
-    const { result } = renderShowsRequest(true);
+  it('starts idle — the mount restoration keeps its own flag', () => {
+    const { result } = renderShowsRequest();
 
-    expect(result.current.isLoading).toBe(true);
+    expect(result.current.isLoading).toBe(false);
   });
 
   it('dedupes an identical selection against the last run', async () => {

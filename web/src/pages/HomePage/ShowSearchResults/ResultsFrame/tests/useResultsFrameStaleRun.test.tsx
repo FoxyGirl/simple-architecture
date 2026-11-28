@@ -36,8 +36,8 @@ describe('useResultsFrame in-flight runs', () => {
     const { result } = renderFrame();
 
     act(() => {
-      result.current.selectPage(4);
-      result.current.selectPage(5);
+      void result.current.selectPage(4);
+      void result.current.selectPage(5);
     });
 
     expect(result.current.isSelectionLoad).toBe(true);

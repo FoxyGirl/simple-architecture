@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useSelector } from 'react-redux';
 
 import {
@@ -10,6 +10,7 @@ import { withSearch } from '~/utils';
 
 import { STATUS, type SearchStatus } from '../constants';
 
+import { initialGetShows } from './tasks/initialGetShows';
 import { useSearchDraft } from './useSearchDraft';
 import { useShowsRequest } from './useShowsRequest';
 
@@ -23,37 +24,28 @@ export const useHomePage = () => {
   const errorMessage = showsError ?? genresError;
 
   // The Task writes the request error into the Entity; the page only derives
-  // its presentation status from it, the loading flag stays local.
+  // its presentation status from it, the loading flags stay local.
   const {
     runRequest,
     retry: retrySelection,
     abortSearch,
     isLoading,
-  } = useShowsRequest(Boolean(search));
-
-  // The store is the single source of truth: a mount runs the selection the
-  // Entity carries, so revisiting the page within a session restores its
-  // results while a fresh boot starts idle. The latest selection and runner
-  // are read through a ref so the effect fires exactly once, for the store
-  // state the page mounted with, and `runRequest` dedupes what is applied.
-  const latestRef = useRef({ selection, runRequest });
+  } = useShowsRequest();
 
   useEffect(() => {
-    latestRef.current = { selection, runRequest };
-  });
+    const initShows = async () => {
+      await initialGetShows();
+    };
 
-  useEffect(() => {
-    const latest = latestRef.current;
-
-    latest.runRequest(latest.selection);
+    void initShows();
   }, []);
 
   // A query edit invalidates the previous genre and page.
   const applySearch = useCallback(
     (value: string) => {
-      runRequest(withSearch(selection, value));
+      runRequest(withSearch(value));
     },
-    [selection, runRequest],
+    [runRequest],
   );
 
   // The search field is a controlled presentational component: the draft,

@@ -54,7 +54,10 @@ export const fetchShowsPage = async (
   inFlight = controller;
 
   try {
-    const page = await requestSearchPage(request, controller.signal);
+    const result = await requestSearchPage(request, controller.signal);
+
+    console.log('\n\n fetchShowsPage request', request);
+    console.log(' fetchShowsPage page', result);
 
     // A response that arrives after its request was superseded must not
     // overwrite the newer data the next run already stored.
@@ -62,11 +65,13 @@ export const fetchShowsPage = async (
       return { status: 'aborted' };
     }
 
-    store.dispatch(setShowsResult(page));
+    store.dispatch(setShowsResult(result));
 
-    return { status: 'success', page };
+    return { status: 'success', page: result };
   } catch (error) {
-    if (isAbortError(error)) return { status: 'aborted' };
+    if (isAbortError(error)) {
+      return { status: 'aborted' };
+    }
 
     const message = toErrorMessage(error);
 

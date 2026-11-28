@@ -55,7 +55,9 @@ describe('useResultsFrame', () => {
 
     const { result } = renderFrame();
 
-    act(() => result.current.selectPage(4));
+    act(() => {
+      void result.current.selectPage(4);
+    });
 
     expect(searchCalls(api)).toHaveLength(1);
     expect(searchSelection(lastSearchCall(api))?.page).toBe(4);
@@ -77,7 +79,9 @@ describe('useResultsFrame', () => {
   it('dedupes the page the selection already requests', () => {
     const { result } = renderFrame();
 
-    act(() => result.current.selectPage(selection.page));
+    act(() => {
+      void result.current.selectPage(selection.page);
+    });
 
     expect(searchCalls(api)).toHaveLength(0);
     expect(result.current.isSelectionLoad).toBe(false);

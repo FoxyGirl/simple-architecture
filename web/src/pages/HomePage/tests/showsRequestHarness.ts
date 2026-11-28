@@ -18,8 +18,7 @@ export const office: SearchState = {
   page: 1,
 };
 
-export const renderShowsRequest = (startsWithLoading = false) =>
-  renderHook(() => useShowsRequest(startsWithLoading));
+export const renderShowsRequest = () => renderHook(() => useShowsRequest());
 
 export const runSelection = async (
   result: { current: ReturnType<typeof useShowsRequest> },

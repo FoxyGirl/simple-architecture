@@ -30,7 +30,7 @@ describe('useResultsFrame selection runs', () => {
     const { result } = renderFrame();
 
     await act(async () => {
-      result.current.selectGenre('Comedy');
+      void result.current.selectGenre('Comedy');
     });
 
     expect(searchSelection(lastSearchCall(api))).toEqual({
@@ -54,7 +54,7 @@ describe('useResultsFrame selection runs', () => {
     const { result } = renderFrame();
 
     await act(async () => {
-      result.current.selectPage(4);
+      void result.current.selectPage(4);
     });
 
     expect(result.current.isSelectionLoad).toBe(false);

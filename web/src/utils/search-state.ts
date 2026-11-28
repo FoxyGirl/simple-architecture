@@ -31,11 +31,12 @@ export type SearchRequest = {
  * The genre/page selection mapped onto the request parameters the API
  * speaks: an undefined genre means "All genres".
  */
-export const toRequest = (
-  query: string,
-  selection: { genre: string; page: number },
-): SearchRequest => ({
-  query,
+export const toRequest = (selection: {
+  search: string;
+  genre: string;
+  page: number;
+}): SearchRequest => ({
+  query: selection.search,
   genre: selection.genre === ALL_GENRES ? undefined : selection.genre,
   page: selection.page,
 });
@@ -54,24 +55,8 @@ export const isSameRequest = (
  * A new search invalidates the previous genre and page: the next state keeps
  * only the trimmed query.
  */
-export const withSearch = (
-  _state: SearchState,
-  search: string,
-): SearchState => ({
+export const withSearch = (search: string): SearchState => ({
   search: search.trim(),
   genre: ALL_GENRES,
   page: 1,
-});
-
-/** A genre change invalidates the current page. */
-export const withGenre = (state: SearchState, genre: string): SearchState => ({
-  ...state,
-  genre,
-  page: 1,
-});
-
-/** A page change keeps the applied query and genre. */
-export const withPage = (state: SearchState, page: number): SearchState => ({
-  ...state,
-  page,
 });

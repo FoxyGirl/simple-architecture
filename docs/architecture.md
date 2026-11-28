@@ -47,8 +47,12 @@ Presenter is responsible for presentation logic, application state coordination,
   Redux store is the single source of truth, and requests start only from
   explicit Task calls.
 - MUST obtain application data from Entity through Redux selectors.
-- MUST pass all required data to Tasks explicitly through function arguments.
-- MUST NOT delegate application state reading to Tasks.
+- MUST pass the data the interaction provides to Tasks explicitly through
+  function arguments.
+- MAY invoke Tasks that derive the next applied state from the store's
+  current state; the Presenter then passes only the
+  changed value. Reading state the View renders MUST NOT be delegated to a
+  Task — that data arrives through selectors.
 
 ### Interactor / Task
 
@@ -72,9 +76,14 @@ Task is an implementation of a business operation or user-system interaction sce
 - MUST store the payload the backend returned when the backend owns the data, instead of merging or recomputing it from client-side state.
 - MUST NOT depend on Redux Hooks.
 - MUST NOT use React Hooks or depend on React components, component lifecycle, or React Context.
-- MUST receive all required application data through explicit function arguments.
-- MUST NOT read application state directly from the Redux Store.
-- MUST NOT use `store.getState()` or Redux selectors to retrieve application data.
+- MUST receive the operation's input — the data the interaction provides —
+  through explicit function arguments.
+- MAY read the current applied application state from the Redux Store
+  (`store.getState()`) when the operation derives its next
+  state from it — the initial-restore Tasks, the selection Tasks that
+  transition the applied selection, the optimistic toggle that mirrors the
+  current ids. The store stays the single source of truth: a Task MUST NOT
+  keep its own copy of Entity data outside the store.
 - MUST NOT depend on Views or Presenters.
 - MUST NOT contain presentation logic, UI state, navigation, or UI-related side effects.
 - MUST NOT call `fetch` directly; the shared request layer owns the transport, so a Task composes the request and delegates the call.

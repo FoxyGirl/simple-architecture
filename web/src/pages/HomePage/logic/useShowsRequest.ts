@@ -15,22 +15,25 @@ import { abortGenresFetch, fetchGenres } from './tasks/fetchGenres';
  * Favorites page uses. A query-level run also reloads the genre list, which
  * depends only on the search term: both resources load in parallel and the
  * loading flag waits for both, so the results frame never renders the chips
- * of a previous query. Selection loads inside the results frame run their own
- * Task calls and never touch the genres. An identical selection is deduped,
- * `retry` re-issues the given selection past the dedupe, and `abortSearch`
- * discards the in-flight fetches and forgets the run so its re-issue is never
- * deduped.
+ * of a previous query. The mount restoration is not this hook's run — the
+ * page presenter awaits the `initialGetShows` Task and keeps that flag; the
+ * hook's flag only tracks the runs it executed, so it starts idle. Selection
+ * loads inside the results frame run their own Task calls and never touch
+ * the genres. An identical selection is deduped, `retry` re-issues the given
+ * selection past the dedupe, and `abortSearch` discards the in-flight
+ * fetches and forgets the run so its re-issue is never deduped.
  */
-export const useShowsRequest = (startsWithLoading: boolean) => {
+export const useShowsRequest = () => {
   const issuedRef = useRef<SearchRequest | null>(null);
   // The newest run owns the loading flag: a superseded run settles without
   // clearing the state a newer run already set.
   const runIdRef = useRef(0);
-  const [isLoading, setIsLoading] = useState(startsWithLoading);
+  const [isLoading, setIsLoading] = useState(false);
 
   const execute = useCallback(async (next: SearchState): Promise<void> => {
     const runId = ++runIdRef.current;
-    const request = toRequest(next.search, next);
+    console.log('>>>>>> useShowsRequest execute next ', next);
+    const request = toRequest(next);
 
     // An empty search is the idle state: the selection is stored, the
     // in-flight fetches discarded and nothing loads.
@@ -54,7 +57,9 @@ export const useShowsRequest = (startsWithLoading: boolean) => {
   // no-op, so handlers and the mount restoration can call it freely.
   const runRequest = useCallback(
     (next: SearchState) => {
-      const request = toRequest(next.search, next);
+      console.log('>>>>>> useShowsRequest runRequest next ', next);
+
+      const request = toRequest(next);
 
       if (isSameRequest(issuedRef.current, request)) return;
 
@@ -68,7 +73,9 @@ export const useShowsRequest = (startsWithLoading: boolean) => {
   // repeats, including one the frame started.
   const retry = useCallback(
     (next: SearchState) => {
-      issuedRef.current = toRequest(next.search, next);
+      console.log('>>>>>> useShowsRequest retry next ', next);
+
+      issuedRef.current = toRequest(next);
       void execute(next);
     },
     [execute],

@@ -20,12 +20,12 @@ describe('useSearchDraft draft restoration', () => {
     const { result, props } = renderDraft({ search: 'office' });
 
     typeQuery(result.current.onQueryChange, 'officex');
-    expect(result.current.draft).toBe('officex');
+    expect(result.current.pendingDraft).toBe('officex');
 
     // The draft matches the applied search again: no pending draft, no
-    // debounced write — the page shows the results the URL describes.
+    // debounced apply — the page shows the applied search's results.
     typeQuery(result.current.onQueryChange, 'office');
-    expect(result.current.draft).toBeNull();
+    expect(result.current.pendingDraft).toBeNull();
 
     await advance(DEBOUNCE_MS);
     expect(props.applySearch).not.toHaveBeenCalled();
@@ -35,10 +35,10 @@ describe('useSearchDraft draft restoration', () => {
     const { result, props } = renderDraft();
 
     typeQuery(result.current.onQueryChange, 'office');
-    expect(result.current.draft).toBe('office');
+    expect(result.current.pendingDraft).toBe('office');
 
     typeQuery(result.current.onQueryChange, '');
-    expect(result.current.draft).toBeNull();
+    expect(result.current.pendingDraft).toBeNull();
 
     await advance(DEBOUNCE_MS);
     expect(props.applySearch).not.toHaveBeenCalled();

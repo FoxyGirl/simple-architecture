@@ -40,7 +40,7 @@ describe('useSearchDraft focus', () => {
     vi.useRealTimers();
   });
 
-  it('returns focus to the input when an external change empties the search', () => {
+  it('returns focus to the input when the applied search empties', () => {
     const props = draftProps({ search: 'office' });
     const { rerender } = render(<FieldProbe {...props} />);
     const input = screen.getByRole('textbox', { name: 'probe' });

@@ -53,11 +53,10 @@ export const fetchShowsPage = async (
   const controller = new AbortController();
   inFlight = controller;
 
+  store.dispatch(setShowsError(null));
+
   try {
     const result = await requestSearchPage(request, controller.signal);
-
-    console.log('\n\n fetchShowsPage request', request);
-    console.log(' fetchShowsPage page', result);
 
     // A response that arrives after its request was superseded must not
     // overwrite the newer data the next run already stored.

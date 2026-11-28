@@ -66,7 +66,7 @@ describe('fetchGenres Task cancellation', () => {
     expect(selectGenres(store.getState())).toEqual(GENRES_NEWER.genres);
   });
 
-  it('an aborted run settles as aborted and leaves the stored error untouched', async () => {
+  it('an aborted run settles as aborted and records no failure', async () => {
     store.dispatch(setShowsGenresError('older failure'));
     stubApi(api, {
       genres: (call) =>
@@ -76,13 +76,17 @@ describe('fetchGenres Task cancellation', () => {
     });
 
     const run = fetchGenres('office');
+
+    // Starting a run supersedes the stored failure up front; the abort must
+    // not resurrect it.
+    expect(selectGenresError(store.getState())).toBeNull();
     expect(lastGenresCall(api)?.signal?.aborted).toBe(false);
 
     abortGenresFetch();
 
     await expect(run).resolves.toEqual({ status: 'aborted' });
     expect(selectGenres(store.getState())).toEqual(SENTINEL_GENRES);
-    expect(selectGenresError(store.getState())).toBe('older failure');
+    expect(selectGenresError(store.getState())).toBeNull();
   });
 
   it('a response that resolves after its request was aborted never dispatches', async () => {

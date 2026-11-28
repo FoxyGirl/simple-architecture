@@ -15,9 +15,9 @@ export type ShowsFetchResult =
   | { status: 'aborted' };
 
 /**
- * The outcome of an `applySearchState` run: the fetch result, or `'idle'`
- * when the selection described an empty search — the store was updated and
- * the in-flight fetch discarded instead of loading.
+ * The outcome of an `applySearchState` run: the page fetch result, or
+ * `'idle'` when the selection described an empty search — the store was
+ * updated and the in-flight fetches discarded instead of loading.
  */
 export type SearchApplyResult = ShowsFetchResult | { status: 'idle' };
 

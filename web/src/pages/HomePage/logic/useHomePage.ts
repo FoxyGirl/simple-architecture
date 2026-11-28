@@ -50,22 +50,23 @@ export const useHomePage = () => {
 
   // The search field is a controlled presentational component: the draft,
   // its debounce, the focus handling and the unmount abort all live at
-  // Presenter level. The pending draft is `null` while the field shows the
+  // Presenter level. The pending draft is `null` while the input shows the
   // applied store search; otherwise it owns the screen — a non-empty draft is
   // inevitably going to be requested (loading), an empty one is the idle
   // state. With no draft the applied search decides: no search is idle, a
   // search shows the outcome of its request.
-  const { query, draft, inputRef, onQueryChange, clearQuery } = useSearchDraft({
-    search,
-    applySearch,
-    abortSearch,
-  });
+  const { query, pendingDraft, inputRef, onQueryChange, clearQuery } =
+    useSearchDraft({
+      search,
+      applySearch,
+      abortSearch,
+    });
 
   const getSearchStatus = (): SearchStatus => {
-    if (draft === '' || (draft === null && !search)) {
+    if (pendingDraft === '' || (pendingDraft === null && !search)) {
       return STATUS.IDLE;
     }
-    if (draft || isLoading) {
+    if (pendingDraft || isLoading) {
       return STATUS.LOADING;
     }
     if (errorMessage) {
@@ -76,10 +77,8 @@ export const useHomePage = () => {
 
   const status = getSearchStatus();
 
-  // The results' empty-state action: clearing applies the idle selection and
-  // discards the in-flight fetch.
   const clearSearch = () => {
-    abortSearch();
+    clearQuery();
     applySearch('');
   };
 

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { requestJson } from '~/api/request';
 import { store } from '~/store';
 import {
+  selectGenres,
   selectGenresError,
   selectShowsError,
   setShowsError,
@@ -10,12 +11,17 @@ import {
   setShowsResult,
   setShowsSelection,
 } from '~/store/shows';
-import { lastSearchCall, searchSelection, stubApi } from '~/test/api-mock';
+import {
+  genresCalls,
+  lastSearchCall,
+  searchSelection,
+  stubApi,
+} from '~/test/api-mock';
 
 import { applySearchState } from '../applySearchState';
 import { abortShowsFetch } from '../fetchShowsPage';
 
-import { PAGE_OK, SENTINEL } from './helpers';
+import { GENRES_OK, PAGE_OK, SENTINEL } from './helpers';
 
 vi.mock('~/api/request', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~/api/request')>();
@@ -52,6 +58,30 @@ describe('applySearchState Task', () => {
     });
     expect(result).toEqual({ status: 'success', page: PAGE_OK });
     expect(store.getState().shows.result).toEqual(PAGE_OK);
+  });
+
+  it('loads the genre list of the same query in the same run', async () => {
+    stubApi(api, { search: () => PAGE_OK, genres: () => GENRES_OK });
+
+    await applySearchState(OFFICE);
+
+    expect(genresCalls(api)).toHaveLength(1);
+    expect(genresCalls(api)[0]?.params.get('q')).toBe('office');
+    expect(selectGenres(store.getState())).toEqual(GENRES_OK.genres);
+  });
+
+  it('stores the genres failure without failing the page run', async () => {
+    stubApi(api, {
+      search: () => PAGE_OK,
+      genres: () => {
+        throw new Error('genres offline');
+      },
+    });
+
+    const result = await applySearchState(OFFICE);
+
+    expect(result).toEqual({ status: 'success', page: PAGE_OK });
+    expect(selectGenresError(store.getState())).toBe('genres offline');
   });
 
   it('stores the selection before the request starts', async () => {

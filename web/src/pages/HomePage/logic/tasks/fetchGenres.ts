@@ -36,6 +36,7 @@ export const fetchGenres = async (
 
   const controller = new AbortController();
   inFlight = controller;
+  store.dispatch(setShowsGenresError(null));
 
   try {
     const response = await requestJson<GenresResponse>(

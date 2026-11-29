@@ -77,11 +77,6 @@ export const useHomePage = () => {
 
   const status = getSearchStatus();
 
-  const clearSearch = () => {
-    clearQuery();
-    applySearch('');
-  };
-
   return {
     status,
     query,
@@ -89,6 +84,5 @@ export const useHomePage = () => {
     onQueryChange,
     clearQuery,
     retry: () => retrySelection(selection),
-    clearSearch,
   };
 };

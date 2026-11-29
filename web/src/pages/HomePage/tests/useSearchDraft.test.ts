@@ -63,7 +63,7 @@ describe('useSearchDraft', () => {
     expect(props.applySearch).not.toHaveBeenCalled();
   });
 
-  it('clearing reports the empty draft now and applies it after the debounce', async () => {
+  it('clearing reports the empty draft and applies it right away', async () => {
     const { result, props } = renderDraft({ search: 'office' });
 
     await act(async () => {
@@ -73,8 +73,6 @@ describe('useSearchDraft', () => {
     expect(result.current.query).toBe('');
     expect(result.current.pendingDraft).toBe('');
     expect(props.abortSearch).toHaveBeenCalled();
-
-    await advance(DEBOUNCE_MS);
     expect(props.applySearch).toHaveBeenCalledWith('');
   });
 });

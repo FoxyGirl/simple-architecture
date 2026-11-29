@@ -11,16 +11,11 @@ type SearchDraftParams = {
 
 /**
  * The search-field aspect of the page presenter: the field owns the text and
- * the applied store search follows it through the debounce, so every action
- * that changes the search routes through this hook and a draft never has to
- * re-sync against an external write. The pending draft is derived, not
- * reported: `null` while the input matches the applied search, otherwise the
- * trimmed text whose debounced apply is inevitable — the page derives its
- * presentation status from it in the same render. The hook also owns the
- * field's focus (an empty applied search keeps focus in the input) and
- * discards the in-flight fetch when the page unmounts; a draft change must not
- * abort — the applied search's run is still the truth a restoration returns
- * to, and a committed draft supersedes it through the Task.
+ * every search change routes through here — typing schedules its debounced
+ * apply from the change handler, an explicit clear applies right away. The
+ * derived pending draft (`null` while the input matches the applied search)
+ * drives the page status; the hook also owns the field's focus and drops the
+ * pending apply and the in-flight fetch on unmount.
  */
 export const useSearchDraft = ({
   search,
@@ -30,37 +25,47 @@ export const useSearchDraft = ({
   const [value, setValue] = useState(search);
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const trimmed = value.trim();
   const pendingDraft = trimmed === search ? null : trimmed;
 
-  // The request is inevitable once the draft differs from the applied search,
-  // so only the debounced apply needs scheduling here. A draft that converges
-  // back to the applied search drops the scheduled apply with this cleanup.
   useEffect(() => {
-    if (pendingDraft === null) return;
-
-    const timer = setTimeout(() => applySearch(pendingDraft), DEBOUNCE_MS);
-
     return () => {
-      clearTimeout(timer);
+      if (timerRef.current) clearTimeout(timerRef.current);
+      abortSearch();
     };
-  }, [pendingDraft, applySearch]);
-
-  // An empty applied search (the results' empty-state action included) keeps
-  // focus in the input, matching the field's own clear button.
-  useEffect(() => {
-    if (!search) inputRef.current?.focus();
-  }, [search]);
-
-  useEffect(() => () => abortSearch(), [abortSearch]);
+  }, [abortSearch]);
 
   const onQueryChange = (event: ChangeEvent<HTMLInputElement>) => {
-    setValue(event.target.value);
+    const nextValue = event.target.value;
+    const nextQuery = nextValue.trim();
+
+    setValue(nextValue);
+
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+    }
+
+    if (nextQuery === search) {
+      timerRef.current = null;
+      return;
+    }
+
+    timerRef.current = setTimeout(() => {
+      applySearch(nextQuery);
+      timerRef.current = null;
+    }, DEBOUNCE_MS);
   };
 
   const clearQuery = () => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+
     abortSearch();
+    applySearch('');
     setValue('');
     inputRef.current?.focus();
   };

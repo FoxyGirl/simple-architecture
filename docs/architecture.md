@@ -46,8 +46,8 @@ Presenter is responsible for presentation logic, application state coordination,
 - MUST NOT read or write URL query parameters to carry selection state — the
   Redux store is the single source of truth, and requests start only from
   explicit Task calls. The URL is a read-only mirror of the applied selection:
-  a dedicated sync Task writes it after every selection change, and the store
-  hydrates itself from it once at boot, before the first render.
+  the store's URL mirror listener writes it after every selection change, and
+  the store hydrates itself from it once at boot, before the first render.
 - MUST obtain application data from Entity through Redux selectors.
 - MUST pass the data the interaction provides to Tasks explicitly through
   function arguments.
@@ -86,12 +86,12 @@ Task is an implementation of a business operation or user-system interaction sce
   transition the applied selection, the optimistic toggle that mirrors the
   current ids. The store stays the single source of truth: a Task MUST NOT
   keep its own copy of Entity data outside the store.
-- MAY mirror the applied selection into the URL query string through a
-  dedicated sync Task (`history.replaceState` — no history entry, no
-  navigation). Tasks MUST NOT read the URL: the mirror is write-only for
-  them. The boot hydration of the Entity is the only place the URL is read
-  (see Entity), so the store stays the single source of truth for the
-  lifetime of the app and the mirror never feeds a Task.
+- MUST NOT write the URL: mirroring the applied selection into the query
+  string is owned by the Entity's URL mirror listener, which rewrites it
+  after every selection change (see Entity). Tasks MUST NOT read the URL
+  either: the boot hydration of the Entity is the only place the URL is
+  read, so the store stays the single source of truth for the lifetime of
+  the app and the mirror never feeds a Task.
 - MUST NOT depend on Views or Presenters.
 - MUST NOT contain presentation logic, UI state, navigation, or UI-related side effects.
 - MUST NOT call `fetch` directly; the shared request layer owns the transport, so a Task composes the request and delegates the call.
@@ -121,6 +121,14 @@ It is responsible for storing, managing, and providing access to application dat
   starts from the documented default selection, and the store MAY hydrate
   the applied selection once from the URL mirror when it is created — the
   only URL read of the whole app, performed before the first render.
+- MUST mirror the applied selection into the URL query string through a
+  listener middleware attached to the store (`history.replaceState` — no
+  history entry, no navigation): every selection change rewrites the mirror
+  of the route that owns it, and a route guard keeps a selection change from
+  rewriting the URL of another route. The listeners MUST start after the
+  boot hydration, so a boot never rewrites the URL the store was just born
+  from. The mirror is write-only: nothing in the app reads it back after
+  boot.
 - MUST store backend-owned payloads verbatim (for example the favorite ids,
   and the shows and total count of the fetched favorites page), and MUST NOT
   store the request-scoped pagination metadata of a fetched envelope (the page
@@ -137,7 +145,9 @@ It is responsible for storing, managing, and providing access to application dat
 - MUST be independent of React components and the View layer.
 - MUST NOT contain presentation logic or UI-related state.
 - MUST NOT depend on Presenters, Views, or Tasks.
-- MUST NOT perform navigation or UI-related side effects.
+- MUST NOT perform navigation or UI-related side effects; the URL mirror
+  listener (`history.replaceState` — no history entry, no navigation) is the
+  single exception.
 - MUST expose a clear public API for accessing and updating its data.
 
 ### Router

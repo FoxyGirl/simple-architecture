@@ -2,6 +2,9 @@
  * `genre` filter. */
 export const ALL_GENRES = 'All genres';
 
+/** The Home route path: the Entity mirrors the shows selection under it. */
+export const HOME_PATH = '/';
+
 /** The Favorites route path: the Entity seeds its page from it on boot. */
 export const FAVORITES_PATH = '/favorites';
 

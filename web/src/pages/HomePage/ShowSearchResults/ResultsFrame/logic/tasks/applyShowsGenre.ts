@@ -2,7 +2,6 @@ import { store } from '~/store';
 import { setShowsSelection } from '~/store/shows';
 import { toRequest } from '~/utils';
 
-import { syncSelectionToUrl } from '~/pages/HomePage/logic/tasks/syncSelectionToUrl';
 import { fetchShowsPage } from '~/pages/HomePage/logic/tasks/fetchShowsPage';
 
 export const applyShowsGenre = async (genre: string) => {
@@ -14,8 +13,8 @@ export const applyShowsGenre = async (genre: string) => {
     page: 1,
   };
 
+  // The store's URL mirror listener follows the selection dispatch.
   store.dispatch(setShowsSelection(next));
-  syncSelectionToUrl(next);
 
   return fetchShowsPage(toRequest(next));
 };

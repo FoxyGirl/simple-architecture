@@ -69,8 +69,8 @@ export const createFavoritesBackend = () => {
 export type FavoritesBackend = ReturnType<typeof createFavoritesBackend>;
 
 // Every suite starts from a clean Entity, the first list page, mock history
-// and a bare URL — the page Tasks mirror the selection into it, so a suite
-// must never inherit a query string from the previous one.
+// and a bare URL — the store's URL mirror listener follows the selection, so
+// a suite must never inherit a query string from the previous one.
 export const resetFavorites = (backend: FavoritesBackend) => {
   backend.reset();
   store.dispatch(setFavoritesIds(backend.summary()));

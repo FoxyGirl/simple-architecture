@@ -11,13 +11,13 @@ import type { SearchApplyResult } from '../../types';
 
 import { abortShowsFetch, fetchShowsPage } from './fetchShowsPage';
 import { abortGenresFetch, fetchGenres } from './fetchGenres';
-import { syncSelectionToUrl } from './syncSelectionToUrl';
 
 export const applySearchState = async (
   next: SearchState,
 ): Promise<SearchApplyResult> => {
+  // The store's URL mirror listener rewrites the query string on its own
+  // after every selection dispatch — the Task only ever writes the Entity.
   store.dispatch(setShowsSelection(next));
-  syncSelectionToUrl(next);
 
   if (!next.search) {
     abortShowsFetch();
@@ -40,7 +40,6 @@ export const applySearchState = async (
     const served = { ...next, page: result.page.page };
 
     store.dispatch(setShowsSelection(served));
-    syncSelectionToUrl(served);
   }
 
   return result;

@@ -1,6 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 
-import { FAVORITES_PATH, LOGIN_PATH } from '~/constants';
+import { FAVORITES_PATH, HOME_PATH, LOGIN_PATH } from '~/constants';
 
 import { FavoritesPage } from '../pages/FavoritesPage';
 import { HomePage } from '../pages/HomePage';
@@ -20,12 +20,12 @@ export const App = () => {
 
       <main className={styles.content}>
         <Routes>
-          <Route path="/" element={<HomePage />} />
+          <Route path={HOME_PATH} element={<HomePage />} />
           <Route
             path={LOGIN_PATH}
             element={
               isAuthenticated ? (
-                <Navigate to="/" replace />
+                <Navigate to={HOME_PATH} replace />
               ) : isSessionReady ? (
                 <SignInPage />
               ) : null
@@ -37,7 +37,7 @@ export const App = () => {
               isAuthenticated ? (
                 <FavoritesPage />
               ) : isSessionReady ? (
-                <Navigate to="/" replace />
+                <Navigate to={HOME_PATH} replace />
               ) : null
             }
           />

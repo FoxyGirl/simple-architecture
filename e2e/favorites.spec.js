@@ -8,6 +8,7 @@ import { favoritesOptimisticRemovalFlow } from './favorites-optimistic-removal';
 import { favoritesPendingFlow } from './favorites-pending';
 import { favoritesSoftRemovalFlow } from './favorites-soft-removal';
 import { favoritesToastFlow } from './favorites-toasts';
+import { favoritesUrlMirrorFlow } from './favorites-url-mirror';
 import { favoritesUsersFlow } from './favorites-users';
 
 // Every favorites mutation runs from this single spec, so Playwright's
@@ -85,4 +86,13 @@ test('each email keeps its own favorites across logout and login', async ({
   const emailB = emailFor('users-b');
   await prepareFavorites(page, request, emailA);
   await favoritesUsersFlow(page, request, emailA, emailB);
+});
+
+test('the favorites page mirrors its page selection into the URL', async ({
+  page,
+  request,
+}) => {
+  const email = emailFor('url-mirror');
+  await prepareFavorites(page, request, email);
+  await favoritesUrlMirrorFlow(page, request, email);
 });

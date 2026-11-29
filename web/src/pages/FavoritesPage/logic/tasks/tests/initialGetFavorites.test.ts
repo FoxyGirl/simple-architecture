@@ -30,9 +30,10 @@ const listPage: FavoritesListPage = {
 describe('initialGetFavorites Task', () => {
   beforeEach(() => {
     api.mockReset();
+    store.dispatch(setFavoritesSelection({ page: 1 }));
   });
 
-  it('opens the first page and returns its load outcome', async () => {
+  it('opens the first page of a fresh store and returns its load outcome', async () => {
     stubApi(api, { favoritesPage: () => listPage });
 
     const result = await initialGetFavorites();
@@ -43,13 +44,15 @@ describe('initialGetFavorites Task', () => {
     expect(result).toEqual({ status: 'success', list: listPage });
   });
 
-  it('replaces a stored selection with the first page', async () => {
-    store.dispatch(setFavoritesSelection({ page: 3 }));
-    stubApi(api, { favoritesPage: () => listPage });
+  it('opens the stored selection page', async () => {
+    // The boot hydration seeded the page from the URL mirror (or the previous
+    // in-app visit left it here); the Task must not reset it.
+    store.dispatch(setFavoritesSelection({ page: 2 }));
+    stubApi(api, { favoritesPage: () => ({ ...listPage, page: 2 }) });
 
     await initialGetFavorites();
 
-    expect(favoritesPageRequests(api)).toEqual([1]);
-    expect(selectFavoritesPage(store.getState())).toBe(1);
+    expect(favoritesPageRequests(api)).toEqual([2]);
+    expect(selectFavoritesPage(store.getState())).toBe(2);
   });
 });

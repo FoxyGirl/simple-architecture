@@ -10,11 +10,13 @@ import type { SearchApplyResult } from '../../types';
 
 import { abortShowsFetch, fetchShowsPage } from './fetchShowsPage';
 import { abortGenresFetch, fetchGenres } from './fetchGenres';
+import { syncSelectionToUrl } from './syncSelectionToUrl';
 
 export const applySearchState = async (
   next: SearchState,
 ): Promise<SearchApplyResult> => {
   store.dispatch(setShowsSelection(next));
+  syncSelectionToUrl(next);
 
   if (!next.search) {
     abortShowsFetch();
@@ -28,6 +30,17 @@ export const applySearchState = async (
     fetchShowsPage(toRequest(next)),
     fetchGenres(next.search),
   ]);
+
+  // A hand-edited or stale mirror can describe a page beyond the last (the
+  // backend serves it clamped): the selection and its mirror then follow the
+  // page that was actually served, so store, URL and pagination never
+  // disagree — the same correction the favorites page selection runs.
+  if (result.status === 'success' && result.page.page !== next.page) {
+    const served = { ...next, page: result.page.page };
+
+    store.dispatch(setShowsSelection(served));
+    syncSelectionToUrl(served);
+  }
 
   return result;
 };

@@ -4,11 +4,18 @@ import { selectSearchState } from '~/store/shows';
 import type { SearchApplyResult } from '../../types';
 
 import { applySearchState } from './applySearchState';
+import { syncSelectionToUrl } from './syncSelectionToUrl';
 
 export const initialGetShows = async (): Promise<SearchApplyResult> => {
   const selection = selectSearchState(store.getState());
 
-  if (!selection.search) return { status: 'idle' };
+  if (!selection.search) {
+    // The store hydrated the selection from the URL at boot; an idle selection
+    // still rewrites the mirror, so a hand-edited query-less URL is normalized.
+    syncSelectionToUrl(selection);
+
+    return { status: 'idle' };
+  }
 
   return applySearchState(selection);
 };

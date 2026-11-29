@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/api/request';
 import { store } from '~/store';
@@ -26,6 +26,11 @@ const listPage: FavoritesListPage = {
 describe('applyFavoritesPage Task', () => {
   beforeEach(() => {
     api.mockReset();
+    window.history.replaceState(null, '', '/favorites');
+  });
+
+  afterEach(() => {
+    window.history.replaceState(null, '', '/favorites');
   });
 
   it('stores the requested page and loads its list', async () => {
@@ -37,6 +42,31 @@ describe('applyFavoritesPage Task', () => {
     expect(favoritesPageRequests(api)).toEqual([2]);
     expect(result).toEqual({ status: 'success', list: listPage });
     expect(selectFavoriteShows(store.getState())).toEqual(listPage.shows);
+  });
+
+  it('mirrors the requested page into the URL', async () => {
+    stubApi(api, { favoritesPage: (page) => ({ ...listPage, page }) });
+
+    await applyFavoritesPage(2);
+    expect(window.location.search).toBe('?page=2');
+
+    await applyFavoritesPage(1);
+    expect(window.location.search).toBe('');
+  });
+
+  it('follows the backend clamp for a page beyond the last', async () => {
+    stubApi(api, { favoritesPage: () => ({ ...listPage, page: 2 }) });
+
+    const result = await applyFavoritesPage(99);
+
+    expect(favoritesPageRequests(api)).toEqual([99]);
+    expect(result).toEqual({
+      status: 'success',
+      list: { ...listPage, page: 2 },
+    });
+    // Selection and mirror follow the page that was actually served.
+    expect(selectFavoritesPage(store.getState())).toBe(2);
+    expect(window.location.search).toBe('?page=2');
   });
 
   it('stores the page before the request starts', async () => {
@@ -65,5 +95,7 @@ describe('applyFavoritesPage Task', () => {
 
     expect(selectFavoritesPage(store.getState())).toBe(3);
     expect(result).toEqual({ status: 'error', message: 'offline' });
+    // The mirror shows the requested page: a retry re-runs the same request.
+    expect(window.location.search).toBe('?page=3');
   });
 });

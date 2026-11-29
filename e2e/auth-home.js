@@ -22,7 +22,8 @@ export const expectDramaPageTwo = async (page) => {
 };
 
 // Builds the Drama/page-2 view of the "space" results through the UI — the
-// only way to reach it, since the URL carries no state.
+// in-app way the store survives the /login detour (the deep-link path through
+// the URL mirror is covered by the url-mirror spec).
 export const buildDramaPageTwo = async (page) => {
   await page.goto('/');
   await searchInput(page).fill('space');

@@ -63,10 +63,7 @@ export const useResultsFrame = () => {
     setIsSelectionLoad(true);
     await applyShowsGenre(nextGenre);
 
-    if (runId !== runIdRef.current) {
-      console.log('selectGenre RETURN');
-      return;
-    }
+    if (runId !== runIdRef.current) return;
 
     setIsSelectionLoad(false);
   };

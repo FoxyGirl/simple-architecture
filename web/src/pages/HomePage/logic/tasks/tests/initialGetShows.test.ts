@@ -36,6 +36,7 @@ const STORED_SELECTION = { search: 'office', genre: 'Drama', page: 2 };
 describe('initialGetShows Task', () => {
   beforeEach(() => {
     api.mockReset();
+    window.history.replaceState(null, '', '/');
     store.dispatch(setShowsResult(SENTINEL));
     store.dispatch(setShowsSelection(EMPTY_SELECTION));
   });
@@ -43,6 +44,7 @@ describe('initialGetShows Task', () => {
   afterEach(() => {
     abortShowsFetch();
     abortGenresFetch();
+    window.history.replaceState(null, '', '/');
   });
 
   it('stays idle on an empty stored search', async () => {
@@ -53,6 +55,17 @@ describe('initialGetShows Task', () => {
     expect(result).toEqual({ status: 'idle' });
     expect(api).not.toHaveBeenCalled();
     expect(store.getState().shows.result).toEqual(SENTINEL);
+  });
+
+  it('normalizes a query-less mirror on an idle stored selection', async () => {
+    window.history.replaceState(null, '', '/?genre=Drama&page=2');
+    stubApi(api, { search: () => PAGE_OK });
+
+    const result = await initialGetShows();
+
+    expect(result).toEqual({ status: 'idle' });
+    expect(api).not.toHaveBeenCalled();
+    expect(window.location.search).toBe('');
   });
 
   it('restores the stored selection: page, search and genre', async () => {

@@ -2,7 +2,8 @@ import { store } from '~/store';
 import { setShowsSelection } from '~/store/shows';
 import { toRequest } from '~/utils';
 
-import { fetchShowsPage } from '../../../../logic/tasks/fetchShowsPage';
+import { syncSelectionToUrl } from '~/pages/HomePage/logic/tasks/syncSelectionToUrl';
+import { fetchShowsPage } from '~/pages/HomePage/logic/tasks/fetchShowsPage';
 
 export const applyShowsGenre = async (genre: string) => {
   const search = store.getState().shows.selection.search;
@@ -14,12 +15,7 @@ export const applyShowsGenre = async (genre: string) => {
   };
 
   store.dispatch(setShowsSelection(next));
+  syncSelectionToUrl(next);
 
-  console.log('===== applyShowsGenre genre', genre);
-
-  const result = await fetchShowsPage(toRequest(next));
-
-  console.log('===== applyShowsGenre result', result);
-
-  return result;
+  return fetchShowsPage(toRequest(next));
 };

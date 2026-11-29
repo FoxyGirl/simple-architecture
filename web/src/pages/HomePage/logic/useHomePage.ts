@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 
 import { STATUS } from '~/constants';
@@ -33,12 +33,25 @@ export const useHomePage = () => {
     isLoading,
   } = useShowsRequest();
 
+  // Provisional loading flag of the mount restoration: no request hook owns
+  // that run, so the page seeds it from the boot selection and settles it
+  // when the run settles — a superseded run never clears it.
+  const [isRestoring, setIsRestoring] = useState(Boolean(search));
+
   useEffect(() => {
+    let active = true;
+
     const initShows = async () => {
       await initialGetShows();
+
+      if (active) setIsRestoring(false);
     };
 
     void initShows();
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   // A query edit invalidates the previous genre and page.
@@ -55,7 +68,8 @@ export const useHomePage = () => {
   // applied store search; otherwise it owns the screen — a non-empty draft is
   // inevitably going to be requested (loading), an empty one is the idle
   // state. With no draft the applied search decides: no search is idle, a
-  // search shows the outcome of its request.
+  // search shows the outcome of its request — loading while either the
+  // request hook's run or the mount restoration is still in flight.
   const { query, pendingDraft, inputRef, onQueryChange, clearQuery } =
     useSearchDraft({
       search,
@@ -67,7 +81,7 @@ export const useHomePage = () => {
     if (pendingDraft === '' || (pendingDraft === null && !search)) {
       return STATUS.IDLE;
     }
-    if (pendingDraft || isLoading) {
+    if (pendingDraft || isLoading || isRestoring) {
       return STATUS.LOADING;
     }
     if (errorMessage) {

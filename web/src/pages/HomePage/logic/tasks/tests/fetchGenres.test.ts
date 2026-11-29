@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { STATUS } from '~/constants';
+
 import { requestJson } from '~/api/request';
 import { store } from '~/store';
 import {
@@ -39,7 +41,7 @@ describe('fetchGenres Task', () => {
 
     expect(lastGenresCall(api)?.params.get('q')).toBe('office');
     expect(result).toEqual({
-      status: 'success',
+      status: STATUS.SUCCESS,
       genres: GENRES_OK.genres,
     });
     expect(selectGenres(store.getState())).toEqual(GENRES_OK.genres);
@@ -56,7 +58,7 @@ describe('fetchGenres Task', () => {
     const result = await fetchGenres('office');
 
     expect(result).toEqual({
-      status: 'error',
+      status: STATUS.ERROR,
       message: 'API request failed with status 500',
     });
     expect(selectGenres(store.getState())).toEqual(SENTINEL_GENRES);

@@ -1,3 +1,4 @@
+import type { STATUS } from '~/constants';
 import type { FavoritesSummary } from '~/types';
 
 /**
@@ -6,5 +7,5 @@ import type { FavoritesSummary } from '~/types';
  * `'error'` carries the message the request layer reported.
  */
 export type FavoritesSummaryResult =
-  | { status: 'success'; summary: FavoritesSummary }
-  | { status: 'error'; message: string };
+  | { status: typeof STATUS.SUCCESS; summary: FavoritesSummary }
+  | { status: typeof STATUS.ERROR; message: string };

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/api/request';
+import { STATUS } from '~/constants';
 import { store } from '~/store';
 import {
   selectGenres,
@@ -41,7 +42,6 @@ describe('applySearchState Task', () => {
     store.dispatch(setShowsResult(SENTINEL));
     store.dispatch(setShowsSelection(EMPTY_SELECTION));
   });
-
   afterEach(() => {
     abortShowsFetch();
     window.history.replaceState(null, '', '/');
@@ -58,7 +58,7 @@ describe('applySearchState Task', () => {
       genre: 'Comedy',
       page: 2,
     });
-    expect(result).toEqual({ status: 'success', page: PAGE_OK });
+    expect(result).toEqual({ status: STATUS.SUCCESS, page: PAGE_OK });
     expect(store.getState().shows.result).toEqual(PAGE_OK);
     expect(window.location.search).toBe('?q=office&genre=Comedy&page=2');
   });
@@ -83,7 +83,7 @@ describe('applySearchState Task', () => {
 
     const result = await applySearchState(OFFICE);
 
-    expect(result).toEqual({ status: 'success', page: PAGE_OK });
+    expect(result).toEqual({ status: STATUS.SUCCESS, page: PAGE_OK });
     expect(selectGenresError(store.getState())).toBe('genres offline');
   });
 
@@ -109,7 +109,7 @@ describe('applySearchState Task', () => {
 
     const result = await applySearchState(EMPTY_SELECTION);
 
-    expect(result).toEqual({ status: 'idle' });
+    expect(result).toEqual({ status: STATUS.IDLE });
     expect(store.getState().shows.selection).toEqual(EMPTY_SELECTION);
     expect(store.getState().shows.result).toEqual(SENTINEL);
     expect(selectShowsError(store.getState())).toBeNull();

@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { STATUS } from '~/constants';
+
 import { requestJson } from '~/api/request';
 import { store } from '~/store';
 import { selectFavoriteIds, selectFavoritesCount } from '~/store/favorites';
@@ -36,7 +38,7 @@ describe('syncFavoritesSummary task', () => {
         method: 'GET',
       }),
     ]);
-    expect(result).toEqual({ status: 'success', summary });
+    expect(result).toEqual({ status: STATUS.SUCCESS, summary });
     expect(selectFavoriteIds(store.getState())).toEqual([3, 7]);
     expect(selectFavoritesCount(store.getState())).toBe(2);
   });
@@ -51,7 +53,7 @@ describe('syncFavoritesSummary task', () => {
     const before = store.getState().favorites;
     const result = await syncFavoritesSummary();
 
-    expect(result).toEqual({ status: 'error', message: 'offline' });
+    expect(result).toEqual({ status: STATUS.ERROR, message: 'offline' });
     expect(store.getState().favorites).toBe(before);
   });
 });

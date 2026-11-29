@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 
+import { STATUS } from '~/constants';
 import { syncFavoritesSummary } from '~/pages/tasks/syncFavoritesSummary';
 import {
   selectFavoriteShows,
@@ -38,11 +39,11 @@ export const useFavoritesPage = () => {
         initialGetFavorites(),
       ]);
 
-      if (syncResult.status === 'error') {
+      if (syncResult.status === STATUS.ERROR) {
         notify.error(syncResult.message);
       }
 
-      if (result.status === 'error') {
+      if (result.status === STATUS.ERROR) {
         notify.error(`Getting favorites Error: ${result.message}`);
       }
 
@@ -57,7 +58,7 @@ export const useFavoritesPage = () => {
 
     setIsLoading(true);
     const result = await applyFavoritesPage(nextPage);
-    if (result.status === 'error') {
+    if (result.status === STATUS.ERROR) {
       notify.error(result.message);
     }
     setIsLoading(false);

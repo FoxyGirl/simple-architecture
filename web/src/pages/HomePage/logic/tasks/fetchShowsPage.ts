@@ -1,5 +1,6 @@
 import { toErrorMessage } from '~/api/errors';
 import { buildApiUrl, requestJson } from '~/api/request';
+import { STATUS } from '~/constants';
 import { store } from '~/store';
 import { setShowsError, setShowsResult } from '~/store/shows';
 import type { QueryParam, SearchPage } from '~/types';
@@ -61,22 +62,22 @@ export const fetchShowsPage = async (
     // A response that arrives after its request was superseded must not
     // overwrite the newer data the next run already stored.
     if (controller.signal.aborted) {
-      return { status: 'aborted' };
+      return { status: STATUS.ABORTED };
     }
 
     store.dispatch(setShowsResult(result));
 
-    return { status: 'success', page: result };
+    return { status: STATUS.SUCCESS, page: result };
   } catch (error) {
     if (isAbortError(error)) {
-      return { status: 'aborted' };
+      return { status: STATUS.ABORTED };
     }
 
     const message = toErrorMessage(error);
 
     store.dispatch(setShowsError(message));
 
-    return { status: 'error', message };
+    return { status: STATUS.ERROR, message };
   } finally {
     if (inFlight === controller) inFlight = null;
   }

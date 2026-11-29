@@ -1,5 +1,6 @@
 import { toErrorMessage } from '~/api/errors';
 import { buildApiUrl, requestJson } from '~/api/request';
+import { STATUS } from '~/constants';
 import { store } from '~/store';
 import { setShowsGenres, setShowsGenresError } from '~/store/shows';
 import type { GenresResponse } from '~/types';
@@ -47,20 +48,20 @@ export const fetchGenres = async (
     // A response that arrives after its request was superseded must not
     // overwrite the newer data the next run already stored.
     if (controller.signal.aborted) {
-      return { status: 'aborted' };
+      return { status: STATUS.ABORTED };
     }
 
     store.dispatch(setShowsGenres(response.genres));
 
-    return { status: 'success', genres: response.genres };
+    return { status: STATUS.SUCCESS, genres: response.genres };
   } catch (error) {
-    if (isAbortError(error)) return { status: 'aborted' };
+    if (isAbortError(error)) return { status: STATUS.ABORTED };
 
     const message = toErrorMessage(error);
 
     store.dispatch(setShowsGenresError(message));
 
-    return { status: 'error', message };
+    return { status: STATUS.ERROR, message };
   } finally {
     if (inFlight === controller) {
       inFlight = null;

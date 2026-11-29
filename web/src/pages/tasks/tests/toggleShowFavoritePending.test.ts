@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { STATUS } from '~/constants';
+
 import { requestJson } from '~/api/request';
 import { store } from '~/store';
 import {
@@ -60,7 +62,7 @@ describe('toggleShowFavorite pending overlay', () => {
     gate.resolve(added);
     const result = await running;
 
-    expect(result).toEqual({ status: 'success', summary: added });
+    expect(result).toEqual({ status: STATUS.SUCCESS, summary: added });
     expect(selectPendingFavoriteIds(store.getState())).toEqual([]);
     expect(selectFavoriteIds(store.getState())).toEqual([1]);
   });
@@ -76,7 +78,7 @@ describe('toggleShowFavorite pending overlay', () => {
     gate.reject(new Error('offline'));
     const result = await running;
 
-    expect(result).toEqual({ status: 'error', message: 'offline' });
+    expect(result).toEqual({ status: STATUS.ERROR, message: 'offline' });
     expect(selectPendingFavoriteIds(store.getState())).toEqual([]);
     expect(selectFavoriteIds(store.getState())).toEqual([1]);
   });

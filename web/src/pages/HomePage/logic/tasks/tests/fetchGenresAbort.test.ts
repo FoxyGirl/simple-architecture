@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { STATUS } from '~/constants';
+
 import { requestJson } from '~/api/request';
 import { store } from '~/store';
 import {
@@ -58,9 +60,9 @@ describe('fetchGenres Task cancellation', () => {
     older.reject(abortError());
     newer.resolve(GENRES_NEWER);
 
-    await expect(runOlder).resolves.toEqual({ status: 'aborted' });
+    await expect(runOlder).resolves.toEqual({ status: STATUS.ABORTED });
     expect(await runNewer).toEqual({
-      status: 'success',
+      status: STATUS.SUCCESS,
       genres: GENRES_NEWER.genres,
     });
     expect(selectGenres(store.getState())).toEqual(GENRES_NEWER.genres);
@@ -84,7 +86,7 @@ describe('fetchGenres Task cancellation', () => {
 
     abortGenresFetch();
 
-    await expect(run).resolves.toEqual({ status: 'aborted' });
+    await expect(run).resolves.toEqual({ status: STATUS.ABORTED });
     expect(selectGenres(store.getState())).toEqual(SENTINEL_GENRES);
     expect(selectGenresError(store.getState())).toBeNull();
   });
@@ -97,7 +99,7 @@ describe('fetchGenres Task cancellation', () => {
     abortGenresFetch();
     pending.resolve(GENRES_OK);
 
-    await expect(run).resolves.toEqual({ status: 'aborted' });
+    await expect(run).resolves.toEqual({ status: STATUS.ABORTED });
     expect(selectGenres(store.getState())).toEqual(SENTINEL_GENRES);
     expect(genresCalls(api)).toHaveLength(1);
   });

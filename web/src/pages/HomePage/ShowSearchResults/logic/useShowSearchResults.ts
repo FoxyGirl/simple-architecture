@@ -1,12 +1,13 @@
 import { useSelector } from 'react-redux';
 
+import { STATUS } from '~/constants';
 import {
   selectGenresError,
   selectShowsError,
   selectTotalCount,
 } from '~/store/shows';
 
-import { STATUS, type SearchStatus } from '../../constants';
+import type { SearchStatus } from '../../types';
 
 type ShowSearchResultsDataParams = {
   status: SearchStatus;

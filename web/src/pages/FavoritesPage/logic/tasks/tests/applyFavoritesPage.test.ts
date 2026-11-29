@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { STATUS } from '~/constants';
+
 import { requestJson } from '~/api/request';
 import { store } from '~/store';
 import { selectFavoriteShows, selectFavoritesPage } from '~/store/favorites';
@@ -40,7 +42,7 @@ describe('applyFavoritesPage Task', () => {
 
     expect(selectFavoritesPage(store.getState())).toBe(2);
     expect(favoritesPageRequests(api)).toEqual([2]);
-    expect(result).toEqual({ status: 'success', list: listPage });
+    expect(result).toEqual({ status: STATUS.SUCCESS, list: listPage });
     expect(selectFavoriteShows(store.getState())).toEqual(listPage.shows);
   });
 
@@ -61,7 +63,7 @@ describe('applyFavoritesPage Task', () => {
 
     expect(favoritesPageRequests(api)).toEqual([99]);
     expect(result).toEqual({
-      status: 'success',
+      status: STATUS.SUCCESS,
       list: { ...listPage, page: 2 },
     });
     // Selection and mirror follow the page that was actually served.
@@ -94,7 +96,7 @@ describe('applyFavoritesPage Task', () => {
     const result = await applyFavoritesPage(3);
 
     expect(selectFavoritesPage(store.getState())).toBe(3);
-    expect(result).toEqual({ status: 'error', message: 'offline' });
+    expect(result).toEqual({ status: STATUS.ERROR, message: 'offline' });
     // The mirror shows the requested page: a retry re-runs the same request.
     expect(window.location.search).toBe('?page=3');
   });

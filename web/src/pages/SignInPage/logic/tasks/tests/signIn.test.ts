@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { STATUS } from '~/constants';
+
 import { ApiError } from '~/api/errors';
 import { requestJson } from '~/api/request';
 import { store } from '~/store';
@@ -36,7 +38,7 @@ describe('signIn', () => {
       }),
     ]);
     expect(result).toEqual({
-      status: 'success',
+      status: STATUS.SUCCESS,
       session: { email: 'ada@example.com' },
     });
     expect(selectSessionEmail(store.getState())).toBe('ada@example.com');
@@ -53,7 +55,7 @@ describe('signIn', () => {
     const result = await signIn('bad');
 
     expect(result).toEqual({
-      status: 'error',
+      status: STATUS.ERROR,
       message: 'Request body must carry a valid "email"',
     });
     expect(selectSessionEmail(store.getState())).toBeNull();

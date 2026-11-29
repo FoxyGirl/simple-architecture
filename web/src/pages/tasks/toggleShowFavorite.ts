@@ -1,5 +1,6 @@
 import { toErrorMessage } from '~/api/errors';
 import { buildApiUrl, requestJson } from '~/api/request';
+import { STATUS } from '~/constants';
 import { store } from '~/store';
 import { setFavoritesIds, setPendingToggleIds } from '~/store/favorites';
 import type { FavoritesSummary, Show } from '~/types';
@@ -59,7 +60,7 @@ export const toggleShowFavorite = async (
       ? await removeFavoriteShow(show.id)
       : await addFavoriteShow(show);
 
-    return { status: 'success', summary };
+    return { status: STATUS.SUCCESS, summary };
   } catch (error) {
     const restoredSummary: FavoritesSummary = {
       count: favoriteIds.length,
@@ -68,7 +69,7 @@ export const toggleShowFavorite = async (
 
     store.dispatch(setFavoritesIds(restoredSummary));
 
-    return { status: 'error', message: toErrorMessage(error) };
+    return { status: STATUS.ERROR, message: toErrorMessage(error) };
   } finally {
     const pendingToggleIds = store.getState().favorites.pendingToggleIds;
     const restoredPendingIds = pendingToggleIds.filter((id) => id !== show.id);

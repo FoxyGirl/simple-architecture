@@ -14,8 +14,9 @@ type SearchDraftParams = {
  * every search change routes through here — typing schedules its debounced
  * apply from the change handler, an explicit clear applies right away. The
  * derived pending draft (`null` while the input matches the applied search)
- * drives the page status; the hook also owns the field's focus and drops the
- * pending apply and the in-flight fetch on unmount.
+ * drives the page status; the hook owns the field's ref and refocuses it on
+ * an explicit clear, then drops the pending apply and the in-flight fetch on
+ * unmount.
  */
 export const useSearchDraft = ({
   search,

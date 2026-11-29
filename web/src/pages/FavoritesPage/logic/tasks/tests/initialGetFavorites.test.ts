@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { STATUS } from '~/constants';
+
 import { requestJson } from '~/api/request';
 import { store } from '~/store';
 import {
@@ -41,7 +43,7 @@ describe('initialGetFavorites Task', () => {
     expect(favoritesPageRequests(api)).toEqual([1]);
     expect(selectFavoritesPage(store.getState())).toBe(1);
     expect(selectFavoriteShows(store.getState())).toEqual(listPage.shows);
-    expect(result).toEqual({ status: 'success', list: listPage });
+    expect(result).toEqual({ status: STATUS.SUCCESS, list: listPage });
   });
 
   it('opens the stored selection page', async () => {

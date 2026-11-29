@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { STATUS } from '~/constants';
+
 import { requestJson } from '~/api/request';
 import { store } from '~/store';
 import { selectShowsError, setShowsError, setShowsResult } from '~/store/shows';
@@ -37,7 +39,7 @@ describe('fetchShowsPage Task', () => {
       genre: 'Comedy',
       page: 2,
     });
-    expect(result).toEqual({ status: 'success', page: PAGE_OK });
+    expect(result).toEqual({ status: STATUS.SUCCESS, page: PAGE_OK });
     expect(store.getState().shows.result).toEqual(PAGE_OK);
     expect(selectShowsError(store.getState())).toBeNull();
   });
@@ -52,7 +54,7 @@ describe('fetchShowsPage Task', () => {
     const result = await fetchShowsPage(REQUEST);
 
     expect(result).toEqual({
-      status: 'error',
+      status: STATUS.ERROR,
       message: 'API request failed with status 500',
     });
     expect(store.getState().shows.result).toEqual(SENTINEL);

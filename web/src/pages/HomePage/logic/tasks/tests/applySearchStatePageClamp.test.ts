@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { STATUS } from '~/constants';
+
 import { requestJson } from '~/api/request';
 import { store } from '~/store';
 import { setShowsResult, setShowsSelection } from '~/store/shows';
@@ -49,7 +51,7 @@ describe('applySearchState served-page correction', () => {
       genre: 'Comedy',
       page: 9,
     });
-    expect(result).toEqual({ status: 'success', page: PAGE_OK });
+    expect(result).toEqual({ status: STATUS.SUCCESS, page: PAGE_OK });
     // The selection and its mirror follow the page actually served.
     expect(store.getState().shows.selection).toEqual({
       search: 'office',
@@ -81,7 +83,7 @@ describe('applySearchState served-page correction', () => {
 
     const result = await applySearchState(BEYOND_LAST);
 
-    expect(result).toEqual({ status: 'error', message: 'offline' });
+    expect(result).toEqual({ status: STATUS.ERROR, message: 'offline' });
     expect(store.getState().shows.selection).toEqual(BEYOND_LAST);
     expect(window.location.search).toBe('?q=office&genre=Comedy&page=9');
   });

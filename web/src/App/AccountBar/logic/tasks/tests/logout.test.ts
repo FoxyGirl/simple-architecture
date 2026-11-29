@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { STATUS } from '~/constants';
+
 import { ApiError } from '~/api/errors';
 import { requestJson } from '~/api/request';
 import { store } from '~/store';
@@ -36,7 +38,7 @@ describe('logout', () => {
     expect(apiCalls(api)).toEqual([
       expect.objectContaining({ path: '/api/auth/logout', method: 'POST' }),
     ]);
-    expect(result).toEqual({ status: 'success' });
+    expect(result).toEqual({ status: STATUS.SUCCESS });
     expect(selectSessionEmail(store.getState())).toBeNull();
     expect(selectFavoriteIds(store.getState())).toEqual([]);
   });
@@ -51,7 +53,7 @@ describe('logout', () => {
 
     const result = await logout();
 
-    expect(result).toEqual({ status: 'error', message: 'Logout failed' });
+    expect(result).toEqual({ status: STATUS.ERROR, message: 'Logout failed' });
     expect(selectSessionEmail(store.getState())).toBe('ada@example.com');
     expect(selectFavoriteIds(store.getState())).toEqual([7]);
   });

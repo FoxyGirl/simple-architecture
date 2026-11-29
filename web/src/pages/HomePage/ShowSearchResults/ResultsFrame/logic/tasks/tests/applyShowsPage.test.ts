@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { STATUS } from '~/constants';
+
 import { requestJson } from '~/api/request';
 import { abortShowsFetch } from '~/pages/HomePage/logic/tasks/fetchShowsPage';
 import { store } from '~/store';
@@ -47,7 +49,7 @@ describe('applyShowsPage Task', () => {
       genre: 'Drama',
       page: 3,
     });
-    expect(result).toEqual({ status: 'success', page: PAGE_OK });
+    expect(result).toEqual({ status: STATUS.SUCCESS, page: PAGE_OK });
     expect(store.getState().shows.result).toEqual(PAGE_OK);
   });
 

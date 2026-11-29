@@ -1,6 +1,6 @@
 import { Eraser, RotateCcw, SearchX, TriangleAlert } from 'lucide-react';
 
-import type { SearchStatus } from '../constants';
+import type { SearchStatus } from '../types';
 
 import { useShowSearchResults } from './logic/useShowSearchResults';
 import { ResultsFrame } from './ResultsFrame';

@@ -1,5 +1,6 @@
 import { toErrorMessage } from '~/api/errors';
 import { buildApiUrl, requestJson } from '~/api/request';
+import { STATUS } from '~/constants';
 import { store } from '~/store';
 import { clearSession } from '~/store/session';
 import { clearFavorites } from '~/store/favorites';
@@ -26,8 +27,8 @@ export const logout = async (): Promise<LogoutResult> => {
     store.dispatch(clearSession());
     store.dispatch(clearFavorites());
 
-    return { status: 'success' };
+    return { status: STATUS.SUCCESS };
   } catch (error) {
-    return { status: 'error', message: toErrorMessage(error) };
+    return { status: STATUS.ERROR, message: toErrorMessage(error) };
   }
 };

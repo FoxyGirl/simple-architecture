@@ -1,5 +1,6 @@
 import { toErrorMessage } from '~/api/errors';
 import { buildApiUrl, requestJson } from '~/api/request';
+import { STATUS } from '~/constants';
 import { store } from '~/store';
 import { setFavorites } from '~/store/favorites';
 import type { FavoritesListPage } from '~/types';
@@ -36,8 +37,8 @@ export const fetchFavoritesPage = async (
       }),
     );
 
-    return { status: 'success', list };
+    return { status: STATUS.SUCCESS, list };
   } catch (error) {
-    return { status: 'error', message: toErrorMessage(error) };
+    return { status: STATUS.ERROR, message: toErrorMessage(error) };
   }
 };

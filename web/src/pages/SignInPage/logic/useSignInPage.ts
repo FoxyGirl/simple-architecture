@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 
+import { STATUS } from '~/constants';
+
 import { isEmail } from '../utils';
 
 import { signIn } from './tasks/signIn';
@@ -48,7 +50,7 @@ export const useSignInPage = () => {
 
     setIsSubmitting(false);
 
-    if (result.status === 'success') {
+    if (result.status === STATUS.SUCCESS) {
       navigate('/');
       return;
     }

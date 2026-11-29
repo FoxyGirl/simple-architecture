@@ -1,3 +1,4 @@
+import type { STATUS } from '~/constants';
 import type { AuthSession } from '~/types';
 
 /**
@@ -6,5 +7,5 @@ import type { AuthSession } from '~/types';
  * verbatim); `'error'` carries the message of a 401 or network failure.
  */
 export type RestoreSessionResult =
-  | { status: 'success'; session: AuthSession }
-  | { status: 'error'; message: string };
+  | { status: typeof STATUS.SUCCESS; session: AuthSession }
+  | { status: typeof STATUS.ERROR; message: string };

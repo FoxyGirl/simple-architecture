@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { STATUS } from '~/constants';
+
 import { requestJson } from '~/api/request';
 import { store } from '~/store';
 import { selectShowsError, setShowsError, setShowsResult } from '~/store/shows';
@@ -53,8 +55,11 @@ describe('fetchShowsPage Task cancellation', () => {
     older.reject(abortError());
     newer.resolve(PAGE_NEWER);
 
-    await expect(runOlder).resolves.toEqual({ status: 'aborted' });
-    expect(await runNewer).toEqual({ status: 'success', page: PAGE_NEWER });
+    await expect(runOlder).resolves.toEqual({ status: STATUS.ABORTED });
+    expect(await runNewer).toEqual({
+      status: STATUS.SUCCESS,
+      page: PAGE_NEWER,
+    });
     expect(store.getState().shows.result).toEqual(PAGE_NEWER);
   });
 
@@ -76,7 +81,7 @@ describe('fetchShowsPage Task cancellation', () => {
 
     abortShowsFetch();
 
-    await expect(run).resolves.toEqual({ status: 'aborted' });
+    await expect(run).resolves.toEqual({ status: STATUS.ABORTED });
     expect(store.getState().shows.result).toEqual(SENTINEL);
     expect(selectShowsError(store.getState())).toBeNull();
   });
@@ -89,7 +94,7 @@ describe('fetchShowsPage Task cancellation', () => {
     abortShowsFetch();
     pending.resolve(PAGE_OK);
 
-    await expect(run).resolves.toEqual({ status: 'aborted' });
+    await expect(run).resolves.toEqual({ status: STATUS.ABORTED });
     expect(store.getState().shows.result).toEqual(SENTINEL);
   });
 });

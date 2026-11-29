@@ -213,7 +213,8 @@ The rules below govern two contracts: the View ↔ its Presenter
 3. Behavior owned by a hook is triggered through the hook's own API, never by
    the Presenter inspecting hook internals: rules fire via callbacks
    (`onToggleFailed`), skipped work reports through a documented result
-   (`null` = no run started), focus and abort effects run inside the hook.
+   (`null` = no run started), and focus-on-clear and abort handling stay
+   inside the hook.
 4. The Presenter destructures only the fields it consumes from each hook;
    forwarding a hook's whole return object is a leak of its internals.
 5. Hooks expose named handlers (`onQueryChange`, `clearQuery`), never raw

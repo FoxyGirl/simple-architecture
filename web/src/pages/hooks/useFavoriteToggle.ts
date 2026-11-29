@@ -1,3 +1,4 @@
+import { STATUS } from '~/constants';
 import type { Show } from '~/types';
 import { notify } from '~/notification';
 
@@ -30,7 +31,7 @@ export const useFavoriteToggle = (
 
     const result = await toggleShowFavorite(show, wasFavorite);
 
-    if (result.status !== 'success') {
+    if (result.status !== STATUS.SUCCESS) {
       onToggleFailed?.(show, wasFavorite);
       notify.error(result.message);
       return null;

@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { STATUS } from '~/constants';
+
 import { ApiError } from '~/api/errors';
 import { requestJson } from '~/api/request';
 import { store } from '~/store';
@@ -37,7 +39,7 @@ describe('restoreSession', () => {
       expect.objectContaining({ path: '/api/auth/me', method: 'GET' }),
     ]);
     expect(result).toEqual({
-      status: 'success',
+      status: STATUS.SUCCESS,
       session: { email: 'ada@example.com' },
     });
     expect(selectSessionEmail(store.getState())).toBe('ada@example.com');
@@ -56,7 +58,7 @@ describe('restoreSession', () => {
     const result = await restoreSession();
 
     expect(result).toEqual({
-      status: 'error',
+      status: STATUS.ERROR,
       message: 'Authentication required',
     });
     expect(selectSessionEmail(store.getState())).toBeNull();
@@ -72,7 +74,7 @@ describe('restoreSession', () => {
 
     const result = await restoreSession();
 
-    expect(result).toEqual({ status: 'error', message: 'fetch failed' });
+    expect(result).toEqual({ status: STATUS.ERROR, message: 'fetch failed' });
     expect(selectSessionEmail(store.getState())).toBeNull();
     expect(selectFavoriteIds(store.getState())).toEqual([]);
   });

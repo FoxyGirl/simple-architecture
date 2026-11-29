@@ -1,3 +1,4 @@
+import { STATUS } from '~/constants';
 import { store } from '~/store';
 import { setFavoritesSelection } from '~/store/favorites';
 
@@ -23,7 +24,7 @@ export const applyFavoritesPage = async (
 
   const result = await fetchFavoritesPage(page);
 
-  if (result.status === 'success' && result.list.page !== page) {
+  if (result.status === STATUS.SUCCESS && result.list.page !== page) {
     store.dispatch(setFavoritesSelection({ page: result.list.page }));
     syncFavoritesPageToUrl({ page: result.list.page });
   }

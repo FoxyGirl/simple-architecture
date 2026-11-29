@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { STATUS } from '~/constants';
+
 import { requestJson } from '~/api/request';
 import { store } from '~/store';
 import {
@@ -52,7 +54,7 @@ describe('initialGetShows Task', () => {
 
     const result = await initialGetShows();
 
-    expect(result).toEqual({ status: 'idle' });
+    expect(result).toEqual({ status: STATUS.IDLE });
     expect(api).not.toHaveBeenCalled();
     expect(store.getState().shows.result).toEqual(SENTINEL);
   });
@@ -63,7 +65,7 @@ describe('initialGetShows Task', () => {
 
     const result = await initialGetShows();
 
-    expect(result).toEqual({ status: 'idle' });
+    expect(result).toEqual({ status: STATUS.IDLE });
     expect(api).not.toHaveBeenCalled();
     expect(window.location.search).toBe('');
   });
@@ -82,7 +84,7 @@ describe('initialGetShows Task', () => {
     });
     expect(genresCalls(api)).toHaveLength(1);
     expect(genresCalls(api)[0]?.params.get('q')).toBe('office');
-    expect(result).toEqual({ status: 'success', page: PAGE_OK });
+    expect(result).toEqual({ status: STATUS.SUCCESS, page: PAGE_OK });
     expect(store.getState().shows.result).toEqual(PAGE_OK);
     expect(selectGenres(store.getState())).toEqual(GENRES_OK.genres);
     expect(store.getState().shows.selection).toEqual(STORED_SELECTION);
@@ -99,7 +101,7 @@ describe('initialGetShows Task', () => {
     const result = await initialGetShows();
 
     expect(result).toEqual({
-      status: 'error',
+      status: STATUS.ERROR,
       message: 'API request failed with status 500',
     });
     expect(store.getState().shows.result).toEqual(SENTINEL);

@@ -1,3 +1,4 @@
+import { STATUS } from '~/constants';
 import { store } from '~/store';
 import {
   setShowsError,
@@ -23,7 +24,7 @@ export const applySearchState = async (
     abortGenresFetch();
     store.dispatch(setShowsError(null));
     store.dispatch(setShowsGenresError(null));
-    return { status: 'idle' };
+    return { status: STATUS.IDLE };
   }
 
   const [result] = await Promise.all([
@@ -35,7 +36,7 @@ export const applySearchState = async (
   // backend serves it clamped): the selection and its mirror then follow the
   // page that was actually served, so store, URL and pagination never
   // disagree — the same correction the favorites page selection runs.
-  if (result.status === 'success' && result.page.page !== next.page) {
+  if (result.status === STATUS.SUCCESS && result.page.page !== next.page) {
     const served = { ...next, page: result.page.page };
 
     store.dispatch(setShowsSelection(served));

@@ -1,6 +1,7 @@
 import { useCallback, useEffect } from 'react';
 import { useSelector } from 'react-redux';
 
+import { STATUS } from '~/constants';
 import {
   selectGenresError,
   selectShowsError,
@@ -8,7 +9,7 @@ import {
 } from '~/store/shows';
 import { withSearch } from '~/utils';
 
-import { STATUS, type SearchStatus } from '../constants';
+import type { SearchStatus } from '../types';
 
 import { initialGetShows } from './tasks/initialGetShows';
 import { useSearchDraft } from './useSearchDraft';

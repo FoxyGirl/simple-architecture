@@ -1,3 +1,4 @@
+import { STATUS } from '~/constants';
 import { store } from '~/store';
 import { selectSearchState } from '~/store/shows';
 
@@ -14,7 +15,7 @@ export const initialGetShows = async (): Promise<SearchApplyResult> => {
     // still rewrites the mirror, so a hand-edited query-less URL is normalized.
     syncSelectionToUrl(selection);
 
-    return { status: 'idle' };
+    return { status: STATUS.IDLE };
   }
 
   return applySearchState(selection);

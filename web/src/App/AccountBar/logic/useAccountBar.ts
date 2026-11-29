@@ -1,7 +1,7 @@
 import { useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-import { LOGIN_PATH } from '~/constants';
+import { LOGIN_PATH, STATUS } from '~/constants';
 import { notify } from '~/notification';
 import { selectSessionEmail } from '~/store/session';
 
@@ -35,7 +35,7 @@ export const useAccountBar = () => {
   const onLogout = async () => {
     const result = await logout();
 
-    if (result.status === 'error') notify.error(result.message);
+    if (result.status === STATUS.ERROR) notify.error(result.message);
   };
 
   const account: AccountBarAccount =

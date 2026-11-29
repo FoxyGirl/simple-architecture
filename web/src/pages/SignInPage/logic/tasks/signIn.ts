@@ -1,5 +1,6 @@
 import { toErrorMessage } from '~/api/errors';
 import { buildApiUrl, requestJson } from '~/api/request';
+import { STATUS } from '~/constants';
 import { store } from '~/store';
 import { setSession } from '~/store/session';
 import { clearFavorites } from '~/store/favorites';
@@ -29,8 +30,8 @@ export const signIn = async (email: string): Promise<SignInResult> => {
     store.dispatch(clearFavorites());
     store.dispatch(setSession(session));
 
-    return { status: 'success', session };
+    return { status: STATUS.SUCCESS, session };
   } catch (error) {
-    return { status: 'error', message: toErrorMessage(error) };
+    return { status: STATUS.ERROR, message: toErrorMessage(error) };
   }
 };

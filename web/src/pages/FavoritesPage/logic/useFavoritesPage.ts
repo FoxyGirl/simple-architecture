@@ -1,0 +1,95 @@
+import { useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+
+import { STATUS } from '~/constants';
+import { syncFavoritesSummary } from '~/pages/tasks/syncFavoritesSummary';
+import {
+  selectFavoriteShows,
+  selectFavoritesCount,
+  selectFavoritesPage,
+  selectFavoritesTotalCount,
+} from '~/store/favorites';
+
+import { notify } from '~/notification';
+import { pluralize } from '~/utils';
+
+import { RESULTS_PER_PAGE } from '../constants';
+
+import { applyFavoritesPage, initialGetFavorites } from './tasks';
+import { useSoftRemoval } from './useSoftRemoval';
+
+export const useFavoritesPage = () => {
+  const navigate = useNavigate();
+
+  const shows = useSelector(selectFavoriteShows);
+  const favoritesCount = useSelector(selectFavoritesCount);
+  const totalCount = useSelector(selectFavoritesTotalCount);
+  const page = useSelector(selectFavoritesPage);
+  const pageCount = Math.max(1, Math.ceil(totalCount / RESULTS_PER_PAGE));
+
+  const { isFavorite, isRemoved, toggleFavorite } = useSoftRemoval(shows || []);
+
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+
+  useEffect(() => {
+    const initFavorites = async () => {
+      const [syncResult, result] = await Promise.all([
+        syncFavoritesSummary(),
+        initialGetFavorites(),
+      ]);
+
+      if (syncResult.status === STATUS.ERROR) {
+        notify.error(syncResult.message);
+      }
+
+      if (result.status === STATUS.ERROR) {
+        notify.error(`Getting favorites Error: ${result.message}`);
+      }
+
+      setIsLoading(false);
+    };
+
+    void initFavorites();
+  }, []);
+
+  const selectPage = async (nextPage: number) => {
+    if (page === nextPage) return;
+
+    setIsLoading(true);
+    const result = await applyFavoritesPage(nextPage);
+    if (result.status === STATUS.ERROR) {
+      notify.error(result.message);
+    }
+    setIsLoading(false);
+  };
+
+  const goToHome = () => {
+    navigate('/');
+  };
+
+  const subHeadText =
+    favoritesCount === 0
+      ? 'Shows you mark with the heart button live here.'
+      : `${favoritesCount} ${pluralize(favoritesCount, 'show')} saved to your list.`;
+
+  const isEmptyFavoritesList = !isLoading && shows?.length === 0;
+  const isPaginationVisible = shows !== null && shows.length > 0;
+  const isFavoritesVisible = shows !== null && !isLoading;
+
+  return {
+    shows: shows || [],
+    page,
+    pageCount,
+    isLoading,
+    subHeadText,
+    isEmptyFavoritesList,
+    isPaginationVisible,
+    isFavoritesVisible,
+    isFavorite,
+    isRemoved,
+    toggleFavorite,
+    selectPage,
+    goToHome,
+  };
+};

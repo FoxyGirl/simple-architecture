@@ -1,14 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { STATUS } from '~/constants';
+
 import { ApiError } from '~/api/errors';
 import { requestJson } from '~/api/request';
-import {
-  clearSession,
-  replaceFavoritesSummary,
-  selectFavoriteIds,
-  selectSessionEmail,
-  store,
-} from '~/store';
+import { store } from '~/store';
+import { clearSession, selectSessionEmail } from '~/store/session';
+import { setFavoritesIds, selectFavoriteIds } from '~/store/favorites';
 import { apiCalls, stubApi } from '~/test/api-mock';
 
 import { signIn } from '../signIn';
@@ -24,7 +22,7 @@ describe('signIn', () => {
   beforeEach(() => {
     api.mockReset();
     store.dispatch(clearSession());
-    store.dispatch(replaceFavoritesSummary({ count: 1, ids: [7] }));
+    store.dispatch(setFavoritesIds({ count: 1, ids: [7] }));
   });
 
   it('POSTs the trimmed email, clears the favorites and stores the session', async () => {
@@ -40,7 +38,7 @@ describe('signIn', () => {
       }),
     ]);
     expect(result).toEqual({
-      status: 'success',
+      status: STATUS.SUCCESS,
       session: { email: 'ada@example.com' },
     });
     expect(selectSessionEmail(store.getState())).toBe('ada@example.com');
@@ -57,7 +55,7 @@ describe('signIn', () => {
     const result = await signIn('bad');
 
     expect(result).toEqual({
-      status: 'error',
+      status: STATUS.ERROR,
       message: 'Request body must carry a valid "email"',
     });
     expect(selectSessionEmail(store.getState())).toBeNull();

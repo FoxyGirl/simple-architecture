@@ -3,7 +3,6 @@ import { vi } from 'vitest';
 
 // The router surface both useSignInPage suites mock and assert against.
 export const navigate = vi.fn();
-export const route = { state: null as unknown };
 
 export const change = (value: string) =>
   ({ target: { value } }) as ChangeEvent<HTMLInputElement>;
@@ -13,5 +12,4 @@ export const submit = () =>
 
 export const resetRouter = () => {
   navigate.mockReset();
-  route.state = null;
 };

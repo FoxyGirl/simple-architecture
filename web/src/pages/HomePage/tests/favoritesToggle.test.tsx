@@ -3,12 +3,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/api/request';
 import { notify } from '~/notification';
+import { store } from '~/store';
 import {
-  replaceFavoritesSummary,
+  setFavoritesIds,
   selectFavoriteIds,
   selectPendingFavoriteIds,
-  store,
-} from '~/store';
+} from '~/store/favorites';
 import { favoriteWrites, stubApi } from '~/test/api-mock';
 
 import {
@@ -44,7 +44,7 @@ const searchAsGuest = async () => {
 describe('HomePage favorites toggle', () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    store.dispatch(replaceFavoritesSummary(emptySummary));
+    store.dispatch(setFavoritesIds(emptySummary));
     api.mockReset();
     stubApi(api, {
       search: () => page1,

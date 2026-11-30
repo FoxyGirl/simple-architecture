@@ -9,14 +9,15 @@ import {
   submitButton,
 } from './auth-helpers';
 import {
+  buildDramaPageTwo,
   expectDefaultHomeFields,
   expectDramaPageTwo,
-  homeUrl,
 } from './auth-home';
 
 // The successful Sign in exit from /login. Like the Back to Home exit, it
-// must return to the carried HomePage URL. These flows only read the cards,
-// so they toggle no favorite and stay parallel-safe.
+// must return to the Home view the store kept — unless a reload reset the
+// store first. These flows only read the cards, so they toggle no favorite
+// and stay parallel-safe.
 
 const heart = (page) =>
   page.getByRole('button', {
@@ -32,8 +33,7 @@ const submitEmail = async (page, email) => {
 };
 
 export const signInRestoresFlow = async (page, email) => {
-  await page.goto(homeUrl);
-  await expectDramaPageTwo(page);
+  await buildDramaPageTwo(page);
 
   await openSignIn(page);
   await submitEmail(page, email);
@@ -54,20 +54,18 @@ export const signInDirectFlow = async (page, email) => {
 };
 
 export const signInReloadFlow = async (page, email) => {
-  await page.goto(homeUrl);
-  await expectDramaPageTwo(page);
+  await buildDramaPageTwo(page);
 
   await openSignIn(page);
   await page.reload();
   await submitEmail(page, email);
 
-  await expectDramaPageTwo(page);
+  await expectDefaultHomeFields(page);
   await signedIn(page, email);
 };
 
-export const invalidEmailKeepsCarriedFlow = async (page) => {
-  await page.goto(homeUrl);
-  await expectDramaPageTwo(page);
+export const invalidEmailKeepsViewFlow = async (page) => {
+  await buildDramaPageTwo(page);
 
   await openSignIn(page);
   await submitButton(page).click();

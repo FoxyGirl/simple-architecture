@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/api/request';
 import { notify } from '~/notification';
-import { replaceFavoritesSummary, store } from '~/store';
+import { store } from '~/store';
+import { setFavoritesIds } from '~/store/favorites';
 import { stubApi } from '~/test/api-mock';
 
 import {
@@ -44,7 +45,7 @@ const searchAsGuest = async () => {
 describe('HomePage favorites toasts', () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    store.dispatch(replaceFavoritesSummary(emptySummary));
+    store.dispatch(setFavoritesIds(emptySummary));
     vi.mocked(notify.success).mockClear();
     vi.mocked(notify.info).mockClear();
     vi.mocked(notify.error).mockClear();

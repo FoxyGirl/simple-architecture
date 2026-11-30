@@ -1,12 +1,17 @@
-import { renderHook } from '@testing-library/react';
+import { renderHook, act } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { replaceSearchResult, store } from '~/store';
+import { STATUS } from '~/constants';
+import { store } from '~/store';
+import {
+  setShowsError,
+  setShowsGenresError,
+  setShowsResult,
+} from '~/store/shows';
 import type { SearchPage, Show } from '~/types';
 
-import { STATUS, type SearchStatus } from '../../constants';
-import type { LoadingScope } from '../../types';
+import type { SearchStatus } from '../../types';
 
 import { useShowSearchResults } from '../logic/useShowSearchResults';
 
@@ -18,7 +23,6 @@ const storedPage: SearchPage = {
   page: 2,
   pageCount: 3,
   totalCount: 7,
-  genres: ['Comedy', 'Drama'],
 };
 
 const emptyPage: SearchPage = { ...storedPage, shows: [], totalCount: 0 };
@@ -26,61 +30,69 @@ const emptyPage: SearchPage = { ...storedPage, shows: [], totalCount: 0 };
 const render = (
   page: SearchPage,
   status: SearchStatus,
-  loadingScope: LoadingScope | null,
+  error: string | null = null,
 ) => {
-  store.dispatch(replaceSearchResult(page));
+  store.dispatch(setShowsResult(page));
+  store.dispatch(setShowsError(error));
+  store.dispatch(setShowsGenresError(null));
 
-  return renderHook(() => useShowSearchResults({ status, loadingScope }), {
+  return renderHook(() => useShowSearchResults({ status }), {
     wrapper: ({ children }) => <Provider store={store}>{children}</Provider>,
   });
 };
 
 describe('useShowSearchResults', () => {
   beforeEach(() => {
-    store.dispatch(replaceSearchResult(storedPage));
+    store.dispatch(setShowsResult(storedPage));
   });
 
-  it('exposes the stored page as frame data on success', () => {
-    const { result } = render(storedPage, STATUS.SUCCESS, null);
+  it('exposes the frame on a successful result', () => {
+    const { result } = render(storedPage, STATUS.SUCCESS);
 
-    expect(result.current.frameData).toEqual(storedPage);
+    expect(result.current.hasDataFrame).toBe(true);
     expect(result.current.isEmptyResponse).toBe(false);
+    expect(result.current.isLoading).toBe(false);
+    expect(result.current.errorMessage).toBeNull();
   });
 
-  it('reports an empty success without frame data', () => {
-    const { result } = render(emptyPage, STATUS.SUCCESS, null);
+  it('reports an empty success without a frame', () => {
+    const { result } = render(emptyPage, STATUS.SUCCESS);
 
-    expect(result.current.frameData).toBeNull();
+    expect(result.current.hasDataFrame).toBe(false);
     expect(result.current.isEmptyResponse).toBe(true);
   });
 
-  it('keeps the frame during a cards-scoped selection load', () => {
-    const { result } = render(storedPage, STATUS.LOADING, 'cards');
+  it('invalidates the whole block during a query load', () => {
+    const { result } = render(storedPage, STATUS.LOADING);
 
-    expect(result.current.frameData).toEqual(storedPage);
+    expect(result.current.hasDataFrame).toBe(false);
     expect(result.current.isLoading).toBe(true);
-    expect(result.current.isSelectionLoad).toBe(true);
   });
 
-  it('invalidates the whole block during a full load', () => {
-    const { result } = render(storedPage, STATUS.LOADING, 'full');
+  it('reports an error without a frame and exposes its message', () => {
+    const message = 'TVmaze search failed with status 502';
+    const { result } = render(storedPage, STATUS.ERROR, message);
 
-    expect(result.current.frameData).toBeNull();
-    expect(result.current.isLoading).toBe(true);
-    expect(result.current.isSelectionLoad).toBe(false);
-  });
-
-  it('reports an error without frame data', () => {
-    const { result } = render(storedPage, STATUS.ERROR, null);
-
-    expect(result.current.frameData).toBeNull();
+    expect(result.current.hasDataFrame).toBe(false);
     expect(result.current.isError).toBe(true);
+    expect(result.current.errorMessage).toBe(message);
   });
 
-  it('reports the idle state without frame data', () => {
-    const { result } = render(storedPage, STATUS.IDLE, null);
+  it('surfaces the genres failure of a query-level run as the error message', () => {
+    const { result } = render(storedPage, STATUS.ERROR);
 
-    expect(result.current.frameData).toBeNull();
+    act(() => {
+      store.dispatch(setShowsGenresError('genres request failed'));
+    });
+
+    expect(result.current.isError).toBe(true);
+    expect(result.current.errorMessage).toBe('genres request failed');
+  });
+
+  it('reports the idle state without a frame', () => {
+    const { result } = render(storedPage, STATUS.IDLE);
+
+    expect(result.current.hasDataFrame).toBe(false);
     expect(result.current.isIdle).toBe(true);
   });
 });

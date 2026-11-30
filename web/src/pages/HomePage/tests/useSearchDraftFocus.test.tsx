@@ -10,8 +10,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useSearchDraft } from '../logic/useSearchDraft';
 import { draftProps, type DraftParams } from './searchDraftHelpers';
 
-// A minimal consumer attaching the ref the hook owns, so the focus side
-// effects can be observed on a real input.
+// A minimal consumer attaching the ref the hook owns, so the explicit-clear
+// refocus can be observed on a real input.
 const FieldProbe = (props: DraftParams) => {
   const { query, inputRef, onQueryChange, clearQuery } = useSearchDraft(props);
 
@@ -38,17 +38,6 @@ describe('useSearchDraft focus', () => {
   afterEach(() => {
     cleanup();
     vi.useRealTimers();
-  });
-
-  it('returns focus to the input when an external change empties the search', () => {
-    const props = draftProps({ search: 'office' });
-    const { rerender } = render(<FieldProbe {...props} />);
-    const input = screen.getByRole('textbox', { name: 'probe' });
-    input.blur();
-
-    rerender(<FieldProbe {...props} search="" />);
-
-    expect(input).toHaveFocus();
   });
 
   it('clearing through the field aborts, empties the input and refocuses it', async () => {

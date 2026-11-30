@@ -1,27 +1,31 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import { store } from '~/store';
 import {
-  beginFavoriteToggle,
-  clearFavorites,
   clearSession,
-  replaceFavoritesListSnapshot,
-  replaceFavoritesSummary,
-  replaceSession,
+  setSession,
+  selectIsAuthenticated,
+  selectSessionEmail,
+} from '~/store/session';
+import {
+  clearFavorites,
+  setFavorites,
+  setFavoritesSelection,
+  setFavoritesIds,
   selectFavoriteIds,
   selectFavoritesCount,
   selectFavoriteShows,
   selectFavoritesTotalCount,
-  selectIsAuthenticated,
-  selectSessionEmail,
-  store,
-} from '~/store';
+  setPendingToggleIds,
+} from '~/store/favorites';
 import type { Show } from '~/types';
 
 const show = (id: number): Show => ({ id, name: `Show ${id}` }) as Show;
 
 const EMPTY_FAVORITES = {
+  selection: { page: 1 },
   ids: [],
-  pendingToggles: {},
+  pendingToggleIds: [],
   shows: null,
   totalCount: 0,
 };
@@ -37,19 +41,19 @@ describe('session entity', () => {
     expect(selectIsAuthenticated(store.getState())).toBe(false);
   });
 
-  it('replaceSession stores the backend email verbatim', () => {
-    store.dispatch(replaceSession({ email: 'ada@example.com' }));
+  it('setSession stores the backend email verbatim', () => {
+    store.dispatch(setSession({ email: 'ada@example.com' }));
 
     expect(selectSessionEmail(store.getState())).toBe('ada@example.com');
     expect(selectIsAuthenticated(store.getState())).toBe(true);
 
-    store.dispatch(replaceSession({ email: null }));
+    store.dispatch(setSession({ email: null }));
 
     expect(selectIsAuthenticated(store.getState())).toBe(false);
   });
 
   it('clearSession returns to the signed-out state', () => {
-    store.dispatch(replaceSession({ email: 'ada@example.com' }));
+    store.dispatch(setSession({ email: 'ada@example.com' }));
 
     store.dispatch(clearSession());
 
@@ -57,12 +61,11 @@ describe('session entity', () => {
     expect(selectIsAuthenticated(store.getState())).toBe(false);
   });
 
-  it('clearFavorites resets ids, pending toggles, shows and total count', () => {
-    store.dispatch(replaceFavoritesSummary({ count: 2, ids: [7, 3] }));
-    store.dispatch(
-      replaceFavoritesListSnapshot({ shows: [show(7)], totalCount: 2 }),
-    );
-    store.dispatch(beginFavoriteToggle({ id: 9, target: true }));
+  it('clearFavorites resets the selection, ids, pending ids, shows and total count', () => {
+    store.dispatch(setFavoritesIds({ count: 2, ids: [7, 3] }));
+    store.dispatch(setFavorites({ shows: [show(7)], totalCount: 2 }));
+    store.dispatch(setPendingToggleIds([9]));
+    store.dispatch(setFavoritesSelection({ page: 3 }));
 
     store.dispatch(clearFavorites());
 

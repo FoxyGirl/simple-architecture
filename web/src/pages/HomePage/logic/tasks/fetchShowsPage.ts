@@ -1,6 +1,8 @@
 import { toErrorMessage } from '~/api/errors';
 import { buildApiUrl, requestJson } from '~/api/request';
-import { replaceSearchResult, store } from '~/store';
+import { STATUS } from '~/constants';
+import { store } from '~/store';
+import { setShowsError, setShowsResult } from '~/store/shows';
 import type { QueryParam, SearchPage } from '~/types';
 
 import type { SearchRequest, ShowsFetchResult } from '../../types';
@@ -37,9 +39,12 @@ let inFlight: AbortController | null = null;
 
 /**
  * The shows-fetch Task: fetches one search-result page through the request
- * layer and stores it in the Entity on success. All request data arrives
- * through the explicit `request` argument; the outcome is returned to the
- * caller and never read back from the store.
+ * layer and stores it in the Entity on success. A failure stores its message
+ * in the Entity's error region as well, so any presenter can read it through
+ * a selector; whether it becomes a panel, a toast or nothing stays the
+ * caller's decision. All request data arrives through the explicit `request`
+ * argument; the outcome is returned to the caller and never read back from
+ * the store.
  */
 export const fetchShowsPage = async (
   request: SearchRequest,
@@ -49,20 +54,30 @@ export const fetchShowsPage = async (
   const controller = new AbortController();
   inFlight = controller;
 
+  store.dispatch(setShowsError(null));
+
   try {
-    const page = await requestSearchPage(request, controller.signal);
+    const result = await requestSearchPage(request, controller.signal);
 
     // A response that arrives after its request was superseded must not
     // overwrite the newer data the next run already stored.
-    if (controller.signal.aborted) return { status: 'aborted' };
+    if (controller.signal.aborted) {
+      return { status: STATUS.ABORTED };
+    }
 
-    store.dispatch(replaceSearchResult(page));
+    store.dispatch(setShowsResult(result));
 
-    return { status: 'success', page };
+    return { status: STATUS.SUCCESS, page: result };
   } catch (error) {
-    if (isAbortError(error)) return { status: 'aborted' };
+    if (isAbortError(error)) {
+      return { status: STATUS.ABORTED };
+    }
 
-    return { status: 'error', message: toErrorMessage(error) };
+    const message = toErrorMessage(error);
+
+    store.dispatch(setShowsError(message));
+
+    return { status: STATUS.ERROR, message };
   } finally {
     if (inFlight === controller) inFlight = null;
   }

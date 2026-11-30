@@ -1,15 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { STATUS } from '~/constants';
+
 import { ApiError } from '~/api/errors';
 import { requestJson } from '~/api/request';
-import {
-  clearSession,
-  replaceFavoritesSummary,
-  replaceSession,
-  selectFavoriteIds,
-  selectSessionEmail,
-  store,
-} from '~/store';
+import { store } from '~/store';
+import { clearSession, setSession, selectSessionEmail } from '~/store/session';
+import { setFavoritesIds, selectFavoriteIds } from '~/store/favorites';
 import { apiCalls, stubApi } from '~/test/api-mock';
 
 import { logout } from '../logout';
@@ -22,8 +19,8 @@ vi.mock('~/api/request', async (importOriginal) => {
 const api = vi.mocked(requestJson);
 
 const signIn = () => {
-  store.dispatch(replaceSession({ email: 'ada@example.com' }));
-  store.dispatch(replaceFavoritesSummary({ count: 1, ids: [7] }));
+  store.dispatch(setSession({ email: 'ada@example.com' }));
+  store.dispatch(setFavoritesIds({ count: 1, ids: [7] }));
 };
 
 describe('logout', () => {
@@ -41,7 +38,7 @@ describe('logout', () => {
     expect(apiCalls(api)).toEqual([
       expect.objectContaining({ path: '/api/auth/logout', method: 'POST' }),
     ]);
-    expect(result).toEqual({ status: 'success' });
+    expect(result).toEqual({ status: STATUS.SUCCESS });
     expect(selectSessionEmail(store.getState())).toBeNull();
     expect(selectFavoriteIds(store.getState())).toEqual([]);
   });
@@ -56,7 +53,7 @@ describe('logout', () => {
 
     const result = await logout();
 
-    expect(result).toEqual({ status: 'error', message: 'Logout failed' });
+    expect(result).toEqual({ status: STATUS.ERROR, message: 'Logout failed' });
     expect(selectSessionEmail(store.getState())).toBe('ada@example.com');
     expect(selectFavoriteIds(store.getState())).toEqual([7]);
   });

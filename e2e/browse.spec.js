@@ -32,7 +32,7 @@ test('genre and page selections are served through the backend cache', async ({
   await searchInput(page).fill('world');
 
   // Page 1 of the unfiltered six-show set; chips are All genres plus the
-  // sorted envelope genres.
+  // sorted genre list served by the query's own genres endpoint.
   await expect(card(page, 'World Tour')).toBeVisible();
   await expect(card(page, 'World Series')).toBeVisible();
   await expect(card(page, 'World Chef')).toBeVisible();

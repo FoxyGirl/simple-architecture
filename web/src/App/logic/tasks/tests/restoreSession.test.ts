@@ -1,16 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { STATUS } from '~/constants';
+
 import { ApiError } from '~/api/errors';
 import { requestJson } from '~/api/request';
+import { store } from '~/store';
 import {
   clearSession,
-  replaceFavoritesSummary,
-  replaceSession,
-  selectFavoriteIds,
+  setSession,
   selectIsAuthenticated,
   selectSessionEmail,
-  store,
-} from '~/store';
+} from '~/store/session';
+import { setFavoritesIds, selectFavoriteIds } from '~/store/favorites';
 import { apiCalls, stubApi } from '~/test/api-mock';
 
 import { restoreSession } from '../restoreSession';
@@ -26,7 +27,7 @@ describe('restoreSession', () => {
   beforeEach(() => {
     api.mockReset();
     store.dispatch(clearSession());
-    store.dispatch(replaceFavoritesSummary({ count: 1, ids: [7] }));
+    store.dispatch(setFavoritesIds({ count: 1, ids: [7] }));
   });
 
   it('restores the session from GET /api/auth/me', async () => {
@@ -38,7 +39,7 @@ describe('restoreSession', () => {
       expect.objectContaining({ path: '/api/auth/me', method: 'GET' }),
     ]);
     expect(result).toEqual({
-      status: 'success',
+      status: STATUS.SUCCESS,
       session: { email: 'ada@example.com' },
     });
     expect(selectSessionEmail(store.getState())).toBe('ada@example.com');
@@ -52,12 +53,12 @@ describe('restoreSession', () => {
         throw new ApiError('Authentication required', 401);
       },
     });
-    store.dispatch(replaceSession({ email: 'old@example.com' }));
+    store.dispatch(setSession({ email: 'old@example.com' }));
 
     const result = await restoreSession();
 
     expect(result).toEqual({
-      status: 'error',
+      status: STATUS.ERROR,
       message: 'Authentication required',
     });
     expect(selectSessionEmail(store.getState())).toBeNull();
@@ -73,7 +74,7 @@ describe('restoreSession', () => {
 
     const result = await restoreSession();
 
-    expect(result).toEqual({ status: 'error', message: 'fetch failed' });
+    expect(result).toEqual({ status: STATUS.ERROR, message: 'fetch failed' });
     expect(selectSessionEmail(store.getState())).toBeNull();
     expect(selectFavoriteIds(store.getState())).toEqual([]);
   });

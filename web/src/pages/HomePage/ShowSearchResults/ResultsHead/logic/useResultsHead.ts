@@ -1,4 +1,4 @@
-import { pluralize } from '../../../../utils';
+import { pluralize } from '~/utils';
 
 import { ALL_GENRES } from '../../constants';
 

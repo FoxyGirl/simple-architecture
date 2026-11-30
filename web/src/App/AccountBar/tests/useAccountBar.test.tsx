@@ -5,14 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '~/api/errors';
 import { requestJson } from '~/api/request';
 import { notify } from '~/notification';
-import {
-  clearSession,
-  replaceFavoritesSummary,
-  replaceSession,
-  selectFavoriteIds,
-  selectSessionEmail,
-  store,
-} from '~/store';
+import { store } from '~/store';
+import { clearSession, setSession, selectSessionEmail } from '~/store/session';
+import { setFavoritesIds, selectFavoriteIds } from '~/store/favorites';
 import { apiCalls, stubApi } from '~/test/api-mock';
 
 import { useAccountBar } from '../logic/useAccountBar';
@@ -27,7 +22,7 @@ vi.mock('~/notification', () => ({
 
 const api = vi.mocked(requestJson);
 const navigate = vi.fn();
-const route = { pathname: '/', search: '', state: null as unknown };
+const route = { pathname: '/' };
 
 vi.mock('react-router-dom', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react-router-dom')>();
@@ -49,11 +44,9 @@ describe('useAccountBar', () => {
     api.mockReset();
     navigate.mockReset();
     route.pathname = '/';
-    route.search = '';
-    route.state = null;
     vi.mocked(notify.error).mockClear();
     store.dispatch(clearSession());
-    store.dispatch(replaceFavoritesSummary({ count: 0, ids: [] }));
+    store.dispatch(setFavoritesIds({ count: 0, ids: [] }));
   });
 
   afterEach(() => {
@@ -78,8 +71,8 @@ describe('useAccountBar', () => {
   });
 
   it('exposes the signed-in email and logs out through the Task', async () => {
-    store.dispatch(replaceSession({ email: 'ada@example.com' }));
-    store.dispatch(replaceFavoritesSummary({ count: 1, ids: [7] }));
+    store.dispatch(setSession({ email: 'ada@example.com' }));
+    store.dispatch(setFavoritesIds({ count: 1, ids: [7] }));
     stubApi(api, { logout: () => ({ email: null }) });
     const { result } = renderBar();
 
@@ -100,7 +93,7 @@ describe('useAccountBar', () => {
   });
 
   it('keeps the session and reports a failed logout', async () => {
-    store.dispatch(replaceSession({ email: 'ada@example.com' }));
+    store.dispatch(setSession({ email: 'ada@example.com' }));
     stubApi(api, {
       logout: () => {
         throw new ApiError('Logout failed', 500);

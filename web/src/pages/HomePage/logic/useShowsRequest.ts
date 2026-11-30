@@ -1,103 +1,67 @@
 import { useCallback, useRef, useState } from 'react';
 
-import type { SearchRequest, ShowsFetchResult } from '../types';
+import { isSameRequest, toRequest, type SearchState } from '~/utils';
 
-import { STATUS, type SearchStatus } from '../constants';
+import type { SearchRequest } from '../types';
 
-import { abortShowsFetch, fetchShowsPage } from './tasks/fetchShowsPage';
-import { isSameRequest } from './urlState';
+import { applySearchState } from './tasks/applySearchState';
+import { abortShowsFetch } from './tasks/fetchShowsPage';
+import { abortGenresFetch } from './tasks/fetchGenres';
 
-export type RunShowsRequestOptions = {
-  onGenreUnavailable?: () => void;
-};
-
-/**
- * The Task-invocation coordination owned by the page presenter: every run
- * remembers its request — genre/page selections and retries build on it —
- * and owns the request status plus error message the page derives its
- * presentation from. The hook is the only writer of that status; a
- * superseded (aborted) run reports nothing, the newer run owns the screen.
- * The coordination stays private: `runRequest` dedupes identical requests
- * (resolving `null`), `onGenreUnavailable` reports a missing genre, `retry`
- * bypasses the dedupe.
- */
-export const useShowsRequest = (initialStatus: SearchStatus) => {
+export const useShowsRequest = () => {
   const requestRef = useRef<SearchRequest | null>(null);
-  // The query whose payload the Entity currently holds; the page compares a
-  // pending query against it to decide how much of the screen to skeleton.
-  const [lastSuccessQuery, setLastSuccessQuery] = useState<string | null>(null);
-  const [status, setStatus] = useState<SearchStatus>(initialStatus);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const runIdRef = useRef(0);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const execute = useCallback(
-    async (
-      request: SearchRequest,
-      options?: RunShowsRequestOptions,
-    ): Promise<ShowsFetchResult> => {
-      requestRef.current = request;
-      setStatus(STATUS.LOADING);
-      setErrorMessage(null);
+  const execute = useCallback(async (next: SearchState) => {
+    const runId = ++runIdRef.current;
 
-      const result = await fetchShowsPage(request);
+    if (!next.search) {
+      setIsLoading(false);
+      await applySearchState(next);
+      return;
+    }
 
-      // A superseded run leaves the status to the newer one in flight.
-      if (result.status === 'aborted') return result;
+    setIsLoading(true);
 
-      if (result.status === 'error') {
-        setStatus(STATUS.ERROR);
-        setErrorMessage(result.message);
-
-        return result;
+    try {
+      await applySearchState(next);
+    } finally {
+      if (runId === runIdRef.current) {
+        setIsLoading(false);
       }
+    }
+  }, []);
 
-      setLastSuccessQuery(request.query);
-      setStatus(STATUS.SUCCESS);
-
-      // An unavailable genre is reported only while this run owns the screen.
-      if (
-        request.genre &&
-        !result.page.genres.includes(request.genre) &&
-        requestRef.current === request
-      ) {
-        options?.onGenreUnavailable?.();
-      }
-
-      return result;
-    },
-    [],
-  );
-
-  // The URL-driven entry point: a request identical to the last run is deduped.
   const runRequest = useCallback(
-    (
-      request: SearchRequest,
-      options?: RunShowsRequestOptions,
-    ): Promise<ShowsFetchResult | null> =>
-      isSameRequest(requestRef.current, request)
-        ? Promise.resolve(null)
-        : execute(request, options),
+    (next: SearchState) => {
+      const request = toRequest(next);
+
+      if (isSameRequest(requestRef.current, request)) return;
+
+      requestRef.current = request;
+      void execute(next);
+    },
     [execute],
   );
 
-  // Retry re-issues the current request past the dedupe: a failed run repeats.
-  const retry = () => {
-    const current = requestRef.current;
-    if (current) void execute(current);
-  };
+  const retry = useCallback(
+    (next: SearchState) => {
+      requestRef.current = toRequest(next);
+      void execute(next);
+    },
+    [execute],
+  );
 
-  // Discarding a search aborts through the Task layer, never directly. The
-  // aborted request never completed, so it must not dedupe its re-issue.
   const abortSearch = useCallback(() => {
+    runIdRef.current++;
+
     abortShowsFetch();
+    abortGenresFetch();
+
     requestRef.current = null;
+    setIsLoading(false);
   }, []);
 
-  return {
-    runRequest,
-    retry,
-    abortSearch,
-    lastSuccessQuery,
-    status,
-    errorMessage,
-  };
+  return { runRequest, retry, abortSearch, isLoading };
 };

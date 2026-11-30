@@ -1,11 +1,8 @@
 import { toErrorMessage } from '~/api/errors';
 import { buildApiUrl, requestJson } from '~/api/request';
-import {
-  beginFavoriteToggle,
-  replaceFavoritesSummary,
-  settleFavoriteToggle,
-  store,
-} from '~/store';
+import { STATUS } from '~/constants';
+import { store } from '~/store';
+import { setFavoritesIds, setPendingToggleIds } from '~/store/favorites';
 import type { FavoritesSummary, Show } from '~/types';
 
 import type { FavoritesSummaryResult } from './types';
@@ -33,28 +30,49 @@ const removeFavoriteShow = (id: number): Promise<FavoritesSummary> =>
  * the count before the backend responds. A success stores the `{ count, ids }`
  * summary the response carries verbatim, then settles the mark; a failure
  * only settles it, which rolls the overlay back to the mirrored ids. The
- * current favorite state arrives through the explicit `isFavorite` argument —
- * the Task never reads the store, it only mutates it through
- * `store.dispatch`; the outcome is returned for the caller (toasts build on
+ * current favorite state arrives through the explicit `isFavorite` argument;
+ * the ids it mirrors and the pending marks it settles are read from the
+ * store at the call moment, and the store is only mutated through
+ * `store.dispatch`. The outcome is returned for the caller (toasts build on
  * it).
  */
 export const toggleShowFavorite = async (
   show: Show,
   isFavorite: boolean,
 ): Promise<FavoritesSummaryResult> => {
-  store.dispatch(beginFavoriteToggle({ id: show.id, target: !isFavorite }));
+  // store.dispatch(beginFavoriteToggle(show.id));
+  const favoriteIds = store.getState().favorites.ids;
+  const optimisticIds = isFavorite
+    ? favoriteIds.filter((id) => id !== show.id)
+    : [...favoriteIds, show.id];
+  const optimisticSummary: FavoritesSummary = {
+    count: optimisticIds.length,
+    ids: optimisticIds,
+  };
+  store.dispatch(setFavoritesIds(optimisticSummary));
+
+  const pendingToggleIds = store.getState().favorites.pendingToggleIds;
+  const newPendingToggleIds = [...pendingToggleIds, show.id];
+  store.dispatch(setPendingToggleIds(newPendingToggleIds));
 
   try {
     const summary = isFavorite
       ? await removeFavoriteShow(show.id)
       : await addFavoriteShow(show);
 
-    store.dispatch(replaceFavoritesSummary(summary));
-
-    return { status: 'success', summary };
+    return { status: STATUS.SUCCESS, summary };
   } catch (error) {
-    return { status: 'error', message: toErrorMessage(error) };
+    const restoredSummary: FavoritesSummary = {
+      count: favoriteIds.length,
+      ids: favoriteIds,
+    };
+
+    store.dispatch(setFavoritesIds(restoredSummary));
+
+    return { status: STATUS.ERROR, message: toErrorMessage(error) };
   } finally {
-    store.dispatch(settleFavoriteToggle(show.id));
+    const pendingToggleIds = store.getState().favorites.pendingToggleIds;
+    const restoredPendingIds = pendingToggleIds.filter((id) => id !== show.id);
+    store.dispatch(setPendingToggleIds(restoredPendingIds));
   }
 };

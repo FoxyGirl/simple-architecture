@@ -18,7 +18,7 @@ import {
   expectRestoredView,
   resetDeferredSearches,
   resolveNextSearch,
-  RESTORATION_URL,
+  RESTORATION_SELECTION,
   stubDeferredSearch,
 } from './helpers';
 
@@ -49,7 +49,7 @@ describe('HomePage restoration while a fetch is in flight', () => {
   });
 
   it('a draft returning during the initial fetch restores once it settles', async () => {
-    renderHomePage([RESTORATION_URL]);
+    renderHomePage(RESTORATION_SELECTION);
 
     // The provisional loading state shows skeletons while the mount fetch
     // is still in flight.
@@ -63,13 +63,13 @@ describe('HomePage restoration while a fetch is in flight', () => {
   });
 
   it('a draft returning during a filter fetch keeps that fetch', async () => {
-    renderHomePage([RESTORATION_URL]);
+    renderHomePage(RESTORATION_SELECTION);
     resolveNextSearch(dramaPage2);
     await settle();
     expectRestoredView();
 
     // The genre selection starts its own fetch; typing and deleting must
-    // neither abort it nor resurrect the stale page over its URL.
+    // neither abort it nor resurrect the stale page over the new selection.
     await click(chip('Comedy'));
     typeQuery('officex');
     typeQuery('office');
@@ -82,7 +82,7 @@ describe('HomePage restoration while a fetch is in flight', () => {
   });
 
   it('a committed detour to another query lands back on results', async () => {
-    renderHomePage([RESTORATION_URL]);
+    renderHomePage(RESTORATION_SELECTION);
     resolveNextSearch(dramaPage2);
     await settle();
 

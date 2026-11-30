@@ -1,12 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { STATUS } from '~/constants';
+
 import { requestJson } from '~/api/request';
+import { store } from '~/store';
 import {
-  replaceFavoritesSummary,
+  setFavoritesIds,
   selectFavoriteIds,
   selectPendingFavoriteIds,
-  store,
-} from '~/store';
+} from '~/store/favorites';
 import { favoriteWrites, stubApi } from '~/test/api-mock';
 import type { FavoritesSummary, Show } from '~/types';
 
@@ -33,7 +35,7 @@ describe('toggleShowFavorite task', () => {
   beforeEach(() => {
     api.mockReset();
     // Empty the Entity — every test starts from a clean favorites mirror.
-    store.dispatch(replaceFavoritesSummary(cleared));
+    store.dispatch(setFavoritesIds(cleared));
   });
 
   it('adds a non-favorite show through the backend', async () => {
@@ -48,7 +50,7 @@ describe('toggleShowFavorite task', () => {
         body: { show: show(1, 'Show One') },
       }),
     ]);
-    expect(result).toEqual({ status: 'success', summary: added });
+    expect(result).toEqual({ status: STATUS.SUCCESS, summary: added });
   });
 
   it('removes a favorited show through the backend', async () => {
@@ -62,7 +64,7 @@ describe('toggleShowFavorite task', () => {
         method: 'DELETE',
       }),
     ]);
-    expect(result).toEqual({ status: 'success', summary: cleared });
+    expect(result).toEqual({ status: STATUS.SUCCESS, summary: cleared });
   });
 
   it('stores the summary returned by the backend', async () => {
@@ -83,7 +85,7 @@ describe('toggleShowFavorite task', () => {
 
     const result = await toggleShowFavorite(show(1, 'Show One'), false);
 
-    expect(result).toEqual({ status: 'error', message: 'offline' });
+    expect(result).toEqual({ status: STATUS.ERROR, message: 'offline' });
     expect(selectPendingFavoriteIds(store.getState())).toEqual([]);
     expect(selectFavoriteIds(store.getState())).toEqual([]);
   });

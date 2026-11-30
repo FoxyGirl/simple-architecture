@@ -1,51 +1,71 @@
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
-import { selectFavoriteShows, selectFavoritesCount } from '~/store';
-
-import { pluralize, readFromHome } from '~/pages/utils';
+import { STATUS } from '~/constants';
 import { syncFavoritesSummary } from '~/pages/tasks/syncFavoritesSummary';
-import { fetchFavoritesPage } from './tasks/fetchFavoritesPage';
-import { useSoftRemoval } from './useSoftRemoval';
-import { useUrlFavoriteState } from './useUrlFavoriteState';
+import {
+  selectFavoriteShows,
+  selectFavoritesCount,
+  selectFavoritesPage,
+  selectFavoritesTotalCount,
+} from '~/store/favorites';
 
-/**
- * The Favorites page Presenter: fetches the URL page on mount and on every
- * page change, keeping only `isLoading` locally while the Entity stores the
- * page's shows and backend total count. The subhead reads the live favorite
- * count; soft removal flips its marking optimistically and keeps removed
- * cards listed until the next fetch. Back to Home restores the remembered
- * Home URL.
- */
+import { notify } from '~/notification';
+import { pluralize } from '~/utils';
+
+import { RESULTS_PER_PAGE } from '../constants';
+
+import { applyFavoritesPage, initialGetFavorites } from './tasks';
+import { useSoftRemoval } from './useSoftRemoval';
+
 export const useFavoritesPage = () => {
+  const navigate = useNavigate();
+
   const shows = useSelector(selectFavoriteShows);
   const favoritesCount = useSelector(selectFavoritesCount);
-  const navigate = useNavigate();
-  const location = useLocation();
-  const fromHome = readFromHome(location.state);
+  const totalCount = useSelector(selectFavoritesTotalCount);
+  const page = useSelector(selectFavoritesPage);
+  const pageCount = Math.max(1, Math.ceil(totalCount / RESULTS_PER_PAGE));
 
-  const { page, selectPage, pageCount } = useUrlFavoriteState();
   const { isFavorite, isRemoved, toggleFavorite } = useSoftRemoval(shows || []);
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   useEffect(() => {
-    void syncFavoritesSummary();
-  }, []);
+    const initFavorites = async () => {
+      const [syncResult, result] = await Promise.all([
+        syncFavoritesSummary(),
+        initialGetFavorites(),
+      ]);
 
-  useEffect(() => {
-    const getFavorites = async () => {
-      setIsLoading(true);
-      await fetchFavoritesPage(page);
+      if (syncResult.status === STATUS.ERROR) {
+        notify.error(syncResult.message);
+      }
+
+      if (result.status === STATUS.ERROR) {
+        notify.error(`Getting favorites Error: ${result.message}`);
+      }
+
       setIsLoading(false);
     };
 
-    getFavorites();
-  }, [page]);
+    void initFavorites();
+  }, []);
+
+  const selectPage = async (nextPage: number) => {
+    if (page === nextPage) return;
+
+    setIsLoading(true);
+    const result = await applyFavoritesPage(nextPage);
+    if (result.status === STATUS.ERROR) {
+      notify.error(result.message);
+    }
+    setIsLoading(false);
+  };
 
   const goToHome = () => {
-    navigate(fromHome ?? '/');
+    navigate('/');
   };
 
   const subHeadText =
@@ -53,12 +73,19 @@ export const useFavoritesPage = () => {
       ? 'Shows you mark with the heart button live here.'
       : `${favoritesCount} ${pluralize(favoritesCount, 'show')} saved to your list.`;
 
+  const isEmptyFavoritesList = !isLoading && shows?.length === 0;
+  const isPaginationVisible = shows !== null && shows.length > 0;
+  const isFavoritesVisible = shows !== null && !isLoading;
+
   return {
-    shows,
+    shows: shows || [],
     page,
     pageCount,
     isLoading,
     subHeadText,
+    isEmptyFavoritesList,
+    isPaginationVisible,
+    isFavoritesVisible,
     isFavorite,
     isRemoved,
     toggleFavorite,

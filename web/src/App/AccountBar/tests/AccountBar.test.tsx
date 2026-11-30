@@ -2,12 +2,8 @@ import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/api/request';
-import {
-  clearSession,
-  replaceSession,
-  selectSessionEmail,
-  store,
-} from '~/store';
+import { store } from '~/store';
+import { clearSession, setSession, selectSessionEmail } from '~/store/session';
 import { stubApi } from '~/test/api-mock';
 import buttonStyles from '~/ui-kit/Button/Button.module.css';
 
@@ -63,7 +59,7 @@ describe('AccountBar', () => {
   });
 
   it('renders the email and a Logout ui-kit Button with an icon', async () => {
-    store.dispatch(replaceSession({ email: 'ada@example.com' }));
+    store.dispatch(setSession({ email: 'ada@example.com' }));
     stubApi(api, { logout: () => ({ email: null }) });
     renderBar();
 

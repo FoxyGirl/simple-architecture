@@ -1,12 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { STATUS } from '~/constants';
+
 import { requestJson } from '~/api/request';
+import { store } from '~/store';
 import {
-  replaceFavoritesSummary,
+  setFavoritesIds,
   selectFavoriteIds,
   selectPendingFavoriteIds,
-  store,
-} from '~/store';
+} from '~/store/favorites';
 import { stubApi } from '~/test/api-mock';
 import type { FavoritesSummary, Show } from '~/types';
 
@@ -44,7 +46,7 @@ const deferredSummary = () => {
 describe('toggleShowFavorite pending overlay', () => {
   beforeEach(() => {
     api.mockReset();
-    store.dispatch(replaceFavoritesSummary(cleared));
+    store.dispatch(setFavoritesIds(cleared));
   });
 
   it('marks the toggle pending before the request and settles it after', async () => {
@@ -60,13 +62,13 @@ describe('toggleShowFavorite pending overlay', () => {
     gate.resolve(added);
     const result = await running;
 
-    expect(result).toEqual({ status: 'success', summary: added });
+    expect(result).toEqual({ status: STATUS.SUCCESS, summary: added });
     expect(selectPendingFavoriteIds(store.getState())).toEqual([]);
     expect(selectFavoriteIds(store.getState())).toEqual([1]);
   });
 
   it('rolls the overlay back when a held request fails', async () => {
-    store.dispatch(replaceFavoritesSummary(added));
+    store.dispatch(setFavoritesIds(added));
     const gate = deferredSummary();
     stubApi(api, { removeFavorite: () => gate.promise });
 
@@ -76,7 +78,7 @@ describe('toggleShowFavorite pending overlay', () => {
     gate.reject(new Error('offline'));
     const result = await running;
 
-    expect(result).toEqual({ status: 'error', message: 'offline' });
+    expect(result).toEqual({ status: STATUS.ERROR, message: 'offline' });
     expect(selectPendingFavoriteIds(store.getState())).toEqual([]);
     expect(selectFavoriteIds(store.getState())).toEqual([1]);
   });

@@ -2,7 +2,8 @@ import { act, cleanup, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/api/request';
-import { replaceSearchResult, store } from '~/store';
+import { store } from '~/store';
+import { setShowsResult } from '~/store/shows';
 import { searchCalls, searchSelection, stubApi } from '~/test/api-mock';
 
 import {
@@ -10,6 +11,7 @@ import {
   card,
   chip,
   click,
+  officeGenres,
   page1,
   page2,
   renderHomePage,
@@ -30,7 +32,7 @@ describe('HomePage envelope-driven rendering', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     api.mockReset();
-    stubApi(api, { search: () => page1 });
+    stubApi(api, { search: () => page1, genres: () => officeGenres });
     renderHomePage();
     typeQuery('office');
   });
@@ -61,7 +63,7 @@ describe('HomePage envelope-driven rendering', () => {
     expect(storedPage()).toEqual(page1);
 
     act(() => {
-      store.dispatch(replaceSearchResult(page2));
+      store.dispatch(setShowsResult(page2));
     });
 
     expect(card('Show Four')).toBeInTheDocument();

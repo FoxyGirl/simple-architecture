@@ -85,9 +85,11 @@ export const favoritesSoftRemovalFlow = async (page, request, email) => {
   );
 
   // Leaving shows the removal on the HomePage count; a HomePage removal never
-  // renders the removed state.
+  // renders the removed state. The store kept the "space" search, so the
+  // remounted Home re-runs it, the page-2 results return and the mirror
+  // rewrites the URL to the applied selection.
   await page.getByRole('button', { name: 'Back to Home' }).click();
-  await expect(page).toHaveURL(/\/\?search=space&page=2$/);
+  await expect(page).toHaveURL(/\/\?q=space&page=2$/);
   await expect(countButton(page, 3)).toBeVisible();
   await heart(page, 'Space Wars', true).click();
   await expect(heart(page, 'Space Wars', false)).toBeVisible();

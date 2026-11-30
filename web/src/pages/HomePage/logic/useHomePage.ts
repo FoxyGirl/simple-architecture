@@ -1,94 +1,103 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
 
-import { STATUS, type SearchStatus } from '../constants';
-import type { LoadingScope } from '../types';
+import { STATUS } from '~/constants';
+import {
+  selectGenresError,
+  selectShowsError,
+  selectSearchState,
+} from '~/store/shows';
+import { withSearch } from '~/utils';
 
-import { toRequest } from './urlState';
+import type { SearchStatus } from '../types';
+
+import { initialGetShows } from './tasks/initialGetShows';
 import { useSearchDraft } from './useSearchDraft';
-import { useShowFavorites } from './useShowFavorites';
 import { useShowsRequest } from './useShowsRequest';
-import { useUrlSearchState } from './useUrlSearchState';
 
 export const useHomePage = () => {
-  const url = useUrlSearchState();
-  const { search, genre, page, resetGenre } = url;
+  const selection = useSelector(selectSearchState);
+  const { search } = selection;
+  // A query-level run loads the page and its genre list in parallel; either
+  // failure surfaces as the page error, and the retry re-runs both.
+  const showsError = useSelector(selectShowsError);
+  const genresError = useSelector(selectGenresError);
+  const errorMessage = showsError ?? genresError;
 
-  // The request status is written by the Task coordination alone; a mount
-  // whose URL already carries a search starts out loading its restoration.
+  // The Task writes the request error into the Entity; the page only derives
+  // its presentation status from it, the loading flags stay local.
   const {
     runRequest,
-    retry,
+    retry: retrySelection,
     abortSearch,
-    lastSuccessQuery,
-    status: requestStatus,
-    errorMessage,
-  } = useShowsRequest(search ? STATUS.LOADING : STATUS.IDLE);
+    isLoading,
+  } = useShowsRequest();
+
+  // Provisional loading flag of the mount restoration: no request hook owns
+  // that run, so the page seeds it from the boot selection and settles it
+  // when the run settles — a superseded run never clears it.
+  const [isRestoring, setIsRestoring] = useState(Boolean(search));
+
+  useEffect(() => {
+    let active = true;
+
+    const initShows = async () => {
+      await initialGetShows();
+
+      if (active) setIsRestoring(false);
+    };
+
+    void initShows();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // A query edit invalidates the previous genre and page.
+  const applySearch = useCallback(
+    (value: string) => {
+      runRequest(withSearch(value));
+    },
+    [runRequest],
+  );
 
   // The search field is a controlled presentational component: the draft,
-  // its debounce, the focus handling and the unmount abort all live here, at
-  // Presenter level. The pending draft is `null` while the field shows the
-  // applied URL search; otherwise it owns the screen — a non-empty draft is
+  // its debounce, the focus handling and the unmount abort all live at
+  // Presenter level. The pending draft is `null` while the input shows the
+  // applied store search; otherwise it owns the screen — a non-empty draft is
   // inevitably going to be requested (loading), an empty one is the idle
   // state. With no draft the applied search decides: no search is idle, a
-  // search shows the outcome of its request, so a restoration racing an
-  // in-flight fetch keeps showing that fetch's loading state.
-  const { query, draft, inputRef, onQueryChange, clearQuery } = useSearchDraft({
-    search,
-    applySearch: url.applySearch,
-    abortSearch,
-  });
-
-  let status: SearchStatus = search ? requestStatus : STATUS.IDLE;
-  if (draft !== null) {
-    status = draft ? STATUS.LOADING : STATUS.IDLE;
-  }
-
-  // Which part of the screen the loading replaces: the same query as the
-  // stored page means only the selection (genre/page) changed, so the head,
-  // filters and pagination stay and only the cards are swapped. A different
-  // query invalidates the whole results block.
-  let loadingScope: LoadingScope | null = null;
-  if (status === STATUS.LOADING) {
-    // The URL search is the query of every request the page issues; a
-    // pending draft is the query the next one is about to carry.
-    const pendingQuery = draft ?? search;
-
-    loadingScope = pendingQuery === lastSuccessQuery ? 'cards' : 'full';
-  }
-
-  // The URL state is the only request trigger: dedupe, abort and the
-  // unavailable-genre reset all live in the request hook and the Task.
-  useEffect(() => {
-    if (!search) return;
-
-    void runRequest(toRequest(search, { genre, page }), {
-      onGenreUnavailable: resetGenre,
+  // search shows the outcome of its request — loading while either the
+  // request hook's run or the mount restoration is still in flight.
+  const { query, pendingDraft, inputRef, onQueryChange, clearQuery } =
+    useSearchDraft({
+      search,
+      applySearch,
+      abortSearch,
     });
-  }, [search, genre, page, resetGenre, runRequest]);
 
-  const { favoritesButton } = useShowFavorites();
-
-  // The results' empty-state action: clearing writes the idle URL, and the
-  // draft hook re-syncs the field (and its focus) from that URL.
-  const clearSearch = () => {
-    abortSearch();
-    url.applySearch('');
+  const getSearchStatus = (): SearchStatus => {
+    if (pendingDraft === '' || (pendingDraft === null && !search)) {
+      return STATUS.IDLE;
+    }
+    if (pendingDraft || isLoading || isRestoring) {
+      return STATUS.LOADING;
+    }
+    if (errorMessage) {
+      return STATUS.ERROR;
+    }
+    return STATUS.SUCCESS;
   };
+
+  const status = getSearchStatus();
 
   return {
     status,
-    loadingScope,
-    errorMessage,
-    selection: { genre, page },
-    search,
     query,
     inputRef,
-    favoritesButton,
     onQueryChange,
     clearQuery,
-    selectGenre: url.selectGenre,
-    selectPage: url.selectPage,
-    retry,
-    clearSearch,
+    retry: () => retrySelection(selection),
   };
 };

@@ -1,3 +1,4 @@
+import type { STATUS } from '~/constants';
 import type { AuthSession } from '~/types';
 
 /**
@@ -6,5 +7,5 @@ import type { AuthSession } from '~/types';
  * `'error'` carries the backend message the page renders inline.
  */
 export type SignInResult =
-  | { status: 'success'; session: AuthSession }
-  | { status: 'error'; message: string };
+  | { status: typeof STATUS.SUCCESS; session: AuthSession }
+  | { status: typeof STATUS.ERROR; message: string };

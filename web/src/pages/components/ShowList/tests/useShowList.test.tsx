@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/api/request';
 import { notify } from '~/notification';
-import { replaceFavoritesSummary, selectFavoriteIds, store } from '~/store';
+import { store } from '~/store';
+import { setFavoritesIds, selectFavoriteIds } from '~/store/favorites';
 import { favoriteWrites, stubApi } from '~/test/api-mock';
 import type { Show } from '~/types';
 
@@ -36,7 +37,7 @@ const renderList = () =>
 
 describe('useShowList', () => {
   beforeEach(() => {
-    store.dispatch(replaceFavoritesSummary(emptySummary));
+    store.dispatch(setFavoritesIds(emptySummary));
     api.mockReset();
     stubApi(api, {
       addFavorite: () => ({ count: 1, ids: [7] }),
@@ -49,7 +50,7 @@ describe('useShowList', () => {
   });
 
   it('reads the favorite state from the Entity when no props override it', () => {
-    store.dispatch(replaceFavoritesSummary({ count: 2, ids: [1, 3] }));
+    store.dispatch(setFavoritesIds({ count: 2, ids: [1, 3] }));
 
     const { result } = renderList();
 
@@ -77,7 +78,7 @@ describe('useShowList', () => {
   });
 
   it('removes a stored favorite through the shared Task', async () => {
-    store.dispatch(replaceFavoritesSummary({ count: 1, ids: [7] }));
+    store.dispatch(setFavoritesIds({ count: 1, ids: [7] }));
     const { result } = renderList();
 
     await act(async () => {

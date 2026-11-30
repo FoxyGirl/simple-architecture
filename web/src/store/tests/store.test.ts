@@ -2,14 +2,14 @@ import { describe, expect, it } from 'vitest';
 
 import type { SearchPage, Show } from '~/types';
 
-import { replaceSearchResult, selectShows, store } from '..';
+import { store } from '..';
+import { setShowsResult, selectShows } from '../shows';
 
 const result: SearchPage = {
   shows: [{ id: 1, name: 'Show One', genres: ['Drama'] } as Show],
   page: 1,
   pageCount: 2,
   totalCount: 4,
-  genres: ['Comedy', 'Drama'],
 };
 
 // Plain store smoke — no React involved.
@@ -21,19 +21,19 @@ describe('store', () => {
       'shows',
     ]);
     expect(store.getState().shows).toEqual({
-      shows: [],
-      page: 1,
-      pageCount: 1,
-      totalCount: 0,
+      selection: { search: '', genre: 'All genres', page: 1 },
+      result: { shows: [], page: 1, pageCount: 1, totalCount: 0 },
       genres: [],
+      error: null,
+      genresError: null,
     });
     expect(store.getState().session).toEqual({ email: null });
   });
 
   it('round-trips a search result through dispatch and the selectors', () => {
-    store.dispatch(replaceSearchResult(result));
+    store.dispatch(setShowsResult(result));
 
-    expect(store.getState().shows).toEqual(result);
+    expect(store.getState().shows.result).toEqual(result);
     expect(selectShows(store.getState())).toEqual(result.shows);
   });
 });

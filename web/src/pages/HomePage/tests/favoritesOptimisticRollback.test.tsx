@@ -3,11 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/api/request';
 import { notify } from '~/notification';
-import {
-  replaceFavoritesSummary,
-  selectPendingFavoriteIds,
-  store,
-} from '~/store';
+import { store } from '~/store';
+import { setFavoritesIds, selectPendingFavoriteIds } from '~/store/favorites';
 import { stubApi } from '~/test/api-mock';
 
 import { click, page1 } from '../../../test/home-flow';
@@ -35,7 +32,7 @@ const api = vi.mocked(requestJson);
 describe('HomePage optimistic toggle rollback', () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    store.dispatch(replaceFavoritesSummary(emptySummary));
+    store.dispatch(setFavoritesIds(emptySummary));
     api.mockReset();
     vi.mocked(notify.success).mockClear();
     vi.mocked(notify.info).mockClear();

@@ -1,6 +1,9 @@
 import { toErrorMessage } from '~/api/errors';
 import { buildApiUrl, requestJson } from '~/api/request';
-import { clearFavorites, clearSession, replaceSession, store } from '~/store';
+import { STATUS } from '~/constants';
+import { store } from '~/store';
+import { clearSession, setSession } from '~/store/session';
+import { clearFavorites } from '~/store/favorites';
 import type { AuthSession } from '~/types';
 
 import type { RestoreSessionResult } from './types';
@@ -21,13 +24,13 @@ export const restoreSession = async (): Promise<RestoreSessionResult> => {
   try {
     const session = await fetchSession();
 
-    store.dispatch(replaceSession(session));
+    store.dispatch(setSession(session));
 
-    return { status: 'success', session };
+    return { status: STATUS.SUCCESS, session };
   } catch (error) {
     store.dispatch(clearSession());
     store.dispatch(clearFavorites());
 
-    return { status: 'error', message: toErrorMessage(error) };
+    return { status: STATUS.ERROR, message: toErrorMessage(error) };
   }
 };

@@ -1,0 +1,27 @@
+/** The unfiltered genre default: the "All genres" chip and the absence of a
+ * `genre` filter. */
+export const ALL_GENRES = 'All genres';
+
+/** The Home route path: the Entity mirrors the shows selection under it. */
+export const HOME_PATH = '/';
+
+/** The Favorites route path: the Entity seeds its page from it on boot. */
+export const FAVORITES_PATH = '/favorites';
+
+/** The Sign In route path: the account bar navigates to it and the route
+ * guard reads it. */
+export const LOGIN_PATH = '/login';
+
+/**
+ * The status vocabulary shared by every Task result and page presenter: a
+ * Task sets one on the outcome it returns, presenters compare it to branch.
+ * `'idle'` is the empty-selection outcome, `'aborted'` a superseded request;
+ * `'loading'` only ever appears as a page presentation status.
+ */
+export const STATUS = {
+  IDLE: 'idle',
+  LOADING: 'loading',
+  SUCCESS: 'success',
+  ERROR: 'error',
+  ABORTED: 'aborted',
+} as const;

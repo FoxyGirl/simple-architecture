@@ -1,7 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { STATUS } from '~/constants';
+
 import { requestJson } from '~/api/request';
-import { replaceSearchResult, store } from '~/store';
+import { store } from '~/store';
+import { selectShowsError, setShowsError, setShowsResult } from '~/store/shows';
 import { lastSearchCall, stubApi } from '~/test/api-mock';
 
 import { abortShowsFetch, fetchShowsPage } from '../fetchShowsPage';
@@ -25,7 +28,7 @@ const api = vi.mocked(requestJson);
 describe('fetchShowsPage Task cancellation', () => {
   beforeEach(() => {
     api.mockReset();
-    store.dispatch(replaceSearchResult(SENTINEL));
+    store.dispatch(setShowsResult(SENTINEL));
   });
 
   afterEach(() => {
@@ -52,12 +55,16 @@ describe('fetchShowsPage Task cancellation', () => {
     older.reject(abortError());
     newer.resolve(PAGE_NEWER);
 
-    await expect(runOlder).resolves.toEqual({ status: 'aborted' });
-    expect(await runNewer).toEqual({ status: 'success', page: PAGE_NEWER });
-    expect(store.getState().shows).toEqual(PAGE_NEWER);
+    await expect(runOlder).resolves.toEqual({ status: STATUS.ABORTED });
+    expect(await runNewer).toEqual({
+      status: STATUS.SUCCESS,
+      page: PAGE_NEWER,
+    });
+    expect(store.getState().shows.result).toEqual(PAGE_NEWER);
   });
 
-  it('an aborted run settles as aborted and leaves the store untouched', async () => {
+  it('an aborted run settles as aborted and records no failure', async () => {
+    store.dispatch(setShowsError('older failure'));
     stubApi(api, {
       search: (call) =>
         new Promise((_, reject) => {
@@ -66,12 +73,17 @@ describe('fetchShowsPage Task cancellation', () => {
     });
 
     const run = fetchShowsPage(REQUEST);
+
+    // Starting a run supersedes the stored failure up front; the abort must
+    // not resurrect it.
+    expect(selectShowsError(store.getState())).toBeNull();
     expect(lastSearchCall(api)?.signal?.aborted).toBe(false);
 
     abortShowsFetch();
 
-    await expect(run).resolves.toEqual({ status: 'aborted' });
-    expect(store.getState().shows).toEqual(SENTINEL);
+    await expect(run).resolves.toEqual({ status: STATUS.ABORTED });
+    expect(store.getState().shows.result).toEqual(SENTINEL);
+    expect(selectShowsError(store.getState())).toBeNull();
   });
 
   it('a response that resolves after its request was aborted never dispatches', async () => {
@@ -82,7 +94,7 @@ describe('fetchShowsPage Task cancellation', () => {
     abortShowsFetch();
     pending.resolve(PAGE_OK);
 
-    await expect(run).resolves.toEqual({ status: 'aborted' });
-    expect(store.getState().shows).toEqual(SENTINEL);
+    await expect(run).resolves.toEqual({ status: STATUS.ABORTED });
+    expect(store.getState().shows.result).toEqual(SENTINEL);
   });
 });

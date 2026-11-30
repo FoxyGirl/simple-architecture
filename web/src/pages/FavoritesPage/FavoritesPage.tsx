@@ -17,6 +17,9 @@ export const FavoritesPage = () => {
     pageCount,
     isLoading,
     subHeadText,
+    isEmptyFavoritesList,
+    isPaginationVisible,
+    isFavoritesVisible,
     isFavorite,
     isRemoved,
     toggleFavorite,
@@ -42,7 +45,7 @@ export const FavoritesPage = () => {
         <p className={styles.subhead}>{subHeadText}</p>
       </header>
 
-      {!isLoading && shows?.length === 0 && (
+      {isEmptyFavoritesList && (
         <div className={styles.empty} aria-live="polite">
           <HeartOff className={styles.emptyIcon} size={40} aria-hidden="true" />
           <p className={styles.emptyText}>
@@ -60,29 +63,23 @@ export const FavoritesPage = () => {
         </div>
       )}
 
-      {(isLoading || shows !== null) && (
-        <>
-          <div aria-live="polite">
-            {isLoading ? (
-              <SkeletonCards count={RESULTS_PER_PAGE} />
-            ) : (
-              <ShowList
-                shows={shows || []}
-                isFavorite={isFavorite}
-                isRemoved={isRemoved}
-                onToggleFavorite={toggleFavorite}
-              />
-            )}
-          </div>
-
-          {shows !== null && shows.length > 0 && (
-            <Pagination
-              page={page}
-              pageCount={pageCount}
-              onSelectPage={selectPage}
-            />
-          )}
-        </>
+      <div aria-live="polite">
+        {isLoading && <SkeletonCards count={RESULTS_PER_PAGE} />}
+        {isFavoritesVisible && (
+          <ShowList
+            shows={shows}
+            isFavorite={isFavorite}
+            isRemoved={isRemoved}
+            onToggleFavorite={toggleFavorite}
+          />
+        )}
+      </div>
+      {isPaginationVisible && (
+        <Pagination
+          page={page}
+          pageCount={pageCount}
+          onSelectPage={selectPage}
+        />
       )}
     </section>
   );

@@ -4,7 +4,9 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/api/request';
-import { replaceFavoritesSummary, replaceSession, store } from '~/store';
+import { store } from '~/store';
+import { setSession } from '~/store/session';
+import { setFavoritesIds } from '~/store/favorites';
 import { stubApi } from '~/test/api-mock';
 
 import { HomePage } from '../HomePage';
@@ -40,8 +42,8 @@ const renderWithFavoritesStub = () =>
 describe('HomePage favorites count button', () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    store.dispatch(replaceFavoritesSummary({ count: 0, ids: [] }));
-    store.dispatch(replaceSession({ email: 'ada@example.com' }));
+    store.dispatch(setFavoritesIds({ count: 0, ids: [] }));
+    store.dispatch(setSession({ email: 'ada@example.com' }));
     api.mockReset();
     stubApi(api, { favoritesCount: () => ({ count: 2, ids: [1, 2] }) });
   });
@@ -63,9 +65,7 @@ describe('HomePage favorites count button', () => {
     await settle();
 
     await act(async () => {
-      store.dispatch(
-        replaceFavoritesSummary({ count: 5, ids: [1, 2, 3, 4, 5] }),
-      );
+      store.dispatch(setFavoritesIds({ count: 5, ids: [1, 2, 3, 4, 5] }));
     });
 
     expect(countButton(5)).toBeVisible();

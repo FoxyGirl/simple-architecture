@@ -1,6 +1,9 @@
 import { toErrorMessage } from '~/api/errors';
 import { buildApiUrl, requestJson } from '~/api/request';
-import { clearFavorites, clearSession, store } from '~/store';
+import { STATUS } from '~/constants';
+import { store } from '~/store';
+import { clearSession } from '~/store/session';
+import { clearFavorites } from '~/store/favorites';
 import type { AuthSession } from '~/types';
 
 import type { LogoutResult } from './types';
@@ -24,8 +27,8 @@ export const logout = async (): Promise<LogoutResult> => {
     store.dispatch(clearSession());
     store.dispatch(clearFavorites());
 
-    return { status: 'success' };
+    return { status: STATUS.SUCCESS };
   } catch (error) {
-    return { status: 'error', message: toErrorMessage(error) };
+    return { status: STATUS.ERROR, message: toErrorMessage(error) };
   }
 };

@@ -6,17 +6,16 @@ import type { Show } from '~/types';
 import { showsReducer } from '../../shows';
 import { sessionReducer } from '../../session';
 import {
-  beginFavoriteToggle,
   favoritesReducer,
-  replaceFavoritesListSnapshot,
-  replaceFavoritesSummary,
+  setFavorites,
+  setFavoritesIds,
   selectFavoriteIds,
   selectFavoritesCount,
   selectFavoriteShows,
   selectFavoritesHasLoaded,
   selectFavoritesTotalCount,
   selectPendingFavoriteIds,
-  settleFavoriteToggle,
+  setPendingToggleIds,
 } from '..';
 
 const show = (id: number, name: string): Show =>
@@ -44,62 +43,56 @@ describe('favorites entity', () => {
 
   it('starts with no favorites and no fetched page', () => {
     expect(store.getState().favorites).toEqual({
+      selection: { page: 1 },
       ids: [],
-      pendingToggles: {},
+      pendingToggleIds: [],
       shows: null,
       totalCount: 0,
     });
     expect(selectFavoritesHasLoaded(store.getState())).toBe(false);
   });
 
-  it('replaceFavoritesSummary stores the backend ids and derives the count', () => {
-    store.dispatch(replaceFavoritesSummary({ count: 2, ids: [7, 3] }));
+  it('setFavoritesIds stores the ids verbatim and derives the count', () => {
+    store.dispatch(setFavoritesIds({ count: 2, ids: [7, 3] }));
 
     expect(selectFavoriteIds(store.getState())).toEqual([7, 3]);
     expect(selectFavoritesCount(store.getState())).toBe(2);
   });
 
-  it('replaceFavoritesListSnapshot stores the fetched shows and total count verbatim', () => {
+  it('setFavorites stores the fetched shows and total count verbatim', () => {
     const shows = [show(1, 'Show One'), show(2, 'Show Two')];
 
-    store.dispatch(replaceFavoritesListSnapshot({ shows, totalCount: 5 }));
+    store.dispatch(setFavorites({ shows, totalCount: 5 }));
 
     expect(selectFavoriteShows(store.getState())).toEqual(shows);
     expect(selectFavoritesTotalCount(store.getState())).toBe(5);
     expect(selectFavoritesHasLoaded(store.getState())).toBe(true);
   });
 
-  it('a pending toggle overlays the backend ids until it settles', () => {
-    store.dispatch(replaceFavoritesSummary({ count: 2, ids: [7, 3] }));
+  it('setPendingToggleIds records the in-flight ids without touching the summary', () => {
+    store.dispatch(setFavoritesIds({ count: 2, ids: [7, 3] }));
 
-    store.dispatch(beginFavoriteToggle({ id: 5, target: true }));
-    expect(selectFavoriteIds(store.getState())).toEqual([7, 3, 5]);
-    expect(selectFavoritesCount(store.getState())).toBe(3);
-    expect(selectPendingFavoriteIds(store.getState())).toEqual([5]);
+    store.dispatch(setPendingToggleIds([5, 7]));
 
-    store.dispatch(beginFavoriteToggle({ id: 7, target: false }));
-    expect(selectFavoriteIds(store.getState())).toEqual([3, 5]);
-
-    // A failed removal settles without a summary: the verbatim ids resurface.
-    store.dispatch(settleFavoriteToggle(7));
-    expect(selectFavoriteIds(store.getState())).toEqual([7, 3, 5]);
-
-    store.dispatch(settleFavoriteToggle(5));
     expect(selectFavoriteIds(store.getState())).toEqual([7, 3]);
     expect(selectFavoritesCount(store.getState())).toBe(2);
+    expect(selectPendingFavoriteIds(store.getState())).toEqual([5, 7]);
+
+    store.dispatch(setPendingToggleIds([]));
+
     expect(selectPendingFavoriteIds(store.getState())).toEqual([]);
+    expect(selectFavoriteIds(store.getState())).toEqual([7, 3]);
   });
 
-  it('the overlay forces its target across a concurrently replaced summary', () => {
-    store.dispatch(replaceFavoritesSummary({ count: 1, ids: [7] }));
-    store.dispatch(beginFavoriteToggle({ id: 5, target: true }));
+  it('stores a summary replaced while a toggle is pending verbatim', () => {
+    store.dispatch(setFavoritesIds({ count: 1, ids: [7] }));
+    store.dispatch(setPendingToggleIds([5]));
 
-    // A summary that predates the pending write on the backend must not
-    // drop the optimistic add; the overlay is cleared only by its settle.
-    store.dispatch(replaceFavoritesSummary({ count: 0, ids: [] }));
-    expect(selectFavoriteIds(store.getState())).toEqual([5]);
+    // The Task owns the optimistic summary; the Entity only mirrors what it
+    // receives and keeps the pending registry independent of the ids.
+    store.dispatch(setFavoritesIds({ count: 0, ids: [] }));
 
-    store.dispatch(settleFavoriteToggle(5));
     expect(selectFavoriteIds(store.getState())).toEqual([]);
+    expect(selectPendingFavoriteIds(store.getState())).toEqual([5]);
   });
 });

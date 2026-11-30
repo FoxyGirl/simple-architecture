@@ -35,7 +35,7 @@ Presenter is responsible for presentation logic, application state coordination,
 - MUST coordinate application state by consuming data from the Redux Store through selectors.
 - MUST orchestrate business operations and data fetching by invoking Tasks.
 - MUST determine when and under which conditions Tasks should be executed, based on component lifecycle and user interactions.
-- MUST handle the presentation-related consequences of Task execution, including loading states, error states, and updating the View.
+- MUST handle the presentation-related consequences of Task execution, including loading states, error states, and updating the View. A request error the Entity stores MAY be read through a selector; the decision whether it becomes a panel, a toast or nothing stays with the Presenter.
 - MUST NOT implement business logic or duplicate business rules encapsulated in Tasks.
 - MUST NOT perform data fetching directly or make HTTP requests. All data fetching MUST be initiated through Tasks.
 - MUST NOT dispatch Redux actions directly. Redux state mutations MUST be performed by Tasks using `store.dispatch`.
@@ -43,9 +43,18 @@ Presenter is responsible for presentation logic, application state coordination,
 - MAY delegate specific responsibilities to smaller, specialized hooks and pure utility functions.
 - SHOULD expose a minimal, explicit interface containing only what the View needs to render and handle user interactions.
 - MUST use the Router for navigation. Navigation decisions and actions MUST be handled at the Presenter level.
+- MUST NOT read or write URL query parameters to carry selection state — the
+  Redux store is the single source of truth, and requests start only from
+  explicit Task calls. The URL is a read-only mirror of the applied selection:
+  the store's URL mirror listener writes it after every selection change, and
+  the store hydrates itself from it once at boot, before the first render.
 - MUST obtain application data from Entity through Redux selectors.
-- MUST pass all required data to Tasks explicitly through function arguments.
-- MUST NOT delegate application state reading to Tasks.
+- MUST pass the data the interaction provides to Tasks explicitly through
+  function arguments.
+- MAY invoke Tasks that derive the next applied state from the store's
+  current state; the Presenter then passes only the
+  changed value. Reading state the View renders MUST NOT be delegated to a
+  Task — that data arrives through selectors.
 
 ### Interactor / Task
 
@@ -69,9 +78,20 @@ Task is an implementation of a business operation or user-system interaction sce
 - MUST store the payload the backend returned when the backend owns the data, instead of merging or recomputing it from client-side state.
 - MUST NOT depend on Redux Hooks.
 - MUST NOT use React Hooks or depend on React components, component lifecycle, or React Context.
-- MUST receive all required application data through explicit function arguments.
-- MUST NOT read application state directly from the Redux Store.
-- MUST NOT use `store.getState()` or Redux selectors to retrieve application data.
+- MUST receive the operation's input — the data the interaction provides —
+  through explicit function arguments.
+- MAY read the current applied application state from the Redux Store
+  (`store.getState()`) when the operation derives its next
+  state from it — the initial-restore Tasks, the selection Tasks that
+  transition the applied selection, the optimistic toggle that mirrors the
+  current ids. The store stays the single source of truth: a Task MUST NOT
+  keep its own copy of Entity data outside the store.
+- MUST NOT write the URL: mirroring the applied selection into the query
+  string is owned by the Entity's URL mirror listener, which rewrites it
+  after every selection change (see Entity). Tasks MUST NOT read the URL
+  either: the boot hydration of the Entity is the only place the URL is
+  read, so the store stays the single source of truth for the lifetime of
+  the app and the mirror never feeds a Task.
 - MUST NOT depend on Views or Presenters.
 - MUST NOT contain presentation logic, UI state, navigation, or UI-related side effects.
 - MUST NOT call `fetch` directly; the shared request layer owns the transport, so a Task composes the request and delegates the call.
@@ -95,10 +115,29 @@ It is responsible for storing, managing, and providing access to application dat
 
 - MUST use Redux Toolkit for application state management.
 - MUST own and maintain the application data stored in the Redux Store.
+- MUST own the applied selection state as application state — the applied
+  search term, genre and page of the HomePage, and the favorites list page.
+  The store is the single source of truth for these values; a fresh app
+  starts from the documented default selection, and the store MAY hydrate
+  the applied selection once from the URL mirror when it is created — the
+  only URL read of the whole app, performed before the first render.
+- MUST mirror the applied selection into the URL query string through a
+  listener middleware attached to the store (`history.replaceState` — no
+  history entry, no navigation): every selection change rewrites the mirror
+  of the route that owns it, and a route guard keeps a selection change from
+  rewriting the URL of another route. The listeners MUST start after the
+  boot hydration, so a boot never rewrites the URL the store was just born
+  from. The mirror is write-only: nothing in the app reads it back after
+  boot.
 - MUST store backend-owned payloads verbatim (for example the favorite ids,
   and the shows and total count of the fetched favorites page), and MUST NOT
-  store request-scoped pagination metadata (the page and page count) — the
-  Presenter owns that.
+  store the request-scoped pagination metadata of a fetched envelope (the page
+  and page count the backend returned) — the Presenter owns that.
+- MAY store the message of the last failed request for the data it owns (for
+  example the shows search error) as backend-owned outcome data, exposed
+  through a selector, so any Presenter can read it without prop threading.
+  Loading flags and the decision whether that message renders as a panel, a
+  toast or nothing stay with the Presenter.
 - MUST expose data to Presenters through Redux selectors.
 - MUST provide actions and reducers for updating application state.
 - MUST define and maintain the types of its state and data models.
@@ -106,7 +145,9 @@ It is responsible for storing, managing, and providing access to application dat
 - MUST be independent of React components and the View layer.
 - MUST NOT contain presentation logic or UI-related state.
 - MUST NOT depend on Presenters, Views, or Tasks.
-- MUST NOT perform navigation or UI-related side effects.
+- MUST NOT perform navigation or UI-related side effects; the URL mirror
+  listener (`history.replaceState` — no history entry, no navigation) is the
+  single exception.
 - MUST expose a clear public API for accessing and updating its data.
 
 ### Router
@@ -181,8 +222,9 @@ The rules below govern two contracts: the View ↔ its Presenter
    MUST NOT reach into any other state of the consuming Presenter.
 3. Behavior owned by a hook is triggered through the hook's own API, never by
    the Presenter inspecting hook internals: rules fire via callbacks
-   (`onGenreUnavailable`), skipped work reports through a documented result
-   (`null` = no run started), focus and abort effects run inside the hook.
+   (`onToggleFailed`), skipped work reports through a documented result
+   (`null` = no run started), and focus-on-clear and abort handling stay
+   inside the hook.
 4. The Presenter destructures only the fields it consumes from each hook;
    forwarding a hook's whole return object is a leak of its internals.
 5. Hooks expose named handlers (`onQueryChange`, `clearQuery`), never raw

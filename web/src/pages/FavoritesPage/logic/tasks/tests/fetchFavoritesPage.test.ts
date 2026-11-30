@@ -1,7 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { STATUS } from '~/constants';
+
 import { requestJson } from '~/api/request';
-import { selectFavoriteShows, selectFavoritesTotalCount, store } from '~/store';
+import { store } from '~/store';
+import {
+  selectFavoriteShows,
+  selectFavoritesTotalCount,
+} from '~/store/favorites';
 import { favoritesPageRequests, stubApi } from '~/test/api-mock';
 import type { FavoritesListPage, Show } from '~/types';
 
@@ -33,7 +39,7 @@ describe('fetchFavoritesPage task', () => {
     const result = await fetchFavoritesPage(2);
 
     expect(favoritesPageRequests(api)).toEqual([2]);
-    expect(result).toEqual({ status: 'success', list: listPage });
+    expect(result).toEqual({ status: STATUS.SUCCESS, list: listPage });
     expect(selectFavoriteShows(store.getState())).toEqual(listPage.shows);
     expect(selectFavoritesTotalCount(store.getState())).toBe(
       listPage.totalCount,
@@ -50,7 +56,7 @@ describe('fetchFavoritesPage task', () => {
     const before = store.getState().favorites;
     const result = await fetchFavoritesPage(1);
 
-    expect(result).toEqual({ status: 'error', message: 'offline' });
+    expect(result).toEqual({ status: STATUS.ERROR, message: 'offline' });
     expect(store.getState().favorites).toBe(before);
   });
 });

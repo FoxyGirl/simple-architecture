@@ -1,6 +1,6 @@
 import type { Mock } from 'vitest';
 
-import type { FavoritesSummary, Show } from '~/types';
+import type { FavoritesSummary, GenresResponse, Show } from '~/types';
 
 import { toCall, type ApiCall } from './api-call';
 
@@ -8,6 +8,7 @@ export type { ApiCall } from './api-call';
 
 export type ApiRoutes = {
   search?: (call: ApiCall) => unknown;
+  genres?: (call: ApiCall) => unknown;
   favoritesCount?: () => unknown;
   favoritesPage?: (page: number) => unknown;
   addFavorite?: (show: Show) => unknown;
@@ -20,13 +21,16 @@ export type ApiRoutes = {
 /**
  * Routes every `requestJson` call to the response for its endpoint. Search
  * has no default — a suite that searches must say what the backend serves.
- * An unmounted HomePage still syncs the favorites summary, so that endpoint
- * defaults to the empty summary.
+ * The genre list defaults to empty; a suite that asserts chips beyond
+ * "All genres" must say what the backend serves too. An unmounted HomePage
+ * still syncs the favorites summary, so that endpoint defaults to the empty
+ * summary.
  */
 export const stubApi = (mock: Mock, routes: ApiRoutes = {}): void => {
   mock.mockImplementation(async (url: string, init?: unknown) => {
     const call = toCall(url, init);
     const emptySummary: FavoritesSummary = { count: 0, ids: [] };
+    const emptyGenres: GenresResponse = { genres: [] };
 
     if (call.path === '/api/auth/me' && call.method === 'GET') {
       return routes.authMe?.();
@@ -42,6 +46,10 @@ export const stubApi = (mock: Mock, routes: ApiRoutes = {}): void => {
 
     if (call.path === '/api/search') {
       return routes.search?.(call);
+    }
+
+    if (call.path === '/api/search/genres') {
+      return routes.genres?.(call) ?? emptyGenres;
     }
 
     if (call.path === '/api/favorites/count') {
@@ -73,6 +81,15 @@ export const searchCalls = (mock: Mock): ApiCall[] =>
 
 export const lastSearchCall = (mock: Mock): ApiCall | undefined => {
   const calls = searchCalls(mock);
+
+  return calls[calls.length - 1];
+};
+
+export const genresCalls = (mock: Mock): ApiCall[] =>
+  apiCalls(mock).filter((call) => call.path === '/api/search/genres');
+
+export const lastGenresCall = (mock: Mock): ApiCall | undefined => {
+  const calls = genresCalls(mock);
 
   return calls[calls.length - 1];
 };

@@ -6,14 +6,9 @@ import { favoritesPaginationFlow } from './favorites-list';
 import { favoritesOptimisticFlow } from './favorites-optimistic';
 import { favoritesOptimisticRemovalFlow } from './favorites-optimistic-removal';
 import { favoritesPendingFlow } from './favorites-pending';
-import { favoritesReloadReturnFlow } from './favorites-reload';
-import {
-  logoutRestoresSearch,
-  roundTripRestoresSearch,
-} from './favorites-round-trip';
 import { favoritesSoftRemovalFlow } from './favorites-soft-removal';
 import { favoritesToastFlow } from './favorites-toasts';
-import { favoritesPageUrlFlow } from './favorites-url';
+import { favoritesUrlMirrorFlow } from './favorites-url-mirror';
 import { favoritesUsersFlow } from './favorites-users';
 
 // Every favorites mutation runs from this single spec, so Playwright's
@@ -83,32 +78,6 @@ test('favorites page cards flip their removal marking before the backend respond
   await favoritesOptimisticRemovalFlow(page, request, email);
 });
 
-test('search state survives the URL round trip', async ({ page, request }) => {
-  await prepareFavorites(page, request, emailFor('round-trip'));
-  await roundTripRestoresSearch(page);
-});
-
-test('a logout on the favorites page restores the parameterized Home view', async ({
-  page,
-  request,
-}) => {
-  await prepareFavorites(page, request, emailFor('logout'));
-  await logoutRestoresSearch(page);
-});
-
-test('the favorites list page lives in the URL', async ({ page, request }) => {
-  await prepareFavorites(page, request, emailFor('url'));
-  await favoritesPageUrlFlow(page);
-});
-
-test('reloading Favorites keeps Back to Home on the Home URL', async ({
-  page,
-  request,
-}) => {
-  await prepareFavorites(page, request, emailFor('reload'));
-  await favoritesReloadReturnFlow(page);
-});
-
 test('each email keeps its own favorites across logout and login', async ({
   page,
   request,
@@ -117,4 +86,13 @@ test('each email keeps its own favorites across logout and login', async ({
   const emailB = emailFor('users-b');
   await prepareFavorites(page, request, emailA);
   await favoritesUsersFlow(page, request, emailA, emailB);
+});
+
+test('the favorites page mirrors its page selection into the URL', async ({
+  page,
+  request,
+}) => {
+  const email = emailFor('url-mirror');
+  await prepareFavorites(page, request, email);
+  await favoritesUrlMirrorFlow(page, request, email);
 });

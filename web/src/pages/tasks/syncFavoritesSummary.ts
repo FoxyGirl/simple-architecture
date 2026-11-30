@@ -1,7 +1,9 @@
 import { toErrorMessage } from '~/api/errors';
 import { buildApiUrl, requestJson } from '~/api/request';
+import { STATUS } from '~/constants';
 import type { FavoritesSummaryResult } from '~/pages/tasks/types';
-import { replaceFavoritesSummary, store } from '~/store';
+import { store } from '~/store';
+import { setFavoritesIds } from '~/store/favorites';
 import type { FavoritesSummary } from '~/types';
 
 /**
@@ -22,10 +24,10 @@ export const syncFavoritesSummary =
     try {
       const summary = await fetchFavoritesCount();
 
-      store.dispatch(replaceFavoritesSummary(summary));
+      store.dispatch(setFavoritesIds(summary));
 
-      return { status: 'success', summary };
+      return { status: STATUS.SUCCESS, summary };
     } catch (error) {
-      return { status: 'error', message: toErrorMessage(error) };
+      return { status: STATUS.ERROR, message: toErrorMessage(error) };
     }
   };

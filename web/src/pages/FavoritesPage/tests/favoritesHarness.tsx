@@ -4,9 +4,9 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { vi } from 'vitest';
 
 import type { Show } from '~/types';
-import { replaceFavoritesSummary, replaceSession, store } from '~/store';
-
-import type { FavoritesLocationState } from '../../types';
+import { store } from '~/store';
+import { setSession } from '~/store/session';
+import { setFavoritesSelection, setFavoritesIds } from '~/store/favorites';
 
 import { FavoritesPage } from '..';
 import { LocationProbe } from '../../../test/location-probe';
@@ -68,23 +68,22 @@ export const createFavoritesBackend = () => {
 
 export type FavoritesBackend = ReturnType<typeof createFavoritesBackend>;
 
-export type FavoritesEntry =
-  string | { pathname: string; state?: FavoritesLocationState };
-
-// Every suite starts from a clean Entity and mock history.
+// Every suite starts from a clean Entity, the first list page, mock history
+// and a bare URL — the store's URL mirror listener follows the selection, so
+// a suite must never inherit a query string from the previous one.
 export const resetFavorites = (backend: FavoritesBackend) => {
   backend.reset();
-  store.dispatch(replaceFavoritesSummary(backend.summary()));
+  store.dispatch(setFavoritesIds(backend.summary()));
+  store.dispatch(setFavoritesSelection({ page: 1 }));
+  window.history.replaceState(null, '', '/');
   vi.clearAllMocks();
   cleanup();
 };
 
-export const renderFavoritesPage = (
-  entries: FavoritesEntry[] = ['/favorites'],
-) => {
+export const renderFavoritesPage = (entries: string[] = ['/favorites']) => {
   // The Favorites route is signed-in only (guarded in App), so its suites
   // render the session the boot restore would have produced.
-  store.dispatch(replaceSession({ email: 'ada@example.com' }));
+  store.dispatch(setSession({ email: 'ada@example.com' }));
 
   return render(
     <Provider store={store}>
@@ -102,12 +101,10 @@ export const renderFavoritesPage = (
 export const heading = (name: string) => screen.findByRole('heading', { name });
 export const button = (name: string) => screen.getByRole('button', { name });
 export const location = () => screen.getByTestId('location').textContent ?? '';
-export const navigationType = () =>
-  screen.getByTestId('navigation-type').textContent ?? '';
 
 export const mountFavorites = async (
   first = 'Show One',
-  entries: FavoritesEntry[] = ['/favorites'],
+  entries: string[] = ['/favorites'],
 ) => {
   renderFavoritesPage(entries);
   await heading(first);

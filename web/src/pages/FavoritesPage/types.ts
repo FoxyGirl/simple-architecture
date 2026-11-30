@@ -1,3 +1,4 @@
+import type { STATUS } from '~/constants';
 import type { FavoritesListPage, Show } from '~/types';
 
 /**
@@ -16,5 +17,5 @@ export type RemovedMarking = {
  * message the request layer reported.
  */
 export type FavoritesListResult =
-  | { status: 'success'; list: FavoritesListPage }
-  | { status: 'error'; message: string };
+  | { status: typeof STATUS.SUCCESS; list: FavoritesListPage }
+  | { status: typeof STATUS.ERROR; message: string };

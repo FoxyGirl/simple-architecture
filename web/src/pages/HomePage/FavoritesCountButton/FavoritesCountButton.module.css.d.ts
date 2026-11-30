@@ -4,6 +4,7 @@ declare const classes: {
   readonly count: 'count';
   readonly icon: 'icon';
   readonly label: 'label';
+  readonly prompt: 'prompt';
 };
 
 export default classes;

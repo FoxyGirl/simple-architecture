@@ -1,11 +1,11 @@
 import { cleanup, renderHook, waitFor } from '@testing-library/react';
 import { Provider } from 'react-redux';
-import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiError } from '~/api/errors';
 import { requestJson } from '~/api/request';
-import { clearSession, store } from '~/store';
+import { store } from '~/store';
+import { clearSession } from '~/store/session';
 import { apiCalls, stubApi } from '~/test/api-mock';
 
 import { useApp } from '../logic/useApp';
@@ -17,19 +17,9 @@ vi.mock('~/api/request', async (importOriginal) => {
 
 const api = vi.mocked(requestJson);
 
-type AppEntry = string | { pathname: string; state?: unknown };
-
-// The App presenter reads the route state, so the wrapper mounts a router.
-const wrapperFor = (entry: AppEntry) =>
-  function Wrapper({ children }: { children: React.ReactNode }) {
-    return (
-      <Provider store={store}>
-        <MemoryRouter initialEntries={[entry]}>{children}</MemoryRouter>
-      </Provider>
-    );
-  };
-
-const wrapper = wrapperFor('/');
+const wrapper = ({ children }: { children: React.ReactNode }) => (
+  <Provider store={store}>{children}</Provider>
+);
 
 describe('useApp', () => {
   beforeEach(() => {
@@ -37,9 +27,7 @@ describe('useApp', () => {
     store.dispatch(clearSession());
   });
 
-  afterEach(() => {
-    cleanup();
-  });
+  afterEach(cleanup);
 
   it('restores the session on mount and reports readiness', async () => {
     stubApi(api, { authMe: () => ({ email: 'ada@example.com' }) });
@@ -68,34 +56,5 @@ describe('useApp', () => {
     await waitFor(() => expect(result.current.isSessionReady).toBe(true));
 
     expect(result.current.isAuthenticated).toBe(false);
-  });
-
-  it('prepares the favorites exit from the carried home URL', () => {
-    stubApi(api, { authMe: () => ({ email: 'ada@example.com' }) });
-
-    const { result } = renderHook(() => useApp(), {
-      wrapper: wrapperFor({
-        pathname: '/favorites',
-        state: { fromHome: '/?search=ban&genre=Comedy&page=2' },
-      }),
-    });
-
-    expect(result.current.favoritesExit).toBe(
-      '/?search=ban&genre=Comedy&page=2',
-    );
-  });
-
-  it('exits to the bare home without a carried URL', () => {
-    stubApi(api, {
-      authMe: () => {
-        throw new ApiError('Authentication required', 401);
-      },
-    });
-
-    const { result } = renderHook(() => useApp(), {
-      wrapper: wrapperFor('/favorites'),
-    });
-
-    expect(result.current.favoritesExit).toBe('/');
   });
 });

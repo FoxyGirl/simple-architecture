@@ -199,16 +199,16 @@ guard built here is reused by Phase 4 unchanged.
 
 **Tasks:**
 
-- [ ] Write the admin-helper suite first (red),
+- [x] Write the admin-helper suite first (red),
       `server/routes/feature-flags/tests/admin.test.ts`: `readAdminEmails()`
       splits `ADMIN_EMAILS` on commas, normalizes every entry with
       `normalizeEmail`, drops empty entries and yields `[]` when the variable
       is unset or empty; allowlist matching is normalization-tolerant (the
       entry ` Admin@Example.com` admits `admin@example.com`); each case sets
       and restores `process.env.ADMIN_EMAILS` (`vi.stubEnv` or equivalent).
-- [ ] Extend the storage suite first (red): `addFlag(name, value)` stores a
+- [x] Extend the storage suite first (red): `addFlag(name, value)` stores a
       new entry; `hasFlag(name)` reports own-property existence.
-- [ ] Write the app-level POST suite first (red),
+- [x] Write the app-level POST suite first (red),
       `server/tests/app.featureFlagsAdmin.test.ts` with the shared
       `server/tests/feature-flags-probe.ts` (login + cookie replay + flag
       probes + store reset, the `favorites-probe.ts` pattern): admin add ->
@@ -221,23 +221,23 @@ guard built here is reused by Phase 4 unchanged.
       `ADMIN_EMAILS` with a valid session -> 403; the normalization-tolerant
       allowlist end to end (env entry ` Admin@Example.com`, session created
       for `admin@example.com`).
-- [ ] Implement `server/routes/feature-flags/admin.ts`: `readAdminEmails()`
+- [x] Implement `server/routes/feature-flags/admin.ts`: `readAdminEmails()`
       (per-request env read), `isAdminEmail(email)` and the `requireAdmin`
       guard returning the session email or short-circuiting with the 401/403
       `{ error }` answers and `null`.
-- [ ] Implement `addFlag`/`hasFlag` in `storage.ts` and the POST handler in
+- [x] Implement `addFlag`/`hasFlag` in `storage.ts` and the POST handler in
       `featureFlags.ts`: `requireAdmin` -> body validation -> conflict check
       -> add -> 200 `getAllFlags()`.
-- [ ] Verify: gates green; every touched file <= 120 lines (split the suites
+- [x] Verify: gates green; every touched file <= 120 lines (split the suites
       along the recorded seams if the budget forces it); pre-existing suites
       untouched.
 
 **Tests:**
 
-- [ ] Admin-helper unit suite: parsing, normalization, unset/empty variable
+- [x] Admin-helper unit suite: parsing, normalization, unset/empty variable
       (red -> green).
-- [ ] Storage suite: `addFlag`/`hasFlag` cases (red -> green).
-- [ ] App-level POST matrix: 200/400/401/403/409, the check order, the empty
+- [x] Storage suite: `addFlag`/`hasFlag` cases (red -> green).
+- [x] App-level POST matrix: 200/400/401/403/409, the check order, the empty
       allowlist, the end-to-end normalization case, and the store unchanged
       after every rejection (red -> green).
 
@@ -250,23 +250,23 @@ green.
 
 **Acceptance Criteria:**
 
-- [ ] `POST /api/feature-flags` with an admin session cookie (normalized email
+- [x] `POST /api/feature-flags` with an admin session cookie (normalized email
       listed in `ADMIN_EMAILS`) and a `{ name, value }` body adds the flag and
       answers 200 with the updated full flag object; the next unauthenticated
       GET reflects the addition (supertest).
-- [ ] POST with an admin session and an existing name answers 409 `{ error }`,
+- [x] POST with an admin session and an existing name answers 409 `{ error }`,
       store unchanged (supertest).
-- [ ] POST without a valid session answers 401; with a valid non-admin session
+- [x] POST without a valid session answers 401; with a valid non-admin session
       answers 403; unauthenticated + invalid body answers 401; non-admin +
       invalid body answers 403; the store stays unchanged in every case
       (supertest).
-- [ ] With `ADMIN_EMAILS` unset or empty, every POST answers 403 even with a
+- [x] With `ADMIN_EMAILS` unset or empty, every POST answers 403 even with a
       valid session cookie (supertest).
-- [ ] Allowlist matching is normalization-tolerant end to end (supertest).
-- [ ] POST with an invalid body (missing/empty `name`, missing/non-boolean
+- [x] Allowlist matching is normalization-tolerant end to end (supertest).
+- [x] POST with an invalid body (missing/empty `name`, missing/non-boolean
       `value`) from an admin session answers 400 `{ error }`, store unchanged
       (supertest).
-- [ ] `npm run typecheck`, `npm run lint`, `npm run test` pass.
+- [x] `npm run typecheck`, `npm run lint`, `npm run test` pass.
 
 ### Phase 4: PATCH and DELETE, global visibility, final verification
 

@@ -22,6 +22,15 @@ export const getAllFlags = (): FeatureFlags => ({ ...featureFlags });
 export const getFlag = (name: string): boolean | undefined =>
   Object.hasOwn(featureFlags, name) ? featureFlags[name] : undefined;
 
+/** Whether a flag name exists as an own property of the store. */
+export const hasFlag = (name: string): boolean =>
+  Object.hasOwn(featureFlags, name);
+
+/** Store a new flag under its name; the routes guard conflicts before. */
+export const addFlag = (name: string, value: boolean): void => {
+  featureFlags[name] = value;
+};
+
 /** Restore the seeded state — the suites' stand-in for a server restart. */
 export const resetFeatureFlags = (): void => {
   for (const name of Object.keys(featureFlags)) delete featureFlags[name];

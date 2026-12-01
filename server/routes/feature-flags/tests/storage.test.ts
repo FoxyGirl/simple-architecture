@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import {
+  addFlag,
   featureFlags,
   getAllFlags,
   getFlag,
+  hasFlag,
   resetFeatureFlags,
 } from '../storage';
 
@@ -34,6 +36,18 @@ describe('feature-flags storage', () => {
 
     expect(getFlag('noSuchFlag')).toBeUndefined();
     expect(getFlag('toString')).toBeUndefined();
+  });
+
+  it('adds new entries and reports own-property existence', () => {
+    expect(hasFlag('isNeonCardsEnabled')).toBe(true);
+    expect(hasFlag('toString')).toBe(false);
+    expect(hasFlag('isXEnabled')).toBe(false);
+
+    addFlag('isXEnabled', false);
+
+    expect(hasFlag('isXEnabled')).toBe(true);
+    expect(featureFlags.isXEnabled).toBe(false);
+    expect(getFlag('isXEnabled')).toBe(false);
   });
 
   it('restores the seeded state after arbitrary mutations', () => {

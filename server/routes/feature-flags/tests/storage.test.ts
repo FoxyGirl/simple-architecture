@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { featureFlags, getAllFlags, resetFeatureFlags } from '../storage';
+import {
+  featureFlags,
+  getAllFlags,
+  getFlag,
+  resetFeatureFlags,
+} from '../storage';
 
 const SEEDED = {
   isNeonCardsEnabled: true,
@@ -21,6 +26,14 @@ describe('feature-flags storage', () => {
     for (const value of Object.values(served)) {
       expect(typeof value).toBe('boolean');
     }
+  });
+
+  it('serves own-property flags only, inherited names stay unknown', () => {
+    expect(getFlag('isNeonCardsEnabled')).toBe(true);
+    expect(getFlag('isShowDetailsEnabled')).toBe(true);
+
+    expect(getFlag('noSuchFlag')).toBeUndefined();
+    expect(getFlag('toString')).toBeUndefined();
   });
 
   it('restores the seeded state after arbitrary mutations', () => {

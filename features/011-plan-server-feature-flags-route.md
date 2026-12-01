@@ -152,24 +152,24 @@ for an unknown name — public, like the list read.
 
 **Tasks:**
 
-- [ ] Extend the storage suite first (red): `getFlag(name)` returns the
+- [x] Extend the storage suite first (red): `getFlag(name)` returns the
       boolean of a known own-property name and `undefined` for unknown ones,
       including inherited names such as `toString` (own-property lookup).
-- [ ] Extend the app-level suite first (red): without a cookie,
+- [x] Extend the app-level suite first (red): without a cookie,
       `GET /api/feature-flags/isNeonCardsEnabled` answers 200 with exactly
       one key holding the flag's current boolean;
       `GET /api/feature-flags/noSuchFlag` and
       `GET /api/feature-flags/toString` answer 404 `{ error }`.
-- [ ] Implement `getFlag(name)` in `storage.ts` and the `GET /:name` handler
+- [x] Implement `getFlag(name)` in `storage.ts` and the `GET /:name` handler
       in `featureFlags.ts` (200 single-key object / 404 `{ error }`).
-- [ ] Verify: `npm run typecheck`, `npm run lint`, `npm run test` green; all
+- [x] Verify: `npm run typecheck`, `npm run lint`, `npm run test` green; all
       pre-existing suites pass untouched.
 
 **Tests:**
 
-- [ ] Storage suite: `getFlag` known / unknown / inherited-name cases (red ->
+- [x] Storage suite: `getFlag` known / unknown / inherited-name cases (red ->
       green).
-- [ ] App-level suite: 200 single-key shape, 404 for unknown names, both
+- [x] App-level suite: 200 single-key shape, 404 for unknown names, both
       without authentication (red -> green).
 
 **When ready:**
@@ -180,13 +180,13 @@ yet; every gate is green.
 
 **Acceptance Criteria:**
 
-- [ ] `GET /api/feature-flags/:name` for an existing flag answers 200 without
+- [x] `GET /api/feature-flags/:name` for an existing flag answers 200 without
       authentication, with a single-key object whose only key is the requested
       name and whose value is the flag's current boolean (supertest).
-- [ ] `GET /api/feature-flags/:name` for a name that does not exist — including
+- [x] `GET /api/feature-flags/:name` for a name that does not exist — including
       a non-own-property name like `toString` — answers 404 with a JSON
       `{ error }` (supertest).
-- [ ] `npm run typecheck`, `npm run lint`, `npm run test` pass.
+- [x] `npm run typecheck`, `npm run lint`, `npm run test` pass.
 
 ### Phase 3: Admin allowlist guard and POST add
 

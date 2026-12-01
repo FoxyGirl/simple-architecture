@@ -18,6 +18,10 @@ export const featureFlags: FeatureFlags = { ...SEEDED_FLAGS };
 /** The full flag object as a snapshot copy, safe to serialize. */
 export const getAllFlags = (): FeatureFlags => ({ ...featureFlags });
 
+/** One own-property flag's boolean; `undefined` when it does not exist. */
+export const getFlag = (name: string): boolean | undefined =>
+  Object.hasOwn(featureFlags, name) ? featureFlags[name] : undefined;
+
 /** Restore the seeded state — the suites' stand-in for a server restart. */
 export const resetFeatureFlags = (): void => {
   for (const name of Object.keys(featureFlags)) delete featureFlags[name];

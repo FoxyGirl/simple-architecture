@@ -48,3 +48,37 @@ describe('GET /api/feature-flags', () => {
     expect(restored.body).toEqual(SEEDED);
   });
 });
+
+describe('GET /api/feature-flags/:name', () => {
+  beforeEach(resetFeatureFlags);
+
+  it('answers 200 with the single-key object and needs no cookie', async () => {
+    const response = await request(createApp()).get(
+      '/api/feature-flags/isNeonCardsEnabled',
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ isNeonCardsEnabled: true });
+  });
+
+  it('answers the flag value the store currently holds', async () => {
+    featureFlags.isNeonCardsEnabled = false;
+
+    const response = await request(createApp()).get(
+      '/api/feature-flags/isNeonCardsEnabled',
+    );
+
+    expect(response.body).toEqual({ isNeonCardsEnabled: false });
+  });
+
+  it('answers 404 { error } for unknown and inherited names', async () => {
+    for (const name of ['noSuchFlag', 'toString']) {
+      const response = await request(createApp()).get(
+        `/api/feature-flags/${name}`,
+      );
+
+      expect(response.status).toBe(404);
+      expect(typeof response.body.error).toBe('string');
+    }
+  });
+});

@@ -18,65 +18,65 @@
 
 **Goal:** The admin email `!23admin@example.com` is defined in gitignored
 `.env` files — loaded by the server through Node's `--env-file` mechanism and
-exposed to the frontend as `VITE_ADMIN_EMAIL` — and the E2E harness is
-self-sufficient without them. A session signed in with the admin email is
-accepted by the backend for `POST`/`DELETE /api/feature-flags`.
+exposed to the frontend as `VITE_ADMIN_EMAIL` — and no tracked file carries
+the address as operative configuration. A session signed in with the admin
+email is accepted by the backend for `POST`/`DELETE /api/feature-flags`.
 
 **Affects:** backend (run-script configuration only), repository config, E2E
 config
 
 **Tasks:**
 
-- [ ] Add `.env` ignore entries to the root `.gitignore` covering
+- [x] Add `.env` ignore entries to the root `.gitignore` covering
       `server/.env` and `web/.env` (e.g. a `.env` / `.env.*` pattern; note the
       existing `*.local` entry already covers `.env.local` variants).
-- [ ] Extend the `server` and `start` scripts in `server/package.json` to load
+- [x] Extend the `server` and `start` scripts in `server/package.json` to load
       an optional env file via Node 24's `--env-file-if-exists=.env` flag
       (tsx forwards Node flags; the script runs with `server/` as cwd), so the
       server keeps starting when the gitignored file is absent (CI, tests,
       fresh clones).
-- [ ] Create the untracked local file `server/.env` with
+- [x] Create the untracked local file `server/.env` with
       `ADMIN_EMAILS=!23admin@example.com`.
-- [ ] Create the untracked local file `web/.env` with
+- [x] Create the untracked local file `web/.env` with
       `VITE_ADMIN_EMAIL=!23admin@example.com`.
-- [ ] Extend `playwright.config.js`: add
-      `ADMIN_EMAILS: '!23admin@example.com'` to the backend `webServer` env
-      (next to `TVMAZE_BASE_URL`) and `VITE_ADMIN_EMAIL: '!23admin@example.com'`
-      to the Vite dev-server `webServer` env, so E2E never depends on the
-      gitignored files.
+- [x] Keep the address out of tracked operative config: `playwright.config.js`
+      stays unchanged — the backend run script loads `server/.env` and Vite
+      auto-loads `web/.env`, so local E2E uses the same gitignored files.
+      CI/other environments supply `ADMIN_EMAILS` and `VITE_ADMIN_EMAIL`
+      externally instead of committing them.
 
 **Tests:**
 
-- [ ] `npm run test` (both workspaces) passes with no `.env` files present —
+- [x] `npm run test` (both workspaces) passes with no `.env` files present —
       the existing server suites (`server/tests/app.featureFlagsAdmin.test.ts`
       and friends) set `process.env.ADMIN_EMAILS` themselves and must stay
       green unchanged.
-- [ ] Runtime verification with `server/.env` in place: start
+- [x] Runtime verification with `server/.env` in place: start
       `npm run server`, sign in via `POST /api/auth/login` with
       `!23admin@example.com`, then `POST /api/feature-flags` with that session
       cookie answers 200 and a non-admin session answers 403 (the PRD 011
       behavior, verified through the env-file-loaded allowlist).
-- [ ] `git status --porcelain` lists neither `server/.env` nor `web/.env`.
+- [x] `git status --porcelain` lists neither `server/.env` nor `web/.env`.
 
 **When ready:**
 
 The server starts with and without `server/.env`; with it, an
 `!23admin@example.com` session can add and delete flags while a non-admin
 session still receives 403; both `.env` files exist locally, are gitignored,
-and the Playwright config supplies both variables itself.
+and no tracked file carries the address as operative configuration.
 
 **Acceptance Criteria:**
 
-- [ ] `server/.env` sets `ADMIN_EMAILS=!23admin@example.com` and the server
+- [x] `server/.env` sets `ADMIN_EMAILS=!23admin@example.com` and the server
       run scripts load it via Node's `--env-file` mechanism; signing in with
       `!23admin@example.com` yields a session the backend accepts for `POST`
       and `DELETE /api/feature-flags`.
-- [ ] `web/.env` sets `VITE_ADMIN_EMAIL=!23admin@example.com` (consumed by the
+- [x] `web/.env` sets `VITE_ADMIN_EMAIL=!23admin@example.com` (consumed by the
       admin check in Phase 5).
-- [ ] `.gitignore` excludes the environment files; `git status` shows neither
+- [x] `.gitignore` excludes the environment files; `git status` shows neither
       file, and the server and the test suites keep working when the files are
       absent.
-- [ ] A hand-crafted `POST`/`DELETE` with a non-admin session is still
+- [x] A hand-crafted `POST`/`DELETE` with a non-admin session is still
       rejected by the backend with 403 (existing PRD 011 suites unchanged and
       green).
 
@@ -148,7 +148,7 @@ layer with no React and no live server involved.
       `~/api/request`, and each successful mutation updates the store from the
       full flag object the backend returned (no refetch).
 - [ ] Every Task returns a discriminated `{ status: 'success' } | { status:
-    'error', message }` outcome; errors never cross the Task boundary as
+  'error', message }` outcome; errors never cross the Task boundary as
       throws.
 - [ ] Task and Entity suites pass with the request boundary stubbed.
 
@@ -230,7 +230,7 @@ surfaced with the checkbox unchanged.
 - [ ] Add `ADMIN_PATH = '/admin-panel'` to `web/src/constants.ts` and the
       guarded route in `App.tsx` following the existing pattern:
       `isAuthenticated ? <AdminPage /> : isSessionReady ? <Navigate
-    to={LOGIN_PATH} replace /> : null` — note this guard redirects to the
+  to={LOGIN_PATH} replace /> : null` — note this guard redirects to the
       `SignInPage`, unlike `/favorites` which redirects Home.
 - [ ] Create `web/src/pages/AdminPage/`: `AdminPage.tsx` (View: heading, rows
       rendered via `.map` over the prepared flags, a real checkbox input per

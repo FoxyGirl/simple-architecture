@@ -65,16 +65,18 @@ describe('feature-flag mutations', () => {
       expect(featureFlags).toEqual(SEEDED);
     });
 
-    it('answers 401/403 before body validation and changes nothing', async () => {
+    it('answers 401 without a session and 400 for a non-admin invalid body', async () => {
       const anonymous = await patchFlagAnonymous('isNeonCardsEnabled', {});
 
       expect(anonymous.status).toBe(401);
       expect(typeof anonymous.body.error).toBe('string');
 
+      // No admin check runs before validation anymore: a signed-in non-admin
+      // with an invalid body gets 400, never 403.
       const other = await login('other@example.com');
       const nonAdmin = await patchFlag(other, 'isNeonCardsEnabled', {});
 
-      expect(nonAdmin.status).toBe(403);
+      expect(nonAdmin.status).toBe(400);
       expect(typeof nonAdmin.body.error).toBe('string');
       expect(featureFlags).toEqual(SEEDED);
     });

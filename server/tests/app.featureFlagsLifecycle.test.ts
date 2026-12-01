@@ -73,4 +73,35 @@ describe('feature-flag lifecycle across clients', () => {
     expect(featureFlags).toEqual(SEEDED);
     expect((await getFlags()).body).toEqual(SEEDED);
   });
+
+  it('lets any signed-in non-admin user modify values', async () => {
+    const other = await login('other@example.com');
+
+    const response = await patchFlag(other, 'isNeonCardsEnabled', {
+      value: false,
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ ...SEEDED, isNeonCardsEnabled: false });
+    expect((await getFlags()).body.isNeonCardsEnabled).toBe(false);
+  });
+
+  it('keeps PATCH open while the allowlist admits nobody', async () => {
+    vi.stubEnv('ADMIN_EMAILS', '');
+    const cookie = await login(ADMIN);
+
+    const posted = await postFlag(cookie, {
+      name: 'isXEnabled',
+      value: true,
+    });
+    const deleted = await deleteFlag(cookie, 'isNeonCardsEnabled');
+    const patched = await patchFlag(cookie, 'isNeonCardsEnabled', {
+      value: false,
+    });
+
+    expect(posted.status).toBe(403);
+    expect(deleted.status).toBe(403);
+    expect(patched.status).toBe(200);
+    expect(featureFlags.isNeonCardsEnabled).toBe(false);
+  });
 });

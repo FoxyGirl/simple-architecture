@@ -1,6 +1,6 @@
 import { Router } from 'express';
 
-import { requireAdmin } from './admin';
+import { requireAdmin, requireSession } from './admin';
 import {
   addFlag,
   getAllFlags,
@@ -15,14 +15,15 @@ import { isFlagBody, isValueBody } from './validation';
  * Feature-flag routes (PRD 011). Mounted under `/api` by `app.ts`, so they
  * answer `GET /api/feature-flags` with the full flag object,
  * `GET /api/feature-flags/:name` with one flag as a single-key object — 404
- * `{ error }` for a name that does not exist — and the three admin-guarded
- * writes (the `ADMIN_EMAILS` allowlist): `POST /api/feature-flags` adds a
- * flag from a `{ name, value }` body, 409 `{ error }` for an existing name,
- * `PATCH /api/feature-flags/:name` sets an existing flag from a `{ value }`
- * body and `DELETE /api/feature-flags/:name` removes one, both 404
- * `{ error }` for unknown names. The reads are public (no session cookie
- * required); every successful write answers the updated full flag object.
- * Everything is served from the in-memory storage, never from TVmaze.
+ * `{ error }` for a name that does not exist — and the three guarded writes:
+ * `POST /api/feature-flags` adds a flag from a `{ name, value }` body, 409
+ * `{ error }` for an existing name, and `DELETE /api/feature-flags/:name`
+ * removes one — both admin-only (the `ADMIN_EMAILS` allowlist) and 404
+ * `{ error }` for unknown names — while `PATCH /api/feature-flags/:name`
+ * sets an existing flag from a `{ value }` body for any signed-in user, 404
+ * for unknown names. The reads are public (no session cookie required);
+ * every successful write answers the updated full flag object. Everything
+ * is served from the in-memory storage, never from TVmaze.
  */
 export const featureFlagsRouter = Router();
 
@@ -68,9 +69,9 @@ featureFlagsRouter.post('/feature-flags', (req, res) => {
 });
 
 featureFlagsRouter.patch('/feature-flags/:name', (req, res) => {
-  const admin = requireAdmin(req, res);
+  const email = requireSession(req, res);
 
-  if (admin === null) return;
+  if (email === null) return;
 
   const name = req.params.name ?? '';
   const body: unknown = req.body;

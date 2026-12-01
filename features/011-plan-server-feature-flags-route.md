@@ -385,38 +385,51 @@ and the code disagree, and this phase resolves it.
 
 **Tasks:**
 
-- [ ] Revise the app-level suite first (red),
+- [x] Revise the app-level suite first (red),
       `server/tests/app.featureFlagsMutations.test.ts`: a PATCH from a
       signed-in non-admin with a valid body answers 200 with the updated full
       object (was 403); a PATCH from a non-admin with an invalid body answers
       400 (was 403 — the admin check no longer runs); the anonymous PATCH
       stays 401; the unknown-name 404 and the POST/DELETE 401/403 cases stay
       unchanged.
-- [ ] Extend `server/tests/app.featureFlagsAdmin.test.ts` first (red): with
+- [x] Extend `server/tests/app.featureFlagsAdmin.test.ts` first (red): with
       `ADMIN_EMAILS` unset or empty, a PATCH from any valid session still
       answers 200 while a POST from the same session answers 403.
-- [ ] Add the session-only guard in `server/routes/feature-flags/admin.ts`:
+- [x] Add the session-only guard in `server/routes/feature-flags/admin.ts`:
       `requireSession(req, res)` resolving the session email and answering
       401 `{ error }` or returning the email — the favorites `requireEmail`
       pattern, without the allowlist step; `requireAdmin` stays unchanged for
       POST/DELETE.
-- [ ] Switch the PATCH handler in `featureFlags.ts` from `requireAdmin` to
+- [x] Switch the PATCH handler in `featureFlags.ts` from `requireAdmin` to
       `requireSession` and update the route JSDoc: PATCH requires any valid
       session, POST/DELETE require an admin session.
-- [ ] Verify: `npm run typecheck`, `npm run lint`, `npm run test` and
+- [x] Verify: `npm run typecheck`, `npm run lint`, `npm run test` and
       `npm run test:e2e` green (the E2E suite unchanged), every touched file
       <= 120 lines, `web/` has no diff; re-check every revised PRD acceptance
       criterion against the finished route.
 
 **Tests:**
 
-- [ ] Revised PATCH matrix: non-admin 200, non-admin invalid body 400,
+- [x] Revised PATCH matrix: non-admin 200, non-admin invalid body 400,
       anonymous 401, unknown name 404, admin 200 unchanged (red -> green).
-- [ ] Admin-suite addition: PATCH works while the allowlist admits nobody,
+- [x] Admin-suite addition: PATCH works while the allowlist admits nobody,
       POST stays 403 (red -> green).
-- [ ] All POST/DELETE guard cases (401/403/400/409/404) and every
+- [x] All POST/DELETE guard cases (401/403/400/409/404) and every
       pre-existing suite stay green; the full Playwright suite passes
       unchanged.
+
+> **Phase 5 record (2026-12-02).** The 120-line budget shifted two case
+> placements: the non-admin modify-200 case and the empty-allowlist case
+> (POST and DELETE 403 vs PATCH 200) live in
+> `app.featureFlagsLifecycle.test.ts` (107 lines) instead of the full
+> `app.featureFlagsAdmin.test.ts` (112) and
+> `app.featureFlagsMutations.test.ts` (119); the mutations suite keeps the
+> revised anonymous-401 and non-admin-invalid-body-400 cases, and the admin
+> suite stayed untouched. `requireAdmin` now delegates session resolution
+> to the new `requireSession`, so all three writes share one 401 path. The
+> first full E2E run flaked once with the known pre-existing
+> `auth-guest.spec.js` signed-in-banner leak (the Phase 4 record's
+> signature); the immediate rerun passed 35/35 with exit code 0.
 
 **When ready:**
 
@@ -427,16 +440,16 @@ green, and the revised PRD acceptance criteria are re-verified.
 
 **Acceptance Criteria:**
 
-- [ ] `PATCH /api/feature-flags/:name` with any valid session (a non-admin
+- [x] `PATCH /api/feature-flags/:name` with any valid session (a non-admin
       email, including while `ADMIN_EMAILS` is unset or empty) and a
       `{ "value": <boolean> }` body answers 200 with the updated full flag
       object, and anonymous reads reflect the change (supertest).
-- [ ] `PATCH` without a valid session answers 401; with an invalid body from
+- [x] `PATCH` without a valid session answers 401; with an invalid body from
       a valid session answers 400; for an unknown name answers 404 — the
       store stays unchanged after every rejection; `PATCH` never answers 403
       (supertest).
-- [ ] `POST` and `DELETE` behave exactly as before: the 401 -> 403 -> 400 ->
+- [x] `POST` and `DELETE` behave exactly as before: the 401 -> 403 -> 400 ->
       409/404 matrix stays green, and with `ADMIN_EMAILS` unset or empty both
       answer 403 for every session (supertest).
-- [ ] `npm run typecheck`, `npm run lint`, `npm run test` pass, the existing
+- [x] `npm run typecheck`, `npm run lint`, `npm run test` pass, the existing
       Playwright E2E suite passes unchanged, and `web/` has no diff.

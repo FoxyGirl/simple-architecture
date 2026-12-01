@@ -1,7 +1,7 @@
 # PRD: Server Feature Flags Route
 
 **Date**: 2026-12-01
-**Status**: Draft
+**Status**: Implemented
 **Revision**: 2026-12-02 — access model refined at user request: only admins
 may add or delete flags, while any signed-in user may modify flag values
 (`PATCH`); the reads stay public.
@@ -146,73 +146,73 @@ runtime.
 
 ## Acceptance Criteria
 
-- [ ] `GET /api/feature-flags` answers 200 with the full flag object without
+- [x] `GET /api/feature-flags` answers 200 with the full flag object without
       requiring authentication; on a fresh server process it answers the
       seeded initial object holding exactly `isNeonCardsEnabled: true` and
       `isShowDetailsEnabled: true`.
-- [ ] `GET /api/feature-flags/:name` for an existing flag answers 200 without
+- [x] `GET /api/feature-flags/:name` for an existing flag answers 200 without
       requiring authentication, with a single-key object whose only key is the
       requested name and whose value is that flag's current boolean (e.g.
       `{ "isNeonCardsEnabled": true }`).
-- [ ] `GET /api/feature-flags/:name` for a name that does not exist answers
+- [x] `GET /api/feature-flags/:name` for a name that does not exist answers
       404 with a JSON `{ error }`.
-- [ ] `POST /api/feature-flags` with an admin session cookie (a valid session
+- [x] `POST /api/feature-flags` with an admin session cookie (a valid session
       whose normalized email is listed in `ADMIN_EMAILS`) and a body
       `{ "name": <non-empty string>, "value": <boolean> }` adds the flag and
       answers 200 with the updated full flag object containing the new flag.
-- [ ] `POST /api/feature-flags` with an admin session and a name that already
+- [x] `POST /api/feature-flags` with an admin session and a name that already
       exists answers 409 with a JSON `{ error }` and leaves the stored flags
       unchanged.
-- [ ] `PATCH /api/feature-flags/:name` with a valid session cookie (any
+- [x] `PATCH /api/feature-flags/:name` with a valid session cookie (any
       signed-in user, admin or not) and a body `{ "value": <boolean> }`
       changes the value of the existing flag and answers 200 with the updated
       full flag object.
-- [ ] `PATCH /api/feature-flags/:name` with a valid session for a name that
+- [x] `PATCH /api/feature-flags/:name` with a valid session for a name that
       does not exist answers 404 with a JSON `{ error }` and leaves the stored
       flags unchanged.
-- [ ] `DELETE /api/feature-flags/:name` with an admin session cookie removes
+- [x] `DELETE /api/feature-flags/:name` with an admin session cookie removes
       the existing flag and answers 200 with the updated full flag object that
       no longer contains the name.
-- [ ] `DELETE /api/feature-flags/:name` with an admin session for a name that
+- [x] `DELETE /api/feature-flags/:name` with an admin session for a name that
       does not exist answers 404 with a JSON `{ error }` and leaves the stored
       flags unchanged.
-- [ ] Each of the three mutating endpoints answers 401 with a JSON `{ error }`
+- [x] Each of the three mutating endpoints answers 401 with a JSON `{ error }`
       when the request carries no valid session cookie, and the stored flags
       stay unchanged; the session check runs first, so an unauthenticated
       request with an invalid body also receives 401.
-- [ ] The add and delete endpoints answer 403 with a JSON `{ error }` when the
+- [x] The add and delete endpoints answer 403 with a JSON `{ error }` when the
       session is valid but its email is not in `ADMIN_EMAILS`, and the stored
       flags stay unchanged; the admin check runs before body validation, so a
       non-admin add or delete with an invalid body also receives 403. `PATCH`
       runs no admin check: a signed-in non-admin with a valid body receives
       200, and with an invalid body receives 400.
-- [ ] When `ADMIN_EMAILS` is unset or empty, every add and delete request
+- [x] When `ADMIN_EMAILS` is unset or empty, every add and delete request
       answers 403 with a JSON `{ error }` even with a valid session cookie,
       and the stored flags stay unchanged; a valid session can still modify
       values through `PATCH` (200).
-- [ ] Allowlist matching is normalization-tolerant: `ADMIN_EMAILS` entries and
+- [x] Allowlist matching is normalization-tolerant: `ADMIN_EMAILS` entries and
       the session email are compared in normalized form (trim + lowercase), so
       the entry ` Admin@Example.com` admits a session created for
       `admin@example.com`.
-- [ ] The mutating endpoints answer 400 with a JSON `{ error }` on invalid
+- [x] The mutating endpoints answer 400 with a JSON `{ error }` on invalid
       bodies from an authorized session — a missing or empty `name` or a
       non-boolean `value` for `POST` (admin session), a missing or
       non-boolean `value` for `PATCH` (any valid session) — and leave the
       stored flags unchanged.
-- [ ] The flag list is global: after a successful mutation — an admin's add or
+- [x] The flag list is global: after a successful mutation — an admin's add or
       delete, or any signed-in user's value change — the next read from any
       client (authenticated or not, full list or single flag) reflects the new
       state.
-- [ ] The flags are stored in a plain in-memory object in the server process;
+- [x] The flags are stored in a plain in-memory object in the server process;
       no database or file persistence is involved, and after a server restart
       the flag list is reset to the seeded initial state.
-- [ ] Every value in the flag object served by the API is a JSON boolean.
-- [ ] The two seeded flags are regular entries: they can be modified and
+- [x] Every value in the flag object served by the API is a JSON boolean.
+- [x] The two seeded flags are regular entries: they can be modified and
       deleted like any added flag, and every endpoint treats them exactly as
       flags added at runtime.
-- [ ] All endpoints and their status codes (200, 400, 401, 403, 404, 409) are
+- [x] All endpoints and their status codes (200, 400, 401, 403, 404, 409) are
       covered by automated supertest tests, placed per the repository
       convention: app-level endpoint suites in `server/tests/`, unit suites
       for the route's own code in the route folder's `tests/` directory.
-- [ ] `npm run typecheck`, `npm run lint`, and `npm run test` pass; the
+- [x] `npm run typecheck`, `npm run lint`, and `npm run test` pass; the
       existing Playwright E2E suite remains unaffected.

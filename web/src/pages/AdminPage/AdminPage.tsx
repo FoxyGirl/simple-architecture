@@ -1,5 +1,7 @@
 import { ShieldCheck, TriangleAlert } from 'lucide-react';
 
+import { AdminSidePanel } from './AdminSidePanel';
+import { FlagListPanel } from './FlagListPanel';
 import { useAdminPage } from './logic/useAdminPage';
 
 import styles from './AdminPage.module.css';
@@ -8,8 +10,24 @@ const TITLE_ID = 'admin-page-title';
 const SKELETON_ROWS = [0, 1, 2];
 
 export const AdminPage = () => {
-  const { flags, flagCount, isLoading, isError, errorMessage, onToggleFlag } =
-    useAdminPage();
+  const {
+    flags,
+    flagCount,
+    isLoading,
+    isError,
+    errorMessage,
+    isAdmin,
+    adminEmail,
+    newFlagName,
+    newFlagValue,
+    isSubmitting,
+    canSubmit,
+    onToggleFlag,
+    onDeleteFlag,
+    onNameChange,
+    onInitialValueChange,
+    onCreateFlag,
+  } = useAdminPage();
 
   return (
     <section className={styles.page} aria-labelledby={TITLE_ID}>
@@ -57,38 +75,27 @@ export const AdminPage = () => {
             <p className={styles.errorText}>{errorMessage}</p>
           </div>
         ) : (
-          <div className={styles.panel}>
-            <div className={styles.panelHead}>
-              <div className={styles.panelHeadLeft}>
-                <h2 className={styles.panelTitle}>All flags</h2>
-                <span className={styles.countPill}>{flagCount}</span>
-              </div>
-              <span className={styles.panelHint}>Boolean values</span>
-            </div>
+          <div className={styles.body}>
+            <FlagListPanel
+              flags={flags}
+              flagCount={flagCount}
+              isAdmin={isAdmin}
+              onToggleFlag={onToggleFlag}
+              onDeleteFlag={onDeleteFlag}
+            />
 
-            <ul className={styles.flagList}>
-              {flags.map(({ name, value }) => (
-                <li key={name} className={styles.flagRow}>
-                  <span className={styles.flagIdentity}>
-                    <span className={styles.flagName}>{name}</span>
-                    <span className={styles.flagType}>boolean</span>
-                  </span>
-
-                  <label className={styles.toggle}>
-                    <input
-                      type="checkbox"
-                      className={styles.toggleInput}
-                      checked={value}
-                      onChange={(event) =>
-                        onToggleFlag(name, event.currentTarget.checked)
-                      }
-                      aria-label={name}
-                    />
-                    <span className={styles.toggleTrack} aria-hidden="true" />
-                  </label>
-                </li>
-              ))}
-            </ul>
+            {isAdmin && (
+              <AdminSidePanel
+                adminEmail={adminEmail}
+                name={newFlagName}
+                value={newFlagValue}
+                isSubmitting={isSubmitting}
+                canSubmit={canSubmit}
+                onNameChange={onNameChange}
+                onValueChange={onInitialValueChange}
+                onSubmit={onCreateFlag}
+              />
+            )}
           </div>
         )}
       </div>

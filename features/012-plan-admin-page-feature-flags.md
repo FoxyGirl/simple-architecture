@@ -318,48 +318,51 @@ and surface failures (including the 409 duplicate).
 
 **Tasks:**
 
-- [ ] Write the tests first (red): extend the E2E spec with the admin flows —
+- [x] Write the tests first (red): extend the E2E spec with the admin flows —
       signed in as `!23admin@example.com`, every row shows a delete button and
       the creation form is visible; a non-admin signed-in visit shows neither;
       creating a uniquely named flag (e.g. `e2eAdminFlag<timestamp>`) adds its
       row; deleting it removes the row; creating a duplicate of an existing
       name surfaces an error and leaves the list unchanged. Add the unit
       suites below.
-- [ ] Declare `readonly VITE_ADMIN_EMAIL?: string` in the `ImportMetaEnv`
+- [x] Declare `readonly VITE_ADMIN_EMAIL?: string` in the `ImportMetaEnv`
       interface of `web/src/vite-env.d.ts` (following the existing
       `VITE_API_URL` entry).
-- [ ] Add the admin check as a page utility
+- [x] Add the admin check as a page utility
       (`web/src/pages/AdminPage/utils/`, exported through its `index.ts`):
       normalized comparison (trim + lowercase, matching the backend's
       `normalizeEmail` rule) of the session email from `selectSessionEmail`
       against `import.meta.env.VITE_ADMIN_EMAIL`; the Presenter exposes the
       prepared `isAdmin` flag (an unset variable or absent session is never
       admin).
-- [ ] Wire the delete button per row (rendered only when `isAdmin`) to a
+- [x] Wire the delete button per row (rendered only when `isAdmin`) to a
       Presenter handler running `deleteFeatureFlag`; on success the flag
       disappears via the returned full object; on failure `notify.error`
       surfaces the message and the flag stays.
-- [ ] Build the creation form (rendered only when `isAdmin`): name text input,
+- [x] Build the creation form (rendered only when `isAdmin`): name text input,
       initial-value stylized checkbox, submit button; an empty or
-      whitespace-only name cannot be submitted (submit disabled or guarded in
+      whitespace-only name cannot be submitted (submit disabled and guarded in
       the Presenter); submit runs `createFeatureFlag(name, value)`, on success
       the new flag appears from the returned object and the form resets; on
       409/400/other failures the error is surfaced and the list stays
       unchanged.
-- [ ] Add the unit suites in `web/src/pages/AdminPage/tests/`: admin-check
+- [x] Add the unit suites in `web/src/pages/AdminPage/tests/`: admin-check
       normalization (`!23admin@example.com` matches with surrounding
       whitespace/case variants; other emails and unset env do not); control
       visibility (admin vs non-admin); delete success/failure; create
       success, duplicate-name error, empty-name prevention — Tasks stubbed,
       asserting the Presenter's public interface per the architecture's test
-      rule.
+      rule. The page View was split into page-owned child components
+      (`FlagListPanel`, `CreateFlagPanel`, `AdminSidePanel`, and the shared
+      `components/AdminToggle`) to stay within the 120-line lint cap, following
+      the component-organization rules.
 
 **Tests:**
 
-- [ ] E2E admin flows (written first): admin controls visible for
+- [x] E2E admin flows (written first): admin controls visible for
       `!23admin@example.com` and hidden for a non-admin; create → row appears;
       delete → row disappears; duplicate create → error, list unchanged.
-- [ ] Unit: admin-check utility (normalization, unset variable), `isAdmin`
+- [x] Unit: admin-check utility (normalization, unset variable), `isAdmin`
       visibility, delete and create flows including failure paths.
 
 **When ready:**
@@ -370,19 +373,19 @@ the admin specs, all web unit suites are green, and `npm run typecheck`,
 
 **Acceptance Criteria:**
 
-- [ ] When the session email matches `VITE_ADMIN_EMAIL` (compared after trim +
+- [x] When the session email matches `VITE_ADMIN_EMAIL` (compared after trim +
       lowercase), every flag row shows a delete button and the page shows the
       creation form; for any other signed-in email neither is rendered while
       the list and toggles remain fully usable.
-- [ ] Clicking delete sends `DELETE /api/feature-flags/:name`; on 200 the flag
+- [x] Clicking delete sends `DELETE /api/feature-flags/:name`; on 200 the flag
       is gone from the rendered list (updated from the returned full object);
       on failure an error is surfaced and the flag remains listed.
-- [ ] Submitting the form with a non-empty name and an initial boolean sends
+- [x] Submitting the form with a non-empty name and an initial boolean sends
       `POST /api/feature-flags` with `{ name, value }`; on 200 the new flag
       appears; an empty name cannot be submitted client-side; on 409 or any
       other failure an error is surfaced and the list stays unchanged.
-- [ ] The admin check reads `VITE_ADMIN_EMAIL` from `web/.env` (Phase 1), and
+- [x] The admin check reads `VITE_ADMIN_EMAIL` from `web/.env` (Phase 1), and
       the backend remains the real enforcement — a non-admin's hand-crafted
       `POST`/`DELETE` still answers 403.
-- [ ] `npm run typecheck`, `npm run lint`, `npm run test` and
+- [x] `npm run typecheck`, `npm run lint`, `npm run test` and
       `npm run test:e2e` pass.

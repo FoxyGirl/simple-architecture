@@ -1,0 +1,60 @@
+.side {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 20px;
+  width: 400px;
+}
+
+.identityCard {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border: 1px solid var(--admin-border);
+  border-radius: 14px;
+  background: var(--admin-surface);
+}
+
+.identityIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.identityText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.identityOverline {
+  color: var(--admin-text-muted);
+  font-size: 10px;
+  font-weight: var(--weight-semibold);
+  letter-spacing: 1px;
+}
+
+.identityEmail {
+  color: var(--admin-text-primary);
+  font-size: 12px;
+  font-weight: var(--weight-medium);
+}
+
+.memoryNote {
+  margin: 0;
+  color: var(--admin-text-muted);
+  font-size: 11px;
+  line-height: var(--leading-base);
+}
+
+@media (max-width: 1023px) {
+  .side {
+    width: 100%;
+  }
+}

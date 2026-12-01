@@ -91,40 +91,48 @@ discriminated outcome. Fully tested without any UI.
 
 **Tasks:**
 
-- [ ] Write the Task and slice suites first (red): stub the shared request
+- [x] Write the Task and slice suites first (red): stub the shared request
       boundary (`requestJson` from `~/api/request`) per the repository
       convention — `web/src/store/featureFlags/tests/` for the slice and
       selectors, `web/src/pages/AdminPage/logic/tasks/tests/` for each Task
       (correct URL/method/body; success dispatches the returned full object;
-      failure returns `{ status: 'error', message }` without dispatching).
-- [ ] Add the app-wide shape `type FeatureFlags = Record<string, boolean>` to
-      `web/src/types.ts` (mirrors `server/routes/feature-flags/types.ts`;
-      every mutating endpoint answers with this same full object).
-- [ ] Create the Entity `web/src/store/featureFlags/` (`types.ts`,
+      failure returns `{ status: 'error', message }` without dispatching). The
+      feature-flag routes are stubbed through a dedicated
+      `web/src/test/feature-flags-api-mock.ts` helper, keeping the shared
+      `api-mock.ts` within the 120-line lint cap.
+- [x] Add the Entity-owned shape `type FeatureFlags = Record<string, boolean>`
+      to `web/src/store/featureFlags/types.ts` and export it from the Entity
+      barrel (mirrors `server/routes/feature-flags/types.ts`; every mutating
+      endpoint answers with this same full object). It lives with the Entity
+      instead of `src/types.ts` so that file stays within the 120-line lint
+      cap.
+- [x] Create the Entity `web/src/store/featureFlags/` (`types.ts`,
       `featureFlagsSlice.ts` with state `{ flags: FeatureFlags | null }` and a
       `setFeatureFlags` reducer storing the payload verbatim, `selectors.ts`
       with `selectFeatureFlags`, `index.ts` barrel); register the reducer in
-      `store.ts` and extend `RootState` in `store/types.ts`. No URL
-      hydration — the flag list has no URL mirror.
-- [ ] Create `web/src/pages/AdminPage/logic/tasks/fetchFeatureFlags.ts`
+      `store.ts` (`RootState` derives from the store type, so it picks the new
+      slice up automatically). No URL hydration — the flag list has no URL
+      mirror.
+- [x] Create `web/src/pages/AdminPage/logic/tasks/fetchFeatureFlags.ts`
       (`GET /api/feature-flags` via `buildApiUrl` + `requestJson`, dispatches
       `setFeatureFlags`).
-- [ ] Create `toggleFeatureFlag.ts` (`PATCH /api/feature-flags/:name` with
+- [x] Create `toggleFeatureFlag.ts` (`PATCH /api/feature-flags/:name` with
       `{ value }`), `createFeatureFlag.ts` (`POST /api/feature-flags` with
       `{ name, value }`) and `deleteFeatureFlag.ts`
       (`DELETE /api/feature-flags/:name`); each dispatches the returned full
       object on success and normalizes caught errors with `toErrorMessage`
-      from `~/api/errors` (never throws across the Task boundary).
-- [ ] Declare the shared outcome types in
+      from `~/api/errors` (never throws across the Task boundary). The shared
+      `HttpMethod` union in `web/src/types.ts` gains `'PATCH'`.
+- [x] Declare the shared outcome types in
       `web/src/pages/AdminPage/logic/tasks/types.ts` (reusing the `STATUS`
       vocabulary from `~/constants`) and export the Tasks from a
       `tasks/index.ts` barrel.
 
 **Tests:**
 
-- [ ] Slice/selector suites: `setFeatureFlags` stores the payload verbatim;
+- [x] Slice/selector suites: `setFeatureFlags` stores the payload verbatim;
       the initial state holds `flags: null`; `selectFeatureFlags` reads it.
-- [ ] Task suites at the stubbed `requestJson` boundary: `fetchFeatureFlags`
+- [x] Task suites at the stubbed `requestJson` boundary: `fetchFeatureFlags`
       hits `GET /api/feature-flags` and stores the answer; `toggleFeatureFlag`
       sends `PATCH` with the opposite boolean and stores the response;
       `createFeatureFlag` sends `{ name, value }`; `deleteFeatureFlag` sends
@@ -140,17 +148,17 @@ layer with no React and no live server involved.
 
 **Acceptance Criteria:**
 
-- [ ] The flag list lives in the Redux store (single source of truth), stored
+- [x] The flag list lives in the Redux store (single source of truth), stored
       verbatim from backend payloads — no client-side merging or
       recomputation.
-- [ ] All four operations (fetch, toggle, create, delete) compose their
+- [x] All four operations (fetch, toggle, create, delete) compose their
       endpoint requests inside Tasks that delegate transport to
       `~/api/request`, and each successful mutation updates the store from the
       full flag object the backend returned (no refetch).
-- [ ] Every Task returns a discriminated `{ status: 'success' } | { status:
-  'error', message }` outcome; errors never cross the Task boundary as
+- [x] Every Task returns a discriminated `{ status: 'success' } | { status:
+'error', message }` outcome; errors never cross the Task boundary as
       throws.
-- [ ] Task and Entity suites pass with the request boundary stubbed.
+- [x] Task and Entity suites pass with the request boundary stubbed.
 
 ### Phase 3: Light-theme design — tokens and canvas screen
 
@@ -230,7 +238,7 @@ surfaced with the checkbox unchanged.
 - [ ] Add `ADMIN_PATH = '/admin-panel'` to `web/src/constants.ts` and the
       guarded route in `App.tsx` following the existing pattern:
       `isAuthenticated ? <AdminPage /> : isSessionReady ? <Navigate
-  to={LOGIN_PATH} replace /> : null` — note this guard redirects to the
+to={LOGIN_PATH} replace /> : null` — note this guard redirects to the
       `SignInPage`, unlike `/favorites` which redirects Home.
 - [ ] Create `web/src/pages/AdminPage/`: `AdminPage.tsx` (View: heading, rows
       rendered via `.map` over the prepared flags, a real checkbox input per

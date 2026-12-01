@@ -98,7 +98,7 @@ export type AuthSession = {
 };
 
 /** The HTTP methods the request layer speaks. */
-export type HttpMethod = 'GET' | 'POST' | 'DELETE';
+export type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
 
 /**
  * The options of `requestJson`: the HTTP method (default GET), a JSON body —

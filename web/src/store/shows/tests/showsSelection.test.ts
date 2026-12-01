@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import type { SearchPage } from '~/types';
 
 import { favoritesReducer } from '../../favorites';
+import { featureFlagsReducer } from '../../featureFlags';
 import { sessionReducer } from '../../session';
 import {
   setShowsResult,
@@ -20,6 +21,7 @@ const createTestStore = () =>
     reducer: {
       shows: showsReducer,
       favorites: favoritesReducer,
+      featureFlags: featureFlagsReducer,
       session: sessionReducer,
     },
   });

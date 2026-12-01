@@ -4,6 +4,7 @@ import { FAVORITES_PATH } from '~/constants';
 import { fromFavoritesParams, fromSearchParams } from '~/utils';
 
 import { favoritesReducer, setFavoritesSelection } from './favorites';
+import { featureFlagsReducer } from './featureFlags';
 import { sessionReducer } from './session';
 import { setShowsSelection, showsReducer } from './shows';
 
@@ -12,6 +13,7 @@ export const store = configureStore({
     shows: showsReducer,
     favorites: favoritesReducer,
     session: sessionReducer,
+    featureFlags: featureFlagsReducer,
   },
 });
 

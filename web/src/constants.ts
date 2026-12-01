@@ -26,3 +26,9 @@ export const STATUS = {
   ERROR: 'error',
   ABORTED: 'aborted',
 } as const;
+
+/**
+ * The show-details feature flag: while it is off, `ShowDetails` renders
+ * neither the poster trigger nor the details/web-channel dialogs.
+ */
+export const isShowDetailsEnabled: boolean = true;

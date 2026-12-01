@@ -1,37 +1,24 @@
 import clsx from 'clsx';
 import { Star } from 'lucide-react';
 
-import type { Show } from '~/types';
-
 import { formatNetwork, formatRating, formatYear } from '~/utils';
+
 import { FavoriteButton } from '../FavoriteButton';
 import { ShowStatusBadge } from '../ShowStatusBadge';
 
+import type { ShowCardProps } from './types';
+
+import { ShowDetails } from './ShowDetails';
+
 import styles from './ShowCard.module.css';
 
-type ShowCardProps = {
-  show: Show;
-  isFavorite: boolean;
-  onToggleFavorite: () => void;
-  isRemoved?: boolean;
-  isPending?: boolean;
-  canFavorite?: boolean;
-};
-
-export const ShowCard = ({
-  show,
-  isFavorite,
-  onToggleFavorite,
-  isRemoved = false,
-  isPending = false,
-  canFavorite = true,
-}: ShowCardProps) => (
-  <article className={clsx(styles.card, { [styles.removed]: isRemoved })}>
+export const ShowCard = (props: ShowCardProps) => (
+  <article className={clsx(styles.card, { [styles.removed]: props.isRemoved })}>
     <div className={styles.poster}>
-      {show.image ? (
+      {props.show.image ? (
         <img
           className={styles.posterImage}
-          src={show.image.medium}
+          src={props.show.image.medium}
           alt=""
           loading="lazy"
         />
@@ -43,37 +30,39 @@ export const ShowCard = ({
 
       <div className={styles.badges}>
         <span className={styles.statusBadge}>
-          <ShowStatusBadge status={show.status} />
+          <ShowStatusBadge status={props.show.status} />
         </span>
 
         <span className={styles.badgesRight}>
           <span className={styles.ratingBadge}>
             <Star className={styles.star} size={13} aria-hidden="true" />
-            {formatRating(show.rating?.average)}
+            {formatRating(props.show.rating?.average)}
           </span>
 
-          {canFavorite && (
+          {(props.canFavorite ?? true) && (
             <FavoriteButton
-              showName={show.name}
-              isFavorite={isFavorite}
-              onToggle={onToggleFavorite}
-              isPending={isPending}
+              showName={props.show.name}
+              isFavorite={props.isFavorite}
+              onToggle={props.onToggleFavorite}
+              isPending={props.isPending}
             />
           )}
         </span>
       </div>
+
+      <ShowDetails show={props.show} />
     </div>
 
     <div className={styles.info}>
-      <h3 className={styles.title}>{show.name}</h3>
+      <h3 className={styles.title}>{props.show.name}</h3>
 
       <div className={styles.meta}>
-        <span className={styles.year}>{formatYear(show)}</span>
+        <span className={styles.year}>{formatYear(props.show)}</span>
         <span className={styles.separator} />
-        <span className={styles.network}>{formatNetwork(show)}</span>
+        <span className={styles.network}>{formatNetwork(props.show)}</span>
       </div>
 
-      <p className={styles.genres}>{show.genres.join(' · ')}</p>
+      <p className={styles.genres}>{props.show.genres.join(' · ')}</p>
     </div>
   </article>
 );

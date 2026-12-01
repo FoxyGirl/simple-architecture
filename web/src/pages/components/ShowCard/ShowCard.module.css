@@ -11,6 +11,14 @@
     box-shadow var(--duration-base) var(--ease-out);
 }
 
+/* The poster actions live in child components, whose modules cannot target
+   this card's classes; the card publishes its interaction state instead. */
+.card:hover,
+.card:focus-within {
+  --card-action-opacity: 1;
+  --card-action-offset: 0;
+}
+
 .card:hover {
   border-color: var(--accent);
   box-shadow: var(--glow-accent);

@@ -1,19 +1,11 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import type { Show } from '~/types';
-
 import { ShowCard } from '..';
 
-import styles from '../ShowCard.module.css';
+import { show } from './show';
 
-const show = (): Show =>
-  ({
-    id: 1,
-    name: 'Show One',
-    genres: ['Drama'],
-    premiered: '2010-05-01',
-  }) as Show;
+import styles from '../ShowCard.module.css';
 
 const renderCard = (isRemoved?: boolean) =>
   render(
@@ -97,7 +89,11 @@ describe('ShowCard favorite gate', () => {
       />,
     );
 
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', {
+        name: 'Remove Show One from favorites',
+      }),
+    ).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Show One' })).toBeVisible();
   });
 });

@@ -5,6 +5,7 @@ import type { Show } from '~/types';
 
 import { formatNetwork, formatRating, formatYear } from '~/utils';
 import { FavoriteButton } from '../FavoriteButton';
+import { neonRow, neonTitle } from '../NeonCards';
 import { ShowStatusBadge } from '../ShowStatusBadge';
 
 import styles from './ShowRowCard.module.css';
@@ -26,7 +27,9 @@ export const ShowRowCard = ({
   isPending = false,
   canFavorite = true,
 }: ShowRowCardProps) => (
-  <article className={clsx(styles.row, { [styles.removed]: isRemoved })}>
+  <article
+    className={clsx(styles.row, { [styles.removed]: isRemoved }, neonRow)}
+  >
     <div className={styles.poster}>
       {show.image ? (
         <img
@@ -41,7 +44,7 @@ export const ShowRowCard = ({
     </div>
 
     <div className={styles.info}>
-      <h3 className={styles.title}>{show.name}</h3>
+      <h3 className={clsx(styles.title, neonTitle)}>{show.name}</h3>
 
       <p className={styles.meta}>
         {formatYear(show)} · {formatNetwork(show)}

@@ -5,6 +5,8 @@ import type { Show } from '~/types';
 
 import { ShowRowCard } from '..';
 
+import neonStyles from '../../NeonCards/NeonCards.module.css';
+
 import styles from '../ShowRowCard.module.css';
 
 const show = (): Show =>
@@ -39,6 +41,20 @@ describe('ShowRowCard removed state', () => {
 
     expect(screen.getByRole('article')).toHaveClass(styles.removed);
     expect(screen.getByRole('article')).toHaveClass(styles.row);
+  });
+});
+
+describe('ShowRowCard neon flag', () => {
+  afterEach(cleanup);
+
+  it('renders the neon row and title classes while the flag is on', () => {
+    renderCard();
+
+    expect(screen.getByRole('article')).toHaveClass(neonStyles.neonRow);
+    expect(screen.getByRole('article')).toHaveClass(styles.row);
+    expect(screen.getByRole('heading', { name: 'Show One' })).toHaveClass(
+      neonStyles.neonTitle,
+    );
   });
 });
 

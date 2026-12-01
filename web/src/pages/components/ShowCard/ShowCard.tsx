@@ -4,6 +4,7 @@ import { Star } from 'lucide-react';
 import { formatNetwork, formatRating, formatYear } from '~/utils';
 
 import { FavoriteButton } from '../FavoriteButton';
+import { neonCard, neonTitle } from '../NeonCards';
 import { ShowStatusBadge } from '../ShowStatusBadge';
 
 import type { ShowCardProps } from './types';
@@ -13,7 +14,13 @@ import { ShowDetails } from './ShowDetails';
 import styles from './ShowCard.module.css';
 
 export const ShowCard = (props: ShowCardProps) => (
-  <article className={clsx(styles.card, { [styles.removed]: props.isRemoved })}>
+  <article
+    className={clsx(
+      styles.card,
+      { [styles.removed]: props.isRemoved },
+      neonCard,
+    )}
+  >
     <div className={styles.poster}>
       {props.show.image ? (
         <img
@@ -54,7 +61,7 @@ export const ShowCard = (props: ShowCardProps) => (
     </div>
 
     <div className={styles.info}>
-      <h3 className={styles.title}>{props.show.name}</h3>
+      <h3 className={clsx(styles.title, neonTitle)}>{props.show.name}</h3>
 
       <div className={styles.meta}>
         <span className={styles.year}>{formatYear(props.show)}</span>

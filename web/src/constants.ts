@@ -32,3 +32,10 @@ export const STATUS = {
  * neither the poster trigger nor the details/web-channel dialogs.
  */
 export const isShowDetailsEnabled: boolean = true;
+
+/**
+ * The neon-cards feature flag: while it is on, `ShowCard` and `ShowRowCard`
+ * mix in the neon classes of `pages/components/NeonCards`; while it is off,
+ * they render as before. The flag is read only in that folder's gateway.
+ */
+export const isNeonCardsEnabled: boolean = true;

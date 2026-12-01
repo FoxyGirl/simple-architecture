@@ -172,30 +172,33 @@ source of truth Phase 4/5 styling implements against.
 
 **Tasks:**
 
-- [ ] Read the pen.dev skill docs via the pencil MCP (`read_skill`):
-      `pen-schema.md`, `execute.md`, `design-system.md`, `code-website.md`.
-- [ ] Design the `AdminPage` screen on the canvas (light theme: light
+- [x] Read the pen.dev skill docs via the pencil MCP (`read_skill`):
+      `pen-schema.md`, `execute.md`, `design-system.md`, `code-website.md`
+      (the design-system guide lives at `guide/design-system.md`).
+- [x] Design the `AdminPage` screen on the canvas (light theme: light
       background, dark text): page heading, one row per flag (key as name +
       stylized toggle checkbox in on/off states), the admin variant with a
       delete button per row, the creation form (name input, initial-value
-      toggle, submit), and the loading and error states. Keep the document
-      root clean per `AGENTS.md` (components on top, screens below).
-- [ ] Derive the light-theme token set the screen needs (e.g. admin
-      background/surface/border/text/muted/accent tokens — the exact names and
-      values come from the canvas design) and add them to
+      toggle, submit), and the loading and error states — the main panel plus
+      a separate `Desktop — Admin States` frame, following the existing
+      `Desktop — States` precedent. Keep the document root clean per
+      `AGENTS.md` (components on top, screens below).
+- [x] Derive the light-theme token set the screen needs (the
+      `admin-*` background/surface/border/text/toggle/danger tokens — the
+      exact names and values come from the canvas design) and add them to
       `web/src/styles/tokens.css` following the existing naming conventions.
-- [ ] Add the identical variables (names and values) to the canvas
-      `Design System` frame's `CSS VARIABLES` section via the pencil MCP, and
-      save the canvas.
-- [ ] Verify the sync: read the canvas variables back (`get_app_state` /
-      document read via MCP) and diff them against the `tokens.css` additions.
+- [x] Add the identical variables (names and values) to the canvas
+      `Design System` frame's `CSS VARIABLES` section via the pencil MCP
+      (`Panel COLOR · ADMIN LIGHT`), and save the canvas.
+- [x] Verify the sync: read the canvas variables back via `GetVariables` and
+      diff them against the `tokens.css` additions.
 
 **Tests:**
 
-- [ ] Token-sync verification: every new token exists with an identical name
+- [x] Token-sync verification: every new token exists with an identical name
       and value in both `web/src/styles/tokens.css` and the canvas
-      `Design System` frame.
-- [ ] `npm run typecheck`, `npm run lint` and `npm run format:check` pass
+      `Design System` frame (10/10 matched, case-normalized).
+- [x] `npm run typecheck`, `npm run lint` and `npm run format:check` pass
       (the touched `tokens.css` stays Prettier-clean; no app code consumes the
       tokens yet, so no other suite is affected).
 
@@ -207,13 +210,13 @@ style or test is broken.
 
 **Acceptance Criteria:**
 
-- [ ] The `AdminPage` screen (list rows with stylized toggles, admin delete
+- [x] The `AdminPage` screen (list rows with stylized toggles, admin delete
       buttons, creation form, loading and error states) is present on the
       canvas in a light theme, with the document root left clean.
-- [ ] Every light-theme token the design uses exists with identical names and
+- [x] Every light-theme token the design uses exists with identical names and
       values in both `web/src/styles/tokens.css` and the pen.dev canvas
       `Design System` frame.
-- [ ] `npm run typecheck`, `npm run lint` and `npm run format:check` pass.
+- [x] `npm run typecheck`, `npm run lint` and `npm run format:check` pass.
 
 ### Phase 4: AdminPage route, guard, flag list and toggles
 

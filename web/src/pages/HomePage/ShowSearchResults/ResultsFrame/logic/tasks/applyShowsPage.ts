@@ -12,7 +12,6 @@ export const applyShowsPage = async (page: number) => {
     page,
   };
 
-  // The store's URL mirror listener follows the selection dispatch.
   store.dispatch(setShowsSelection(next));
 
   return fetchShowsPage(toRequest(next));

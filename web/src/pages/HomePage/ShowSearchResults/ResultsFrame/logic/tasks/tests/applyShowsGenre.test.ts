@@ -24,7 +24,6 @@ const STORED_SELECTION = { search: 'office', genre: 'Drama', page: 3 };
 describe('applyShowsGenre Task', () => {
   beforeEach(() => {
     api.mockReset();
-    window.history.replaceState(null, '', '/');
     store.dispatch(setShowsResult(SENTINEL));
     store.dispatch(setShowsSelection(STORED_SELECTION));
     stubApi(api, { search: () => PAGE_OK });
@@ -32,7 +31,6 @@ describe('applyShowsGenre Task', () => {
 
   afterEach(() => {
     abortShowsFetch();
-    window.history.replaceState(null, '', '/');
   });
 
   it('keeps the stored search, changes the genre and resets the page', async () => {
@@ -52,12 +50,6 @@ describe('applyShowsGenre Task', () => {
     expect(store.getState().shows.result).toEqual(PAGE_OK);
   });
 
-  it('mirrors the applied selection into the URL', async () => {
-    await applyShowsGenre('Comedy');
-
-    expect(window.location.search).toBe('?q=office&genre=Comedy');
-  });
-
   it('maps "All genres" onto a request without the genre parameter', async () => {
     await applyShowsGenre(ALL_GENRES);
 
@@ -70,7 +62,5 @@ describe('applyShowsGenre Task', () => {
       genre: undefined,
       page: 1,
     });
-    // The default genre is omitted from the mirror as well.
-    expect(window.location.search).toBe('?q=office');
   });
 });

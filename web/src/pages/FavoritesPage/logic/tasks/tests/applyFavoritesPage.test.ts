@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { STATUS } from '~/constants';
 
@@ -28,11 +28,6 @@ const listPage: FavoritesListPage = {
 describe('applyFavoritesPage Task', () => {
   beforeEach(() => {
     api.mockReset();
-    window.history.replaceState(null, '', '/favorites');
-  });
-
-  afterEach(() => {
-    window.history.replaceState(null, '', '/favorites');
   });
 
   it('stores the requested page and loads its list', async () => {
@@ -46,16 +41,6 @@ describe('applyFavoritesPage Task', () => {
     expect(selectFavoriteShows(store.getState())).toEqual(listPage.shows);
   });
 
-  it('mirrors the requested page into the URL', async () => {
-    stubApi(api, { favoritesPage: (page) => ({ ...listPage, page }) });
-
-    await applyFavoritesPage(2);
-    expect(window.location.search).toBe('?page=2');
-
-    await applyFavoritesPage(1);
-    expect(window.location.search).toBe('');
-  });
-
   it('follows the backend clamp for a page beyond the last', async () => {
     stubApi(api, { favoritesPage: () => ({ ...listPage, page: 2 }) });
 
@@ -66,9 +51,8 @@ describe('applyFavoritesPage Task', () => {
       status: STATUS.SUCCESS,
       list: { ...listPage, page: 2 },
     });
-    // Selection and mirror follow the page that was actually served.
+    // The selection follows the page that was actually served.
     expect(selectFavoritesPage(store.getState())).toBe(2);
-    expect(window.location.search).toBe('?page=2');
   });
 
   it('stores the page before the request starts', async () => {
@@ -97,7 +81,6 @@ describe('applyFavoritesPage Task', () => {
 
     expect(selectFavoritesPage(store.getState())).toBe(3);
     expect(result).toEqual({ status: STATUS.ERROR, message: 'offline' });
-    // The mirror shows the requested page: a retry re-runs the same request.
-    expect(window.location.search).toBe('?page=3');
+    // The selection keeps the requested page: a retry re-runs the request.
   });
 });

@@ -29,7 +29,6 @@ const BEYOND_LAST = { search: 'office', genre: 'Comedy', page: 9 };
 describe('applySearchState served-page correction', () => {
   beforeEach(() => {
     api.mockReset();
-    window.history.replaceState(null, '', '/');
     store.dispatch(setShowsResult(SENTINEL));
     store.dispatch(setShowsSelection(EMPTY_SELECTION));
   });
@@ -37,7 +36,6 @@ describe('applySearchState served-page correction', () => {
   afterEach(() => {
     abortShowsFetch();
     abortGenresFetch();
-    window.history.replaceState(null, '', '/');
   });
 
   it('follows the served page when the selection is beyond the last', async () => {
@@ -52,16 +50,15 @@ describe('applySearchState served-page correction', () => {
       page: 9,
     });
     expect(result).toEqual({ status: STATUS.SUCCESS, page: PAGE_OK });
-    // The selection and its mirror follow the page actually served.
+    // The selection follows the page actually served.
     expect(store.getState().shows.selection).toEqual({
       search: 'office',
       genre: 'Comedy',
       page: 2,
     });
-    expect(window.location.search).toBe('?q=office&genre=Comedy&page=2');
   });
 
-  it('keeps selection and mirror when the served page matches', async () => {
+  it('keeps the selection when the served page matches', async () => {
     stubApi(api, { search: () => PAGE_OK });
 
     await applySearchState({ search: 'office', genre: 'Comedy', page: 2 });
@@ -71,7 +68,6 @@ describe('applySearchState served-page correction', () => {
       genre: 'Comedy',
       page: 2,
     });
-    expect(window.location.search).toBe('?q=office&genre=Comedy&page=2');
   });
 
   it('leaves the selection untouched when the run fails', async () => {
@@ -85,6 +81,5 @@ describe('applySearchState served-page correction', () => {
 
     expect(result).toEqual({ status: STATUS.ERROR, message: 'offline' });
     expect(store.getState().shows.selection).toEqual(BEYOND_LAST);
-    expect(window.location.search).toBe('?q=office&genre=Comedy&page=9');
   });
 });

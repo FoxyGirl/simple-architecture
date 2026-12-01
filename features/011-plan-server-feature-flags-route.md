@@ -281,12 +281,12 @@ the finished route.
 
 **Tasks:**
 
-- [ ] Extend the storage suite first (red): `setFlag(name, value)` updates an
+- [x] Extend the storage suite first (red): `setFlag(name, value)` updates an
       existing own-property entry and reports unknown names without touching
       the store; `removeFlag(name)` drops an own-property entry and is a
       no-op for unknown names; both treat the seeded flags exactly like
       runtime entries.
-- [ ] Write the app-level suite first (red),
+- [x] Write the app-level suite first (red),
       `server/tests/app.featureFlagsMutations.test.ts` (reusing
       `feature-flags-probe.ts`): PATCH with an admin session -> 200 updated
       object with the new value; PATCH unknown name -> 404; PATCH invalid
@@ -295,18 +295,18 @@ the finished route.
       without a session and 403 for a non-admin on both endpoints, including
       non-admin + invalid body -> 403; the store unchanged after every
       rejection.
-- [ ] Extend the same suite (red, split into a sibling file if the 120-line
+- [x] Extend the same suite (red, split into a sibling file if the 120-line
       budget forces it): the seeded-flag mutations (`isNeonCardsEnabled` to
       `false`, deleting `isShowDetailsEnabled`) behave exactly like runtime
       flags; after each admin mutation, unauthenticated list and single-flag
       reads reflect it; resetting the seam restores both seeded flags
       (restart stand-in after mutations).
-- [ ] Implement `setFlag`/`removeFlag` in `storage.ts` and the PATCH and
+- [x] Implement `setFlag`/`removeFlag` in `storage.ts` and the PATCH and
       DELETE handlers in `featureFlags.ts`: `requireAdmin` -> body validation
       (PATCH) -> own-property existence (404) -> mutate -> 200
       `getAllFlags()`; update the route JSDoc to describe the full endpoint
       set, the admin guard and the reset seam.
-- [ ] Final verification: `npm run typecheck`, `npm run lint`,
+- [x] Final verification: `npm run typecheck`, `npm run lint`,
       `npm run test` and `npm run test:e2e` (the existing Playwright suite
       must pass unchanged — the no-E2E-impact proof); re-check every PRD
       acceptance criterion against the finished route; `web/` has no diff
@@ -314,14 +314,25 @@ the finished route.
 
 **Tests:**
 
-- [ ] Storage suite: `setFlag`/`removeFlag` happy paths, unknown-name no-ops,
+- [x] Storage suite: `setFlag`/`removeFlag` happy paths, unknown-name no-ops,
       seeded-flag regularity (red -> green).
-- [ ] App-level PATCH/DELETE matrix: 200/400/401/403/404 and the store
+- [x] App-level PATCH/DELETE matrix: 200/400/401/403/404 and the store
       unchanged after every rejection (red -> green).
-- [ ] App-level cross-cutting cases: global visibility through the public
+- [x] App-level cross-cutting cases: global visibility through the public
       reads, seeded-flag mutations, restart equivalence through the seam
       (red -> green).
-- [ ] All pre-existing suites and the full Playwright suite stay green.
+- [x] All pre-existing suites and the full Playwright suite stay green.
+
+> **Phase 4 record (2026-12-01).** The 120-line budget split the route's body
+> validators (`isFlagBody`, `isValueBody`) into a new
+> `server/routes/feature-flags/validation.ts` seam — `featureFlags.ts` stays
+> at 106 lines — and the cross-cutting cases live in the sibling
+> `app.featureFlagsLifecycle.test.ts`, as the plan anticipated. The first
+> full E2E run flaked once in the pre-existing `auth-guest.spec.js` (a
+> signed-in banner leaked into its opening signed-out assertion); the spec
+> passes standalone and the full suite passed unchanged on rerun (35/35,
+> exit 0), so the no-E2E-impact proof stands — the flake is unrelated to
+> this backend-only feature and is recorded, not fixed here.
 
 **When ready:**
 
@@ -333,23 +344,23 @@ finished route.
 
 **Acceptance Criteria:**
 
-- [ ] `PATCH /api/feature-flags/:name` with an admin session and a
+- [x] `PATCH /api/feature-flags/:name` with an admin session and a
       `{ "value": <boolean> }` body changes the flag and answers 200 with the
       updated full object; an unknown name answers 404; an invalid body
       answers 400; no session answers 401; a non-admin session answers 403;
       the store stays unchanged after every rejection (supertest).
-- [ ] `DELETE /api/feature-flags/:name` with an admin session removes the flag
+- [x] `DELETE /api/feature-flags/:name` with an admin session removes the flag
       and answers 200 with the updated object without the name; an unknown
       name answers 404; no session answers 401; a non-admin session answers
       403; the store stays unchanged after every rejection (supertest).
-- [ ] The two seeded flags are regular entries: they modify and delete exactly
+- [x] The two seeded flags are regular entries: they modify and delete exactly
       like flags added at runtime (supertest).
-- [ ] After a successful admin mutation, the next unauthenticated read (full
+- [x] After a successful admin mutation, the next unauthenticated read (full
       list or single flag) reflects the new state; resetting the seam restores
       the seeded initial state (supertest).
-- [ ] All endpoints and status codes (200, 400, 401, 403, 404, 409) are
+- [x] All endpoints and status codes (200, 400, 401, 403, 404, 409) are
       covered by the app-level suites in `server/tests/` and the unit suites
       in `server/routes/feature-flags/tests/`.
-- [ ] `npm run typecheck`, `npm run lint`, `npm run test` pass, the existing
+- [x] `npm run typecheck`, `npm run lint`, `npm run test` pass, the existing
       Playwright E2E suite passes unchanged, `web/` has no diff, and every
       PRD acceptance criterion is re-checked.

@@ -6,7 +6,9 @@ import {
   getAllFlags,
   getFlag,
   hasFlag,
+  removeFlag,
   resetFeatureFlags,
+  setFlag,
 } from '../storage';
 
 const SEEDED = {
@@ -48,6 +50,22 @@ describe('feature-flags storage', () => {
     expect(hasFlag('isXEnabled')).toBe(true);
     expect(featureFlags.isXEnabled).toBe(false);
     expect(getFlag('isXEnabled')).toBe(false);
+  });
+
+  it('sets and removes existing entries only, seeded or runtime', () => {
+    addFlag('isXEnabled', true);
+
+    expect(setFlag('isXEnabled', false)).toBe(true);
+    expect(getFlag('isXEnabled')).toBe(false);
+
+    expect(setFlag('noSuchFlag', true)).toBe(false);
+    expect(setFlag('toString', true)).toBe(false);
+    expect(hasFlag('toString')).toBe(false);
+
+    expect(removeFlag('isNeonCardsEnabled')).toBe(true);
+    expect(hasFlag('isNeonCardsEnabled')).toBe(false);
+    expect(removeFlag('noSuchFlag')).toBe(false);
+    expect(removeFlag('toString')).toBe(false);
   });
 
   it('restores the seeded state after arbitrary mutations', () => {

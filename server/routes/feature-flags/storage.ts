@@ -31,6 +31,24 @@ export const addFlag = (name: string, value: boolean): void => {
   featureFlags[name] = value;
 };
 
+/** Update one existing flag; `false` for an unknown name (no change). */
+export const setFlag = (name: string, value: boolean): boolean => {
+  if (!hasFlag(name)) return false;
+
+  featureFlags[name] = value;
+
+  return true;
+};
+
+/** Drop one existing flag; `false` for an unknown name (a no-op). */
+export const removeFlag = (name: string): boolean => {
+  if (!hasFlag(name)) return false;
+
+  delete featureFlags[name];
+
+  return true;
+};
+
 /** Restore the seeded state — the suites' stand-in for a server restart. */
 export const resetFeatureFlags = (): void => {
   for (const name of Object.keys(featureFlags)) delete featureFlags[name];

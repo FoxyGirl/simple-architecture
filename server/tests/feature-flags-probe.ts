@@ -33,4 +33,24 @@ export const postFlag = (cookie: string, body: object) =>
 export const postFlagAnonymous = (body: object) =>
   request(createApp()).post('/api/feature-flags').send(body);
 
+export const patchFlag = (cookie: string, name: string, body: object) =>
+  request(createApp())
+    .patch(`/api/feature-flags/${name}`)
+    .set('Cookie', cookie)
+    .send(body);
+
+export const patchFlagAnonymous = (name: string, body: object) =>
+  request(createApp()).patch(`/api/feature-flags/${name}`).send(body);
+
+export const deleteFlag = (cookie: string, name: string) =>
+  request(createApp())
+    .delete(`/api/feature-flags/${name}`)
+    .set('Cookie', cookie);
+
+export const deleteFlagAnonymous = (name: string) =>
+  request(createApp()).delete(`/api/feature-flags/${name}`);
+
+export const getFlagByName = (name: string) =>
+  request(createApp()).get(`/api/feature-flags/${name}`);
+
 export { featureFlags, resetFeatureFlags } from '@server/routes/feature-flags';

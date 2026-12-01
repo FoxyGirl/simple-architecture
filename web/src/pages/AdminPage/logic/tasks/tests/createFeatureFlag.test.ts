@@ -7,7 +7,7 @@ import { requestJson } from '~/api/request';
 import { store } from '~/store';
 import { selectFeatureFlags, setFeatureFlags } from '~/store/featureFlags';
 import { apiCalls } from '~/test/api-mock';
-import { stubFeatureFlagsApi } from '~/test/feature-flags-api-mock';
+import { stubAdminApi } from '~/test/admin-api-mock';
 
 import { createFeatureFlag } from '../createFeatureFlag';
 
@@ -27,7 +27,7 @@ describe('createFeatureFlag task', () => {
   it('POSTs the name and initial value and stores the returned full flag object', async () => {
     const updated = { isNeonCardsEnabled: true, isNewEnabled: false };
 
-    stubFeatureFlagsApi(api, { createFeatureFlag: () => updated });
+    stubAdminApi(api, { createFeatureFlag: () => updated });
 
     const result = await createFeatureFlag('isNewEnabled', false);
 
@@ -43,7 +43,7 @@ describe('createFeatureFlag task', () => {
   });
 
   it('a duplicate name carries the backend 409 message and dispatches nothing', async () => {
-    stubFeatureFlagsApi(api, {
+    stubAdminApi(api, {
       createFeatureFlag: () => {
         throw new ApiError('Feature flag already exists', 409);
       },

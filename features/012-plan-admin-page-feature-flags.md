@@ -98,8 +98,9 @@ discriminated outcome. Fully tested without any UI.
       (correct URL/method/body; success dispatches the returned full object;
       failure returns `{ status: 'error', message }` without dispatching). The
       feature-flag routes are stubbed through a dedicated
-      `web/src/test/feature-flags-api-mock.ts` helper, keeping the shared
-      `api-mock.ts` within the 120-line lint cap.
+      `web/src/test/admin-api-mock.ts` helper (`stubAdminApi`; it also covers
+      the session restore), keeping the shared `api-mock.ts` within the
+      120-line lint cap.
 - [x] Add the Entity-owned shape `type FeatureFlags = Record<string, boolean>`
       to `web/src/store/featureFlags/types.ts` and export it from the Entity
       barrel (mirrors `server/routes/feature-flags/types.ts`; every mutating
@@ -230,48 +231,54 @@ surfaced with the checkbox unchanged.
 
 **Tasks:**
 
-- [ ] Write the tests first (red): the E2E spec `e2e/admin-flags.spec.js`
-      (reusing `signIn`/`signOut` from `e2e/auth-helpers.js`) — signed-out
+- [x] Write the tests first (red): the E2E spec `e2e/admin-flags.spec.js`
+      (reusing `signIn`/`signedIn` from `e2e/auth-helpers.js`) — signed-out
       `page.goto('/admin-panel')` lands on `/login` with the sign-in heading
       visible; a signed-in visit renders the seeded flag rows
       (`isNeonCardsEnabled`, `isShowDetailsEnabled`) with checkbox states
       matching the server; clicking a toggle flips it and the value persists
       across a reload (toggle back afterwards to restore shared E2E state);
       plus the unit suites below.
-- [ ] Add `ADMIN_PATH = '/admin-panel'` to `web/src/constants.ts` and the
+- [x] Add `ADMIN_PATH = '/admin-panel'` to `web/src/constants.ts` and the
       guarded route in `App.tsx` following the existing pattern:
       `isAuthenticated ? <AdminPage /> : isSessionReady ? <Navigate
 to={LOGIN_PATH} replace /> : null` — note this guard redirects to the
       `SignInPage`, unlike `/favorites` which redirects Home.
-- [ ] Create `web/src/pages/AdminPage/`: `AdminPage.tsx` (View: heading, rows
+- [x] Create `web/src/pages/AdminPage/`: `AdminPage.tsx` (View: heading, rows
       rendered via `.map` over the prepared flags, a real checkbox input per
       row wired to the prepared handler, loading and error branches),
       `index.ts` barrel re-exporting the View only, and page-level `types.ts`
       for the prepared row shape (`{ name, value }`).
-- [ ] Create the Presenter `logic/useAdminPage.ts`: reads flags through
+- [x] Create the Presenter `logic/useAdminPage.ts`: reads flags through
       `selectFeatureFlags`, runs `fetchFeatureFlags` once on mount with local
       `isLoading` state, prepares `flags: { name, value }[]` (`Object.entries`
-      mapping lives here, never in the View), `isLoading`, `isError` and the
-      `onToggleFlag(name, nextValue)` handler that runs `toggleFeatureFlag`
-      and reports an error outcome through `notify.error` (sonner) — the
-      checkbox keeps the server-side value because the store was not updated.
-- [ ] Style `AdminPage.module.css` with the Phase 3 light-theme tokens (light
+      mapping lives here, never in the View), `flagCount`, `isLoading`,
+      `isError` and the `onToggleFlag(name, nextValue)` handler that runs
+      `toggleFeatureFlag` and reports an error outcome through `notify.error`
+      (sonner) — the checkbox keeps the server-side value because the store
+      was not updated.
+- [x] Style `AdminPage.module.css` with the Phase 3 light-theme tokens (light
       background, dark text, stylized toggle checkbox); regenerate the CSS
-      Module types (`npm run css-types`).
-- [ ] Add the unit suites: `web/src/App/tests/` route-guard coverage for
+      Module types (`npm run css-types`). Supporting shell changes: the app
+      column stretches (`App.module.css` flex) so the light page fills the
+      viewport, and JetBrains Mono is added to the font link for the flag
+      keys.
+- [x] Add the unit suites: `web/src/App/tests/` route-guard coverage for
       `/admin-panel` (signed out → redirect to `/login`; signed in → page
       renders; session not ready → nothing rendered), and
       `web/src/pages/AdminPage/tests/` presenter/View suites with the Tasks
       and store stubbed per the existing harness patterns (row rendering from
       a seeded store, loading state, fetch-error state, toggle success
       updates from the returned object without refetch, toggle failure
-      surfaces the message and leaves the checkbox unchanged).
+      surfaces the message and leaves the checkbox unchanged). The shared API
+      stub helper became `web/src/test/admin-api-mock.ts` (`stubAdminApi`),
+      covering the session restore plus the feature-flag endpoints.
 
 **Tests:**
 
-- [ ] E2E `e2e/admin-flags.spec.js` (written first): redirect, list rendering,
+- [x] E2E `e2e/admin-flags.spec.js` (written first): redirect, list rendering,
       toggle flow with reload persistence.
-- [ ] Unit: App route-guard tests for `/admin-panel`; presenter interface
+- [x] Unit: App route-guard tests for `/admin-panel`; presenter interface
       tests (prepared `flags`, `isLoading`, `isError`, `onToggleFlag`);
       toggle success/failure behavior against stubbed Tasks.
 
@@ -284,19 +291,19 @@ fetch); a signed-out visitor is redirected to the sign-in page.
 
 **Acceptance Criteria:**
 
-- [ ] Navigating to `/admin-panel` while signed out (after the session state
+- [x] Navigating to `/admin-panel` while signed out (after the session state
       is ready) redirects to the `SignInPage` at `/login`; navigating there
       while signed in renders the `AdminPage`.
-- [ ] On load the page requests `GET /api/feature-flags` and renders exactly
+- [x] On load the page requests `GET /api/feature-flags` and renders exactly
       one row per flag: the key as its visible name and a stylized checkbox
       matching the boolean value; a loading state shows while fetching and an
       error state when the fetch fails.
-- [ ] The page renders in the light theme using the Phase 3 tokens.
-- [ ] Clicking a checkbox sends `PATCH /api/feature-flags/:name` with the
+- [x] The page renders in the light theme using the Phase 3 tokens.
+- [x] Clicking a checkbox sends `PATCH /api/feature-flags/:name` with the
       opposite boolean; on 200 the list updates from the returned full object
       without a refetch; on failure an error is surfaced and the checkbox
       shows the unchanged server-side value.
-- [ ] E2E and unit coverage for all of the above is green;
+- [x] E2E and unit coverage for all of the above is green;
       `npm run typecheck` and `npm run lint` pass.
 
 ### Phase 5: Admin controls — delete buttons and creation form

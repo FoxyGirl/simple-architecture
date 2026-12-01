@@ -2,7 +2,8 @@ import type { Mock } from 'vitest';
 
 import { toCall } from './api-call';
 
-export type FeatureFlagsApiRoutes = {
+export type AdminApiRoutes = {
+  authMe?: () => unknown;
   featureFlags?: () => unknown;
   toggleFeatureFlag?: (name: string, value: boolean) => unknown;
   createFeatureFlag?: (name: string, value: boolean) => unknown;
@@ -10,16 +11,18 @@ export type FeatureFlagsApiRoutes = {
 };
 
 /**
- * Routes every `requestJson` call to the feature-flags endpoint it targets
- * (PRD 012). Task and component suites stub the shared request boundary with
- * this helper; an unmounted call to any other endpoint fails loudly.
+ * Routes the AdminPage's API boundaries — the boot session restore and the
+ * feature-flag endpoints. Task, page and route suites stub the shared request
+ * boundary with this helper; an unmounted call to any other endpoint fails
+ * loudly.
  */
-export const stubFeatureFlagsApi = (
-  mock: Mock,
-  routes: FeatureFlagsApiRoutes = {},
-): void => {
+export const stubAdminApi = (mock: Mock, routes: AdminApiRoutes = {}): void => {
   mock.mockImplementation(async (url: string, init?: unknown) => {
     const call = toCall(url, init);
+
+    if (call.path === '/api/auth/me' && call.method === 'GET') {
+      return routes.authMe?.();
+    }
 
     if (call.path === '/api/feature-flags' && call.method === 'GET') {
       return routes.featureFlags?.();

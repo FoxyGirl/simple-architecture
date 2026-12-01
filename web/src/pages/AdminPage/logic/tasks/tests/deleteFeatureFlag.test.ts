@@ -7,7 +7,7 @@ import { requestJson } from '~/api/request';
 import { store } from '~/store';
 import { selectFeatureFlags, setFeatureFlags } from '~/store/featureFlags';
 import { apiCalls } from '~/test/api-mock';
-import { stubFeatureFlagsApi } from '~/test/feature-flags-api-mock';
+import { stubAdminApi } from '~/test/admin-api-mock';
 
 import { deleteFeatureFlag } from '../deleteFeatureFlag';
 
@@ -29,7 +29,7 @@ describe('deleteFeatureFlag task', () => {
   it('DELETEs the flag and stores the returned full flag object', async () => {
     const updated = { isShowDetailsEnabled: true };
 
-    stubFeatureFlagsApi(api, { deleteFeatureFlag: () => updated });
+    stubAdminApi(api, { deleteFeatureFlag: () => updated });
 
     const result = await deleteFeatureFlag('isNeonCardsEnabled');
 
@@ -44,7 +44,7 @@ describe('deleteFeatureFlag task', () => {
   });
 
   it('a failed delete carries the backend message and dispatches nothing', async () => {
-    stubFeatureFlagsApi(api, {
+    stubAdminApi(api, {
       deleteFeatureFlag: () => {
         throw new ApiError('Feature flag not found', 404);
       },

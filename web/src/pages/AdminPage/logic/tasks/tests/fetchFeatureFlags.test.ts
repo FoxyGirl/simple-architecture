@@ -7,7 +7,7 @@ import { requestJson } from '~/api/request';
 import { store } from '~/store';
 import { selectFeatureFlags, setFeatureFlags } from '~/store/featureFlags';
 import { apiCalls } from '~/test/api-mock';
-import { stubFeatureFlagsApi } from '~/test/feature-flags-api-mock';
+import { stubAdminApi } from '~/test/admin-api-mock';
 
 import { fetchFeatureFlags } from '../fetchFeatureFlags';
 
@@ -27,7 +27,7 @@ describe('fetchFeatureFlags task', () => {
   it('GETs the full flag list and stores the answer verbatim', async () => {
     const flags = { isNeonCardsEnabled: false, isShowDetailsEnabled: true };
 
-    stubFeatureFlagsApi(api, { featureFlags: () => flags });
+    stubAdminApi(api, { featureFlags: () => flags });
 
     const result = await fetchFeatureFlags();
 
@@ -39,7 +39,7 @@ describe('fetchFeatureFlags task', () => {
   });
 
   it('reports the failure and leaves the stored flags unchanged', async () => {
-    stubFeatureFlagsApi(api, {
+    stubAdminApi(api, {
       featureFlags: () => {
         throw new ApiError('Feature flags unavailable', 500);
       },

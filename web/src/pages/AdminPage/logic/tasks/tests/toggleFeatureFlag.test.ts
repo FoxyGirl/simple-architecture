@@ -7,7 +7,7 @@ import { requestJson } from '~/api/request';
 import { store } from '~/store';
 import { selectFeatureFlags, setFeatureFlags } from '~/store/featureFlags';
 import { apiCalls } from '~/test/api-mock';
-import { stubFeatureFlagsApi } from '~/test/feature-flags-api-mock';
+import { stubAdminApi } from '~/test/admin-api-mock';
 
 import { toggleFeatureFlag } from '../toggleFeatureFlag';
 
@@ -29,7 +29,7 @@ describe('toggleFeatureFlag task', () => {
   it('PATCHes the new value and stores the returned full flag object', async () => {
     const updated = { isNeonCardsEnabled: false, isShowDetailsEnabled: true };
 
-    stubFeatureFlagsApi(api, { toggleFeatureFlag: () => updated });
+    stubAdminApi(api, { toggleFeatureFlag: () => updated });
 
     const result = await toggleFeatureFlag('isNeonCardsEnabled', false);
 
@@ -45,7 +45,7 @@ describe('toggleFeatureFlag task', () => {
   });
 
   it('a rejected toggle carries the backend message and dispatches nothing', async () => {
-    stubFeatureFlagsApi(api, {
+    stubAdminApi(api, {
       toggleFeatureFlag: () => {
         throw new ApiError('Feature flag not found', 404);
       },

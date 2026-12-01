@@ -1,7 +1,8 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 
-import { FAVORITES_PATH, HOME_PATH, LOGIN_PATH } from '~/constants';
+import { ADMIN_PATH, FAVORITES_PATH, HOME_PATH, LOGIN_PATH } from '~/constants';
 
+import { AdminPage } from '../pages/AdminPage';
 import { FavoritesPage } from '../pages/FavoritesPage';
 import { HomePage } from '../pages/HomePage';
 import { SignInPage } from '../pages/SignInPage';
@@ -38,6 +39,16 @@ export const App = () => {
                 <FavoritesPage />
               ) : isSessionReady ? (
                 <Navigate to={HOME_PATH} replace />
+              ) : null
+            }
+          />
+          <Route
+            path={ADMIN_PATH}
+            element={
+              isAuthenticated ? (
+                <AdminPage />
+              ) : isSessionReady ? (
+                <Navigate to={LOGIN_PATH} replace />
               ) : null
             }
           />

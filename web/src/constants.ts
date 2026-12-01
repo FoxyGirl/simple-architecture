@@ -13,6 +13,10 @@ export const FAVORITES_PATH = '/favorites';
  * guard reads it. */
 export const LOGIN_PATH = '/login';
 
+/** The AdminPage route path: feature-flag management. Signed-in users can
+ * read and toggle flags; the page adds the admin-only write controls. */
+export const ADMIN_PATH = '/admin-panel';
+
 /**
  * The status vocabulary shared by every Task result and page presenter: a
  * Task sets one on the outcome it returns, presenters compare it to branch.

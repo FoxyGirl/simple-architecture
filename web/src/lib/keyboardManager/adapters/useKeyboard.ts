@@ -1,6 +1,5 @@
 import {
   useRef,
-  useState,
   useLayoutEffect,
   useCallback,
   useSyncExternalStore,
@@ -14,18 +13,12 @@ type Props = {
   disabled?: boolean;
 };
 
-let globalCounter = 0;
-
 export const useKeyboard = ({ key, callback, disabled = false }: Props) => {
-  const [value] = useState(() => {
-    globalCounter += 1;
-    return globalCounter;
-  });
   const wrappedCallback = useRef<WrappedCallback>(null);
 
   useLayoutEffect(() => {
-    wrappedCallback.current = { callback, num: value };
-  }, [callback, value]);
+    wrappedCallback.current = { callback };
+  }, [callback]);
 
   const subscribe = useCallback(() => {
     if (disabled) {

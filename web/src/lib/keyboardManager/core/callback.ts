@@ -1,4 +1,5 @@
 import type { WrappedCallbackRef, Key, Queue } from '../types';
+
 import { allQueuesAreEmpty, getOrCreateQueue } from './queue';
 import { addEventListener, removeEventListener } from './event';
 
@@ -11,8 +12,6 @@ const removeCallback = ({ queue, wrappedCallback }: RemoveCallbackParams) => {
   const index = queue.findIndex(
     (queueCallback) => queueCallback === wrappedCallback,
   );
-
-  console.log('===== removeCallback', queue, wrappedCallback.current, index);
 
   if (index !== -1) {
     queue.splice(index, 1);

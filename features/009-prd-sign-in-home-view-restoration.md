@@ -1,7 +1,7 @@
 # PRD: Restore Home View on Sign-In Page Exit
 
 **Date**: 2026-11-23
-**Status**: Draft
+**Status**: Implementation has been changed
 
 ## Purpose
 

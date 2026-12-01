@@ -90,37 +90,37 @@ test seams every later phase extends.
 
 **Tasks:**
 
-- [ ] Write the storage suite first (red),
+- [x] Write the storage suite first (red),
       `server/routes/feature-flags/tests/storage.test.ts`: the fresh store
       holds exactly the two seeded flags, both `true`; `getAllFlags()` serves
       every value as a boolean; `resetFeatureFlags()` restores the seeded
       state after arbitrary mutations.
-- [ ] Write the app-level suite first (red),
+- [x] Write the app-level suite first (red),
       `server/tests/app.featureFlags.test.ts` (supertest against
       `createApp()`): `GET /api/feature-flags` answers 200 with the exact
       seeded object and needs no cookie; after mutating the store directly,
       resetting the seam makes the next GET answer the seeded state again
       (the restart stand-in).
-- [ ] Implement `server/routes/feature-flags/storage.ts`: the seeded
+- [x] Implement `server/routes/feature-flags/storage.ts`: the seeded
       `featureFlags: Record<string, boolean>`, `getAllFlags()`,
       `resetFeatureFlags()`, and the doc comment describing the in-memory and
       restart semantics (the favorites `storage.ts` pattern).
-- [ ] Implement `types.ts` (`type FeatureFlags = Record<string, boolean>`),
+- [x] Implement `types.ts` (`type FeatureFlags = Record<string, boolean>`),
       `featureFlags.ts` (the router with the public list GET handler) and the
       `index.ts` barrel publishing the router plus the storage seam.
-- [ ] Re-export `featureFlagsRouter` from `server/routes/index.ts` and mount
+- [x] Re-export `featureFlagsRouter` from `server/routes/index.ts` and mount
       it with `app.use('/api', featureFlagsRouter)` in `server/app.ts`.
-- [ ] Verify: `npm run typecheck`, `npm run lint`, `npm run test` green;
+- [x] Verify: `npm run typecheck`, `npm run lint`, `npm run test` green;
       every pre-existing server suite passes untouched; `web/` has no diff.
 
 **Tests:**
 
-- [ ] New storage unit suite: seeded content, boolean-only values, reset seam
+- [x] New storage unit suite: seeded content, boolean-only values, reset seam
       (red -> green).
-- [ ] New app-level suite: 200, exact seeded object, booleans only, no
+- [x] New app-level suite: 200, exact seeded object, booleans only, no
       authentication required, restart equivalence through the seam (red ->
       green).
-- [ ] All pre-existing suites stay green; no E2E is added — the feature has
+- [x] All pre-existing suites stay green; no E2E is added — the feature has
       no UI (recorded).
 
 **When ready:**
@@ -132,14 +132,14 @@ is green and nothing outside `server/routes/feature-flags/`,
 
 **Acceptance Criteria:**
 
-- [ ] `GET /api/feature-flags` answers 200 with an object holding exactly
+- [x] `GET /api/feature-flags` answers 200 with an object holding exactly
       `isNeonCardsEnabled: true` and `isShowDetailsEnabled: true` on a fresh
       process, without authentication (supertest).
-- [ ] Every value in the served object is a JSON boolean (supertest).
-- [ ] The flags live in a plain in-memory object with an exported reset seam
+- [x] Every value in the served object is a JSON boolean (supertest).
+- [x] The flags live in a plain in-memory object with an exported reset seam
       restoring the seeded state — the restart stand-in is covered by tests;
       `server/package.json` gains no dependency.
-- [ ] `npm run typecheck`, `npm run lint`, `npm run test` pass; pre-existing
+- [x] `npm run typecheck`, `npm run lint`, `npm run test` pass; pre-existing
       suites and `web/` are untouched.
 
 ### Phase 2: Public single-flag read

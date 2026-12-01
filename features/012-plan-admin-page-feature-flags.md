@@ -1,0 +1,370 @@
+# Plan: Admin Page for Feature Flags
+
+**PRD:** features/012-prd-admin-page-feature-flags.md
+
+**Date:** 2026-12-02
+
+> The backend API is already implemented (PRD 011): `GET /api/feature-flags`
+> is public, `PATCH /api/feature-flags/:name` accepts any valid session,
+> `POST`/`DELETE` require an admin session (`ADMIN_EMAILS` allowlist), and
+> every successful mutation answers 200 with the updated full flag object.
+> No backend endpoint work is needed — Phase 1 is pure environment
+> configuration, the remaining phases are frontend (data layer, design,
+> UI) per the View/Presenter architecture of `docs/architecture.md`.
+
+## Implementation Phases
+
+### Phase 1: Environment configuration for the admin email
+
+**Goal:** The admin email `!23admin@example.com` is defined in gitignored
+`.env` files — loaded by the server through Node's `--env-file` mechanism and
+exposed to the frontend as `VITE_ADMIN_EMAIL` — and the E2E harness is
+self-sufficient without them. A session signed in with the admin email is
+accepted by the backend for `POST`/`DELETE /api/feature-flags`.
+
+**Affects:** backend (run-script configuration only), repository config, E2E
+config
+
+**Tasks:**
+
+- [ ] Add `.env` ignore entries to the root `.gitignore` covering
+      `server/.env` and `web/.env` (e.g. a `.env` / `.env.*` pattern; note the
+      existing `*.local` entry already covers `.env.local` variants).
+- [ ] Extend the `server` and `start` scripts in `server/package.json` to load
+      an optional env file via Node 24's `--env-file-if-exists=.env` flag
+      (tsx forwards Node flags; the script runs with `server/` as cwd), so the
+      server keeps starting when the gitignored file is absent (CI, tests,
+      fresh clones).
+- [ ] Create the untracked local file `server/.env` with
+      `ADMIN_EMAILS=!23admin@example.com`.
+- [ ] Create the untracked local file `web/.env` with
+      `VITE_ADMIN_EMAIL=!23admin@example.com`.
+- [ ] Extend `playwright.config.js`: add
+      `ADMIN_EMAILS: '!23admin@example.com'` to the backend `webServer` env
+      (next to `TVMAZE_BASE_URL`) and `VITE_ADMIN_EMAIL: '!23admin@example.com'`
+      to the Vite dev-server `webServer` env, so E2E never depends on the
+      gitignored files.
+
+**Tests:**
+
+- [ ] `npm run test` (both workspaces) passes with no `.env` files present —
+      the existing server suites (`server/tests/app.featureFlagsAdmin.test.ts`
+      and friends) set `process.env.ADMIN_EMAILS` themselves and must stay
+      green unchanged.
+- [ ] Runtime verification with `server/.env` in place: start
+      `npm run server`, sign in via `POST /api/auth/login` with
+      `!23admin@example.com`, then `POST /api/feature-flags` with that session
+      cookie answers 200 and a non-admin session answers 403 (the PRD 011
+      behavior, verified through the env-file-loaded allowlist).
+- [ ] `git status --porcelain` lists neither `server/.env` nor `web/.env`.
+
+**When ready:**
+
+The server starts with and without `server/.env`; with it, an
+`!23admin@example.com` session can add and delete flags while a non-admin
+session still receives 403; both `.env` files exist locally, are gitignored,
+and the Playwright config supplies both variables itself.
+
+**Acceptance Criteria:**
+
+- [ ] `server/.env` sets `ADMIN_EMAILS=!23admin@example.com` and the server
+      run scripts load it via Node's `--env-file` mechanism; signing in with
+      `!23admin@example.com` yields a session the backend accepts for `POST`
+      and `DELETE /api/feature-flags`.
+- [ ] `web/.env` sets `VITE_ADMIN_EMAIL=!23admin@example.com` (consumed by the
+      admin check in Phase 5).
+- [ ] `.gitignore` excludes the environment files; `git status` shows neither
+      file, and the server and the test suites keep working when the files are
+      absent.
+- [ ] A hand-crafted `POST`/`DELETE` with a non-admin session is still
+      rejected by the backend with 403 (existing PRD 011 suites unchanged and
+      green).
+
+### Phase 2: Feature-flags Entity and Tasks (frontend data layer)
+
+**Goal:** The Redux store owns the flag list as the single source of truth,
+and four Tasks wrap the PRD 011 endpoints — fetch, toggle, create, delete —
+each storing the backend's full flag object verbatim and returning a
+discriminated outcome. Fully tested without any UI.
+
+**Affects:** frontend (store, page logic layer)
+
+**Tasks:**
+
+- [ ] Write the Task and slice suites first (red): stub the shared request
+      boundary (`requestJson` from `~/api/request`) per the repository
+      convention — `web/src/store/featureFlags/tests/` for the slice and
+      selectors, `web/src/pages/AdminPage/logic/tasks/tests/` for each Task
+      (correct URL/method/body; success dispatches the returned full object;
+      failure returns `{ status: 'error', message }` without dispatching).
+- [ ] Add the app-wide shape `type FeatureFlags = Record<string, boolean>` to
+      `web/src/types.ts` (mirrors `server/routes/feature-flags/types.ts`;
+      every mutating endpoint answers with this same full object).
+- [ ] Create the Entity `web/src/store/featureFlags/` (`types.ts`,
+      `featureFlagsSlice.ts` with state `{ flags: FeatureFlags | null }` and a
+      `setFeatureFlags` reducer storing the payload verbatim, `selectors.ts`
+      with `selectFeatureFlags`, `index.ts` barrel); register the reducer in
+      `store.ts` and extend `RootState` in `store/types.ts`. No URL
+      hydration — the flag list has no URL mirror.
+- [ ] Create `web/src/pages/AdminPage/logic/tasks/fetchFeatureFlags.ts`
+      (`GET /api/feature-flags` via `buildApiUrl` + `requestJson`, dispatches
+      `setFeatureFlags`).
+- [ ] Create `toggleFeatureFlag.ts` (`PATCH /api/feature-flags/:name` with
+      `{ value }`), `createFeatureFlag.ts` (`POST /api/feature-flags` with
+      `{ name, value }`) and `deleteFeatureFlag.ts`
+      (`DELETE /api/feature-flags/:name`); each dispatches the returned full
+      object on success and normalizes caught errors with `toErrorMessage`
+      from `~/api/errors` (never throws across the Task boundary).
+- [ ] Declare the shared outcome types in
+      `web/src/pages/AdminPage/logic/tasks/types.ts` (reusing the `STATUS`
+      vocabulary from `~/constants`) and export the Tasks from a
+      `tasks/index.ts` barrel.
+
+**Tests:**
+
+- [ ] Slice/selector suites: `setFeatureFlags` stores the payload verbatim;
+      the initial state holds `flags: null`; `selectFeatureFlags` reads it.
+- [ ] Task suites at the stubbed `requestJson` boundary: `fetchFeatureFlags`
+      hits `GET /api/feature-flags` and stores the answer; `toggleFeatureFlag`
+      sends `PATCH` with the opposite boolean and stores the response;
+      `createFeatureFlag` sends `{ name, value }`; `deleteFeatureFlag` sends
+      `DELETE`; each failure path (including an `ApiError` with the backend's
+      `{ error }` message, e.g. 409) returns `{ status: 'error', message }`
+      and leaves the store unchanged.
+
+**When ready:**
+
+`npm run test` is green in `web/`, the store exposes the flag list through
+`selectFeatureFlags`, and every Task is proven against the stubbed request
+layer with no React and no live server involved.
+
+**Acceptance Criteria:**
+
+- [ ] The flag list lives in the Redux store (single source of truth), stored
+      verbatim from backend payloads — no client-side merging or
+      recomputation.
+- [ ] All four operations (fetch, toggle, create, delete) compose their
+      endpoint requests inside Tasks that delegate transport to
+      `~/api/request`, and each successful mutation updates the store from the
+      full flag object the backend returned (no refetch).
+- [ ] Every Task returns a discriminated `{ status: 'success' } | { status:
+    'error', message }` outcome; errors never cross the Task boundary as
+      throws.
+- [ ] Task and Entity suites pass with the request boundary stubbed.
+
+### Phase 3: Light-theme design — tokens and canvas screen
+
+**Goal:** The `AdminPage` light theme exists as design tokens in
+`web/src/styles/tokens.css` and as identical variables in the pen.dev canvas
+`Design System` frame, and the full `AdminPage` screen (list, toggle, admin
+controls, create form, loading/error states) is designed on the canvas — the
+source of truth Phase 4/5 styling implements against.
+
+**Affects:** frontend (styles), design canvas
+
+**Tasks:**
+
+- [ ] Read the pen.dev skill docs via the pencil MCP (`read_skill`):
+      `pen-schema.md`, `execute.md`, `design-system.md`, `code-website.md`.
+- [ ] Design the `AdminPage` screen on the canvas (light theme: light
+      background, dark text): page heading, one row per flag (key as name +
+      stylized toggle checkbox in on/off states), the admin variant with a
+      delete button per row, the creation form (name input, initial-value
+      toggle, submit), and the loading and error states. Keep the document
+      root clean per `AGENTS.md` (components on top, screens below).
+- [ ] Derive the light-theme token set the screen needs (e.g. admin
+      background/surface/border/text/muted/accent tokens — the exact names and
+      values come from the canvas design) and add them to
+      `web/src/styles/tokens.css` following the existing naming conventions.
+- [ ] Add the identical variables (names and values) to the canvas
+      `Design System` frame's `CSS VARIABLES` section via the pencil MCP, and
+      save the canvas.
+- [ ] Verify the sync: read the canvas variables back (`get_app_state` /
+      document read via MCP) and diff them against the `tokens.css` additions.
+
+**Tests:**
+
+- [ ] Token-sync verification: every new token exists with an identical name
+      and value in both `web/src/styles/tokens.css` and the canvas
+      `Design System` frame.
+- [ ] `npm run typecheck`, `npm run lint` and `npm run format:check` pass
+      (the touched `tokens.css` stays Prettier-clean; no app code consumes the
+      tokens yet, so no other suite is affected).
+
+**When ready:**
+
+The canvas shows the complete `AdminPage` screen in a light theme, the new
+tokens exist 1:1 in `tokens.css` and the canvas variables, and no existing
+style or test is broken.
+
+**Acceptance Criteria:**
+
+- [ ] The `AdminPage` screen (list rows with stylized toggles, admin delete
+      buttons, creation form, loading and error states) is present on the
+      canvas in a light theme, with the document root left clean.
+- [ ] Every light-theme token the design uses exists with identical names and
+      values in both `web/src/styles/tokens.css` and the pen.dev canvas
+      `Design System` frame.
+- [ ] `npm run typecheck`, `npm run lint` and `npm run format:check` pass.
+
+### Phase 4: AdminPage route, guard, flag list and toggles
+
+**Goal:** `/admin-panel` renders the `AdminPage` for signed-in users and
+redirects signed-out users to the `SignInPage`; the page fetches the flag list
+and renders each flag as a name + stylized light-themed checkbox; toggling
+sends `PATCH` and updates from the returned full object; failures are
+surfaced with the checkbox unchanged.
+
+**Affects:** frontend (routing, page View/Presenter, styles)
+
+**Tasks:**
+
+- [ ] Write the tests first (red): the E2E spec `e2e/admin-flags.spec.js`
+      (reusing `signIn`/`signOut` from `e2e/auth-helpers.js`) — signed-out
+      `page.goto('/admin-panel')` lands on `/login` with the sign-in heading
+      visible; a signed-in visit renders the seeded flag rows
+      (`isNeonCardsEnabled`, `isShowDetailsEnabled`) with checkbox states
+      matching the server; clicking a toggle flips it and the value persists
+      across a reload (toggle back afterwards to restore shared E2E state);
+      plus the unit suites below.
+- [ ] Add `ADMIN_PATH = '/admin-panel'` to `web/src/constants.ts` and the
+      guarded route in `App.tsx` following the existing pattern:
+      `isAuthenticated ? <AdminPage /> : isSessionReady ? <Navigate
+    to={LOGIN_PATH} replace /> : null` — note this guard redirects to the
+      `SignInPage`, unlike `/favorites` which redirects Home.
+- [ ] Create `web/src/pages/AdminPage/`: `AdminPage.tsx` (View: heading, rows
+      rendered via `.map` over the prepared flags, a real checkbox input per
+      row wired to the prepared handler, loading and error branches),
+      `index.ts` barrel re-exporting the View only, and page-level `types.ts`
+      for the prepared row shape (`{ name, value }`).
+- [ ] Create the Presenter `logic/useAdminPage.ts`: reads flags through
+      `selectFeatureFlags`, runs `fetchFeatureFlags` once on mount with local
+      `isLoading` state, prepares `flags: { name, value }[]` (`Object.entries`
+      mapping lives here, never in the View), `isLoading`, `isError` and the
+      `onToggleFlag(name, nextValue)` handler that runs `toggleFeatureFlag`
+      and reports an error outcome through `notify.error` (sonner) — the
+      checkbox keeps the server-side value because the store was not updated.
+- [ ] Style `AdminPage.module.css` with the Phase 3 light-theme tokens (light
+      background, dark text, stylized toggle checkbox); regenerate the CSS
+      Module types (`npm run css-types`).
+- [ ] Add the unit suites: `web/src/App/tests/` route-guard coverage for
+      `/admin-panel` (signed out → redirect to `/login`; signed in → page
+      renders; session not ready → nothing rendered), and
+      `web/src/pages/AdminPage/tests/` presenter/View suites with the Tasks
+      and store stubbed per the existing harness patterns (row rendering from
+      a seeded store, loading state, fetch-error state, toggle success
+      updates from the returned object without refetch, toggle failure
+      surfaces the message and leaves the checkbox unchanged).
+
+**Tests:**
+
+- [ ] E2E `e2e/admin-flags.spec.js` (written first): redirect, list rendering,
+      toggle flow with reload persistence.
+- [ ] Unit: App route-guard tests for `/admin-panel`; presenter interface
+      tests (prepared `flags`, `isLoading`, `isError`, `onToggleFlag`);
+      toggle success/failure behavior against stubbed Tasks.
+
+**When ready:**
+
+`npm run test:e2e` passes the new spec, the web unit suites are green, and a
+signed-in user can open `/admin-panel`, see every flag with its name and a
+light-themed toggle, and change values (visible to every client on their next
+fetch); a signed-out visitor is redirected to the sign-in page.
+
+**Acceptance Criteria:**
+
+- [ ] Navigating to `/admin-panel` while signed out (after the session state
+      is ready) redirects to the `SignInPage` at `/login`; navigating there
+      while signed in renders the `AdminPage`.
+- [ ] On load the page requests `GET /api/feature-flags` and renders exactly
+      one row per flag: the key as its visible name and a stylized checkbox
+      matching the boolean value; a loading state shows while fetching and an
+      error state when the fetch fails.
+- [ ] The page renders in the light theme using the Phase 3 tokens.
+- [ ] Clicking a checkbox sends `PATCH /api/feature-flags/:name` with the
+      opposite boolean; on 200 the list updates from the returned full object
+      without a refetch; on failure an error is surfaced and the checkbox
+      shows the unchanged server-side value.
+- [ ] E2E and unit coverage for all of the above is green;
+      `npm run typecheck` and `npm run lint` pass.
+
+### Phase 5: Admin controls — delete buttons and creation form
+
+**Goal:** The admin (session email matching `VITE_ADMIN_EMAIL` after
+normalization) sees a delete button on every flag row and the flag-creation
+form; non-admin signed-in users see neither while keeping the list and
+toggles; delete/create flows update the list from the backend's full object
+and surface failures (including the 409 duplicate).
+
+**Affects:** frontend (page View/Presenter, env typing)
+
+**Tasks:**
+
+- [ ] Write the tests first (red): extend the E2E spec with the admin flows —
+      signed in as `!23admin@example.com`, every row shows a delete button and
+      the creation form is visible; a non-admin signed-in visit shows neither;
+      creating a uniquely named flag (e.g. `e2eAdminFlag<timestamp>`) adds its
+      row; deleting it removes the row; creating a duplicate of an existing
+      name surfaces an error and leaves the list unchanged. Add the unit
+      suites below.
+- [ ] Declare `readonly VITE_ADMIN_EMAIL?: string` in the `ImportMetaEnv`
+      interface of `web/src/vite-env.d.ts` (following the existing
+      `VITE_API_URL` entry).
+- [ ] Add the admin check as a page utility
+      (`web/src/pages/AdminPage/utils/`, exported through its `index.ts`):
+      normalized comparison (trim + lowercase, matching the backend's
+      `normalizeEmail` rule) of the session email from `selectSessionEmail`
+      against `import.meta.env.VITE_ADMIN_EMAIL`; the Presenter exposes the
+      prepared `isAdmin` flag (an unset variable or absent session is never
+      admin).
+- [ ] Wire the delete button per row (rendered only when `isAdmin`) to a
+      Presenter handler running `deleteFeatureFlag`; on success the flag
+      disappears via the returned full object; on failure `notify.error`
+      surfaces the message and the flag stays.
+- [ ] Build the creation form (rendered only when `isAdmin`): name text input,
+      initial-value stylized checkbox, submit button; an empty or
+      whitespace-only name cannot be submitted (submit disabled or guarded in
+      the Presenter); submit runs `createFeatureFlag(name, value)`, on success
+      the new flag appears from the returned object and the form resets; on
+      409/400/other failures the error is surfaced and the list stays
+      unchanged.
+- [ ] Add the unit suites in `web/src/pages/AdminPage/tests/`: admin-check
+      normalization (`!23admin@example.com` matches with surrounding
+      whitespace/case variants; other emails and unset env do not); control
+      visibility (admin vs non-admin); delete success/failure; create
+      success, duplicate-name error, empty-name prevention — Tasks stubbed,
+      asserting the Presenter's public interface per the architecture's test
+      rule.
+
+**Tests:**
+
+- [ ] E2E admin flows (written first): admin controls visible for
+      `!23admin@example.com` and hidden for a non-admin; create → row appears;
+      delete → row disappears; duplicate create → error, list unchanged.
+- [ ] Unit: admin-check utility (normalization, unset variable), `isAdmin`
+      visibility, delete and create flows including failure paths.
+
+**When ready:**
+
+The full PRD behavior works end to end: `npm run test:e2e` passes including
+the admin specs, all web unit suites are green, and `npm run typecheck`,
+`npm run lint` and `npm run test` pass across both workspaces.
+
+**Acceptance Criteria:**
+
+- [ ] When the session email matches `VITE_ADMIN_EMAIL` (compared after trim +
+      lowercase), every flag row shows a delete button and the page shows the
+      creation form; for any other signed-in email neither is rendered while
+      the list and toggles remain fully usable.
+- [ ] Clicking delete sends `DELETE /api/feature-flags/:name`; on 200 the flag
+      is gone from the rendered list (updated from the returned full object);
+      on failure an error is surfaced and the flag remains listed.
+- [ ] Submitting the form with a non-empty name and an initial boolean sends
+      `POST /api/feature-flags` with `{ name, value }`; on 200 the new flag
+      appears; an empty name cannot be submitted client-side; on 409 or any
+      other failure an error is surfaced and the list stays unchanged.
+- [ ] The admin check reads `VITE_ADMIN_EMAIL` from `web/.env` (Phase 1), and
+      the backend remains the real enforcement — a non-admin's hand-crafted
+      `POST`/`DELETE` still answers 403.
+- [ ] `npm run typecheck`, `npm run lint`, `npm run test` and
+      `npm run test:e2e` pass.

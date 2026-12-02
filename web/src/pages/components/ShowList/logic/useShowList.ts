@@ -2,7 +2,7 @@ import { useSelector } from 'react-redux';
 
 import { selectIsAuthenticated } from '~/store/session';
 import { selectFavoriteIds, selectPendingFavoriteIds } from '~/store/favorites';
-import { useFavoriteToggle } from '~/pages/hooks/useFavoriteToggle';
+import { useFavoriteToggle } from '~/hooks/useFavoriteToggle';
 
 import type { ShowListProps } from '../types';
 

@@ -2,8 +2,8 @@ import { STATUS } from '~/constants';
 import type { Show } from '~/types';
 import { notify } from '~/notification';
 
-import { TOAST_MESSAGES } from '../constants';
-import { toggleShowFavorite } from '../tasks/toggleShowFavorite';
+import { TOAST_MESSAGES } from '~/pages/constants';
+import { toggleShowFavorite } from '~/tasks/toggleShowFavorite';
 
 type FavoriteToggleCallback = (show: Show, wasFavorite: boolean) => void;
 

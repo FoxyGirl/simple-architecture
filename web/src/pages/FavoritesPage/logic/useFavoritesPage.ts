@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 
 import { FAVORITES_PATH, STATUS } from '~/constants';
-import { syncFavoritesSummary } from '~/pages/tasks/syncFavoritesSummary';
+import { syncFavoritesSummary } from '~/tasks/syncFavoritesSummary';
 import {
   selectFavoriteShows,
   selectFavoritesCount,

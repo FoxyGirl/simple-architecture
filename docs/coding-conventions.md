@@ -47,7 +47,7 @@ compiler options live in `tsconfig.app.json` (the app) and `tsconfig.node.json`
 
   ```ts
   import type { Show } from '~/types';
-  import { useMediaQuery } from '~/hooks/useMediaQuery';
+  import { useFavoriteToggle } from '~/hooks/useFavoriteToggle';
   import { STATUS } from './constants';
   ```
 

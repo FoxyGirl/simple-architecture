@@ -1,7 +1,7 @@
 import { toErrorMessage } from '~/api/errors';
 import { buildApiUrl, requestJson } from '~/api/request';
 import { STATUS } from '~/constants';
-import type { FavoritesSummaryResult } from '~/pages/tasks/types';
+import type { FavoritesSummaryResult } from './types';
 import { store } from '~/store';
 import { setFavoritesIds } from '~/store/favorites';
 import type { FavoritesSummary } from '~/types';

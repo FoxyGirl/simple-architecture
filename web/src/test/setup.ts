@@ -3,7 +3,7 @@ import { expect, vi } from 'vitest';
 
 expect.extend(matchers);
 
-// jsdom does not implement matchMedia, which the window-size manager relies on.
+// jsdom does not implement matchMedia, which the breakpoint manager relies on.
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
   value: vi.fn().mockImplementation((query) => ({

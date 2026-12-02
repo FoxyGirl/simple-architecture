@@ -12,7 +12,7 @@
 > backend SSE broadcast (the tracer bullet — a working stream end to end,
 > verifiable with curl); Phases 2–3 build the `featureFlags` library
 > (`core` + `useFeatureFlag` adapter) per the `libs/` pattern of
-> `windowSizeManger`; Phase 4 rewires the show cards from constants to live
+> `breakpointManager`; Phase 4 rewires the show cards from constants to live
 > flags. E2E coverage is out of scope per the PRD.
 
 ## Implementation Phases
@@ -130,7 +130,7 @@ injectable transport seam so tests never touch the network.
       event), `getFlagsSnapshot()` / `getFlag(name)` readers, and the
       ref-counted `subscribe(listener)` that opens the connection for the
       first listener and closes it when the last unsubscribes (the
-      `windowSizeManger/core/subscribe.ts` seam).
+      `keyboardManager/core/callback.ts` seam).
 - [x] Wire the app base URL once at the composition point: `main.tsx` calls
       `configureFeatureFlags({ url: buildApiUrl('/api/feature-flags/events') })`
       so a custom `VITE_API_URL` is honored without the core importing app

@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 
-import { useIsDesktop } from '~/libs/windowSizeManger';
+import { useIsDesktop } from '~/libs/breakpointManager';
 
 import styles from './SkeletonCard.module.css';
 

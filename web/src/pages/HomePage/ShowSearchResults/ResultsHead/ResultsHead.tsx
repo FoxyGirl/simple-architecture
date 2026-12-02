@@ -1,4 +1,4 @@
-import { useIsDesktop } from '~/libs/windowSizeManger';
+import { useIsDesktop } from '~/libs/breakpointManager';
 import { useResultsHead } from './logic/useResultsHead';
 
 import styles from './ResultsHead.module.css';

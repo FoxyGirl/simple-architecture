@@ -1,7 +1,7 @@
 import clsx from 'clsx';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
-import { useIsDesktop } from '~/libs/windowSizeManger';
+import { useIsDesktop } from '~/libs/breakpointManager';
 
 import { usePagination } from './logic/usePagination';
 

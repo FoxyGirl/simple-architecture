@@ -10,7 +10,7 @@ in real time: when a flag value changes on the server (PRD 011 API, managed
 through the AdminPage of PRD 012), the show cards of every connected client
 must update automatically, without a page reload. A new `featureFlags`
 library in `web/src/libs/` — a framework-agnostic `core` plus adapters,
-following the existing `keyboardManager` / `windowSizeManger` pattern —
+following the existing `keyboardManager` / `breakpointManager` pattern —
 exposes the `useFeatureFlag(featureName)` hook, fed by a Server-Sent Events
 (SSE) stream from the backend.
 
@@ -65,7 +65,7 @@ exposes the `useFeatureFlag(featureName)` hook, fed by a Server-Sent Events
     - the flag snapshot (the last full object received from the stream);
     - a ref-counted `subscribe`: the first subscriber opens the single
       shared `EventSource` connection, the last unsubscribing listener
-      closes it (the `windowSizeManger/core/subscribe.ts` seam pattern);
+      closes it (the `keyboardManager/core/callback.ts` seam pattern);
     - the SSE connection lifecycle: listens for the named `flags` event,
       parses the JSON payload, replaces the snapshot and notifies listeners;
       reconnection is delegated to the browser's `EventSource` (the snapshot

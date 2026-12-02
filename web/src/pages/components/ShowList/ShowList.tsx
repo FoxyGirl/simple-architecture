@@ -1,4 +1,4 @@
-import { useIsDesktop } from '~/libs/windowSizeManger';
+import { useIsDesktop } from '~/libs/breakpointManager';
 
 import { ShowCard } from '../ShowCard';
 import { ShowRowCard } from '../ShowRowCard';

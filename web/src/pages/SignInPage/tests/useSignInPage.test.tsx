@@ -6,13 +6,20 @@ import { requestJson } from '~/api/request';
 import { stubApi } from '~/test/api-mock';
 
 import { useSignInPage } from '../logic/useSignInPage';
-import { change, navigate, resetRouter, submit } from './signInHarness';
+import {
+  change,
+  navigate,
+  resetRouter,
+  routerLocation,
+  submit,
+} from './signInHarness';
 
 vi.mock('react-router-dom', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react-router-dom')>();
   return {
     ...actual,
     useNavigate: () => navigate,
+    useLocation: () => routerLocation,
   };
 });
 

@@ -4,6 +4,7 @@ import { toCall } from './api-call';
 
 export type AdminApiRoutes = {
   authMe?: () => unknown;
+  login?: (email: string) => unknown;
   featureFlags?: () => unknown;
   toggleFeatureFlag?: (name: string, value: boolean) => unknown;
   createFeatureFlag?: (name: string, value: boolean) => unknown;
@@ -22,6 +23,10 @@ export const stubAdminApi = (mock: Mock, routes: AdminApiRoutes = {}): void => {
 
     if (call.path === '/api/auth/me' && call.method === 'GET') {
       return routes.authMe?.();
+    }
+
+    if (call.path === '/api/auth/login' && call.method === 'POST') {
+      return routes.login?.((call.body as { email: string }).email);
     }
 
     if (call.path === '/api/feature-flags' && call.method === 'GET') {

@@ -1,4 +1,10 @@
-import { act, cleanup, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiError } from '~/api/errors';
@@ -44,6 +50,31 @@ describe('App admin route guard', () => {
     await waitFor(() => expect(location()).toBe('/login'));
     expect(signInHeading()).toBeVisible();
     expect(adminHeading()).not.toBeInTheDocument();
+  });
+
+  it('returns a signed-out admin deep link to the admin page after sign-in', async () => {
+    stubAdminApi(api, {
+      authMe: () => {
+        throw new ApiError('Authentication required', 401);
+      },
+      login: () => ({ email: 'ada@example.com' }),
+      featureFlags: () => ({ isNeonCardsEnabled: true }),
+    });
+
+    renderAt('/admin-panel');
+
+    await waitFor(() => expect(location()).toBe('/login'));
+    expect(signInHeading()).toBeVisible();
+
+    fireEvent.change(screen.getByRole('textbox', { name: 'Email' }), {
+      target: { value: 'ada@example.com' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+
+    await waitFor(() => expect(location()).toBe('/admin-panel'));
+    expect(
+      await screen.findByRole('heading', { name: 'Feature flags' }),
+    ).toBeVisible();
   });
 
   it('renders the admin page for a signed-in deep link', async () => {

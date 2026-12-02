@@ -1,4 +1,4 @@
-import { useMediaQuery } from '~/hooks/useMediaQuery';
+import { useIsDesktop } from '~/libs/windowSizeManger';
 
 import { ShowCard } from '../ShowCard';
 import { ShowRowCard } from '../ShowRowCard';
@@ -15,7 +15,8 @@ export const ShowList = (props: ShowListProps) => {
   const { shows, isRemoved = neverRemoved } = props;
   const { canFavorite, isFavorite, isPending, toggleFavorite } =
     useShowList(props);
-  const { isDesktop } = useMediaQuery();
+
+  const isDesktop = useIsDesktop();
 
   return (
     <div className={styles.list}>

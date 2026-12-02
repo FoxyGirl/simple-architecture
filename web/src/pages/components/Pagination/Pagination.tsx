@@ -1,7 +1,7 @@
 import clsx from 'clsx';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
-import { useMediaQuery } from '~/hooks/useMediaQuery';
+import { useIsDesktop } from '~/libs/windowSizeManger';
 
 import { usePagination } from './logic/usePagination';
 
@@ -19,7 +19,7 @@ export const Pagination = (props: PaginationProps) => {
   const { pages, isFirstPage, isLastPage, selectPage, goToPrev, goToNext } =
     usePagination(props);
 
-  const { isDesktop } = useMediaQuery();
+  const isDesktop = useIsDesktop();
 
   const prevButton = (
     <ArrowButton

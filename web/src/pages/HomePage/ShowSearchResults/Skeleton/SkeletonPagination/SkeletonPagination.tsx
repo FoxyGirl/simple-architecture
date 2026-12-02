@@ -1,11 +1,11 @@
-import { useMediaQuery } from '~/hooks/useMediaQuery';
+import { useIsDesktop } from '~/libs/windowSizeManger';
 
 import styles from './SkeletonPagination.module.css';
 
 const DESKTOP_PAGE_COUNT = 3;
 
 export const SkeletonPagination = () => {
-  const { isDesktop } = useMediaQuery();
+  const isDesktop = useIsDesktop();
 
   if (!isDesktop) {
     return (

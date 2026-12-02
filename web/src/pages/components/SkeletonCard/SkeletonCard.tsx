@@ -1,11 +1,11 @@
 import clsx from 'clsx';
 
-import { useMediaQuery } from '~/hooks/useMediaQuery';
+import { useIsDesktop } from '~/libs/windowSizeManger';
 
 import styles from './SkeletonCard.module.css';
 
 export const SkeletonCard = () => {
-  const { isDesktop } = useMediaQuery();
+  const isDesktop = useIsDesktop();
 
   if (!isDesktop) {
     return (

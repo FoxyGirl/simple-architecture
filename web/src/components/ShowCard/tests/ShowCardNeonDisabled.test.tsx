@@ -6,26 +6,18 @@ import {
   setUpFeatureFlags,
 } from '~/libs/featureFlags/adapters/tests/useFeatureFlagHarness';
 
-import type { Show } from '~/types';
+import { ShowCard } from '..';
 
-import { ShowRowCard } from '..';
+import { show } from './show';
 
-import neonStyles from '../../NeonCards/NeonCards.module.css';
+import neonStyles from '../../NeonCardsStyles/NeonCardsStyles.module.css';
 
-import styles from '../ShowRowCard.module.css';
-
-const show = (): Show =>
-  ({
-    id: 1,
-    name: 'Show One',
-    genres: ['Drama'],
-    premiered: '2010-05-01',
-  }) as Show;
+import styles from '../ShowCard.module.css';
 
 const renderCard = () =>
-  render(<ShowRowCard show={show()} isFavorite onToggleFavorite={() => {}} />);
+  render(<ShowCard show={show()} isFavorite onToggleFavorite={() => {}} />);
 
-describe('ShowRowCard neon flag', () => {
+describe('ShowCard neon flag', () => {
   afterEach(() => {
     cleanup();
     resetFeatureFlagsHarness();
@@ -35,8 +27,8 @@ describe('ShowRowCard neon flag', () => {
     setUpFeatureFlags();
     renderCard();
 
-    expect(screen.getByRole('article')).not.toHaveClass(neonStyles.neonRow);
-    expect(screen.getByRole('article')).toHaveClass(styles.row);
+    expect(screen.getByRole('article')).not.toHaveClass(neonStyles.neonCard);
+    expect(screen.getByRole('article')).toHaveClass(styles.card);
     expect(screen.getByRole('heading', { name: 'Show One' })).not.toHaveClass(
       neonStyles.neonTitle,
     );
@@ -48,13 +40,13 @@ describe('ShowRowCard neon flag', () => {
 
     flags.emit({ isNeonCardsEnabled: true });
 
-    expect(screen.getByRole('article')).toHaveClass(neonStyles.neonRow);
+    expect(screen.getByRole('article')).toHaveClass(neonStyles.neonCard);
     expect(screen.getByRole('heading', { name: 'Show One' })).toHaveClass(
       neonStyles.neonTitle,
     );
 
     flags.emit({ isNeonCardsEnabled: false });
 
-    expect(screen.getByRole('article')).not.toHaveClass(neonStyles.neonRow);
+    expect(screen.getByRole('article')).not.toHaveClass(neonStyles.neonCard);
   });
 });

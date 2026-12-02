@@ -1,11 +1,11 @@
 /**
- * The neon-cards feature, fully self-contained.
+ * The neon-cards styles, fully self-contained.
  *
- * This module plus the tiny gateway next to it (`neonCards.ts`) is the whole
- * feature: the neon palette, the layered cyan/pink glow of the grid card and
- * the list row, and the glowing show title. No base stylesheet mentions neon —
- * deleting the `NeonCards/` folder together with the two imports and class
- * arguments in `ShowCard` / `ShowRowCard` removes the feature without a trace.
+ * This module is the whole feature: the neon palette, the layered cyan/pink
+ * glow of the grid card and the list row, and the glowing show title. No base
+ * stylesheet mentions neon — deleting the `NeonCardsStyles/` folder together
+ * with the two imports and class arguments in `ShowCard` / `ShowRowCard`
+ * removes the feature without a trace.
  *
  * The selectors repeat the class and name the element
  * (`article.neonCard.neonCard`) so they outrank the base module rules —

@@ -1,6 +1,6 @@
 import { useFeatureFlag } from '~/libs/featureFlags';
 
-import { getNeonClasses } from '~/pages/components/NeonCards';
+import { getNeonClasses } from '~/components/NeonCardsStyles';
 
 /**
  * The ShowRowCard presenter: the neon flag is a live stream value, so the row

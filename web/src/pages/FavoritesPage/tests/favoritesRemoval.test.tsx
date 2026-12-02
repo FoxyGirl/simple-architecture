@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { requestJson } from '~/libs/apiClient';
 import { favoriteWrites, favoritesPageRequests } from '~/test/api-mock';
 
-import cardStyles from '../../components/ShowRowCard/ShowRowCard.module.css';
+import cardStyles from '~/components/ShowRowCard/ShowRowCard.module.css';
 import {
   createFavoritesBackend,
   heading,

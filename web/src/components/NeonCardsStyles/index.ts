@@ -1,4 +1,4 @@
-import styles from './NeonCards.module.css';
+import styles from './NeonCardsStyles.module.css';
 
 /**
  * The neon-cards gateway: the whole feature lives in this folder. While the

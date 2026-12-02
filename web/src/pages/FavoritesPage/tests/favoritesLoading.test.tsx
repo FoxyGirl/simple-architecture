@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { requestJson } from '~/libs/apiClient';
 import type { FavoritesListPage } from '~/types';
 
-import skeletonStyles from '../../components/SkeletonCards/SkeletonCards.module.css';
+import skeletonStyles from '~/components/SkeletonCards/SkeletonCards.module.css';
 import {
   button,
   createFavoritesBackend,

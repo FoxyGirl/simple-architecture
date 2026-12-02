@@ -6,7 +6,7 @@ import { notify } from '~/notification';
 import { favoritesPageRequests } from '~/test/api-mock';
 import type { FavoritesSummary } from '~/types';
 
-import cardStyles from '../../components/ShowRowCard/ShowRowCard.module.css';
+import cardStyles from '~/components/ShowRowCard/ShowRowCard.module.css';
 import {
   createFavoritesBackend,
   mountFavorites,

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { STATUS } from '~/constants';
 
-import { requestJson } from '~/api/request';
+import { requestJson } from '~/libs/apiClient';
 import { store } from '~/store';
 import { selectFavoriteShows, selectFavoritesPage } from '~/store/favorites';
 import { favoritesPageRequests, stubApi } from '~/test/api-mock';
@@ -10,8 +10,8 @@ import type { FavoritesListPage, Show } from '~/types';
 
 import { applyFavoritesPage } from '../applyFavoritesPage';
 
-vi.mock('~/api/request', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('~/api/request')>();
+vi.mock('~/libs/apiClient', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~/libs/apiClient')>();
 
   return { ...actual, requestJson: vi.fn() };
 });

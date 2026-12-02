@@ -1,11 +1,10 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
+import { configureApiClient, resetApiClient } from '../configure';
 import { buildApiUrl } from '../request';
 
 describe('api buildApiUrl', () => {
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
+  afterEach(resetApiClient);
 
   it('keeps the URL same-origin relative with the default base', () => {
     expect(buildApiUrl('/api/search', [['q', 'the office']])).toBe(
@@ -28,7 +27,7 @@ describe('api buildApiUrl', () => {
   });
 
   it('prefixes the configured base URL', () => {
-    vi.stubEnv('VITE_API_URL', 'https://backend.example.test');
+    configureApiClient({ baseUrl: 'https://backend.example.test' });
 
     expect(buildApiUrl('/api/search', [['q', 'office']])).toBe(
       'https://backend.example.test/api/search?q=office',

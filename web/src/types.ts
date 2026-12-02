@@ -96,24 +96,3 @@ export type FavoritesListSnapshot = Pick<
 export type AuthSession = {
   email: string | null;
 };
-
-/** The HTTP methods the request layer speaks. */
-export type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
-
-/**
- * The options of `requestJson`: the HTTP method (default GET), a JSON body —
- * any defined value is serialized with the matching content type — and the
- * abort signal. The request layer also accepts a bare `AbortSignal` where a
- * caller only needs cancellation.
- */
-export type RequestJsonOptions = {
-  method?: HttpMethod;
-  body?: unknown;
-  signal?: AbortSignal;
-};
-
-/**
- * A single query-parameter pair used when building API URLs, e.g.
- * `['genre', 'Comedy']`. Values are percent-encoded by the request layer.
- */
-export type QueryParam = [key: string, value: string | number];

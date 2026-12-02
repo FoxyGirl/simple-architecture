@@ -15,7 +15,7 @@ Components follow the View/Presenter pattern when presentation logic is encapsul
 - MUST receive prepared data, derived values, handlers and actions from the corresponding hook usePresenter (`use<Component>.ts`) when it's needed.
 - MUST NOT perform business-level data processing, including filtering, sorting, aggregating, mapping API responses.
 - MUST NOT access Redux Store directly or use application-level hooks for data fetching, state management, or side effects. It MUST delegate these responsibilities to its Presenter.
-- MAY import child components, UI primitives from ui-kit, shared constants, utils, api and hooks.
+- MAY import child components, UI primitives from ui-kit, shared constants, utils, the API client library and hooks.
 - MAY use .map() to render prepared data, as well as conditional rendering and early returns to control the UI.
 - MAY be purely presentational and does not require a usePresenter(`use<Component>.ts`) hook when no behavior or data preparation is needed.
 
@@ -73,9 +73,9 @@ Task is an implementation of a business operation or user-system interaction sce
 - MUST represent an operation at a high level of abstraction, hiding low-level implementation details from the Presenter.
 - MUST contain all business logic required to execute its operation.
 - MUST handle data fetching when it is part of the operation.
-- MUST delegate HTTP requests and low-level network communication to the shared API request layer (`api/request.ts`).
+- MUST delegate HTTP requests and low-level network communication to the shared API client library (`libs/apiClient`).
 - MUST compose the endpoint-specific request — path, query parameters, method and JSON body — inside the Task.
-- MUST NOT add per-endpoint API modules: `api/` contains only the common request plumbing (`config.ts`, `errors.ts`, `request.ts`).
+- MUST NOT add per-endpoint API modules: `libs/apiClient/` contains only the common request plumbing (`core/configure.ts`, `core/errors.ts`, `core/request.ts`).
 - MUST use `store.dispatch` directly when application state needs to be updated.
 - MUST store the payload the backend returned when the backend owns the data, instead of merging or recomputing it from client-side state.
 - MUST NOT depend on Redux Hooks.

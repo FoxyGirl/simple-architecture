@@ -1,14 +1,14 @@
 import { cleanup, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { requestJson } from '~/api/request';
+import { requestJson } from '~/libs/apiClient';
 import { notify } from '~/notification';
 import { stubAdminApi } from '~/test/admin-api-mock';
 
 import { renderAdminPage, resetAdminPage } from './adminPageHarness';
 
-vi.mock('~/api/request', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('~/api/request')>();
+vi.mock('~/libs/apiClient', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~/libs/apiClient')>();
   return { ...actual, requestJson: vi.fn() };
 });
 vi.mock('~/notification', () => ({

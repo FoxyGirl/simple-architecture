@@ -2,7 +2,7 @@
  * Shapes returned by the TVmaze API.
  *
  * They mirror the live `search/shows` response and the frontend copy in
- * `web/src/api/types.ts` — the backend owns the TVmaze interaction, so it
+ * `web/src/types.ts` — the backend owns the TVmaze interaction, so it
  * declares its own types and the workspaces stay independent.
  */
 

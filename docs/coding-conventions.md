@@ -53,12 +53,18 @@ compiler options live in `tsconfig.app.json` (the app) and `tsconfig.node.json`
 
 ### API layer
 
-- `src/api/` holds only the shared request plumbing — `config.ts`, `errors.ts`
-  and `request.ts` (URL building, JSON parsing, error normalization).
+- `src/libs/apiClient/` holds only the shared request plumbing — a public
+  `index.ts` barrel over a framework-agnostic `core/` (`configure.ts`,
+  `errors.ts`, `request.ts`: URL building, JSON parsing, error
+  normalization). Its public shapes live in the library's `types.ts`.
+- The library is app-agnostic and MUST NOT read `import.meta.env`: the app
+  composes the base URL once at boot in `main.tsx` through
+  `configureApiClient({ baseUrl: import.meta.env.VITE_API_URL ?? '' })`.
+  With the default empty base URL the requests stay same-origin relative.
 - Endpoint-specific request composition — path, HTTP method, body, query
   parameters — belongs to the Task that performs the business operation, not
-  to a per-endpoint API module. Tasks call `buildApiUrl` and `requestJson`
-  from `src/api/request.ts`.
+  to a per-endpoint API module. Tasks import `buildApiUrl` and `requestJson`
+  from the `~/libs/apiClient` barrel and MUST NOT reach into its files.
 - The browser calls only the app's own `/api` endpoints; response and data
   shapes shared across the app live in `src/types.ts`.
 

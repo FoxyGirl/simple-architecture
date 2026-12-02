@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { STATUS } from '~/constants';
 
-import { requestJson } from '~/api/request';
+import { requestJson } from '~/libs/apiClient';
 import { store } from '~/store';
 import {
   setFavoritesIds,
@@ -17,8 +17,8 @@ import { toggleShowFavorite } from '../toggleShowFavorite';
 // The Task under test is a plain async function, so the suite needs no React
 // and no fetch stubbing: only the shared request boundary is replaced. The
 // in-flight optimistic overlay lives in the sibling pending suite.
-vi.mock('~/api/request', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('~/api/request')>();
+vi.mock('~/libs/apiClient', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~/libs/apiClient')>();
 
   return { ...actual, requestJson: vi.fn() };
 });

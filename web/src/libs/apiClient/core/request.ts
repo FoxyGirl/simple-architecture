@@ -1,6 +1,6 @@
-import type { QueryParam, RequestJsonOptions } from '~/types';
+import type { QueryParam, RequestJsonOptions } from '../types';
 
-import { getApiBaseUrl } from './config';
+import { getApiClientConfig } from './configure';
 import { ApiError } from './errors';
 
 const encodeParams = (params: QueryParam[]): string =>
@@ -19,7 +19,7 @@ export const buildApiUrl = (
 ): string => {
   const query = encodeParams(params);
 
-  return `${getApiBaseUrl()}${path}${query ? `?${query}` : ''}`;
+  return `${getApiClientConfig().baseUrl}${path}${query ? `?${query}` : ''}`;
 };
 
 // A defined body travels as JSON with the matching content type; an

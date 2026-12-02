@@ -4,12 +4,14 @@ import { Provider } from 'react-redux';
 import { BrowserRouter } from 'react-router-dom';
 import './index.css';
 import { App } from './App';
-import { buildApiUrl } from './api/request';
+import { buildApiUrl, configureApiClient } from './libs/apiClient';
 import { configureFeatureFlags } from './libs/featureFlags';
 import { store } from './store';
 
-// Compose the flag stream once at boot: the library stays app-agnostic and
-// the app supplies its configured API base (VITE_API_URL aware).
+// Compose the API layer once at boot: the libraries stay app-agnostic and
+// the app supplies its configured base (VITE_API_URL aware).
+configureApiClient({ baseUrl: import.meta.env.VITE_API_URL ?? '' });
+
 configureFeatureFlags({
   url: buildApiUrl('/api/feature-flags/events'),
 });

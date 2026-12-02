@@ -3,7 +3,7 @@ import { Provider } from 'react-redux';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { requestJson } from '~/api/request';
+import { requestJson } from '~/libs/apiClient';
 import { store } from '~/store';
 import { setSession } from '~/store/session';
 import { setFavoritesIds } from '~/store/favorites';
@@ -14,8 +14,8 @@ import { HomePage } from '../HomePage';
 import { click, renderHomePage, settle } from '../../../test/home-flow';
 
 // The count button reads the backend summary the Entity mirrors.
-vi.mock('~/api/request', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('~/api/request')>();
+vi.mock('~/libs/apiClient', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~/libs/apiClient')>();
 
   return { ...actual, requestJson: vi.fn() };
 });

@@ -2,8 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { STATUS } from '~/constants';
 
-import { ApiError } from '~/api/errors';
-import { requestJson } from '~/api/request';
+import { ApiError, requestJson } from '~/libs/apiClient';
 import { store } from '~/store';
 import { selectFeatureFlags, setFeatureFlags } from '~/store/featureFlags';
 import { apiCalls } from '~/test/api-mock';
@@ -11,8 +10,8 @@ import { stubAdminApi } from '~/test/admin-api-mock';
 
 import { toggleFeatureFlag } from '../toggleFeatureFlag';
 
-vi.mock('~/api/request', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('~/api/request')>();
+vi.mock('~/libs/apiClient', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~/libs/apiClient')>();
   return { ...actual, requestJson: vi.fn() };
 });
 

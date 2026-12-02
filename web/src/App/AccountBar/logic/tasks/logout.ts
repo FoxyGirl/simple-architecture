@@ -1,5 +1,4 @@
-import { toErrorMessage } from '~/api/errors';
-import { buildApiUrl, requestJson } from '~/api/request';
+import { buildApiUrl, requestJson, toErrorMessage } from '~/libs/apiClient';
 import { STATUS } from '~/constants';
 import { store } from '~/store';
 import { clearSession } from '~/store/session';

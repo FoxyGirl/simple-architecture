@@ -9,6 +9,7 @@ import {
   removeFlag,
   setFlag,
 } from './storage';
+import { broadcastFlags, streamFeatureFlags } from './stream';
 import { isFlagBody, isValueBody } from './validation';
 
 /**
@@ -24,12 +25,19 @@ import { isFlagBody, isValueBody } from './validation';
  * for unknown names. The reads are public (no session cookie required);
  * every successful write answers the updated full flag object. Everything
  * is served from the in-memory storage, never from TVmaze.
+ *
+ * The public `GET /api/feature-flags/events` stream (PRD 013) is declared
+ * before the `:name` route — `events` must never be parsed as a flag name —
+ * and every successful write broadcasts the updated full object to the
+ * connected stream clients, in addition to the JSON response.
  */
 export const featureFlagsRouter = Router();
 
 featureFlagsRouter.get('/feature-flags', (_req, res) => {
   res.json(getAllFlags());
 });
+
+featureFlagsRouter.get('/feature-flags/events', streamFeatureFlags);
 
 featureFlagsRouter.get('/feature-flags/:name', (req, res) => {
   const name = req.params.name ?? '';
@@ -65,6 +73,7 @@ featureFlagsRouter.post('/feature-flags', (req, res) => {
   }
 
   addFlag(body.name, body.value);
+  broadcastFlags();
   res.json(getAllFlags());
 });
 
@@ -88,6 +97,7 @@ featureFlagsRouter.patch('/feature-flags/:name', (req, res) => {
     return;
   }
 
+  broadcastFlags();
   res.json(getAllFlags());
 });
 
@@ -103,5 +113,6 @@ featureFlagsRouter.delete('/feature-flags/:name', (req, res) => {
     return;
   }
 
+  broadcastFlags();
   res.json(getAllFlags());
 });

@@ -29,7 +29,7 @@ contracts are unchanged.
 
 **Tasks:**
 
-- [ ] Write the suites first (red): `server/routes/feature-flags/tests/stream.test.ts`
+- [x] Write the suites first (red): `server/routes/feature-flags/tests/stream.test.ts`
       (unit — fake `req`/`res` stubs: headers + snapshot frame on connect,
       `broadcastFlags` fan-out, deregistration via the `close` handler,
       `countStreamClients` seam) and `server/tests/app.featureFlagsSse.test.ts`
@@ -37,34 +37,35 @@ contracts are unchanged.
       equals `getAllFlags()`, a session-authenticated `PATCH` delivers the
       updated object to the open stream, failed mutations broadcast nothing,
       `/events` is not swallowed by `/:name` — no 404 `Unknown feature flag
-    "events"`).
-- [ ] Create `server/routes/feature-flags/stream.ts` (route-private): a
+  "events"`).
+- [x] Create `server/routes/feature-flags/stream.ts` (route-private): a
       module-scope `Set<Response>` client registry; the `streamFeatureFlags`
       handler (`text/event-stream` + `no-cache` + `keep-alive` headers,
       `flushHeaders()`, immediate `event: flags` / `data: <getAllFlags() JSON>`
-      frame, `req.on('close')` deregistration); `broadcastFlags()` writing the
+      frame, `res.on('close')` / `'error'` deregistration); `broadcastFlags()` writing the
       current full object to every client; a ~30 s `: ping` heartbeat comment
       started with the first client and `unref()`-ed so it never holds the
       process open; `countStreamClients()` as the test seam. Keep the file
       under the 120-line limit.
-- [ ] Wire `featureFlags.ts`: register `GET /feature-flags/events` **before**
+- [x] Wire `featureFlags.ts`: register `GET /feature-flags/events` **before**
       `GET /feature-flags/:name`; call `broadcastFlags()` after each successful
       `addFlag` / `setFlag` / `removeFlag` (before the existing JSON response —
       mutation responses stay byte-identical); extend the route doc comment
       with the PRD 013 behavior.
-- [ ] Keep `stream.ts` out of the folder barrel: `routes/feature-flags/index.ts`
+- [x] Keep `stream.ts` out of the folder barrel: `routes/feature-flags/index.ts`
       stays as is (router + storage seams); app-level suites drive the stream
       through the exported app only.
 
 **Tests:**
 
-- [ ] `stream.test.ts` unit suite green (snapshot frame format, fan-out to
+- [x] `stream.test.ts` unit suite green (snapshot frame format, fan-out to
       multiple clients, close-deregistration, heartbeat timer unref-ed).
-- [ ] `app.featureFlagsSse.test.ts` green: snapshot on connect; event after an
-      authenticated PATCH from a second request; 4xx mutations broadcast
-      nothing; every client and the server are closed between cases so the
-      registry never leaks (assert `countStreamClients()` returns to 0).
-- [ ] All pre-existing server suites (`app.featureFlags*.test.ts` and friends)
+- [x] `app.featureFlagsSse.test.ts` green: snapshot on connect; event after an
+      authenticated PATCH from a second request; POST and DELETE broadcast too;
+      4xx mutations broadcast nothing; every client and the server are closed
+      between cases, and the colocated unit suite asserts `countStreamClients()`
+      returns to 0 after the last disconnect.
+- [x] All pre-existing server suites (`app.featureFlags*.test.ts` and friends)
       pass unchanged; `npm run test` green in the server workspace.
 
 **When ready:**
@@ -76,17 +77,17 @@ the PRD 011 JSON contracts are untouched.
 
 **Acceptance Criteria:**
 
-- [ ] `GET /api/feature-flags/events` answers `Content-Type: text/event-stream`
+- [x] `GET /api/feature-flags/events` answers `Content-Type: text/event-stream`
       with no session required, stays open and immediately delivers a named
       `flags` event whose JSON data equals `getAllFlags()`.
-- [ ] After a successful `POST`/`PATCH`/`DELETE` every connected client receives
+- [x] After a successful `POST`/`PATCH`/`DELETE` every connected client receives
       a `flags` event with the updated full object; failed mutations
       (400/401/403/404/409) broadcast nothing.
-- [ ] A disconnected client is deregistered: later broadcasts neither reach nor
+- [x] A disconnected client is deregistered: later broadcasts neither reach nor
       error on it.
-- [ ] Idle connections receive periodic heartbeat comments; the heartbeat timer
+- [x] Idle connections receive periodic heartbeat comments; the heartbeat timer
       does not keep the process alive.
-- [ ] `/feature-flags/events` never resolves through the `:name` route.
+- [x] `/feature-flags/events` never resolves through the `:name` route.
 
 ### Phase 2: `featureFlags` library core (SSE snapshot store)
 

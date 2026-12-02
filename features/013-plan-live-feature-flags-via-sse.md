@@ -173,16 +173,16 @@ live on every stream event.
 
 **Tasks:**
 
-- [ ] Write the adapter suite first (red) in `adapters/tests/useFeatureFlag.test.tsx`
+- [x] Write the adapter suite first (red) in `adapters/tests/useFeatureFlag.test.tsx`
       (`renderHook` + the Phase 2 harness): `false` before any snapshot; the
       snapshot value after delivery; a live value change on a new `flags`
       event without a remount; `false` for a name absent from the snapshot;
       two hooks with different names share one connection.
-- [ ] Implement `adapters/useFeatureFlag.ts`: `useSyncExternalStore` with a
+- [x] Implement `adapters/useFeatureFlag.ts`: `useSyncExternalStore` with a
       name-stable `subscribe` callback (`useCallback` on the core's
       ref-counted `subscribe`), `getSnapshot: () => getFlag(name) ?? false`
       and `getServerSnapshot: () => false` (the `useMatches` pattern).
-- [ ] Extend the existing `index.ts` barrel (created in Phase 2): add
+- [x] Extend the existing `index.ts` barrel (created in Phase 2): add
       `useFeatureFlag` to the re-exports — the barrel still contains
       re-exports only (`configureFeatureFlags` / `resetFeatureFlags` are
       already there); consumers import from `~/libs/featureFlags`, never from
@@ -190,7 +190,7 @@ live on every stream event.
 
 **Tests:**
 
-- [ ] `adapters/tests/useFeatureFlag.test.tsx` green; the whole web suite green
+- [x] `adapters/tests/useFeatureFlag.test.tsx` green; the whole web suite green
       (`npm run test`), `npm run typecheck` and `npm run lint` pass.
 
 **When ready:**
@@ -201,12 +201,12 @@ snapshot, and flips again on the next event — no remount, no reload.
 
 **Acceptance Criteria:**
 
-- [ ] `useFeatureFlag(name)` returns `false` before the first snapshot and for
+- [x] `useFeatureFlag(name)` returns `false` before the first snapshot and for
       an unknown name; otherwise the snapshot's boolean; a new `flags` event
       updates the returned value and re-renders consumers.
-- [ ] The whole web test suite runs without a real network or a global
+- [x] The whole web test suite runs without a real network or a global
       `EventSource` (harness/seam only).
-- [ ] `useFeatureFlag` is the only adapter shipped; the barrel contains
+- [x] `useFeatureFlag` is the only adapter shipped; the barrel contains
       re-exports only.
 
 ### Phase 4: Live flag wiring in the show cards

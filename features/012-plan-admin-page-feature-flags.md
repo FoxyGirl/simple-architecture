@@ -4,6 +4,9 @@
 
 **Date:** 2026-12-02
 
+**Revision:** 2026-12-02 — Phase 6 added: deleting a flag now requires a
+confirmation modal.
+
 > The backend API is already implemented (PRD 011): `GET /api/feature-flags`
 > is public, `PATCH /api/feature-flags/:name` accepts any valid session,
 > `POST`/`DELETE` require an admin session (`ADMIN_EMAILS` allowlist), and
@@ -389,3 +392,84 @@ the admin specs, all web unit suites are green, and `npm run typecheck`,
       `POST`/`DELETE` still answers 403.
 - [x] `npm run typecheck`, `npm run lint`, `npm run test` and
       `npm run test:e2e` pass.
+
+### Phase 6: Delete confirmation modal
+
+> Revises the Phase 5 delete flow: deleting no longer runs on the first
+> click. Phases 1–5 stay in place as delivered; this phase inserts the
+> confirmation step in front of the existing `deleteFeatureFlag` Task.
+
+**Goal:** An admin click on a delete button opens a light-themed confirmation
+modal naming the flag; only confirming sends `DELETE`. Cancel, the close
+control, Escape and the backdrop leave the flag untouched; a failed confirmed
+delete surfaces an error and keeps the row. The modal is designed on the
+canvas and implemented with the shared `ui-kit/Modal`, extended with a
+light tone.
+
+**Affects:** frontend (page View/Presenter, shared Modal primitive), design
+canvas
+
+**Tasks:**
+
+- [ ] Write the tests first (red): update the admin E2E flow so deleting goes
+      through the dialog — clicking delete opens a dialog naming the flag,
+      Cancel keeps the row, Escape closes without deleting, confirming removes
+      it — and extend the unit suites for dialog visibility, no `DELETE`
+      before confirmation, Cancel/close, confirm, failure and the non-admin
+      case.
+- [ ] Update the canvas: add the delete-confirmation modal state to
+      `Desktop — Admin Panel` in the same light theme (title, flag name,
+      Cancel and Delete actions, scrim), keep the document root clean, and
+      add any new token to both `tokens.css` and the canvas `Design System`
+      frame.
+- [ ] Extend the shared `ui-kit/Modal` with an optional `tone` — `'dark'`
+      stays the default and the light tone uses the admin light tokens for the
+      panel and close control (the shared scrim stays) — without changing the
+      existing Escape, scrim-click or close behavior and its current suite.
+- [ ] Add `flagToDelete: string | null` to `useAdminPage` with
+      `onRequestDelete(name)` (opens the dialog), `onCancelDelete()` (closes
+      without a request) and `onConfirmDelete()` (closes and runs the existing
+      `deleteFeatureFlag`, toasting on failure). Keep the delete path gated by
+      `isAdmin`.
+- [ ] Create the page-owned `DeleteFlagDialog` (shared `Modal` with the light
+      tone, a title naming the flag, Cancel and Delete actions styled for the
+      light theme), render it from `AdminPage` only when
+      `isAdmin && flagToDelete !== null`, and change the row delete button to
+      open the dialog instead of deleting.
+
+**Tests:**
+
+- [ ] E2E admin flow (written first): the delete button opens a dialog naming
+      the flag; Cancel closes it and the flag stays; Escape closes it and the
+      flag stays; confirming removes the row; the existing create/duplicate
+      flows stay green.
+- [ ] Unit: the dialog opens with the flag name; no `DELETE` is dispatched
+      before confirmation; Cancel/close leaves the store and API untouched;
+      confirm sends `DELETE`, closes and removes the flag on success; failure
+      closes, toasts and keeps the flag; non-admins can never open it; the
+      Modal's default tone is unchanged.
+
+**When ready:**
+
+Clicking a flag's delete button shows the confirmation modal; all dismissal
+paths leave the flag in place, confirming deletes it, and failures are
+reported without losing the row. The canvas shows the modal state, and
+`npm run typecheck`, `npm run lint`, `npm run test` and `npm run test:e2e`
+pass.
+
+**Acceptance Criteria:**
+
+- [ ] Clicking a delete button (admin) opens a modal dialog that names the
+      flag and offers Cancel and Delete actions; no `DELETE` request is made
+      until the action is confirmed.
+- [ ] Cancel, the close control, Escape and a backdrop click all close the
+      dialog without a request; the flag remains listed and no error is
+      shown.
+- [ ] Confirming sends `DELETE /api/feature-flags/:name`, closes the modal,
+      and on the 200 response the row is gone from the rendered list (updated
+      from the returned full object); on failure an error is surfaced and the
+      row stays.
+- [ ] The modal renders in the AdminPage light theme, matches the canvas
+      design, and cannot be opened by a non-admin (no delete buttons render).
+- [ ] Updated unit and E2E coverage is green; `npm run typecheck`,
+      `npm run lint`, `npm run test` and `npm run test:e2e` pass.

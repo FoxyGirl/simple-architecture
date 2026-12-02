@@ -2,6 +2,7 @@
 
 **Date**: 2026-12-02
 **Status**: Draft
+**Revision**: 2026-12-02 — deleting a flag now requires a confirmation modal.
 
 ## Purpose
 
@@ -9,7 +10,8 @@ Users need a dedicated page to see and manage the server-side feature flags
 exposed by the existing `/api/feature-flags` API (PRD 011): the `AdminPage` at
 `/admin-panel` lists every flag with a stylized toggle checkbox, and grants the
 admin — the email `!23admin@example.com`, configured through environment
-variables — the additional ability to delete flags and create new ones.
+variables — the additional ability to delete flags behind a confirmation step
+and create new ones.
 
 ## User Scenarios
 
@@ -29,8 +31,14 @@ variables — the additional ability to delete flags and create new ones.
 - Admin user (signed in with the email from the admin environment variable)
   views `/admin-panel` -> every flag row additionally shows a delete button,
   and the page shows a form for creating new flags.
-- Admin user deletes a flag -> the flag disappears from the list for
-  everyone.
+- Admin user clicks a flag's delete button -> a confirmation modal opens
+  naming the flag; no deletion happens yet.
+- Admin user dismisses the confirmation (Cancel, the close control, Escape or
+  the backdrop) -> the modal closes, no request is sent and the flag stays.
+- Admin user confirms the deletion -> the flag disappears from the list for
+  everyone and the modal closes.
+- Admin user's confirmed deletion fails -> the modal closes, the failure is
+  reported and the flag stays listed.
 - Admin user submits the creation form with a new name and an initial value
   -> the new flag appears in the list.
 - Admin user submits the creation form with a name that already exists -> the
@@ -59,9 +67,13 @@ variables — the additional ability to delete flags and create new ones.
   frontend via a `VITE_`-prefixed environment variable (`VITE_ADMIN_EMAIL`)
   in a gitignored `web/.env`.
 - Admin-only controls, rendered only when the admin check matches:
-  - a delete button per flag row, sending `DELETE /api/feature-flags/:name`;
-    on success the flag disappears from the list (updated from the returned
-    full object); on failure the error is surfaced and the flag stays;
+  - a delete button per flag row that opens a light-themed confirmation
+    modal naming the flag, with Cancel and Delete actions; no request is sent
+    before confirmation; dismissing it (Cancel, the close control, Escape or
+    the backdrop) leaves the flag untouched; confirming sends
+    `DELETE /api/feature-flags/:name`, closes the modal, and on success the
+    flag disappears from the list (updated from the returned full object); on
+    failure the error is surfaced and the flag stays;
   - a creation form collecting a flag name and an initial boolean value,
     sending `POST /api/feature-flags`; on success the new flag appears in the
     list; on failure (e.g. 409 duplicate name, 400 invalid body) the error is
@@ -77,12 +89,13 @@ variables — the additional ability to delete flags and create new ones.
   colors (light background, dark text) independent of the rest of the app,
   using design tokens; any new tokens are added both to
   `web/src/styles/tokens.css` and to the pen.dev design canvas, and the
-  `AdminPage` screen is added to the canvas per the design workflow.
+  `AdminPage` screen — including its delete-confirmation modal state — is
+  added to the canvas per the design workflow.
 - Automated tests per the repository conventions: test-first Vitest +
   Testing Library suites in the page's own `tests/` folder (guard, list
-  rendering, toggle, admin-only controls, create form errors) and Playwright
-  E2E coverage of the main flows, including an admin session created with
-  `!23admin@example.com`.
+  rendering, toggle, admin-only controls, delete confirmation, create form
+  errors) and Playwright E2E coverage of the main flows, including an admin
+  session created with `!23admin@example.com`.
 
 ## Out of scope
 
@@ -101,6 +114,10 @@ variables — the additional ability to delete flags and create new ones.
 - Passwords or email-ownership verification.
 - Bulk operations, flag metadata (descriptions, timestamps), change
   history/audit, and user targeting.
+- Confirmation dialogs for actions other than deleting a flag (toggling a
+  value or creating a flag).
+- Undo or restore after a confirmed deletion — deletion is immediate once
+  confirmed.
 - Theming changes to any other page, and a user-facing theme switcher.
 
 ## Technical limitations
@@ -147,6 +164,15 @@ variables — the additional ability to delete flags and create new ones.
   identical names and values in both `tokens.css` and the canvas `Design
 System` frame; styling goes through CSS Modules with generated `.d.ts`
   types.
+- The shared `ui-kit/Modal` primitive owns the dialog behavior (portal,
+  `role="dialog"`, Escape and scrim dismissal, close control) but its panel
+  uses the app's dark surface tokens; the confirmation must render in the
+  AdminPage light theme without altering the existing dark modal usages. The
+  primitive has no focus trap or automatic initial focus — this iteration
+  keeps that behavior and relies on Escape/close for keyboard dismissal.
+- The confirmation is a deliberate-step safeguard, not an authorization
+  control: the backend still enforces `DELETE` through `ADMIN_EMAILS`, and
+  the client-side admin check remains cosmetic.
 - Repository workflow constraints: test-first (red -> green), TypeScript
   strict mode with `noUncheckedIndexedAccess`, `type` aliases instead of
   `interface`, extensionless imports with the `~` alias, and
@@ -178,10 +204,19 @@ System` frame; styling goes through CSS Modules with generated `.d.ts`
       button and the page shows the flag-creation form; for any other
       signed-in email, neither delete buttons nor the creation form are
       rendered, while the list and toggles remain fully usable.
-- [ ] Clicking a delete button (admin) sends `DELETE /api/feature-flags/:name`;
-      on the 200 response the flag is gone from the rendered list (updated
-      from the returned full object); on failure an error is surfaced and the
-      flag remains listed.
+- [ ] Clicking a delete button (admin) opens a modal dialog that names the
+      flag and offers Cancel and Delete actions; no `DELETE` request is sent
+      before the confirmation.
+- [ ] Dismissing the confirmation — Cancel, the close control, Escape or a
+      backdrop click — closes it without sending a request; the flag remains
+      listed and no error is shown.
+- [ ] Confirming the modal sends `DELETE /api/feature-flags/:name`, closes the
+      modal, and on the 200 response the flag is gone from the rendered list
+      (updated from the returned full object); on failure an error is surfaced
+      and the flag remains listed.
+- [ ] The confirmation modal renders in the AdminPage light theme and matches
+      the design canvas; non-admin users cannot open it because no delete
+      buttons are rendered for them.
 - [ ] Submitting the creation form (admin) with a non-empty name and an
       initial boolean value sends `POST /api/feature-flags` with
       `{ name, value }`; on the 200 response the new flag appears in the
@@ -203,7 +238,8 @@ System` frame; styling goes through CSS Modules with generated `.d.ts`
       unchanged).
 - [ ] Automated coverage exists per the repository conventions: Vitest +
       Testing Library suites in the page's `tests/` folder for the guard,
-      list rendering, toggle success/failure, admin-control visibility, and
-      create/delete flows, plus Playwright E2E for the redirect, the toggle
-      flow and the admin flows; `npm run typecheck`, `npm run lint` and
-      `npm run test` pass.
+      list rendering, toggle success/failure, admin-control visibility, the
+      delete confirmation (open, cancel/close, confirm, failure) and the
+      create flows, plus Playwright E2E for the redirect, the toggle flow, the
+      admin flows including the confirmation modal, and the updated checks;
+      `npm run typecheck`, `npm run lint` and `npm run test` pass.

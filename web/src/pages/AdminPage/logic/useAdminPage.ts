@@ -28,6 +28,7 @@ export const useAdminPage = () => {
   const flags = useSelector(selectFeatureFlags);
   const sessionEmail = useSelector(selectSessionEmail);
   const isAdmin = isAdminEmail(sessionEmail);
+  console.log(`useAdminPage: isAdmin = ${isAdmin}`);
 
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);

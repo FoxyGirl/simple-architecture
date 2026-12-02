@@ -13,7 +13,14 @@ export const isAdminEmail = (email: string | null): boolean => {
 
   const adminEmail = import.meta.env.VITE_ADMIN_EMAIL;
 
+  console.log(
+    `isAdminEmail: session email = ${email}, admin email = ${adminEmail}`,
+  );
+
   if (adminEmail === undefined || adminEmail.trim() === '') return false;
+
+  const result = normalizeEmail(email) === normalizeEmail(adminEmail);
+  console.log(`isAdminEmail: result = ${result}`);
 
   return normalizeEmail(email) === normalizeEmail(adminEmail);
 };

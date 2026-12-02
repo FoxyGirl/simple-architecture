@@ -1,6 +1,6 @@
 import type { MouseEvent } from 'react';
 
-import { useKeyboard } from '~/lib/keyboardManager';
+import { useKeyboard } from '~/libs/keyboardManager';
 
 import type { ModalProps } from '../types';
 

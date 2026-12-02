@@ -83,6 +83,10 @@ documentation.**
   component directory structure, ownership, reuse rules.
 - [Coding Conventions](docs/coding-conventions.md) —
   styling, design tokens, fonts, naming conventions, and implementation rules.
+- [Shared Libraries](docs/libs.md) —
+  rules for creating and organizing the app-agnostic libraries in
+  `web/src/libs/`: core/adapters split, public barrel, configuration seam,
+  dependency direction, and testing.
 
 ### Compliance Rules
 

@@ -5,8 +5,9 @@ import type { Show } from '~/types';
 
 import { formatNetwork, formatRating, formatYear } from '~/utils';
 import { FavoriteButton } from '../FavoriteButton';
-import { neonRow, neonTitle } from '../NeonCards';
 import { ShowStatusBadge } from '../ShowStatusBadge';
+
+import { useShowRowCard } from './logic/useShowRowCard';
 
 import styles from './ShowRowCard.module.css';
 
@@ -26,53 +27,57 @@ export const ShowRowCard = ({
   isRemoved = false,
   isPending = false,
   canFavorite = true,
-}: ShowRowCardProps) => (
-  <article
-    className={clsx(styles.row, { [styles.removed]: isRemoved }, neonRow)}
-  >
-    <div className={styles.poster}>
-      {show.image ? (
-        <img
-          className={styles.posterImage}
-          src={show.image.medium}
-          alt=""
-          loading="lazy"
-        />
-      ) : (
-        <div className={styles.posterFallback} />
-      )}
-    </div>
+}: ShowRowCardProps) => {
+  const { neonRow, neonTitle } = useShowRowCard();
 
-    <div className={styles.info}>
-      <h3 className={clsx(styles.title, neonTitle)}>{show.name}</h3>
-
-      <p className={styles.meta}>
-        {formatYear(show)} · {formatNetwork(show)}
-      </p>
-
-      <p className={styles.genres}>{show.genres.join(' · ')}</p>
-
-      <div className={styles.ratingRow}>
-        <span className={styles.rating}>
-          <Star className={styles.star} size={11} aria-hidden="true" />
-          {formatRating(show.rating?.average)}
-        </span>
-
-        <span className={styles.status}>
-          <ShowStatusBadge status={show.status} />
-        </span>
+  return (
+    <article
+      className={clsx(styles.row, { [styles.removed]: isRemoved }, neonRow)}
+    >
+      <div className={styles.poster}>
+        {show.image ? (
+          <img
+            className={styles.posterImage}
+            src={show.image.medium}
+            alt=""
+            loading="lazy"
+          />
+        ) : (
+          <div className={styles.posterFallback} />
+        )}
       </div>
-    </div>
 
-    {canFavorite && (
-      <FavoriteButton
-        showName={show.name}
-        isFavorite={isFavorite}
-        onToggle={onToggleFavorite}
-        isPending={isPending}
-      />
-    )}
+      <div className={styles.info}>
+        <h3 className={clsx(styles.title, neonTitle)}>{show.name}</h3>
 
-    <ChevronRight className={styles.chevron} size={16} aria-hidden="true" />
-  </article>
-);
+        <p className={styles.meta}>
+          {formatYear(show)} · {formatNetwork(show)}
+        </p>
+
+        <p className={styles.genres}>{show.genres.join(' · ')}</p>
+
+        <div className={styles.ratingRow}>
+          <span className={styles.rating}>
+            <Star className={styles.star} size={11} aria-hidden="true" />
+            {formatRating(show.rating?.average)}
+          </span>
+
+          <span className={styles.status}>
+            <ShowStatusBadge status={show.status} />
+          </span>
+        </div>
+      </div>
+
+      {canFavorite && (
+        <FavoriteButton
+          showName={show.name}
+          isFavorite={isFavorite}
+          onToggle={onToggleFavorite}
+          isPending={isPending}
+        />
+      )}
+
+      <ChevronRight className={styles.chevron} size={16} aria-hidden="true" />
+    </article>
+  );
+};

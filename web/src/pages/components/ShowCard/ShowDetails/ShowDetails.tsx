@@ -1,7 +1,5 @@
 import { Eye } from 'lucide-react';
 
-import { isShowDetailsEnabled } from '~/constants';
-
 import { useShowDetails } from './logic/useShowDetails';
 
 import type { ShowDetailsProps } from './types';
@@ -13,12 +11,13 @@ import styles from './ShowDetails.module.css';
 
 /**
  * The show-details feature: the poster trigger plus the details dialog and the
- * web-channel dialog stacked on it. `isShowDetailsEnabled` is read only here —
- * when it is off the whole feature renders nothing, and the card never learns
- * that it exists.
+ * web-channel dialog stacked on it. The live `isShowDetailsEnabled` flag is
+ * prepared by the presenter — when it is off the whole feature renders
+ * nothing, and the card never learns that it exists.
  */
 export const ShowDetails = ({ show }: ShowDetailsProps) => {
   const {
+    isEnabled,
     isDetailsOpen,
     isWebChannelOpen,
     detailsSummary,
@@ -30,7 +29,7 @@ export const ShowDetails = ({ show }: ShowDetailsProps) => {
     closeWebChannel,
   } = useShowDetails(show);
 
-  if (!isShowDetailsEnabled) {
+  if (!isEnabled) {
     return null;
   }
 

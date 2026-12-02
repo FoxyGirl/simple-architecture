@@ -30,16 +30,3 @@ export const STATUS = {
   ERROR: 'error',
   ABORTED: 'aborted',
 } as const;
-
-/**
- * The show-details feature flag: while it is off, `ShowDetails` renders
- * neither the poster trigger nor the details/web-channel dialogs.
- */
-export const isShowDetailsEnabled: boolean = true;
-
-/**
- * The neon-cards feature flag: while it is on, `ShowCard` and `ShowRowCard`
- * mix in the neon classes of `pages/components/NeonCards`; while it is off,
- * they render as before. The flag is read only in that folder's gateway.
- */
-export const isNeonCardsEnabled: boolean = true;

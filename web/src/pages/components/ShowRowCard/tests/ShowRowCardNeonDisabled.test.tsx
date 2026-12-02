@@ -1,5 +1,10 @@
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+
+import {
+  resetFeatureFlagsHarness,
+  setUpFeatureFlags,
+} from '~/libs/featureFlags/adapters/tests/useFeatureFlagHarness';
 
 import type { Show } from '~/types';
 
@@ -17,24 +22,39 @@ const show = (): Show =>
     premiered: '2010-05-01',
   }) as Show;
 
-vi.mock(import('~/constants'), async (importOriginal) => {
-  const actual = await importOriginal();
-
-  return { ...actual, isNeonCardsEnabled: false };
-});
+const renderCard = () =>
+  render(<ShowRowCard show={show()} isFavorite onToggleFavorite={() => {}} />);
 
 describe('ShowRowCard neon flag', () => {
-  afterEach(cleanup);
+  afterEach(() => {
+    cleanup();
+    resetFeatureFlagsHarness();
+  });
 
-  it('renders without the neon classes while the flag is off', () => {
-    render(
-      <ShowRowCard show={show()} isFavorite onToggleFavorite={() => {}} />,
-    );
+  it('renders without the neon classes before the stream delivers the flag', () => {
+    setUpFeatureFlags();
+    renderCard();
 
     expect(screen.getByRole('article')).not.toHaveClass(neonStyles.neonRow);
     expect(screen.getByRole('article')).toHaveClass(styles.row);
     expect(screen.getByRole('heading', { name: 'Show One' })).not.toHaveClass(
       neonStyles.neonTitle,
     );
+  });
+
+  it('toggles the neon classes live as the stream changes the flag', () => {
+    const flags = setUpFeatureFlags();
+    renderCard();
+
+    flags.emit({ isNeonCardsEnabled: true });
+
+    expect(screen.getByRole('article')).toHaveClass(neonStyles.neonRow);
+    expect(screen.getByRole('heading', { name: 'Show One' })).toHaveClass(
+      neonStyles.neonTitle,
+    );
+
+    flags.emit({ isNeonCardsEnabled: false });
+
+    expect(screen.getByRole('article')).not.toHaveClass(neonStyles.neonRow);
   });
 });

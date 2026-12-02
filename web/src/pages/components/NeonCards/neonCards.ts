@@ -1,14 +1,13 @@
-import { isNeonCardsEnabled } from '~/constants';
-
 import styles from './NeonCards.module.css';
 
 /**
- * The neon-cards gateway: `isNeonCardsEnabled` is read only here. While the
+ * The neon-cards gateway: the whole feature lives in this folder. While the
  * flag is on the cards mix these class names in; while it is off all three
- * are the empty string and `clsx` drops them. This folder is the whole
- * feature — deleting it plus the imports and class arguments in `ShowCard` /
- * `ShowRowCard` removes neon without a trace.
+ * are the empty string and `clsx` drops them. The flag itself arrives from
+ * the owning Presenter — this module stays a pure value-to-class mapping.
  */
-export const neonCard = isNeonCardsEnabled ? styles.neonCard : '';
-export const neonRow = isNeonCardsEnabled ? styles.neonRow : '';
-export const neonTitle = isNeonCardsEnabled ? styles.neonTitle : '';
+export const getNeonClasses = (isEnabled: boolean) => ({
+  neonCard: isEnabled ? styles.neonCard : '',
+  neonRow: isEnabled ? styles.neonRow : '',
+  neonTitle: isEnabled ? styles.neonTitle : '',
+});

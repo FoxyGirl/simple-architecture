@@ -5,8 +5,6 @@ import { ShowCard } from '..';
 
 import { show } from './show';
 
-import neonStyles from '../../NeonCards/NeonCards.module.css';
-
 import styles from '../ShowCard.module.css';
 
 const renderCard = (isRemoved?: boolean) =>
@@ -33,20 +31,6 @@ describe('ShowCard removed state', () => {
 
     expect(screen.getByRole('article')).toHaveClass(styles.removed);
     expect(screen.getByRole('article')).toHaveClass(styles.card);
-  });
-});
-
-describe('ShowCard neon flag', () => {
-  afterEach(cleanup);
-
-  it('renders the neon card and title classes while the flag is on', () => {
-    renderCard();
-
-    expect(screen.getByRole('article')).toHaveClass(neonStyles.neonCard);
-    expect(screen.getByRole('article')).toHaveClass(styles.card);
-    expect(screen.getByRole('heading', { name: 'Show One' })).toHaveClass(
-      neonStyles.neonTitle,
-    );
   });
 });
 

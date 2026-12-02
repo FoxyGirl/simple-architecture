@@ -1,20 +1,11 @@
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  within,
-} from '@testing-library/react';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import type { Show } from '~/types';
+import { resetFeatureFlagsHarness } from '~/libs/featureFlags/adapters/tests/useFeatureFlagHarness';
 
-import { ShowDetails } from '..';
+import { webChannel } from '../../tests/show';
 
-import { show, webChannel } from '../../tests/show';
-
-const renderDetails = (overrides?: Partial<Show>) =>
-  render(<ShowDetails show={show(overrides)} />);
+import { renderDetails } from './detailsHarness';
 
 const openWebChannel = () => {
   fireEvent.click(
@@ -26,7 +17,10 @@ const openWebChannel = () => {
 };
 
 describe('ShowDetails web channel', () => {
-  afterEach(cleanup);
+  afterEach(() => {
+    cleanup();
+    resetFeatureFlagsHarness();
+  });
 
   it('hides the footer action when the show has no web channel', () => {
     renderDetails({ webChannel: null });

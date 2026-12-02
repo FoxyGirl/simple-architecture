@@ -1,11 +1,9 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { ShowDetails } from '..';
+import { resetFeatureFlagsHarness } from '~/libs/featureFlags/adapters/tests/useFeatureFlagHarness';
 
-import { show } from '../../tests/show';
-
-const renderDetails = () => render(<ShowDetails show={show()} />);
+import { renderDetails } from './detailsHarness';
 
 const openDetails = () => {
   fireEvent.click(
@@ -16,7 +14,10 @@ const openDetails = () => {
 };
 
 describe('ShowDetails', () => {
-  afterEach(cleanup);
+  afterEach(() => {
+    cleanup();
+    resetFeatureFlagsHarness();
+  });
 
   it('opens the details modal with the show summary as plain text', () => {
     renderDetails();
@@ -47,7 +48,7 @@ describe('ShowDetails', () => {
   });
 
   it('falls back when the show has no summary', () => {
-    render(<ShowDetails show={show({ summary: null })} />);
+    renderDetails({ summary: null });
 
     expect(openDetails()).toHaveTextContent('No summary available.');
   });

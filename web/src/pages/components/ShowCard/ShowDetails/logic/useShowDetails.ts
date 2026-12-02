@@ -1,5 +1,7 @@
 import { useState } from 'react';
 
+import { useFeatureFlag } from '~/libs/featureFlags';
+
 import { formatCountry, formatSummary } from '~/utils';
 
 import type { Show } from '~/types';
@@ -9,11 +11,12 @@ const NO_DATA = '—';
 const NO_SUMMARY = 'No summary available.';
 
 /**
- * The ShowDetails presenter owns the transient dialog state and prepares
- * everything both dialogs render: the display-ready summary and the narrowed
- * web-channel block (never its id).
+ * The ShowDetails presenter owns the transient dialog state, reads the live
+ * show-details flag and prepares everything both dialogs render: the
+ * display-ready summary and the narrowed web-channel block (never its id).
  */
 export const useShowDetails = (show: Show) => {
+  const isEnabled = useFeatureFlag('isShowDetailsEnabled');
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const [isWebChannelOpen, setIsWebChannelOpen] = useState(false);
 
@@ -34,6 +37,7 @@ export const useShowDetails = (show: Show) => {
   const closeWebChannel = () => setIsWebChannelOpen(false);
 
   return {
+    isEnabled,
     isDetailsOpen,
     isWebChannelOpen,
     detailsSummary: isDetailsOpen && !summary ? NO_SUMMARY : summary,

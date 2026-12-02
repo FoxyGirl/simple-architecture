@@ -1,1 +1,1 @@
-export { neonCard, neonRow, neonTitle } from './neonCards';
+export { getNeonClasses } from './neonCards';

@@ -194,8 +194,8 @@ boolean`, built on `useSyncExternalStore` over the core snapshot;
 
 ## Acceptance Criteria
 
-- [ ] `GET /api/feature-flags/events` answers with `Content-Type:
-    text/event-stream`, requires no session, keeps the connection open and
+- [ ] `GET /api/feature-flags/events` answers with the `text/event-stream`
+      content type, requires no session, keeps the connection open and
       immediately delivers a named `flags` event whose JSON data equals the
       current full flag object (`getAllFlags()`).
 - [ ] After a successful `POST`, `PATCH` or `DELETE` on `/api/feature-flags`,

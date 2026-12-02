@@ -222,35 +222,34 @@ suites)
 
 **Tasks:**
 
-- [ ] Migrate the flag-driven card suites first (red): rewrite
+- [x] Migrate the flag-driven card suites first (red): rewrite
       `ShowCardNeonDisabled`, `ShowRowCardNeonDisabled` and
       `ShowDetailsDisabled` to drive the library through the harness
       (`configureFeatureFlags` + fake source) instead of `vi.mock('~/constants')`,
       and add the live-toggle assertion: a new `flags` event flips the neon
       classes / details availability in an already-rendered component without
-      a remount. Audit the sibling suites (`ShowCard.test.tsx`,
-      `ShowRowCard.test.tsx`, `ShowDetails.test.tsx`, `ShowDetailsWebChannel.test.tsx`,
-      list/page flows) for neon-presence expectations and give them the
-      flag-on harness where they assert neon classes.
-- [ ] Rework the `NeonCards` gateway: replace the module-scope constants with a
+      a remount. Sibling suites were audited: the duplicated neon-on
+      assertions moved into the dedicated flag suites, and the details suites
+      share a `tests/detailsHarness.tsx` that renders with the flag on.
+- [x] Rework the `NeonCards` gateway: replace the module-scope constants with a
       pure `getNeonClasses(isEnabled: boolean)` returning
       `{ neonCard, neonRow, neonTitle }` (empty strings when off); update its
       `index.ts`; the folder remains the whole feature gateway.
-- [ ] Add `ShowCard/logic/useShowCard.ts`: reads
+- [x] Add `ShowCard/logic/useShowCard.ts`: reads
       `useFeatureFlag('isNeonCardsEnabled')`, exposes the prepared neon class
       names (minimal interface — only what the View mixes into `clsx`); the
       View calls the presenter and stops importing `NeonCards` directly.
-- [ ] Add `ShowRowCard/logic/useShowRowCard.ts` with the same contract for
+- [x] Add `ShowRowCard/logic/useShowRowCard.ts` with the same contract for
       `neonRow` / `neonTitle`; update the View.
-- [ ] Move the details flag into the existing presenter: `useShowDetails` reads
+- [x] Move the details flag into the existing presenter: `useShowDetails` reads
       `useFeatureFlag('isShowDetailsEnabled')` and exposes a prepared
       `isEnabled`; `ShowDetails.tsx` early-returns on that flag and drops the
       `~/constants` import.
-- [ ] Delete `isShowDetailsEnabled` and `isNeonCardsEnabled` from
+- [x] Delete `isShowDetailsEnabled` and `isNeonCardsEnabled` from
       `web/src/constants.ts`; repo-wide search finds no remaining web imports
       (only the backend seed, suites of the new behavior and docs may mention
       the names).
-- [ ] Final verification: `npm run typecheck`, `npm run lint`, `npm run test`
+- [x] Final verification: `npm run typecheck`, `npm run lint`, `npm run test`
       green in both workspaces; AdminPage suites pass unchanged; manual dev
       check — `npm run server` + `npm run dev`, toggle a flag on
       `/admin-panel` and watch the cards on an open HomePage in a second tab
@@ -258,13 +257,13 @@ suites)
 
 **Tests:**
 
-- [ ] The three migrated suites assert both static rendering (flag on/off) and
+- [x] The three migrated suites assert both static rendering (flag on/off) and
       the live update through a stream event, driven solely by the library
       harness.
-- [ ] Every suite that renders `ShowCard` / `ShowRowCard` / `ShowDetails` passes
+- [x] Every suite that renders `ShowCard` / `ShowRowCard` / `ShowDetails` passes
       without a real `EventSource` (harness where flags matter, graceful
       no-op default elsewhere).
-- [ ] The full web + server suites, typecheck and lint pass.
+- [x] The full web + server suites, typecheck and lint pass.
 
 **When ready:**
 
@@ -274,17 +273,17 @@ manages flags through its Redux Tasks exactly as before.
 
 **Acceptance Criteria:**
 
-- [ ] With `isNeonCardsEnabled` toggled through the stream, rendered
+- [x] With `isNeonCardsEnabled` toggled through the stream, rendered
       `ShowCard` / `ShowRowCard` neon classes appear/disappear without a page
       remount; with `isShowDetailsEnabled` toggled, the details trigger and
       dialogs become unavailable/available live.
-- [ ] Flag reading happens in the components' Presenters
+- [x] Flag reading happens in the components' Presenters
       (`useShowCard`, `useShowRowCard`, `useShowDetails`), never in the Views.
-- [ ] `web/src/constants.ts` no longer exports `isNeonCardsEnabled` or
+- [x] `web/src/constants.ts` no longer exports `isNeonCardsEnabled` or
       `isShowDetailsEnabled`, and no web source file imports them.
-- [ ] The Redux `featureFlags` entity, the AdminPage and its Task suites are
+- [x] The Redux `featureFlags` entity, the AdminPage and its Task suites are
       unchanged and green.
-- [ ] `npm run typecheck`, `npm run lint` and `npm run test` pass in both
+- [x] `npm run typecheck`, `npm run lint` and `npm run test` pass in both
       workspaces; the manual two-tab dev verification shows a flag toggle
       updating the cards without a reload.
 

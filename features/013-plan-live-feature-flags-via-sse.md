@@ -37,7 +37,7 @@ contracts are unchanged.
       equals `getAllFlags()`, a session-authenticated `PATCH` delivers the
       updated object to the open stream, failed mutations broadcast nothing,
       `/events` is not swallowed by `/:name` — no 404 `Unknown feature flag
-  "events"`).
+"events"`).
 - [x] Create `server/routes/feature-flags/stream.ts` (route-private): a
       module-scope `Set<Response>` client registry; the `streamFeatureFlags`
       handler (`text/event-stream` + `no-cache` + `keep-alive` headers,
@@ -101,47 +101,46 @@ injectable transport seam so tests never touch the network.
 
 **Tasks:**
 
-- [ ] Write the core suites first (red) in `core/tests/` with a fake-EventSource
+- [x] Write the core suites first (red) in `core/tests/` with a fake-EventSource
       harness (`featureFlagsHarness.ts`, per the `*Harness.ts` convention):
       snapshot delivery + listener notification; single shared connection —
-      first subscriber opens, last unsubscribe closes; a "reconnect" (new fake
-      source) replaces the snapshot from the fresh server snapshot; malformed
-      JSON payloads keep the previous snapshot and notify nobody;
-      `configureFeatureFlags` / `resetFeatureFlags` seam behavior; graceful
-      degradation when no `EventSource` factory is available (no crash,
-      snapshot stays `null`).
-- [ ] Create `web/src/libs/featureFlags/types.ts`: `FeatureFlags`
+      first subscriber opens, last unsubscribe closes; a fresh stream delivery
+      after a reconnect replaces the snapshot; malformed JSON payloads keep
+      the previous snapshot and notify nobody; `configureFeatureFlags` /
+      `resetFeatureFlags` seam behavior; graceful degradation when no global
+      `EventSource` exists (no crash, snapshot stays `null`).
+- [x] Create `web/src/libs/featureFlags/types.ts`: `FeatureFlags`
       (`Record<string, boolean>`), the listener type, the minimal
       `FeatureFlagEventSource` shape (`addEventListener` for the named `flags`
       event carrying `{ data: string }`, `close`), `CreateEventSource` and the
       config type — `type` aliases only.
-- [ ] Create `core/configure.ts`: module config with the default same-origin
+- [x] Create `core/configure.ts`: module config with the default same-origin
       URL `/api/feature-flags/events` and the default `createEventSource`
       factory (guards `typeof EventSource === 'undefined'` → no-op source);
       `configureFeatureFlags({ url?, createEventSource? })` and
       `resetFeatureFlags()` (the `configureBreakpoints`/`resetBreakpoints`
       seam pattern).
-- [ ] Create `core/connection.ts`: opens the configured source, listens for the
+- [x] Create `core/connection.ts`: opens the configured source, listens for the
       named `flags` event, `JSON.parse` behind a validity guard (plain object
       of booleans — anything else is ignored), replaces the snapshot and
       notifies listeners; `close()` tears the source down; reconnection itself
       is delegated to the browser `EventSource` (the snapshot on reconnect
       self-heals).
-- [ ] Create `core/flagsStore.ts`: module snapshot (`null` until the first
+- [x] Create `core/flagsStore.ts`: module snapshot (`null` until the first
       event), `getFlagsSnapshot()` / `getFlag(name)` readers, and the
       ref-counted `subscribe(listener)` that opens the connection for the
       first listener and closes it when the last unsubscribes (the
       `windowSizeManger/core/subscribe.ts` seam).
-- [ ] Wire the app base URL once at the composition point: `main.tsx` calls
+- [x] Wire the app base URL once at the composition point: `main.tsx` calls
       `configureFeatureFlags({ url: buildApiUrl('/api/feature-flags/events') })`
       so a custom `VITE_API_URL` is honored without the core importing app
       code.
 
 **Tests:**
 
-- [ ] All `core/tests/` suites green against the harness only — no real
+- [x] All `core/tests/` suites green against the harness only — no real
       `EventSource`, no network, no globals left stubbed after a suite.
-- [ ] `npm run test` green in the web workspace (the core is not yet consumed
+- [x] `npm run test` green in the web workspace (the core is not yet consumed
       by any component, so all existing suites stay untouched).
 
 **When ready:**
@@ -152,14 +151,14 @@ close after the last unsubscribe — with zero React and zero Redux involved.
 
 **Acceptance Criteria:**
 
-- [ ] `core/` has no React, Redux or `~/store` imports; the layout is
+- [x] `core/` has no React, Redux or `~/store` imports; the layout is
       `core/` + `types.ts` with tests colocated in `core/tests/`.
-- [ ] One shared connection: opened by the first subscriber, closed by the last
+- [x] One shared connection: opened by the first subscriber, closed by the last
       unsubscribe; a reconnect replaces the snapshot from the fresh server
       snapshot.
-- [ ] A malformed event payload leaves the previous snapshot intact and notifies
+- [x] A malformed event payload leaves the previous snapshot intact and notifies
       no listener.
-- [ ] URL and `EventSource` factory are overridable through the configuration
+- [x] URL and `EventSource` factory are overridable through the configuration
       seam; a reset helper restores the defaults; a missing global
       `EventSource` degrades to a no-op connection instead of throwing.
 
@@ -183,10 +182,11 @@ live on every stream event.
       name-stable `subscribe` callback (`useCallback` on the core's
       ref-counted `subscribe`), `getSnapshot: () => getFlag(name) ?? false`
       and `getServerSnapshot: () => false` (the `useMatches` pattern).
-- [ ] Create the `index.ts` barrel: re-exports only — `useFeatureFlag` plus
-      the `configureFeatureFlags` / `resetFeatureFlags` seams (the
-      `configureBreakpoints` export precedent); consumers import from
-      `~/libs/featureFlags`, never from a file inside it.
+- [ ] Extend the existing `index.ts` barrel (created in Phase 2): add
+      `useFeatureFlag` to the re-exports — the barrel still contains
+      re-exports only (`configureFeatureFlags` / `resetFeatureFlags` are
+      already there); consumers import from `~/libs/featureFlags`, never from
+      a file inside it.
 
 **Tests:**
 

@@ -4,7 +4,15 @@ import { Provider } from 'react-redux';
 import { BrowserRouter } from 'react-router-dom';
 import './index.css';
 import { App } from './App';
+import { buildApiUrl } from './api/request';
+import { configureFeatureFlags } from './libs/featureFlags';
 import { store } from './store';
+
+// Compose the flag stream once at boot: the library stays app-agnostic and
+// the app supplies its configured API base (VITE_API_URL aware).
+configureFeatureFlags({
+  url: buildApiUrl('/api/feature-flags/events'),
+});
 
 const rootElement = document.getElementById('root');
 

@@ -27,23 +27,11 @@
   color: var(--accent);
 }
 
-.identityText {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
 .identityOverline {
   color: var(--admin-text-muted);
   font-size: 10px;
   font-weight: var(--weight-semibold);
   letter-spacing: 1px;
-}
-
-.identityEmail {
-  color: var(--admin-text-primary);
-  font-size: 12px;
-  font-weight: var(--weight-medium);
 }
 
 .memoryNote {

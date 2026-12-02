@@ -101,7 +101,6 @@ export const useAdminPage = () => {
     isError: errorMessage !== null,
     errorMessage,
     isAdmin,
-    adminEmail: sessionEmail ?? '',
     flagToDelete,
     newFlagName,
     newFlagValue,

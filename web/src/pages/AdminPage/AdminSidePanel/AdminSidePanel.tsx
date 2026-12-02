@@ -6,7 +6,6 @@ import { CreateFlagPanel } from '../CreateFlagPanel';
 import styles from './AdminSidePanel.module.css';
 
 type AdminSidePanelProps = {
-  adminEmail: string;
   name: string;
   value: boolean;
   isSubmitting: boolean;
@@ -16,10 +15,9 @@ type AdminSidePanelProps = {
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 };
 
-/** The admin-only side column: the creation form plus the session identity
- * and the server-memory note from the design. */
+/** The admin-only side column: the creation form plus the session badge and
+ * the server-memory note from the design. */
 export const AdminSidePanel = ({
-  adminEmail,
   name,
   value,
   isSubmitting,
@@ -43,10 +41,7 @@ export const AdminSidePanel = ({
       <span className={styles.identityIcon} aria-hidden="true">
         <ShieldCheck size={17} />
       </span>
-      <span className={styles.identityText}>
-        <span className={styles.identityOverline}>ADMIN SESSION</span>
-        <span className={styles.identityEmail}>{adminEmail}</span>
-      </span>
+      <span className={styles.identityOverline}>ADMIN SESSION</span>
     </div>
 
     <p className={styles.memoryNote}>

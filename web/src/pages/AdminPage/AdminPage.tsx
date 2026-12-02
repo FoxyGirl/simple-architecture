@@ -18,7 +18,6 @@ export const AdminPage = () => {
     isError,
     errorMessage,
     isAdmin,
-    adminEmail,
     flagToDelete,
     newFlagName,
     newFlagValue,
@@ -90,7 +89,6 @@ export const AdminPage = () => {
 
             {isAdmin && (
               <AdminSidePanel
-                adminEmail={adminEmail}
                 name={newFlagName}
                 value={newFlagValue}
                 isSubmitting={isSubmitting}

@@ -14448,34 +14448,15 @@
                       ]
                     },
                     {
-                      "type": "frame",
-                      "id": "hlrr7",
-                      "name": "IdentityText",
-                      "layout": "vertical",
-                      "gap": 2,
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "bWWE4",
-                          "name": "IdentityOverline",
-                          "fill": "$admin-text-muted",
-                          "content": "ADMIN SESSION",
-                          "fontFamily": "Inter",
-                          "fontSize": 10,
-                          "fontWeight": "600",
-                          "letterSpacing": 1
-                        },
-                        {
-                          "type": "text",
-                          "id": "x7pYGA",
-                          "name": "IdentityEmail",
-                          "fill": "$admin-text-primary",
-                          "content": "!23admin@example.com",
-                          "fontFamily": "Inter",
-                          "fontSize": 12,
-                          "fontWeight": "500"
-                        }
-                      ]
+                      "type": "text",
+                      "id": "bWWE4",
+                      "name": "IdentityOverline",
+                      "fill": "$admin-text-muted",
+                      "content": "ADMIN SESSION",
+                      "fontFamily": "Inter",
+                      "fontSize": 10,
+                      "fontWeight": "600",
+                      "letterSpacing": 1
                     }
                   ]
                 },

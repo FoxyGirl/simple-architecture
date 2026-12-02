@@ -1,6 +1,7 @@
 import { ShieldCheck, TriangleAlert } from 'lucide-react';
 
 import { AdminSidePanel } from './AdminSidePanel';
+import { DeleteFlagDialog } from './DeleteFlagDialog';
 import { FlagListPanel } from './FlagListPanel';
 import { useAdminPage } from './logic/useAdminPage';
 
@@ -18,12 +19,15 @@ export const AdminPage = () => {
     errorMessage,
     isAdmin,
     adminEmail,
+    flagToDelete,
     newFlagName,
     newFlagValue,
     isSubmitting,
     canSubmit,
     onToggleFlag,
-    onDeleteFlag,
+    onRequestDelete,
+    onCancelDelete,
+    onConfirmDelete,
     onNameChange,
     onInitialValueChange,
     onCreateFlag,
@@ -81,7 +85,7 @@ export const AdminPage = () => {
               flagCount={flagCount}
               isAdmin={isAdmin}
               onToggleFlag={onToggleFlag}
-              onDeleteFlag={onDeleteFlag}
+              onRequestDelete={onRequestDelete}
             />
 
             {isAdmin && (
@@ -99,6 +103,14 @@ export const AdminPage = () => {
           </div>
         )}
       </div>
+
+      {isAdmin && flagToDelete !== null && (
+        <DeleteFlagDialog
+          flagName={flagToDelete}
+          onCancel={onCancelDelete}
+          onConfirm={onConfirmDelete}
+        />
+      )}
     </section>
   );
 };

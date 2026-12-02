@@ -31,3 +31,6 @@ export const heading = () =>
 
 export const checkbox = (name: string) =>
   screen.getByRole('checkbox', { name });
+
+export const deleteButton = (name: string) =>
+  screen.getByRole('button', { name: `Delete ${name}` });

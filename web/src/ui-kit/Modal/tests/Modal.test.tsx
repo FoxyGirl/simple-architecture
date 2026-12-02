@@ -38,6 +38,28 @@ describe('Modal', () => {
     ).toBeVisible();
   });
 
+  it('keeps the dark tone as the default', () => {
+    const { dialog } = renderModal();
+    const close = screen.getByRole('button', { name: 'Close' });
+
+    expect(dialog).toHaveClass(styles.panel);
+    expect(dialog).not.toHaveClass(styles.panelLight);
+    expect(close).not.toHaveClass(styles.closeLight);
+  });
+
+  it('renders the light tone on the panel and close control', () => {
+    render(
+      <Modal tone="light" onClose={vi.fn()}>
+        <p>Show details</p>
+      </Modal>,
+    );
+
+    expect(screen.getByRole('dialog')).toHaveClass(styles.panelLight);
+    expect(screen.getByRole('button', { name: 'Close' })).toHaveClass(
+      styles.closeLight,
+    );
+  });
+
   it('exposes a close button that calls onClose', () => {
     const { onClose } = renderModal();
 

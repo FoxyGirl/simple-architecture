@@ -22,6 +22,14 @@
   box-shadow: var(--shadow-card);
 }
 
+/* The AdminPage light theme: the shared scrim stays, the panel and its close
+   control switch to the admin light tokens. */
+.panelLight {
+  border-color: var(--admin-border);
+  background: var(--admin-surface);
+  color-scheme: light;
+}
+
 .close {
   position: absolute;
   top: var(--space-md);
@@ -48,4 +56,13 @@
 .close:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
+}
+
+.closeLight {
+  color: var(--admin-text-secondary);
+}
+
+.closeLight:hover {
+  background: var(--admin-surface-muted);
+  color: var(--admin-text-primary);
 }

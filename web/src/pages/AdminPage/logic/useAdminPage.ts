@@ -12,17 +12,17 @@ import { isAdminEmail } from '../utils';
 
 import {
   createFeatureFlag,
-  deleteFeatureFlag,
   fetchFeatureFlags,
   toggleFeatureFlag,
 } from './tasks';
+import { useDeleteConfirmation } from './useDeleteConfirmation';
 
 /**
  * The AdminPage presenter: loads the flags once, prepares the Entity's rows
- * (the mapping stays here, never in the View) and owns the loading and
- * fetch-error state. The admin check compares the session email with
- * VITE_ADMIN_EMAIL (normalized) and only gates the write controls; the
- * backend still enforces POST/DELETE. Rejected writes surface as toasts.
+ * (the mapping stays here, never in the View) and owns the loading, the
+ * fetch error and the delete confirmation. The admin check compares the
+ * session email with VITE_ADMIN_EMAIL (normalized) and gates the write
+ * controls; the backend still enforces POST/DELETE.
  */
 export const useAdminPage = () => {
   const flags = useSelector(selectFeatureFlags);
@@ -35,6 +35,9 @@ export const useAdminPage = () => {
   const [newFlagValue, setNewFlagValue] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const hasFetched = useRef(false);
+
+  const { flagToDelete, onRequestDelete, onCancelDelete, onConfirmDelete } =
+    useDeleteConfirmation({ isAdmin });
 
   useEffect(() => {
     if (hasFetched.current) return;
@@ -57,14 +60,6 @@ export const useAdminPage = () => {
 
   const onToggleFlag = async (name: string, value: boolean) => {
     const result = await toggleFeatureFlag(name, value);
-
-    if (result.status === STATUS.ERROR) {
-      notify.error(result.message);
-    }
-  };
-
-  const onDeleteFlag = async (name: string) => {
-    const result = await deleteFeatureFlag(name);
 
     if (result.status === STATUS.ERROR) {
       notify.error(result.message);
@@ -107,12 +102,15 @@ export const useAdminPage = () => {
     errorMessage,
     isAdmin,
     adminEmail: sessionEmail ?? '',
+    flagToDelete,
     newFlagName,
     newFlagValue,
     isSubmitting,
     canSubmit: newFlagName.trim() !== '' && !isSubmitting,
     onToggleFlag,
-    onDeleteFlag,
+    onRequestDelete,
+    onCancelDelete,
+    onConfirmDelete,
     onNameChange,
     onInitialValueChange,
     onCreateFlag,

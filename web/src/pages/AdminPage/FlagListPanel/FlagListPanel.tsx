@@ -10,7 +10,7 @@ type FlagListPanelProps = {
   flagCount: number;
   isAdmin: boolean;
   onToggleFlag: (name: string, value: boolean) => void;
-  onDeleteFlag: (name: string) => void;
+  onRequestDelete: (name: string) => void;
 };
 
 /** The flag list panel: one row per flag with its toggle and, for the
@@ -20,7 +20,7 @@ export const FlagListPanel = ({
   flagCount,
   isAdmin,
   onToggleFlag,
-  onDeleteFlag,
+  onRequestDelete,
 }: FlagListPanelProps) => (
   <div className={styles.panel}>
     <div className={styles.panelHead}>
@@ -50,7 +50,7 @@ export const FlagListPanel = ({
               <button
                 type="button"
                 className={styles.deleteButton}
-                onClick={() => onDeleteFlag(name)}
+                onClick={() => onRequestDelete(name)}
                 aria-label={`Delete ${name}`}
               >
                 <Trash2 size={16} aria-hidden="true" />

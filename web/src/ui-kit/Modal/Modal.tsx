@@ -1,3 +1,4 @@
+import clsx from 'clsx';
 import { X } from 'lucide-react';
 import { createPortal } from 'react-dom';
 
@@ -17,13 +18,17 @@ export const Modal = (props: ModalProps) => {
   return createPortal(
     <div className={styles.overlay} onClick={handleOverlayClick}>
       <div
-        className={styles.panel}
+        className={clsx(styles.panel, {
+          [styles.panelLight]: props.tone === 'light',
+        })}
         role="dialog"
         aria-modal="true"
         aria-label={props.label}
       >
         <button
-          className={styles.close}
+          className={clsx(styles.close, {
+            [styles.closeLight]: props.tone === 'light',
+          })}
           type="button"
           onClick={props.onClose}
           aria-label="Close"

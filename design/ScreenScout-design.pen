@@ -14495,6 +14495,180 @@
               ]
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "HB9WF",
+          "layoutPosition": "absolute",
+          "x": 0,
+          "y": 0,
+          "name": "DeleteConfirmOverlay",
+          "width": 1440,
+          "height": 641,
+          "fill": "$scrim",
+          "justifyContent": "center",
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "frame",
+              "id": "e8vFNm",
+              "name": "DeleteConfirmDialog",
+              "width": 520,
+              "fill": "$admin-surface",
+              "cornerRadius": 24,
+              "stroke": "$admin-border",
+              "strokeWidth": 1,
+              "layout": "vertical",
+              "gap": 20,
+              "padding": 28,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "uW3eq",
+                  "name": "DialogHead",
+                  "width": "fill_container",
+                  "gap": 14,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "gB1KB",
+                      "name": "WarningIcon",
+                      "width": 42,
+                      "height": 42,
+                      "fill": "$admin-danger-soft",
+                      "cornerRadius": 999,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "ruvHm",
+                          "name": "TrashIcon",
+                          "width": 19,
+                          "height": 19,
+                          "icon": "trash-2",
+                          "library": "lucide",
+                          "fill": "$admin-danger"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "o360u",
+                      "name": "DialogTitle",
+                      "fill": "$admin-text-primary",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Delete isNeonCardsEnabled?",
+                      "lineHeight": 1.2,
+                      "fontFamily": "$font-display",
+                      "fontSize": 21,
+                      "fontWeight": "600"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "oE0u1",
+                  "name": "DialogDescription",
+                  "fill": "$admin-text-secondary",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "This removes the flag from the server for every client. This action cannot be undone.",
+                  "lineHeight": 1.5,
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "sWCUq",
+                  "name": "DialogActions",
+                  "width": "fill_container",
+                  "gap": 10,
+                  "justifyContent": "end",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "dZceo",
+                      "name": "CancelButton",
+                      "fill": "$admin-surface",
+                      "cornerRadius": 12,
+                      "stroke": "$admin-border",
+                      "strokeWidth": 1,
+                      "padding": [
+                        10,
+                        18
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "V1uRrZ",
+                          "name": "CancelLabel",
+                          "fill": "$admin-text-primary",
+                          "content": "Cancel",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "mWibq",
+                      "name": "ConfirmDeleteButton",
+                      "fill": "$admin-danger",
+                      "cornerRadius": 12,
+                      "gap": 8,
+                      "padding": [
+                        10,
+                        18
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "rmRPk",
+                          "name": "DeleteIcon",
+                          "width": 15,
+                          "height": 15,
+                          "icon": "trash-2",
+                          "library": "lucide",
+                          "fill": "$text-on-accent"
+                        },
+                        {
+                          "type": "text",
+                          "id": "C0X2U",
+                          "name": "DeleteLabel",
+                          "fill": "$text-on-accent",
+                          "content": "Delete",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "icon",
+                  "id": "rmb2v",
+                  "layoutPosition": "absolute",
+                  "x": 470,
+                  "y": 24,
+                  "name": "DialogClose",
+                  "width": 18,
+                  "height": 18,
+                  "icon": "x",
+                  "library": "lucide",
+                  "fill": "$admin-text-secondary"
+                }
+              ]
+            }
+          ]
         }
       ]
     },

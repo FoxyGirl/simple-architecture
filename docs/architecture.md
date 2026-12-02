@@ -42,7 +42,7 @@ Presenter is responsible for presentation logic, application state coordination,
 - MUST NOT contain low-level implementation details of business operations.
 - MAY delegate specific responsibilities to smaller, specialized hooks and pure utility functions.
 - SHOULD expose a minimal, explicit interface containing only what the View needs to render and handle user interactions.
-- MUST use the Router for navigation. Navigation decisions and actions MUST be handled at the Presenter level.
+- MUST use the Router for navigation. Navigation decisions and programmatic actions MUST be handled at the Presenter level; a View may render a declarative `Link` only for a fixed in-app destination (see Router).
 - MUST NOT read URL query parameters to carry selection state — the Redux
   store is the single source of truth, and requests start only from explicit
   Task calls. The URL is a write-only mirror of the applied selection: a
@@ -152,8 +152,13 @@ It is responsible for storing, managing, and providing access to application dat
 
 Router is navigation.
 
-- Navigation MUST be initiated and coordinated at the Presenter level.
-- Views MUST NOT directly interact with the routing library.
+- Programmatic navigation and destination decisions MUST be initiated and
+  coordinated at the Presenter level.
+- Views MUST NOT call navigation APIs (`useNavigate`, `Navigate`) or compute
+  destinations themselves.
+- Views MAY render declarative router links (`Link`) when the destination is a
+  fixed in-app route, such as the header brand pointing Home. The link itself
+  carries no navigation logic.
 
 ### Public Contract
 

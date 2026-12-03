@@ -199,9 +199,12 @@ import styles from './ShowCard.module.css';
 
 ## Fonts
 
-Sora (display) and Inter (body) are loaded from Google Fonts in `index.html`.
-Use `var(--font-display)` for headings and `var(--font-body)` for everything
-else. For production, self-host with `@fontsource/sora` and `@fontsource/inter`.
+Sora (display), Inter (body) and JetBrains Mono (code snippets) are
+self-hosted with the `@fontsource/*` packages: `src/index.css` imports only
+the weights the app uses (Sora and Inter 400/500/600/700, JetBrains Mono
+400/600) and Vite bundles the woff2 files into `dist/`, so no third-party
+font CDN is contacted at runtime. Use `var(--font-display)` for headings and
+`var(--font-body)` for everything else.
 
 ## Import aliases
 

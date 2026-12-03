@@ -1,5 +1,7 @@
 import { ArrowLeft, LogIn, LogOut, Tv } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
+import { HOME_PATH } from '~/constants';
 import { Button } from '~/ui-kit/Button';
 
 import { useAccountBar } from './logic/useAccountBar';
@@ -13,10 +15,10 @@ export const AccountBar = () => {
   return (
     <header className={styles.bar}>
       <div className={styles.inner}>
-        <span className={styles.brand}>
+        <Link className={styles.brand} to={HOME_PATH}>
           <Tv className={styles.brandIcon} size={18} aria-hidden="true" />
-          ScreenScout
-        </span>
+          <span className={styles.brandText}>ScreenScout</span>
+        </Link>
 
         {account.kind === 'user' ? (
           <div className={styles.account}>

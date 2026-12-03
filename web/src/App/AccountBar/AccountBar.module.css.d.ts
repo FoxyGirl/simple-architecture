@@ -4,6 +4,7 @@ declare const classes: {
   readonly bar: 'bar';
   readonly brand: 'brand';
   readonly brandIcon: 'brandIcon';
+  readonly brandText: 'brandText';
   readonly email: 'email';
   readonly inner: 'inner';
 };

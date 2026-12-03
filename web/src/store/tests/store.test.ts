@@ -14,9 +14,10 @@ const result: SearchPage = {
 
 // Plain store smoke — no React involved.
 describe('store', () => {
-  it('is created with the shows, favorites and session entities only', () => {
+  it('is created with the shows, favorites, session and feature-flags entities only', () => {
     expect(Object.keys(store.getState()).sort()).toEqual([
       'favorites',
+      'featureFlags',
       'session',
       'shows',
     ]);
@@ -28,6 +29,7 @@ describe('store', () => {
       genresError: null,
     });
     expect(store.getState().session).toEqual({ email: null });
+    expect(store.getState().featureFlags).toEqual({ flags: null });
   });
 
   it('round-trips a search result through dispatch and the selectors', () => {

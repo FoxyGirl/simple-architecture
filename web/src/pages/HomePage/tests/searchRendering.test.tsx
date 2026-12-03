@@ -1,7 +1,7 @@
 import { act, cleanup, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { requestJson } from '~/api/request';
+import { requestJson } from '~/libs/apiClient';
 import { store } from '~/store';
 import { setShowsResult } from '~/store/shows';
 import { searchCalls, searchSelection, stubApi } from '~/test/api-mock';
@@ -20,8 +20,8 @@ import {
   typeQuery,
 } from '../../../test/home-flow';
 
-vi.mock('~/api/request', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('~/api/request')>();
+vi.mock('~/libs/apiClient', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~/libs/apiClient')>();
 
   return { ...actual, requestJson: vi.fn() };
 });

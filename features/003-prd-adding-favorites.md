@@ -1,7 +1,7 @@
 # PRD: Adding Favorites
 
 **Date**: 2026-11-19
-**Status**: Draft
+**Status**: Implementation has been changed
 
 ## Purpose
 

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { requestJson } from '~/api/request';
+import { requestJson } from '~/libs/apiClient';
 import { STATUS } from '~/constants';
 import { store } from '~/store';
 import {
@@ -24,8 +24,8 @@ import { abortShowsFetch } from '../fetchShowsPage';
 
 import { GENRES_OK, PAGE_OK, SENTINEL } from './helpers';
 
-vi.mock('~/api/request', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('~/api/request')>();
+vi.mock('~/libs/apiClient', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~/libs/apiClient')>();
 
   return { ...actual, requestJson: vi.fn() };
 });
@@ -38,13 +38,11 @@ const OFFICE = { search: 'office', genre: 'Comedy', page: 2 };
 describe('applySearchState Task', () => {
   beforeEach(() => {
     api.mockReset();
-    window.history.replaceState(null, '', '/');
     store.dispatch(setShowsResult(SENTINEL));
     store.dispatch(setShowsSelection(EMPTY_SELECTION));
   });
   afterEach(() => {
     abortShowsFetch();
-    window.history.replaceState(null, '', '/');
   });
 
   it('stores the selection and loads the data it describes', async () => {
@@ -60,7 +58,6 @@ describe('applySearchState Task', () => {
     });
     expect(result).toEqual({ status: STATUS.SUCCESS, page: PAGE_OK });
     expect(store.getState().shows.result).toEqual(PAGE_OK);
-    expect(window.location.search).toBe('?q=office&genre=Comedy&page=2');
   });
 
   it('loads the genre list of the same query in the same run', async () => {
@@ -115,6 +112,5 @@ describe('applySearchState Task', () => {
     expect(selectShowsError(store.getState())).toBeNull();
     expect(selectGenresError(store.getState())).toBeNull();
     expect(api).not.toHaveBeenCalled();
-    expect(window.location.search).toBe('');
   });
 });

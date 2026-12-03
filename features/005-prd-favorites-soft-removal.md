@@ -1,7 +1,7 @@
 # PRD: Favorites Soft Removal
 
 **Date**: 2026-11-20
-**Status**: Implemented
+**Status**: Implementation has been changed
 
 ## Purpose
 

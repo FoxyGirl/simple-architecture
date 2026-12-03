@@ -3,7 +3,7 @@ import { useState } from 'react';
 import type { Show } from '~/types';
 import type { RemovedMarking } from '../types';
 
-import { useFavoriteToggle } from '~/pages/hooks/useFavoriteToggle';
+import { useFavoriteToggle } from '~/hooks/useFavoriteToggle';
 
 /**
  * The soft-removal aspect of the Favorites page presenter: the backend stays

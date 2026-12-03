@@ -1,7 +1,7 @@
 # PRD: Email Authentication and User-Specific Favorites
 
 **Date**: 2026-11-22
-**Status**: Implemented
+**Status**: Implementation has been changed
 **Revision**: 2026-11-22 — the dedicated login page became a sign-in modal at
 user request: there is no login route, and a signed-out navigation to the
 Favorites page redirects to the HomePage without opening the modal.

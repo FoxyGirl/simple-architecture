@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 
-import { STATUS } from '~/constants';
+import { HOME_PATH, STATUS } from '~/constants';
 import {
   selectGenresError,
   selectShowsError,
   selectSearchState,
 } from '~/store/shows';
-import { withSearch } from '~/utils';
+import { toSearchParams, withSearch } from '~/utils';
 
 import type { SearchStatus } from '../types';
 
@@ -18,6 +18,18 @@ import { useShowsRequest } from './useShowsRequest';
 export const useHomePage = () => {
   const selection = useSelector(selectSearchState);
   const { search } = selection;
+
+  // URL reflection of the current page state: while the component is mounted,
+  // any change to the selection updates the query string.
+  // The address bar follows the state (store), but never the other way around.
+  useEffect(() => {
+    window.history.replaceState(
+      null,
+      '',
+      `${HOME_PATH}${toSearchParams(selection)}`,
+    );
+  }, [selection]);
+
   // A query-level run loads the page and its genre list in parallel; either
   // failure surfaces as the page error, and the retry re-runs both.
   const showsError = useSelector(selectShowsError);

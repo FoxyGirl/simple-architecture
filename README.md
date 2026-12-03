@@ -65,7 +65,7 @@ Import specifiers carry no file extension. `~` aliases the frontend
 
 ```ts
 import type { Show } from '~/types';
-import { useMediaQuery } from '~/hooks/useMediaQuery';
+import { useFavoriteToggle } from '~/hooks/useFavoriteToggle';
 import { formatYear } from '~/utils';
 import { getCachedShows } from '@server/cache';
 ```

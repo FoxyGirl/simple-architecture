@@ -7,7 +7,7 @@ import { renderHomePage, settle, typeQuery } from '../../../test/home-flow';
 // Shared parts of the HomePage optimistic-toggle suites: the locators the
 // optimistic-window assertions read, the empty backend mirror every suite
 // starts from, and the gate that keeps a write response in flight until the
-// test opens it. The `~/api/request` and `~/notification` mocks are declared
+// test opens it. The `~/libs/apiClient` and `~/notification` mocks are declared
 // in the suites themselves — vi.mock does not hoist inside shared helpers.
 
 export const emptySummary: FavoritesSummary = { count: 0, ids: [] };

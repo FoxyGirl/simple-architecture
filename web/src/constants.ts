@@ -2,15 +2,20 @@
  * `genre` filter. */
 export const ALL_GENRES = 'All genres';
 
-/** The Home route path: the Entity mirrors the shows selection under it. */
+/** The Home route path: the HomePage mirrors the shows selection under it. */
 export const HOME_PATH = '/';
 
-/** The Favorites route path: the Entity seeds its page from it on boot. */
+/** The Favorites route path: the store seeds its page from it on boot, and
+ * the FavoritesPage mirrors its page under it. */
 export const FAVORITES_PATH = '/favorites';
 
 /** The Sign In route path: the account bar navigates to it and the route
  * guard reads it. */
 export const LOGIN_PATH = '/login';
+
+/** The AdminPage route path: feature-flag management. Signed-in users can
+ * read and toggle flags; the page adds the admin-only write controls. */
+export const ADMIN_PATH = '/admin-panel';
 
 /**
  * The status vocabulary shared by every Task result and page presenter: a

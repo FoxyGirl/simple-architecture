@@ -1,7 +1,7 @@
 # PRD: Optimistic Favorites Toggle
 
 **Date**: 2026-11-22
-**Status**: Implemented
+**Status**: Implementation has been changed
 
 ## Purpose
 

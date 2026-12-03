@@ -1,0 +1,52 @@
+import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+
+import {
+  resetFeatureFlagsHarness,
+  setUpFeatureFlags,
+} from '~/libs/featureFlags/adapters/tests/useFeatureFlagHarness';
+
+import { ShowDetails } from '..';
+
+import { show } from '../../tests/show';
+
+describe('ShowDetails feature flag', () => {
+  afterEach(() => {
+    cleanup();
+    resetFeatureFlagsHarness();
+  });
+
+  it('renders nothing before the stream delivers the flag', () => {
+    setUpFeatureFlags();
+
+    const { container } = render(<ShowDetails show={show()} />);
+
+    expect(container).toBeEmptyDOMElement();
+    expect(
+      screen.queryByRole('button', { name: 'View details for Show One' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('shows the trigger when the stream enables the flag', () => {
+    const flags = setUpFeatureFlags();
+    render(<ShowDetails show={show()} />);
+
+    flags.emit({ isShowDetailsEnabled: true });
+
+    expect(
+      screen.getByRole('button', { name: 'View details for Show One' }),
+    ).toBeVisible();
+  });
+
+  it('hides the trigger live when the stream disables the flag', () => {
+    const flags = setUpFeatureFlags();
+    render(<ShowDetails show={show()} />);
+
+    flags.emit({ isShowDetailsEnabled: true });
+    flags.emit({ isShowDetailsEnabled: false });
+
+    expect(
+      screen.queryByRole('button', { name: 'View details for Show One' }),
+    ).not.toBeInTheDocument();
+  });
+});

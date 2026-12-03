@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { STATUS } from '~/constants';
 
-import { requestJson } from '~/api/request';
+import { requestJson } from '~/libs/apiClient';
 import { abortShowsFetch } from '~/pages/HomePage/logic/tasks/fetchShowsPage';
 import { store } from '~/store';
 import { setShowsResult, setShowsSelection } from '~/store/shows';
@@ -12,8 +12,8 @@ import { applyShowsPage } from '../applyShowsPage';
 
 import { PAGE_OK, SENTINEL } from './helpers';
 
-vi.mock('~/api/request', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('~/api/request')>();
+vi.mock('~/libs/apiClient', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~/libs/apiClient')>();
 
   return { ...actual, requestJson: vi.fn() };
 });
@@ -25,7 +25,6 @@ const STORED_SELECTION = { search: 'office', genre: 'Drama', page: 1 };
 describe('applyShowsPage Task', () => {
   beforeEach(() => {
     api.mockReset();
-    window.history.replaceState(null, '', '/');
     store.dispatch(setShowsResult(SENTINEL));
     store.dispatch(setShowsSelection(STORED_SELECTION));
     stubApi(api, { search: () => PAGE_OK });
@@ -33,7 +32,6 @@ describe('applyShowsPage Task', () => {
 
   afterEach(() => {
     abortShowsFetch();
-    window.history.replaceState(null, '', '/');
   });
 
   it('keeps the stored search and genre and changes only the page', async () => {
@@ -51,12 +49,6 @@ describe('applyShowsPage Task', () => {
     });
     expect(result).toEqual({ status: STATUS.SUCCESS, page: PAGE_OK });
     expect(store.getState().shows.result).toEqual(PAGE_OK);
-  });
-
-  it('mirrors the applied selection into the URL', async () => {
-    await applyShowsPage(3);
-
-    expect(window.location.search).toBe('?q=office&genre=Drama&page=3');
   });
 
   it('reads the selection the store holds at the call moment', async () => {

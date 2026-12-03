@@ -1,0 +1,115 @@
+.panel {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--radius-card);
+  background: var(--admin-surface);
+}
+
+.panelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--admin-border);
+}
+
+.panelHeadLeft {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.panelTitle {
+  margin: 0;
+  color: var(--admin-text-primary);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: var(--weight-semibold);
+}
+
+.countPill {
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--admin-surface-muted);
+  color: var(--admin-text-secondary);
+  font-size: 11px;
+  font-weight: var(--weight-semibold);
+}
+
+.panelHint {
+  color: var(--admin-text-muted);
+  font-size: 11px;
+  font-weight: var(--weight-medium);
+}
+
+.flagList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flagRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: 16px 24px;
+}
+
+.flagRow + .flagRow {
+  border-top: 1px solid var(--admin-border);
+}
+
+.flagIdentity {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.flagName {
+  color: var(--admin-text-primary);
+  font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  font-size: 13px;
+  font-weight: var(--weight-semibold);
+}
+
+.flagType {
+  color: var(--admin-text-muted);
+  font-size: 11px;
+}
+
+.flagActions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.deleteButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--admin-border);
+  border-radius: 10px;
+  background: var(--admin-surface);
+  color: var(--admin-danger);
+  cursor: pointer;
+  transition:
+    border-color var(--duration-base) var(--ease-out),
+    background var(--duration-base) var(--ease-out);
+}
+
+.deleteButton:hover {
+  border-color: var(--admin-danger);
+  background: var(--admin-danger-soft);
+}
+
+.deleteButton:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}

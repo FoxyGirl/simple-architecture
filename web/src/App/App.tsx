@@ -1,7 +1,9 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 
-import { FAVORITES_PATH, HOME_PATH, LOGIN_PATH } from '~/constants';
+import { ADMIN_PATH, FAVORITES_PATH, HOME_PATH, LOGIN_PATH } from '~/constants';
+import type { SignInRedirectState } from '~/utils';
 
+import { AdminPage } from '../pages/AdminPage';
 import { FavoritesPage } from '../pages/FavoritesPage';
 import { HomePage } from '../pages/HomePage';
 import { SignInPage } from '../pages/SignInPage';
@@ -12,7 +14,7 @@ import { Toaster } from './Toaster';
 import styles from './App.module.css';
 
 export const App = () => {
-  const { isSessionReady, isAuthenticated } = useApp();
+  const { isSessionReady, isAuthenticated, signInReturnPath } = useApp();
 
   return (
     <div className={styles.app}>
@@ -25,7 +27,7 @@ export const App = () => {
             path={LOGIN_PATH}
             element={
               isAuthenticated ? (
-                <Navigate to={HOME_PATH} replace />
+                <Navigate to={signInReturnPath} replace />
               ) : isSessionReady ? (
                 <SignInPage />
               ) : null
@@ -38,6 +40,20 @@ export const App = () => {
                 <FavoritesPage />
               ) : isSessionReady ? (
                 <Navigate to={HOME_PATH} replace />
+              ) : null
+            }
+          />
+          <Route
+            path={ADMIN_PATH}
+            element={
+              isAuthenticated ? (
+                <AdminPage />
+              ) : isSessionReady ? (
+                <Navigate
+                  to={LOGIN_PATH}
+                  state={{ from: ADMIN_PATH } satisfies SignInRedirectState}
+                  replace
+                />
               ) : null
             }
           />

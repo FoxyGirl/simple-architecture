@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { configureApiClient, resetApiClient } from '../configure';
-import { buildApiUrl } from '../request';
+import { buildApiUrl, resolveApiUrl } from '../request';
 
 describe('api buildApiUrl', () => {
   afterEach(resetApiClient);
@@ -31,6 +31,24 @@ describe('api buildApiUrl', () => {
 
     expect(buildApiUrl('/api/search', [['q', 'office']])).toBe(
       'https://backend.example.test/api/search?q=office',
+    );
+  });
+});
+
+describe('api resolveApiUrl', () => {
+  afterEach(resetApiClient);
+
+  it('keeps the URL same-origin relative with the default base', () => {
+    expect(resolveApiUrl('/api/feature-flags/events')).toBe(
+      '/api/feature-flags/events',
+    );
+  });
+
+  it('prefixes the configured base URL', () => {
+    configureApiClient({ baseUrl: 'https://backend.example.test' });
+
+    expect(resolveApiUrl('/api/feature-flags/events')).toBe(
+      'https://backend.example.test/api/feature-flags/events',
     );
   });
 });

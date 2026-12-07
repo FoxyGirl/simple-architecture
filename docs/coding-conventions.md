@@ -63,8 +63,13 @@ compiler options live in `tsconfig.app.json` (the app) and `tsconfig.node.json`
   With the default empty base URL the requests stay same-origin relative.
 - Endpoint-specific request composition — path, HTTP method, body, query
   parameters — belongs to the Task that performs the business operation, not
-  to a per-endpoint API module. Tasks import `buildApiUrl` and `requestJson`
-  from the `~/libs/apiClient` barrel and MUST NOT reach into its files.
+  to a per-endpoint API module. Tasks import `requestJson` from the
+  `~/libs/apiClient` barrel and MUST NOT reach into its files: the request
+  layer resolves the URL itself, so a Task passes only the path and, through
+  the options, the form-urlencoded `params`. `resolveApiUrl(path)` is the
+  only public URL builder and is reserved for the app's boot-time composition
+  of the feature-flag stream URL in `main.tsx`, which the request layer never
+  fetches.
 - The browser calls only the app's own `/api` endpoints; response and data
   shapes shared across the app live in `src/types.ts`.
 

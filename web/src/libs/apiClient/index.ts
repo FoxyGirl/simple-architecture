@@ -1,6 +1,6 @@
 export { configureApiClient, resetApiClient } from './core/configure';
 export { ApiError, toErrorMessage } from './core/errors';
-export { buildApiUrl, requestJson } from './core/request';
+export { requestJson, resolveApiUrl } from './core/request';
 export type {
   ApiClientConfig,
   HttpMethod,

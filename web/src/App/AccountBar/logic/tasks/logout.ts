@@ -1,4 +1,4 @@
-import { buildApiUrl, requestJson, toErrorMessage } from '~/libs/apiClient';
+import { requestJson, toErrorMessage } from '~/libs/apiClient';
 import { STATUS } from '~/constants';
 import { store } from '~/store';
 import { clearSession } from '~/store/session';
@@ -9,7 +9,7 @@ import type { LogoutResult } from './types';
 
 /** The write operation of this Task: end the session on the backend. */
 const endSession = (): Promise<AuthSession> =>
-  requestJson<AuthSession>(buildApiUrl('/api/auth/logout'), {
+  requestJson<AuthSession>('/api/auth/logout', {
     method: 'POST',
   });
 

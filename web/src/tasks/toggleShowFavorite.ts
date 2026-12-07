@@ -1,4 +1,4 @@
-import { buildApiUrl, requestJson, toErrorMessage } from '~/libs/apiClient';
+import { requestJson, toErrorMessage } from '~/libs/apiClient';
 import { STATUS } from '~/constants';
 import { store } from '~/store';
 import { setFavoritesIds, setPendingToggleIds } from '~/store/favorites';
@@ -12,13 +12,13 @@ import type { FavoritesSummaryResult } from './types';
  * caller mirrors without refetching.
  */
 const addFavoriteShow = (show: Show): Promise<FavoritesSummary> =>
-  requestJson<FavoritesSummary>(buildApiUrl('/api/favorites'), {
+  requestJson<FavoritesSummary>('/api/favorites', {
     method: 'POST',
     body: { show },
   });
 
 const removeFavoriteShow = (id: number): Promise<FavoritesSummary> =>
-  requestJson<FavoritesSummary>(buildApiUrl(`/api/favorites/${id}`), {
+  requestJson<FavoritesSummary>(`/api/favorites/${id}`, {
     method: 'DELETE',
   });
 
@@ -39,7 +39,6 @@ export const toggleShowFavorite = async (
   show: Show,
   isFavorite: boolean,
 ): Promise<FavoritesSummaryResult> => {
-  // store.dispatch(beginFavoriteToggle(show.id));
   const favoriteIds = store.getState().favorites.ids;
   const optimisticIds = isFavorite
     ? favoriteIds.filter((id) => id !== show.id)

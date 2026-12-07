@@ -3,13 +3,14 @@ export type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
 
 /**
  * The options of `requestJson`: the HTTP method (default GET), a JSON body —
- * any defined value is serialized with the matching content type — and the
- * abort signal. The request layer also accepts a bare `AbortSignal` where a
- * caller only needs cancellation.
+ * any defined value is serialized with the matching content type — the query
+ * parameters appended to the path, and the abort signal. The request layer
+ * also accepts a bare `AbortSignal` where a caller only needs cancellation.
  */
 export type RequestJsonOptions = {
   method?: HttpMethod;
   body?: unknown;
+  params?: QueryParam[];
   signal?: AbortSignal;
 };
 

@@ -7,7 +7,7 @@ import { Provider } from 'react-redux';
 import { BrowserRouter } from 'react-router-dom';
 import './index.css';
 import { App } from './App';
-import { buildApiUrl, configureApiClient } from './libs/apiClient';
+import { configureApiClient, resolveApiUrl } from './libs/apiClient';
 import { configureFeatureFlags } from './libs/featureFlags';
 import { store } from './store';
 
@@ -18,7 +18,7 @@ scan({ enabled: import.meta.env.DEV });
 configureApiClient({ baseUrl: import.meta.env.VITE_API_URL ?? '' });
 
 configureFeatureFlags({
-  url: buildApiUrl('/api/feature-flags/events'),
+  url: resolveApiUrl('/api/feature-flags/events'),
 });
 
 const rootElement = document.getElementById('root');

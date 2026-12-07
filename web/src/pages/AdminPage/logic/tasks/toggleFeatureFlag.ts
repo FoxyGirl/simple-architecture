@@ -1,4 +1,4 @@
-import { buildApiUrl, requestJson, toErrorMessage } from '~/libs/apiClient';
+import { requestJson, toErrorMessage } from '~/libs/apiClient';
 import { STATUS } from '~/constants';
 import { store } from '~/store';
 import { setFeatureFlags, type FeatureFlags } from '~/store/featureFlags';
@@ -7,10 +7,10 @@ import type { FeatureFlagsResult } from './types';
 
 /** The write operation of this Task: set one existing flag's value. */
 const setFlagValue = (name: string, value: boolean): Promise<FeatureFlags> =>
-  requestJson<FeatureFlags>(
-    buildApiUrl(`/api/feature-flags/${encodeURIComponent(name)}`),
-    { method: 'PATCH', body: { value } },
-  );
+  requestJson<FeatureFlags>(`/api/feature-flags/${encodeURIComponent(name)}`, {
+    method: 'PATCH',
+    body: { value },
+  });
 
 /**
  * The flag-value Task: sends the next boolean value of an existing flag and

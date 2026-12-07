@@ -1,4 +1,4 @@
-import { buildApiUrl, requestJson, toErrorMessage } from '~/libs/apiClient';
+import { requestJson, toErrorMessage } from '~/libs/apiClient';
 import { STATUS } from '~/constants';
 import { store } from '~/store';
 import { clearSession, setSession } from '~/store/session';
@@ -9,7 +9,7 @@ import type { RestoreSessionResult } from './types';
 
 /** The read operation of this Task: resolve the current session cookie. */
 const fetchSession = (): Promise<AuthSession> =>
-  requestJson<AuthSession>(buildApiUrl('/api/auth/me'));
+  requestJson<AuthSession>('/api/auth/me');
 
 /**
  * The boot-restore Task: asks the backend who the current session cookie

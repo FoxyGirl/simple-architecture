@@ -6,7 +6,7 @@ Every lib in `web/src/libs/` MUST comply with the rules below.
 
 | Lib                 | Capability                                         | Public API                                                                                                              |
 | ------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `apiClient`         | HTTP request plumbing (URL building, JSON, errors) | `buildApiUrl`, `requestJson`, `ApiError`, `toErrorMessage`, `configureApiClient`, `resetApiClient`                      |
+| `apiClient`         | HTTP request plumbing (URL building, JSON, errors) | `resolveApiUrl`, `requestJson`, `ApiError`, `toErrorMessage`, `configureApiClient`, `resetApiClient`                    |
 | `featureFlags`      | Live feature flags streamed over SSE               | `useFeatureFlag`, `configureFeatureFlags`, `resetFeatureFlags`                                                          |
 | `keyboardManager`   | Global keydown handling (last-mounted wins)        | `useKeyboard`                                                                                                           |
 | `breakpointManager` | Responsive breakpoints over `matchMedia`           | `useIsDesktop`, `useCurrentWidthLabel`, `getCurrentWidth`, `configureBreakpoints`, `getBreakpoints`, `resetBreakpoints` |
@@ -160,7 +160,7 @@ expose a configuration seam instead of reading the environment itself.
 - Imports inside a lib are relative (`../core/flagsStore`, `../types`);
   consumers reach the lib only through the `~/libs/<lib>` specifier.
 - Composing two libs is the app's job, done at boot: `main.tsx` feeds
-  `buildApiUrl('/api/feature-flags/events')` into `configureFeatureFlags`.
+  `resolveApiUrl('/api/feature-flags/events')` into `configureFeatureFlags`.
 
 ## Error handling
 

@@ -1,4 +1,4 @@
-import { buildApiUrl, requestJson, toErrorMessage } from '~/libs/apiClient';
+import { requestJson, toErrorMessage } from '~/libs/apiClient';
 import { STATUS } from '~/constants';
 import { store } from '~/store';
 import { setFavorites } from '~/store/favorites';
@@ -11,9 +11,9 @@ import type { FavoritesListResult } from '../../types';
  * page with its pagination metadata.
  */
 const fetchFavoritesListPage = (page: number): Promise<FavoritesListPage> =>
-  requestJson<FavoritesListPage>(
-    buildApiUrl('/api/favorites', [['page', page]]),
-  );
+  requestJson<FavoritesListPage>('/api/favorites', {
+    params: [['page', page]],
+  });
 
 /**
  * The favorites-page Task: fetches one page of the backend favorites list

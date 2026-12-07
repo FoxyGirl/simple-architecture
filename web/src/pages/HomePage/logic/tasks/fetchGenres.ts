@@ -1,4 +1,4 @@
-import { buildApiUrl, requestJson, toErrorMessage } from '~/libs/apiClient';
+import { requestJson, toErrorMessage } from '~/libs/apiClient';
 import { STATUS } from '~/constants';
 import { store } from '~/store';
 import { setShowsGenres, setShowsGenresError } from '~/store/shows';
@@ -39,10 +39,10 @@ export const fetchGenres = async (
   store.dispatch(setShowsGenresError(null));
 
   try {
-    const response = await requestJson<GenresResponse>(
-      buildApiUrl('/api/search/genres', [['q', query]]),
-      controller.signal,
-    );
+    const response = await requestJson<GenresResponse>('/api/search/genres', {
+      params: [['q', query]],
+      signal: controller.signal,
+    });
 
     // A response that arrives after its request was superseded must not
     // overwrite the newer data the next run already stored.

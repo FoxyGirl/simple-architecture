@@ -1,4 +1,4 @@
-import { buildApiUrl, requestJson, toErrorMessage } from '~/libs/apiClient';
+import { requestJson, toErrorMessage } from '~/libs/apiClient';
 import { STATUS } from '~/constants';
 import { store } from '~/store';
 import { setFeatureFlags, type FeatureFlags } from '~/store/featureFlags';
@@ -7,10 +7,9 @@ import type { FeatureFlagsResult } from './types';
 
 /** The write operation of this Task: remove an existing flag. */
 const removeFlag = (name: string): Promise<FeatureFlags> =>
-  requestJson<FeatureFlags>(
-    buildApiUrl(`/api/feature-flags/${encodeURIComponent(name)}`),
-    { method: 'DELETE' },
-  );
+  requestJson<FeatureFlags>(`/api/feature-flags/${encodeURIComponent(name)}`, {
+    method: 'DELETE',
+  });
 
 /**
  * The feature-flag deletion Task: removes the named flag and stores the full

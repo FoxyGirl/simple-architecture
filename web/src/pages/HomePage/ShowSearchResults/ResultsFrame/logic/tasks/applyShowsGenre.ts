@@ -13,7 +13,6 @@ export const applyShowsGenre = async (genre: string) => {
     page: 1,
   };
 
-  // The store's URL mirror listener follows the selection dispatch.
   store.dispatch(setShowsSelection(next));
 
   return fetchShowsPage(toRequest(next));

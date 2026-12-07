@@ -28,3 +28,6 @@ export const favoritesHeading = () =>
 
 export const signInHeading = () =>
   screen.queryByRole('heading', { name: 'Sign in' });
+
+export const adminHeading = () =>
+  screen.queryByRole('heading', { name: 'Feature flags' });

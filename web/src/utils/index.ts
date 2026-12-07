@@ -1,6 +1,14 @@
-export { formatNetwork, formatRating, formatYear } from './show-format';
+export {
+  formatCountry,
+  formatNetwork,
+  formatRating,
+  formatSummary,
+  formatYear,
+} from './show-format';
 export { fromFavoritesParams, toFavoritesParams } from './favorites-state';
 export { pluralize } from './pluralize';
+export { resolveSignInReturnPath } from './sign-in-return';
+export type { SignInRedirectState } from './sign-in-return';
 export {
   fromSearchParams,
   IDLE_SEARCH_STATE,

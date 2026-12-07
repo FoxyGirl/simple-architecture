@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 import { STATUS } from '~/constants';
+import { resolveSignInReturnPath } from '~/utils';
 
 import { isEmail } from '../utils';
 
@@ -11,13 +12,15 @@ import { signIn } from './tasks/signIn';
 /**
  * The Sign In page presenter: it owns the email draft, the submitting flag
  * and the inline error, validating the address locally before invoking the
- * sign-in Task so an invalid submit sends no request. A success navigates to
- * the bare Home; a rejected login keeps the page with the backend message.
- * The email field receives focus on mount, following the `useSearchDraft`
- * ref precedent.
+ * sign-in Task so an invalid submit sends no request. A success returns to
+ * the route the guard redirected the visitor from — or the bare Home when
+ * the page was opened directly; a rejected login keeps the page with the
+ * backend message. The email field receives focus on mount, following the
+ * `useSearchDraft` ref precedent.
  */
 export const useSignInPage = () => {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [email, setEmail] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -51,7 +54,7 @@ export const useSignInPage = () => {
     setIsSubmitting(false);
 
     if (result.status === STATUS.SUCCESS) {
-      navigate('/');
+      navigate(resolveSignInReturnPath(location.state), { replace: true });
       return;
     }
 

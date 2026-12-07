@@ -1,4 +1,4 @@
-import { SkeletonCards } from '../../../components/SkeletonCards';
+import { SkeletonCards } from '~/components/SkeletonCards';
 import { RESULTS_PER_PAGE } from '../constants';
 
 import { SkeletonFilter } from './SkeletonFilter';

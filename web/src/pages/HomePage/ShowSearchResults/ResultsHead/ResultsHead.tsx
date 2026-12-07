@@ -1,5 +1,4 @@
-import { useMediaQuery } from '~/hooks/useMediaQuery';
-
+import { useIsDesktop } from '~/libs/breakpointManager';
 import { useResultsHead } from './logic/useResultsHead';
 
 import styles from './ResultsHead.module.css';
@@ -13,7 +12,7 @@ type ResultsHeadProps = {
 export const ResultsHead = (props: ResultsHeadProps) => {
   const { countLabel, compactCountLabel, resultsEcho } = useResultsHead(props);
 
-  const { isDesktop } = useMediaQuery();
+  const isDesktop = useIsDesktop();
 
   return (
     <div className={styles.head}>

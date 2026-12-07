@@ -1,7 +1,7 @@
 import { cleanup, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { requestJson } from '~/api/request';
+import { requestJson } from '~/libs/apiClient';
 import { ALL_GENRES } from '~/constants';
 import { searchCalls } from '~/test/api-mock';
 
@@ -25,8 +25,8 @@ import {
 
 // The presenter runs over the mocked request boundary (vi.mock never hoists
 // inside the shared helper, so the mock lives in this suite).
-vi.mock('~/api/request', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('~/api/request')>();
+vi.mock('~/libs/apiClient', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~/libs/apiClient')>();
 
   return { ...actual, requestJson: vi.fn() };
 });

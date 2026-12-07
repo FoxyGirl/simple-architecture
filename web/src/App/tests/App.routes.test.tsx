@@ -1,8 +1,7 @@
 import { act, cleanup, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ApiError } from '~/api/errors';
-import { requestJson } from '~/api/request';
+import { ApiError, requestJson } from '~/libs/apiClient';
 import { store } from '~/store';
 import { clearSession } from '~/store/session';
 import { clearFavorites } from '~/store/favorites';
@@ -17,8 +16,8 @@ import {
   signInHeading,
 } from './routesHarness';
 
-vi.mock('~/api/request', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('~/api/request')>();
+vi.mock('~/libs/apiClient', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~/libs/apiClient')>();
   return { ...actual, requestJson: vi.fn() };
 });
 

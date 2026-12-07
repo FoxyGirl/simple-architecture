@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 
-import { STATUS } from '~/constants';
-import { syncFavoritesSummary } from '~/pages/tasks/syncFavoritesSummary';
+import { FAVORITES_PATH, STATUS } from '~/constants';
+import { syncFavoritesSummary } from '~/tasks/syncFavoritesSummary';
 import {
   selectFavoriteShows,
   selectFavoritesCount,
@@ -12,7 +12,7 @@ import {
 } from '~/store/favorites';
 
 import { notify } from '~/notification';
-import { pluralize } from '~/utils';
+import { pluralize, toFavoritesParams } from '~/utils';
 
 import { RESULTS_PER_PAGE } from '../constants';
 
@@ -27,6 +27,17 @@ export const useFavoritesPage = () => {
   const totalCount = useSelector(selectFavoritesTotalCount);
   const page = useSelector(selectFavoritesPage);
   const pageCount = Math.max(1, Math.ceil(totalCount / RESULTS_PER_PAGE));
+
+  // URL reflection of the current page state: while the component is mounted,
+  // any change to the selection updates the query string.
+  // The address bar follows the state (store), but never the other way around.
+  useEffect(() => {
+    window.history.replaceState(
+      null,
+      '',
+      `${FAVORITES_PATH}${toFavoritesParams({ page })}`,
+    );
+  }, [page]);
 
   const { isFavorite, isRemoved, toggleFavorite } = useSoftRemoval(shows || []);
 

@@ -38,7 +38,19 @@ const cssModuleTypes = (): Plugin => {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), cssModuleTypes()],
+  plugins: [
+    // React Compiler runs as a Babel plugin: it auto-memoizes components and
+    // hooks at build time ('infer' mode picks up components by naming/usage,
+    // no manual annotations needed).
+    react({
+      babel: {
+        plugins: [
+          ['babel-plugin-react-compiler', { compilationMode: 'infer' }],
+        ],
+      },
+    }),
+    cssModuleTypes(),
+  ],
   resolve: {
     alias: {
       '~': fileURLToPath(new URL('./src', import.meta.url)),

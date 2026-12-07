@@ -25,11 +25,22 @@
   font-size: 14px;
   font-weight: var(--weight-bold);
   letter-spacing: -0.2px;
+  text-decoration: none;
+}
+
+.brand:focus-visible {
+  border-radius: var(--radius-pill);
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .brandIcon {
   flex: none;
   color: var(--accent);
+}
+
+.brandText {
+  margin-top: 7px;
 }
 
 .account {

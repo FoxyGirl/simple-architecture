@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { requestJson } from '~/api/request';
+import { requestJson } from '~/libs/apiClient';
 import { store } from '~/store';
 import { clearSession, setSession, selectSessionEmail } from '~/store/session';
 import { stubApi } from '~/test/api-mock';
@@ -9,8 +9,10 @@ import buttonStyles from '~/ui-kit/Button/Button.module.css';
 
 import { decorativeIcon, location, renderBar } from './accountBarHarness';
 
-vi.mock('~/api/request', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('~/api/request')>();
+import styles from '../AccountBar.module.css';
+
+vi.mock('~/libs/apiClient', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~/libs/apiClient')>();
   return { ...actual, requestJson: vi.fn() };
 });
 
@@ -39,6 +41,19 @@ describe('AccountBar', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
 
     expect(location()).toBe('/login');
+  });
+
+  it('links the brand back to Home', () => {
+    renderBar('/favorites');
+
+    const brand = screen.getByRole('link', { name: 'ScreenScout' });
+
+    expect(brand).toHaveAttribute('href', '/');
+    expect(screen.getByText('ScreenScout')).toHaveClass(styles.brandText);
+
+    fireEvent.click(brand);
+
+    expect(location()).toBe('/');
   });
 
   it('swaps Sign in for a Back to Home action on the sign-in page', () => {

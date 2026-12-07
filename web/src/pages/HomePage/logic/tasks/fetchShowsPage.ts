@@ -1,9 +1,13 @@
-import { toErrorMessage } from '~/api/errors';
-import { buildApiUrl, requestJson } from '~/api/request';
+import {
+  buildApiUrl,
+  requestJson,
+  toErrorMessage,
+  type QueryParam,
+} from '~/libs/apiClient';
 import { STATUS } from '~/constants';
 import { store } from '~/store';
 import { setShowsError, setShowsResult } from '~/store/shows';
-import type { QueryParam, SearchPage } from '~/types';
+import type { SearchPage } from '~/types';
 
 import type { SearchRequest, ShowsFetchResult } from '../../types';
 

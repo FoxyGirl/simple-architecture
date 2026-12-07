@@ -1,6 +1,6 @@
-import { Pagination } from '~/pages/components/Pagination';
-import { ShowList } from '~/pages/components/ShowList';
-import { SkeletonCards } from '~/pages/components/SkeletonCards';
+import { Pagination } from '~/components/Pagination';
+import { ShowList } from '~/components/ShowList';
+import { SkeletonCards } from '~/components/SkeletonCards';
 
 import { RESULTS_PER_PAGE } from '../constants';
 import { GenreFilter } from '../GenreFilter';

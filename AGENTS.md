@@ -22,6 +22,7 @@ Stack:
 | -------- | ----------------------------------------------------------------------------------------------------------- |
 | Build    | Vite 7                                                                                                      |
 | UI       | React 19                                                                                                    |
+| Compiler | React Compiler (`babel-plugin-react-compiler`) — auto-memoization via `@vitejs/plugin-react` babel option   |
 | Language | TypeScript 6 (`strict`, `noUncheckedIndexedAccess`)                                                         |
 | Routing  | React Router 7 (`react-router-dom`)                                                                         |
 | State    | Redux Toolkit + react-redux (store and Entity in `web/src/store/`; the store is the single source of truth) |
@@ -83,6 +84,10 @@ documentation.**
   component directory structure, ownership, reuse rules.
 - [Coding Conventions](docs/coding-conventions.md) —
   styling, design tokens, fonts, naming conventions, and implementation rules.
+- [Shared Libraries](docs/libs.md) —
+  rules for creating and organizing the app-agnostic libraries in
+  `web/src/libs/`: core/adapters split, public barrel, configuration seam,
+  dependency direction, and testing.
 
 ### Compliance Rules
 

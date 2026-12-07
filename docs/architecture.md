@@ -15,7 +15,7 @@ Components follow the View/Presenter pattern when presentation logic is encapsul
 - MUST receive prepared data, derived values, handlers and actions from the corresponding hook usePresenter (`use<Component>.ts`) when it's needed.
 - MUST NOT perform business-level data processing, including filtering, sorting, aggregating, mapping API responses.
 - MUST NOT access Redux Store directly or use application-level hooks for data fetching, state management, or side effects. It MUST delegate these responsibilities to its Presenter.
-- MAY import child components, UI primitives from ui-kit, shared constants, utils, api and hooks.
+- MAY import child components, UI primitives from ui-kit, shared constants, utils, the API client library and hooks.
 - MAY use .map() to render prepared data, as well as conditional rendering and early returns to control the UI.
 - MAY be purely presentational and does not require a usePresenter(`use<Component>.ts`) hook when no behavior or data preparation is needed.
 
@@ -42,12 +42,14 @@ Presenter is responsible for presentation logic, application state coordination,
 - MUST NOT contain low-level implementation details of business operations.
 - MAY delegate specific responsibilities to smaller, specialized hooks and pure utility functions.
 - SHOULD expose a minimal, explicit interface containing only what the View needs to render and handle user interactions.
-- MUST use the Router for navigation. Navigation decisions and actions MUST be handled at the Presenter level.
-- MUST NOT read or write URL query parameters to carry selection state — the
-  Redux store is the single source of truth, and requests start only from
-  explicit Task calls. The URL is a read-only mirror of the applied selection:
-  the store's URL mirror listener writes it after every selection change, and
-  the store hydrates itself from it once at boot, before the first render.
+- MUST use the Router for navigation. Navigation decisions and programmatic actions MUST be handled at the Presenter level; a View may render a declarative `Link` only for a fixed in-app destination (see Router).
+- MUST NOT read URL query parameters to carry selection state — the Redux
+  store is the single source of truth, and requests start only from explicit
+  Task calls. The URL is a write-only mirror of the applied selection: a
+  page Presenter mirrors its route's applied selection into the query string
+  with an effect (`history.replaceState` — no history entry, no navigation)
+  after every selection change, and the store hydrates itself from the
+  mirror once at boot, before the first render.
 - MUST obtain application data from Entity through Redux selectors.
 - MUST pass the data the interaction provides to Tasks explicitly through
   function arguments.
@@ -71,9 +73,9 @@ Task is an implementation of a business operation or user-system interaction sce
 - MUST represent an operation at a high level of abstraction, hiding low-level implementation details from the Presenter.
 - MUST contain all business logic required to execute its operation.
 - MUST handle data fetching when it is part of the operation.
-- MUST delegate HTTP requests and low-level network communication to the shared API request layer (`api/request.ts`).
+- MUST delegate HTTP requests and low-level network communication to the shared API client library (`libs/apiClient`).
 - MUST compose the endpoint-specific request — path, query parameters, method and JSON body — inside the Task.
-- MUST NOT add per-endpoint API modules: `api/` contains only the common request plumbing (`config.ts`, `errors.ts`, `request.ts`).
+- MUST NOT add per-endpoint API modules: `libs/apiClient/` contains only the common request plumbing (`core/configure.ts`, `core/errors.ts`, `core/request.ts`).
 - MUST use `store.dispatch` directly when application state needs to be updated.
 - MUST store the payload the backend returned when the backend owns the data, instead of merging or recomputing it from client-side state.
 - MUST NOT depend on Redux Hooks.
@@ -87,9 +89,9 @@ Task is an implementation of a business operation or user-system interaction sce
   current ids. The store stays the single source of truth: a Task MUST NOT
   keep its own copy of Entity data outside the store.
 - MUST NOT write the URL: mirroring the applied selection into the query
-  string is owned by the Entity's URL mirror listener, which rewrites it
-  after every selection change (see Entity). Tasks MUST NOT read the URL
-  either: the boot hydration of the Entity is the only place the URL is
+  string is owned by the page Presenters' mirror effects, which rewrite it
+  after every selection change (see Presenter). Tasks MUST NOT read the URL
+  either: the boot hydration of the store is the only place the URL is
   read, so the store stays the single source of truth for the lifetime of
   the app and the mirror never feeds a Task.
 - MUST NOT depend on Views or Presenters.
@@ -118,17 +120,15 @@ It is responsible for storing, managing, and providing access to application dat
 - MUST own the applied selection state as application state — the applied
   search term, genre and page of the HomePage, and the favorites list page.
   The store is the single source of truth for these values; a fresh app
-  starts from the documented default selection, and the store MAY hydrate
-  the applied selection once from the URL mirror when it is created — the
-  only URL read of the whole app, performed before the first render.
-- MUST mirror the applied selection into the URL query string through a
-  listener middleware attached to the store (`history.replaceState` — no
-  history entry, no navigation): every selection change rewrites the mirror
-  of the route that owns it, and a route guard keeps a selection change from
-  rewriting the URL of another route. The listeners MUST start after the
-  boot hydration, so a boot never rewrites the URL the store was just born
-  from. The mirror is write-only: nothing in the app reads it back after
-  boot.
+  starts from the documented default selection, and the store hydrates the
+  applied selection once from the URL mirror when it is created — the only
+  URL read of the whole app, performed before the first render.
+- MUST NOT write the URL: mirroring the applied selection into the query
+  string (`history.replaceState` — no history entry, no navigation) is owned
+  by an effect of the page Presenter the route belongs to, so a mirror only
+  ever exists while its page is mounted and a selection change can never
+  rewrite the URL of another route. The mirror is write-only: nothing in
+  the app reads it back after boot.
 - MUST store backend-owned payloads verbatim (for example the favorite ids,
   and the shows and total count of the fetched favorites page), and MUST NOT
   store the request-scoped pagination metadata of a fetched envelope (the page
@@ -145,17 +145,20 @@ It is responsible for storing, managing, and providing access to application dat
 - MUST be independent of React components and the View layer.
 - MUST NOT contain presentation logic or UI-related state.
 - MUST NOT depend on Presenters, Views, or Tasks.
-- MUST NOT perform navigation or UI-related side effects; the URL mirror
-  listener (`history.replaceState` — no history entry, no navigation) is the
-  single exception.
+- MUST NOT perform navigation or UI-related side effects.
 - MUST expose a clear public API for accessing and updating its data.
 
 ### Router
 
 Router is navigation.
 
-- Navigation MUST be initiated and coordinated at the Presenter level.
-- Views MUST NOT directly interact with the routing library.
+- Programmatic navigation and destination decisions MUST be initiated and
+  coordinated at the Presenter level.
+- Views MUST NOT call navigation APIs (`useNavigate`, `Navigate`) or compute
+  destinations themselves.
+- Views MAY render declarative router links (`Link`) when the destination is a
+  fixed in-app route, such as the header brand pointing Home. The link itself
+  carries no navigation logic.
 
 ### Public Contract
 

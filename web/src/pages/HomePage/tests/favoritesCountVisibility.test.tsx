@@ -1,7 +1,7 @@
 import { act, cleanup, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { requestJson } from '~/libs/apiClient';
+import { requestJson } from '~/libs/api';
 import { store } from '~/store';
 import { clearSession, setSession } from '~/store/session';
 import { setFavoritesIds } from '~/store/favorites';
@@ -14,8 +14,8 @@ import {
 } from '../../../test/home-flow';
 
 // The count button reads the backend summary the Entity mirrors.
-vi.mock('~/libs/apiClient', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('~/libs/apiClient')>();
+vi.mock('~/libs/api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~/libs/api')>();
 
   return { ...actual, requestJson: vi.fn() };
 });

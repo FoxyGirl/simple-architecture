@@ -1,7 +1,7 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ApiError, requestJson } from '~/libs/apiClient';
+import { ApiError, requestJson } from '~/libs/api';
 import { stubApi } from '~/test/api-mock';
 
 import { useSignInPage } from '../logic/useSignInPage';
@@ -22,8 +22,8 @@ vi.mock('react-router-dom', async (importOriginal) => {
   };
 });
 
-vi.mock('~/libs/apiClient', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('~/libs/apiClient')>();
+vi.mock('~/libs/api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~/libs/api')>();
   return { ...actual, requestJson: vi.fn() };
 });
 

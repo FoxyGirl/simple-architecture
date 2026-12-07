@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { configureApiClient, resetApiClient } from '../configure';
+import { configureApi, resetApi } from '../configure';
 import { requestJson } from '../request';
 
 const fetchResponse = (body: unknown) => ({
@@ -19,7 +19,7 @@ describe('api requestJson URL resolution', () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
-    resetApiClient();
+    resetApi();
   });
 
   it('fetches the path resolved into the same-origin request URL', async () => {
@@ -46,7 +46,7 @@ describe('api requestJson URL resolution', () => {
   });
 
   it('prefixes the configured base URL', async () => {
-    configureApiClient({ baseUrl: 'https://backend.example.test' });
+    configureApi({ baseUrl: 'https://backend.example.test' });
     mockedFetch.mockResolvedValue(fetchResponse({}));
 
     await requestJson('/api/favorites/count');

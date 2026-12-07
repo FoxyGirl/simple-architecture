@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { requestJson } from '~/libs/apiClient';
+import { requestJson } from '~/libs/api';
 import { apiCalls } from '~/test/api-mock';
 import { stubAdminApi } from '~/test/admin-api-mock';
 
@@ -11,8 +11,8 @@ import {
   resetAdminPage,
 } from './adminPageHarness';
 
-vi.mock('~/libs/apiClient', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('~/libs/apiClient')>();
+vi.mock('~/libs/api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~/libs/api')>();
   return { ...actual, requestJson: vi.fn() };
 });
 

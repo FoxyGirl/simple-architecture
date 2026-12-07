@@ -1,4 +1,4 @@
-import { requestJson, toErrorMessage, type QueryParam } from '~/libs/apiClient';
+import { requestJson, toErrorMessage, type QueryParam } from '~/libs/api';
 import { STATUS } from '~/constants';
 import { store } from '~/store';
 import { setShowsError, setShowsResult } from '~/store/shows';

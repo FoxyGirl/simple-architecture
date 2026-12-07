@@ -1,4 +1,4 @@
-import { requestJson, toErrorMessage } from '~/libs/apiClient';
+import { requestJson, toErrorMessage } from '~/libs/api';
 import { STATUS } from '~/constants';
 import { store } from '~/store';
 import { setShowsGenres, setShowsGenresError } from '~/store/shows';

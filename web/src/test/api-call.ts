@@ -1,4 +1,4 @@
-import type { QueryParam } from '~/libs/apiClient';
+import type { QueryParam } from '~/libs/api';
 
 /**
  * One call the Task made through `requestJson`, parsed back into the parts

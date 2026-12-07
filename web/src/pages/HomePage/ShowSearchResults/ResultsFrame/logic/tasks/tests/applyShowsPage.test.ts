@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { STATUS } from '~/constants';
 
-import { requestJson } from '~/libs/apiClient';
+import { requestJson } from '~/libs/api';
 import { abortShowsFetch } from '~/pages/HomePage/logic/tasks/fetchShowsPage';
 import { store } from '~/store';
 import { setShowsResult, setShowsSelection } from '~/store/shows';
@@ -12,8 +12,8 @@ import { applyShowsPage } from '../applyShowsPage';
 
 import { PAGE_OK, SENTINEL } from './helpers';
 
-vi.mock('~/libs/apiClient', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('~/libs/apiClient')>();
+vi.mock('~/libs/api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~/libs/api')>();
 
   return { ...actual, requestJson: vi.fn() };
 });

@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { requestJson } from '~/libs/apiClient';
+import { requestJson } from '~/libs/api';
 import { notify } from '~/notification';
 import { store } from '~/store';
 import {
@@ -23,8 +23,8 @@ import {
 // The optimistic window is driven by write responses that never settle until
 // the test opens the gate — the UI must already show the new state before,
 // and the success toast must not appear before the confirmation.
-vi.mock('~/libs/apiClient', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('~/libs/apiClient')>();
+vi.mock('~/libs/api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~/libs/api')>();
   return { ...actual, requestJson: vi.fn() };
 });
 vi.mock('~/notification', () => ({

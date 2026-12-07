@@ -25,8 +25,8 @@ export type QueryParam = [key: string, value: string | number];
  * The resolved client configuration: the base URL that prefixes every API
  * request. The default is empty, keeping the request URLs same-origin
  * relative (`/api/...`); the app supplies `VITE_API_URL` at boot through
- * `configureApiClient`.
+ * `configureApi`.
  */
-export type ApiClientConfig = {
+export type ApiConfig = {
   baseUrl: string;
 };

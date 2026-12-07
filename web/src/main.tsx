@@ -7,7 +7,7 @@ import { Provider } from 'react-redux';
 import { BrowserRouter } from 'react-router-dom';
 import './index.css';
 import { App } from './App';
-import { configureApiClient, resolveApiUrl } from './libs/apiClient';
+import { configureApi, resolveApiUrl } from './libs/api';
 import { configureFeatureFlags } from './libs/featureFlags';
 import { store } from './store';
 
@@ -15,7 +15,7 @@ scan({ enabled: import.meta.env.DEV });
 
 // Compose the API layer once at boot: the libraries stay app-agnostic and
 // the app supplies its configured base (VITE_API_URL aware).
-configureApiClient({ baseUrl: import.meta.env.VITE_API_URL ?? '' });
+configureApi({ baseUrl: import.meta.env.VITE_API_URL ?? '' });
 
 configureFeatureFlags({
   url: resolveApiUrl('/api/feature-flags/events'),

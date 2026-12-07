@@ -7,15 +7,15 @@ import {
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ApiError, requestJson } from '~/libs/apiClient';
+import { ApiError, requestJson } from '~/libs/api';
 import { notify } from '~/notification';
 import { apiCalls } from '~/test/api-mock';
 import { stubAdminApi } from '~/test/admin-api-mock';
 
 import { renderAdminPage, resetAdminPage } from './adminPageHarness';
 
-vi.mock('~/libs/apiClient', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('~/libs/apiClient')>();
+vi.mock('~/libs/api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~/libs/api')>();
   return { ...actual, requestJson: vi.fn() };
 });
 vi.mock('~/notification', () => ({

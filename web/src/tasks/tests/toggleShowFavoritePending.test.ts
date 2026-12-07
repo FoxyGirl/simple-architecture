@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { STATUS } from '~/constants';
 
-import { requestJson } from '~/libs/apiClient';
+import { requestJson } from '~/libs/api';
 import { store } from '~/store';
 import {
   setFavoritesIds,
@@ -17,8 +17,8 @@ import { toggleShowFavorite } from '../toggleShowFavorite';
 // The optimistic overlay while a write is in flight: the Task marks the
 // toggle pending before the request and settles it when the gated response
 // arrives — or rolls the overlay back when it fails.
-vi.mock('~/libs/apiClient', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('~/libs/apiClient')>();
+vi.mock('~/libs/api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~/libs/api')>();
 
   return { ...actual, requestJson: vi.fn() };
 });

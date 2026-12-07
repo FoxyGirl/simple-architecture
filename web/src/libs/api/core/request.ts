@@ -1,6 +1,6 @@
 import type { QueryParam, RequestJsonOptions } from '../types';
 
-import { getApiClientConfig } from './configure';
+import { getApiConfig } from './configure';
 import { ApiError } from './errors';
 
 // `URLSearchParams` form-urlencodes both keys and values (spaces as `+`),
@@ -29,7 +29,7 @@ export const buildApiUrl = (
 ): string => {
   const query = encodeParams(params);
 
-  return `${getApiClientConfig().baseUrl}${path}${query ? `?${query}` : ''}`;
+  return `${getApiConfig().baseUrl}${path}${query ? `?${query}` : ''}`;
 };
 
 /**

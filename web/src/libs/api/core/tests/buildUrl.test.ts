@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { configureApiClient, resetApiClient } from '../configure';
+import { configureApi, resetApi } from '../configure';
 import { buildApiUrl, resolveApiUrl } from '../request';
 
 describe('api buildApiUrl', () => {
-  afterEach(resetApiClient);
+  afterEach(resetApi);
 
   it('keeps the URL same-origin relative with the default base', () => {
     expect(buildApiUrl('/api/search', [['q', 'the office']])).toBe(
@@ -27,7 +27,7 @@ describe('api buildApiUrl', () => {
   });
 
   it('prefixes the configured base URL', () => {
-    configureApiClient({ baseUrl: 'https://backend.example.test' });
+    configureApi({ baseUrl: 'https://backend.example.test' });
 
     expect(buildApiUrl('/api/search', [['q', 'office']])).toBe(
       'https://backend.example.test/api/search?q=office',
@@ -36,7 +36,7 @@ describe('api buildApiUrl', () => {
 });
 
 describe('api resolveApiUrl', () => {
-  afterEach(resetApiClient);
+  afterEach(resetApi);
 
   it('keeps the URL same-origin relative with the default base', () => {
     expect(resolveApiUrl('/api/feature-flags/events')).toBe(
@@ -45,7 +45,7 @@ describe('api resolveApiUrl', () => {
   });
 
   it('prefixes the configured base URL', () => {
-    configureApiClient({ baseUrl: 'https://backend.example.test' });
+    configureApi({ baseUrl: 'https://backend.example.test' });
 
     expect(resolveApiUrl('/api/feature-flags/events')).toBe(
       'https://backend.example.test/api/feature-flags/events',

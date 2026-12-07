@@ -1,7 +1,7 @@
 import { act, cleanup } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { requestJson } from '~/libs/apiClient';
+import { requestJson } from '~/libs/api';
 import { notify } from '~/notification';
 import { store } from '~/store';
 import { setFavoritesIds, selectPendingFavoriteIds } from '~/store/favorites';
@@ -19,8 +19,8 @@ import {
 // The rollback half of the optimistic toggle: a write that fails after the
 // UI already flipped restores the pre-click heart and count, reports the
 // failure through the existing error toast and never toasts a success.
-vi.mock('~/libs/apiClient', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('~/libs/apiClient')>();
+vi.mock('~/libs/api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~/libs/api')>();
   return { ...actual, requestJson: vi.fn() };
 });
 vi.mock('~/notification', () => ({

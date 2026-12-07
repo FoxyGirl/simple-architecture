@@ -6,7 +6,7 @@ Every lib in `web/src/libs/` MUST comply with the rules below.
 
 | Lib                 | Capability                                         | Public API                                                                                                              |
 | ------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `apiClient`         | HTTP request plumbing (URL building, JSON, errors) | `resolveApiUrl`, `requestJson`, `ApiError`, `toErrorMessage`, `configureApiClient`, `resetApiClient`                    |
+| `api`               | HTTP request plumbing (URL building, JSON, errors) | `resolveApiUrl`, `requestJson`, `ApiError`, `toErrorMessage`, `configureApi`, `resetApi`                                |
 | `featureFlags`      | Live feature flags streamed over SSE               | `useFeatureFlag`, `configureFeatureFlags`, `resetFeatureFlags`                                                          |
 | `keyboardManager`   | Global keydown handling (last-mounted wins)        | `useKeyboard`                                                                                                           |
 | `breakpointManager` | Responsive breakpoints over `matchMedia`           | `useIsDesktop`, `useCurrentWidthLabel`, `getCurrentWidth`, `configureBreakpoints`, `getBreakpoints`, `resetBreakpoints` |
@@ -30,7 +30,7 @@ Every lib in `web/src/libs/` MUST comply with the rules below.
 ## Directory structure
 
 Every lib lives in its own folder under `web/src/libs/`, named in camelCase
-after the capability (`apiClient`, `keyboardManager`).
+after the capability (`api`, `keyboardManager`).
 
 ```
 libs/
@@ -54,7 +54,7 @@ libs/
 
 - `core/` MUST exist in every lib that has logic;
 - `adapters/` MUST exist only if they are required. e.g.
-  when the lib exposes a React surface (`apiClient` has no adapters).
+  when the lib exposes a React surface (`api` has no adapters).
 - Files are named after their primary export; the naming conventions of
   [Coding Conventions](coding-conventions.md) apply.
 
@@ -69,8 +69,8 @@ The barrel at the lib root is the public surface of the library.
   `addCallback` private).
 - MUST re-export the public types with `export type { ... } from './types'`.
 - Consumers MUST import from the lib directory
-  (`import { requestJson } from '~/libs/apiClient';`) and MUST NOT reach into
-  files inside it (`~/libs/apiClient/core/request`).
+  (`import { requestJson } from '~/libs/api';`) and MUST NOT reach into
+  files inside it (`~/libs/api/core/request`).
 - The single documented exception is a published test harness
   (`~/libs/featureFlags/adapters/tests/useFeatureFlagHarness`): a harness that
   consumers' suites need MAY be imported by its full path.
@@ -86,7 +86,7 @@ The barrel at the lib root is the public surface of the library.
   `subscribe(listener)` returning an unsubscribe function, plus a
   `getSnapshot()`-style getter.
 - MUST own every low-level detail of its domain: `fetch` and URL building
-  (`apiClient`), the stream transport (`featureFlags`), the `window` keydown
+  (`api`), the stream transport (`featureFlags`), the `window` keydown
   listener (`keyboardManager`), `matchMedia` (`breakpointManager`).
 - MUST ref-count shared browser resources: the resource is acquired on the
   first subscription and released on the last unsubscribe — one keydown
@@ -132,7 +132,7 @@ expose a configuration seam instead of reading the environment itself.
   no-op transport so consumers never crash outside a browser.
 - MUST NOT read `import.meta.env` or any app config. The app composes libs
   once at boot in `main.tsx`
-  (`configureApiClient({ baseUrl: import.meta.env.VITE_API_URL ?? '' })`).
+  (`configureApi({ baseUrl: import.meta.env.VITE_API_URL ?? '' })`).
 - An injectable factory in the config (`createEventSource`) is the test seam:
   suites replace the transport without touching the network.
 - Reconfiguring after consumers have subscribed SHOULD warn
@@ -188,7 +188,7 @@ expose a configuration seam instead of reading the environment itself.
 - Fakes and setup/teardown live in `<name>Harness.ts` files inside `tests/`;
   suites import the harness, never rebuild fakes inline.
 - Module-scope state MUST be reset between tests through the lib's reset
-  seams (`resetApiClient`, `resetFeatureFlags` + `resetFlagsStore`,
+  seams (`resetApi`, `resetFeatureFlags` + `resetFlagsStore`,
   `resetBreakpoints`) — a harness setup SHOULD call them before configuring.
 - Core suites MUST run without React (plain calls against jsdom browser
   APIs); adapter suites use `renderHook` and flush updates inside `act`.

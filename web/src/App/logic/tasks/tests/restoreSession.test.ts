@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { STATUS } from '~/constants';
 
-import { ApiError, requestJson } from '~/libs/apiClient';
+import { ApiError, requestJson } from '~/libs/api';
 import { store } from '~/store';
 import {
   clearSession,
@@ -15,8 +15,8 @@ import { apiCalls, stubApi } from '~/test/api-mock';
 
 import { restoreSession } from '../restoreSession';
 
-vi.mock('~/libs/apiClient', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('~/libs/apiClient')>();
+vi.mock('~/libs/api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~/libs/api')>();
   return { ...actual, requestJson: vi.fn() };
 });
 

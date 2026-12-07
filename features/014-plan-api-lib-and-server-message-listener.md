@@ -41,35 +41,35 @@ behavior is byte-identical.
 
 **Tasks:**
 
-- [ ] Move `web/src/libs/apiClient/` to `web/src/libs/api/` with the whole
+- [x] Move `web/src/libs/apiClient/` to `web/src/libs/api/` with the whole
       structure (`index.ts`, `types.ts`, `core/configure.ts`,
       `core/errors.ts`, `core/request.ts`, `core/tests/`); folder move and
       consumer updates land in one commit (extensionless specifiers,
       `import-x/no-unresolved` is an error).
-- [ ] Rename the lib symbols: `configureApiClient` -> `configureApi`,
+- [x] Rename the lib symbols: `configureApiClient` -> `configureApi`,
       `resetApiClient` -> `resetApi`, `ApiClientConfig` -> `ApiConfig`,
       `getApiClientConfig` -> `getApiConfig`,
       `DEFAULT_API_CLIENT_BASE_URL` -> `DEFAULT_API_BASE_URL`; update
       their JSDoc. `requestJson`, `ApiError`, `toErrorMessage`,
       `resolveApiUrl`, `HttpMethod`, `QueryParam`, `RequestJsonOptions`
       keep their names.
-- [ ] Update every consumer: import specifiers and `vi.mock` paths
+- [x] Update every consumer: import specifiers and `vi.mock` paths
       `~/libs/apiClient` -> `~/libs/api` in Tasks, Presenters and suites,
       plus `web/src/test/api-call.ts` and `main.tsx`.
-- [ ] Update the path comment in `web/src/vite-env.d.ts`
+- [x] Update the path comment in `web/src/vite-env.d.ts`
       (`web/src/libs/api/core/configure.ts`).
-- [ ] Rename the doc references (names only — the structural descriptions
+- [x] Rename the doc references (names only — the structural descriptions
       change in Phase 2): the `docs/libs.md` table, naming and import
       examples; the `docs/architecture.md` Task rules; the
       `docs/coding-conventions.md` "API layer" section.
 
 **Tests:**
 
-- [ ] The full pre-existing web suite passes with specifier and name
+- [x] The full pre-existing web suite passes with specifier and name
       changes only — no behavior assertion is altered (`npm run test`).
-- [ ] `npm run typecheck` and `npm run lint` pass; `npm run test:e2e`
+- [x] `npm run typecheck` and `npm run lint` pass; `npm run test:e2e`
       passes as the unchanged regression gate.
-- [ ] A repo-wide search for `apiClient` finds no reference in source,
+- [x] A repo-wide search for `apiClient` finds no reference in source,
       tests or `docs/` (the historical PRDs in `features/` keep their
       original wording).
 
@@ -81,14 +81,14 @@ Phase 2); the rename is self-contained and committable on its own.
 
 **Acceptance Criteria:**
 
-- [ ] `web/src/libs/api/` exists with the unchanged internal structure
+- [x] `web/src/libs/api/` exists with the unchanged internal structure
       and `web/src/libs/apiClient/` is gone; a repo-wide search for
       `apiClient` finds no reference in source, tests or `docs/`.
-- [ ] The barrel exports `configureApi`, `resetApi`, `ApiError`,
+- [x] The barrel exports `configureApi`, `resetApi`, `ApiError`,
       `toErrorMessage`, `requestJson`, `resolveApiUrl` (removed only in
       Phase 2) and the public types; `configureApi({ baseUrl })` prefixes
       request URLs exactly as before.
-- [ ] All pre-existing suites pass with specifier and name changes only.
+- [x] All pre-existing suites pass with specifier and name changes only.
 
 ### Phase 2: Push channel in the `api` lib; `featureFlags` reduced to a store
 
@@ -150,8 +150,8 @@ plus a transport-agnostic ref-counted push channel
       `SERVER_MESSAGE_TYPE = { FLAGS: 'flags' } as const` to
       `web/src/constants.ts`; `main.tsx` calls the single
       `configureApi({ baseUrl: import.meta.env.VITE_API_URL ?? '',
-    messagesPath: '/api/feature-flags/events', eventTypes:
-    [SERVER_MESSAGE_TYPE.FLAGS] })`; remove the `configureFeatureFlags`
+  messagesPath: '/api/feature-flags/events', eventTypes:
+  [SERVER_MESSAGE_TYPE.FLAGS] })`; remove the `configureFeatureFlags`
       call and import.
 - [ ] Update the docs: `docs/libs.md` (the table rows for `api` and
       `featureFlags`, the naming/import examples, the core-ownership and

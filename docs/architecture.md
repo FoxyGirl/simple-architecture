@@ -73,9 +73,9 @@ Task is an implementation of a business operation or user-system interaction sce
 - MUST represent an operation at a high level of abstraction, hiding low-level implementation details from the Presenter.
 - MUST contain all business logic required to execute its operation.
 - MUST handle data fetching when it is part of the operation.
-- MUST delegate HTTP requests and low-level network communication to the shared API client library (`libs/apiClient`).
+- MUST delegate HTTP requests and low-level network communication to the shared API client library (`libs/api`).
 - MUST compose the endpoint-specific request — path, query parameters, method and JSON body — inside the Task.
-- MUST NOT add per-endpoint API modules: `libs/apiClient/` contains only the common request plumbing (`core/configure.ts`, `core/errors.ts`, `core/request.ts`).
+- MUST NOT add per-endpoint API modules: `libs/api/` contains only the common request plumbing (`core/configure.ts`, `core/errors.ts`, `core/request.ts`).
 - MUST use `store.dispatch` directly when application state needs to be updated.
 - MUST store the payload the backend returned when the backend owns the data, instead of merging or recomputing it from client-side state.
 - MUST NOT depend on Redux Hooks.

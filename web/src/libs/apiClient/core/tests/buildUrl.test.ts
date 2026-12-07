@@ -8,18 +8,18 @@ describe('api buildApiUrl', () => {
 
   it('keeps the URL same-origin relative with the default base', () => {
     expect(buildApiUrl('/api/search', [['q', 'the office']])).toBe(
-      '/api/search?q=the%20office',
+      '/api/search?q=the+office',
     );
   });
 
-  it('percent-encodes every query parameter in order', () => {
+  it('form-urlencodes every query parameter in order', () => {
     expect(
       buildApiUrl('/api/search', [
         ['q', 'shows'],
         ['genre', 'Kids & Family'],
         ['page', 2],
       ]),
-    ).toBe('/api/search?q=shows&genre=Kids%20%26%20Family&page=2');
+    ).toBe('/api/search?q=shows&genre=Kids+%26+Family&page=2');
   });
 
   it('omits the query string when there are no parameters', () => {

@@ -3,14 +3,22 @@ import type { QueryParam, RequestJsonOptions } from '../types';
 import { getApiClientConfig } from './configure';
 import { ApiError } from './errors';
 
-const encodeParams = (params: QueryParam[]): string =>
-  params
-    .map(([key, value]) => `${key}=${encodeURIComponent(String(value))}`)
-    .join('&');
+// `URLSearchParams` form-urlencodes both keys and values (spaces as `+`),
+// matching the URL-mirror encoding of `utils/search-state.ts`; servers decode
+// `+` and `%20` identically.
+const encodeParams = (params: QueryParam[]): string => {
+  const search = new URLSearchParams();
+
+  for (const [key, value] of params) {
+    search.append(key, String(value));
+  }
+
+  return search.toString();
+};
 
 /**
  * Builds the full URL of an API endpoint: the configured base URL, the path
- * and the percent-encoded query parameters. With the default base URL the
+ * and the form-urlencoded query parameters. With the default base URL the
  * result stays the same-origin relative URL (`/api/search?...`).
  */
 export const buildApiUrl = (

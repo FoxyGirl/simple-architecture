@@ -15,7 +15,8 @@ export type RequestJsonOptions = {
 
 /**
  * A single query-parameter pair used when building API URLs, e.g.
- * `['genre', 'Comedy']`. Values are percent-encoded by the request layer.
+ * `['genre', 'Comedy']`. Keys and values are form-urlencoded by the request
+ * layer (`URLSearchParams`).
  */
 export type QueryParam = [key: string, value: string | number];
 

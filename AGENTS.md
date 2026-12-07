@@ -22,6 +22,7 @@ Stack:
 | -------- | ----------------------------------------------------------------------------------------------------------- |
 | Build    | Vite 7                                                                                                      |
 | UI       | React 19                                                                                                    |
+| Compiler | React Compiler (`babel-plugin-react-compiler`) — auto-memoization via `@vitejs/plugin-react` babel option   |
 | Language | TypeScript 6 (`strict`, `noUncheckedIndexedAccess`)                                                         |
 | Routing  | React Router 7 (`react-router-dom`)                                                                         |
 | State    | Redux Toolkit + react-redux (store and Entity in `web/src/store/`; the store is the single source of truth) |

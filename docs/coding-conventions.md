@@ -53,23 +53,26 @@ compiler options live in `tsconfig.app.json` (the app) and `tsconfig.node.json`
 
 ### API layer
 
-- `src/libs/api/` holds only the shared request plumbing — a public
-  `index.ts` barrel over a framework-agnostic `core/` (`configure.ts`,
-  `errors.ts`, `request.ts`: URL building, JSON parsing, error
-  normalization). Its public shapes live in the library's `types.ts`.
+- `src/libs/api/` owns all server communication — a public `index.ts` barrel
+  over a framework-agnostic `core/` (`configure.ts`, `errors.ts`,
+  `request.ts`, `stream.ts`, `sseMessageSource.ts`: URL building, JSON
+  parsing, error normalization, the ref-counted push-message stream and its
+  SSE transport). Its public shapes live in the library's `types.ts`.
 - The library is app-agnostic and MUST NOT read `import.meta.env`: the app
-  composes the base URL once at boot in `main.tsx` through
-  `configureApi({ baseUrl: import.meta.env.VITE_API_URL ?? '' })`.
-  With the default empty base URL the requests stay same-origin relative.
+  composes the base URL, the messages path and the event types once at boot
+  in `main.tsx` through a single `configureApi` call. With the default empty
+  base URL requests stay same-origin relative; with the default empty
+  messages path the push stream stays inert.
 - Endpoint-specific request composition — path, HTTP method, body, query
   parameters — belongs to the Task that performs the business operation, not
   to a per-endpoint API module. Tasks import `requestJson` from the
-  `~/libs/api` barrel and MUST NOT reach into its files: the request
-  layer resolves the URL itself, so a Task passes only the path and, through
-  the options, the form-urlencoded `params`. `resolveApiUrl(path)` is the
-  only public URL builder and is reserved for the app's boot-time composition
-  of the feature-flag stream URL in `main.tsx`, which the request layer never
-  fetches.
+  `~/libs/api` barrel and MUST NOT reach into its files: the request layer
+  resolves the URL itself, so a Task passes only the path and, through the
+  options, the form-urlencoded `params`.
+- Consumers never touch a transport: the push stream is internal to the
+  library as well. Components and Tasks receive normalized
+  `{ type, data }` messages through `subscribeToServerMessages` and parse
+  the payload at their own domain boundary.
 - The browser calls only the app's own `/api` endpoints; response and data
   shapes shared across the app live in `src/types.ts`.
 

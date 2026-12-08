@@ -104,7 +104,7 @@ plus a transport-agnostic ref-counted push channel
 
 **Tasks:**
 
-- [ ] Write the api push-channel suites first (red):
+- [x] Write the api push-channel suites first (red):
       `core/tests/messageSourceHarness.ts` (a fake
       `CreateServerMessageSource` that records creations, emits
       `ServerMessage`s and reports closes); `core/tests/stream.test.ts`
@@ -115,7 +115,7 @@ plus a transport-agnostic ref-counted push channel
       mapped to `{ type, data }`; no-op without a global `EventSource`);
       extend `core/tests/configure.test.ts` for the new fields and
       defaults.
-- [ ] Implement the push channel in `libs/api`: the `types.ts` contract
+- [x] Implement the push channel in `libs/api`: the `types.ts` contract
       (`ServerMessage`, `ServerMessageHandler`, `ServerMessageSource`,
       `CreateServerMessageSource`; `ApiConfig` gains `messagesPath`,
       `eventTypes`, `createMessageSource`); `core/sseMessageSource.ts`
@@ -126,14 +126,14 @@ plus a transport-agnostic ref-counted push channel
       Update the barrel (export the new function and the four types;
       remove `resolveApiUrl`) and prune its coverage from
       `buildUrl.test.ts`.
-- [ ] Write the featureFlags store suites first (red):
+- [x] Write the featureFlags store suites first (red):
       `core/tests/applyFeatureFlags.test.ts` (a valid boolean map
       replaces the snapshot and notifies listeners; the empty object is
       valid; malformed JSON and non-boolean maps are ignored — the
       previous snapshot survives, nobody is notified) and rework
       `core/tests/flagsStore.test.ts` to the store semantics without
       connection assertions.
-- [ ] Reduce `libs/featureFlags` to a pure store: delete
+- [x] Reduce `libs/featureFlags` to a pure store: delete
       `core/connection.ts`, `core/configure.ts` and their stale suites
       and harness (`configure.test.ts`, `flagsStoreStream.test.ts`,
       `featureFlagsHarness.ts`); add the public
@@ -142,18 +142,18 @@ plus a transport-agnostic ref-counted push channel
       becomes a plain listener registry; `types.ts` keeps only
       `FeatureFlags` and `FeatureFlagsListener`; the barrel exports
       `useFeatureFlag` and `applyFeatureFlags`.
-- [ ] Rework the published `useFeatureFlagHarness` keeping its public API
+- [x] Rework the published `useFeatureFlagHarness` keeping its public API
       (`setUpFeatureFlags`, `emit`, `resetFeatureFlagsHarness`): `emit`
       calls `applyFeatureFlags(JSON.stringify(flags))` inside `act()` —
       the ShowCard / ShowRowCard / ShowDetails suites stay untouched.
-- [ ] Wire the boot composition: add
+- [x] Wire the boot composition: add
       `SERVER_MESSAGE_TYPE = { FLAGS: 'flags' } as const` to
       `web/src/constants.ts`; `main.tsx` calls the single
       `configureApi({ baseUrl: import.meta.env.VITE_API_URL ?? '',
-  messagesPath: '/api/feature-flags/events', eventTypes:
-  [SERVER_MESSAGE_TYPE.FLAGS] })`; remove the `configureFeatureFlags`
+messagesPath: '/api/feature-flags/events', eventTypes:
+[SERVER_MESSAGE_TYPE.FLAGS] })`; remove the `configureFeatureFlags`
       call and import.
-- [ ] Update the docs: `docs/libs.md` (the table rows for `api` and
+- [x] Update the docs: `docs/libs.md` (the table rows for `api` and
       `featureFlags`, the naming/import examples, the core-ownership and
       ref-count bullets, the configuration-seam and dependency-direction
       sections, the Types-section transport example, the test/reset-seam
@@ -164,15 +164,15 @@ plus a transport-agnostic ref-counted push channel
 
 **Tests:**
 
-- [ ] `stream.test.ts`, `sseMessageSource.test.ts` and the extended
+- [x] `stream.test.ts`, `sseMessageSource.test.ts` and the extended
       `configure.test.ts` are green against the fake-source harness only —
       no real network, no global `EventSource` polyfill.
-- [ ] `applyFeatureFlags.test.ts`, the reworked `flagsStore.test.ts` and
+- [x] `applyFeatureFlags.test.ts`, the reworked `flagsStore.test.ts` and
       `useFeatureFlag.test.tsx` (through the reworked published harness)
       are green.
-- [ ] The ShowCard / ShowRowCard / ShowDetails suites pass with zero
+- [x] The ShowCard / ShowRowCard / ShowDetails suites pass with zero
       changes.
-- [ ] `npm run typecheck`, `npm run lint` and `npm run test` are green in
+- [x] `npm run typecheck`, `npm run lint` and `npm run test` are green in
       both workspaces; `npm run test:e2e` passes (the flag specs exercise
       REST management only).
 
@@ -188,36 +188,36 @@ code under `libs/featureFlags`.
 
 **Acceptance Criteria:**
 
-- [ ] `subscribeToServerMessages(onMessage)` returns an unsubscribe; the
+- [x] `subscribeToServerMessages(onMessage)` returns an unsubscribe; the
       first subscriber creates exactly one source via
       `createMessageSource` (`url = buildApiUrl(messagesPath)`, the
       configured `eventTypes`) and subscribes to it; the last
       unsubscribing listener closes the source; subscribing again opens a
       fresh source and connection.
-- [ ] With the default configuration (`messagesPath: ''`) a subscription
+- [x] With the default configuration (`messagesPath: ''`) a subscription
       creates no source and never throws.
-- [ ] The default SSE source delivers every type listed in `eventTypes`
+- [x] The default SSE source delivers every type listed in `eventTypes`
       to `onMessage` as `{ type, data }` with the raw payload string;
       neither the source nor the stream parses payloads.
-- [ ] Without a global `EventSource` the default SSE source is a no-op
+- [x] Without a global `EventSource` the default SSE source is a no-op
       and subscribing does not crash.
-- [ ] The transport seam is protocol-agnostic: replacing
+- [x] The transport seam is protocol-agnostic: replacing
       `createMessageSource` with a fake source exercises the whole stream
       path, and neither `stream.ts` nor any consumer references
       `EventSource` types.
-- [ ] `resolveApiUrl` is no longer exported and has no remaining
+- [x] `resolveApiUrl` is no longer exported and has no remaining
       consumer; `main.tsx` composes `messagesPath` and `eventTypes`
       through `configureApi`, and `web/src/constants.ts` exports
       `SERVER_MESSAGE_TYPE` with `FLAGS: 'flags'`.
-- [ ] The featureFlags lib contains no transport code and no configure
+- [x] The featureFlags lib contains no transport code and no configure
       module; its barrel exports `useFeatureFlag` and `applyFeatureFlags`
       only (plus the published adapter-test harness as the documented
       deep-import exception).
-- [ ] `applyFeatureFlags` replaces the snapshot and notifies listeners
+- [x] `applyFeatureFlags` replaces the snapshot and notifies listeners
       for a valid JSON boolean map (the empty object is valid); malformed
       JSON and non-boolean maps are ignored — the previous snapshot
       survives and no listener is notified.
-- [ ] `useFeatureFlag` behavior is unchanged: `false` before the first
+- [x] `useFeatureFlag` behavior is unchanged: `false` before the first
       snapshot and for unknown names, the live boolean otherwise,
       re-render on every applied snapshot.
 

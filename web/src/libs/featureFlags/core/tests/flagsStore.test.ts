@@ -1,7 +1,7 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import type { FeatureFlags } from '../../types';
-import { configureFeatureFlags, resetFeatureFlags } from '../configure';
+import { applyFeatureFlags } from '../applyFeatureFlags';
 import {
   getFlag,
   getFlagsSnapshot,
@@ -9,63 +9,36 @@ import {
   subscribe,
 } from '../flagsStore';
 
-import {
-  createEventSourceHarness,
-  type EventSourceHarness,
-} from './featureFlagsHarness';
-
 const SEEDED: FeatureFlags = {
   isNeonCardsEnabled: true,
   isShowDetailsEnabled: true,
 };
 
 describe('feature-flags store', () => {
-  let harness: EventSourceHarness;
+  afterEach(resetFlagsStore);
 
-  beforeEach(() => {
-    resetFlagsStore();
-    resetFeatureFlags();
-    harness = createEventSourceHarness();
-    configureFeatureFlags({ createEventSource: harness.createEventSource });
-  });
-
-  afterEach(() => {
-    resetFlagsStore();
-    resetFeatureFlags();
-  });
-
-  it('starts with no snapshot, no values and no connection', () => {
+  it('starts with no snapshot and no values', () => {
     expect(getFlagsSnapshot()).toBeNull();
     expect(getFlag('isNeonCardsEnabled')).toBeUndefined();
-    expect(harness.sources).toHaveLength(0);
   });
 
-  it('opens one shared connection for the first listener only', () => {
-    const first = subscribe(() => {});
-    const second = subscribe(() => {});
-
-    expect(harness.sources).toHaveLength(1);
-    expect(harness.last().url).toBe('/api/feature-flags/events');
-
-    first();
-    expect(harness.last().isClosed()).toBe(false);
-
-    second();
-    expect(harness.last().isClosed()).toBe(true);
-  });
-
-  it('stores the streamed snapshot and notifies every listener', () => {
-    const calls: string[] = [];
-
-    subscribe(() => calls.push('first'));
-    subscribe(() => calls.push('second'));
-    harness.last().emit(SEEDED);
+  it('stores the applied snapshot and resolves owned flags', () => {
+    applyFeatureFlags(JSON.stringify(SEEDED));
 
     expect(getFlagsSnapshot()).toEqual(SEEDED);
     expect(getFlag('isNeonCardsEnabled')).toBe(true);
     expect(getFlag('isShowDetailsEnabled')).toBe(true);
     expect(getFlag('noSuchFlag')).toBeUndefined();
     expect(getFlag('toString')).toBeUndefined();
+  });
+
+  it('notifies every listener when a snapshot is applied', () => {
+    const calls: string[] = [];
+
+    subscribe(() => calls.push('first'));
+    subscribe(() => calls.push('second'));
+    applyFeatureFlags(JSON.stringify(SEEDED));
+
     expect(calls).toEqual(['first', 'second']);
   });
 
@@ -75,19 +48,24 @@ describe('feature-flags store', () => {
 
     unsubscribe();
     subscribe(() => calls.push('kept'));
-    harness.last().emit(SEEDED);
+    applyFeatureFlags(JSON.stringify(SEEDED));
 
     expect(calls).toEqual(['kept']);
   });
 
-  it('opens a fresh connection after the last listener leaves', () => {
-    const unsubscribe = subscribe(() => {});
+  it('drops the snapshot and the listeners on reset', () => {
+    const calls: string[] = [];
 
-    unsubscribe();
-    expect(harness.last().isClosed()).toBe(true);
+    subscribe(() => calls.push('removed'));
+    applyFeatureFlags(JSON.stringify(SEEDED));
+    resetFlagsStore();
 
-    subscribe(() => {});
-    expect(harness.sources).toHaveLength(2);
-    expect(harness.last().isClosed()).toBe(false);
+    expect(getFlagsSnapshot()).toBeNull();
+    expect(getFlag('isNeonCardsEnabled')).toBeUndefined();
+
+    applyFeatureFlags(JSON.stringify({ isNeonCardsEnabled: false }));
+
+    expect(getFlagsSnapshot()).toEqual({ isNeonCardsEnabled: false });
+    expect(calls).toEqual(['removed']);
   });
 });

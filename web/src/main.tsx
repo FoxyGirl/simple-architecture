@@ -7,18 +7,18 @@ import { Provider } from 'react-redux';
 import { BrowserRouter } from 'react-router-dom';
 import './index.css';
 import { App } from './App';
-import { configureApi, resolveApiUrl } from './libs/api';
-import { configureFeatureFlags } from './libs/featureFlags';
+import { SERVER_MESSAGE_TYPE } from './constants';
+import { configureApi } from './libs/api';
 import { store } from './store';
 
 scan({ enabled: import.meta.env.DEV });
 
 // Compose the API layer once at boot: the libraries stay app-agnostic and
-// the app supplies its configured base (VITE_API_URL aware).
-configureApi({ baseUrl: import.meta.env.VITE_API_URL ?? '' });
-
-configureFeatureFlags({
-  url: resolveApiUrl('/api/feature-flags/events'),
+// the app supplies its configured base and push-channel details.
+configureApi({
+  baseUrl: import.meta.env.VITE_API_URL ?? '',
+  messagesPath: '/api/feature-flags/events',
+  eventTypes: [SERVER_MESSAGE_TYPE.FLAGS],
 });
 
 const rootElement = document.getElementById('root');

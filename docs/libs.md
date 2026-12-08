@@ -4,12 +4,12 @@ A **lib** is a reusable, app-agnostic infrastructure capability that owns a
 transport or browser-API detail so the application never touches it directly.
 Every lib in `web/src/libs/` MUST comply with the rules below.
 
-| Lib                 | Capability                                         | Public API                                                                                                              |
-| ------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `api`               | HTTP request plumbing (URL building, JSON, errors) | `resolveApiUrl`, `requestJson`, `ApiError`, `toErrorMessage`, `configureApi`, `resetApi`                                |
-| `featureFlags`      | Live feature flags streamed over SSE               | `useFeatureFlag`, `configureFeatureFlags`, `resetFeatureFlags`                                                          |
-| `keyboardManager`   | Global keydown handling (last-mounted wins)        | `useKeyboard`                                                                                                           |
-| `breakpointManager` | Responsive breakpoints over `matchMedia`           | `useIsDesktop`, `useCurrentWidthLabel`, `getCurrentWidth`, `configureBreakpoints`, `getBreakpoints`, `resetBreakpoints` |
+| Lib                 | Capability                                                     | Public API                                                                                                              |
+| ------------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `api`               | All server communication: HTTP requests and the message stream | `subscribeToServerMessages`, `requestJson`, `ApiError`, `toErrorMessage`, `configureApi`, `resetApi`                    |
+| `featureFlags`      | Live feature-flag store fed by server messages                 | `useFeatureFlag`, `applyFeatureFlags`                                                                                   |
+| `keyboardManager`   | Global keydown handling (last-mounted wins)                    | `useKeyboard`                                                                                                           |
+| `breakpointManager` | Responsive breakpoints over `matchMedia`                       | `useIsDesktop`, `useCurrentWidthLabel`, `getCurrentWidth`, `configureBreakpoints`, `getBreakpoints`, `resetBreakpoints` |
 
 ## What belongs in a lib
 
@@ -85,12 +85,13 @@ The barrel at the lib root is the public surface of the library.
 - MUST expose the external-store shape its adapters bind to:
   `subscribe(listener)` returning an unsubscribe function, plus a
   `getSnapshot()`-style getter.
-- MUST own every low-level detail of its domain: `fetch` and URL building
-  (`api`), the stream transport (`featureFlags`), the `window` keydown
-  listener (`keyboardManager`), `matchMedia` (`breakpointManager`).
+- MUST own every low-level detail of its domain: `fetch`, URL building and
+  the message-stream transport (`api`), the `window` keydown listener
+  (`keyboardManager`), `matchMedia` (`breakpointManager`).
 - MUST ref-count shared browser resources: the resource is acquired on the
   first subscription and released on the last unsubscribe — one keydown
-  listener, one flags connection, one `MediaQueryList` store per query.
+  listener, one message-source connection, one `MediaQueryList` store per
+  query.
 - SHOULD validate configuration input and fail loudly on misuse
   (`configureBreakpoints` throws on non-ascending values).
 - Malformed external input MUST be ignored, never thrown into consumers: the
@@ -128,13 +129,16 @@ expose a configuration seam instead of reading the environment itself.
 - The `get<Lib>Config()` getter is exported from the configure module for the
   lib's own code but MUST NOT appear in the public barrel.
 - Defaults MUST be app-agnostic and safe out of the box: the empty base URL
-  keeps requests same-origin relative; a missing browser API falls back to a
-  no-op transport so consumers never crash outside a browser.
+  keeps requests same-origin relative, an empty messages path keeps the push
+  stream inert, and a missing browser API falls back to a no-op transport so
+  consumers never crash outside a browser.
 - MUST NOT read `import.meta.env` or any app config. The app composes libs
-  once at boot in `main.tsx`
-  (`configureApi({ baseUrl: import.meta.env.VITE_API_URL ?? '' })`).
-- An injectable factory in the config (`createEventSource`) is the test seam:
-  suites replace the transport without touching the network.
+  once at boot in `main.tsx` through a single
+  `configureApi({ baseUrl, messagesPath, eventTypes })` call — the app owns
+  the base URL, the stream path and its wire event names.
+- An injectable factory in the config (`createMessageSource`) is the test
+  seam: suites replace the transport (SSE, WebSocket, GraphQL) without
+  touching the network.
 - Reconfiguring after consumers have subscribed SHOULD warn
   (`configureBreakpoints` logs that mounted hooks keep the previous values).
 
@@ -146,9 +150,10 @@ expose a configuration seam instead of reading the environment itself.
   constants (`WidthLabel` from `LABELS`), per
   [Coding Conventions](coding-conventions.md).
 - A transport contract MUST be declared as the minimal structural type the
-  core actually uses (`FeatureFlagEventSource`: one `addEventListener`, one
-  `close`), so the browser API and a test fake both satisfy it and no DOM
-  types leak into the core's contract.
+  core actually uses (`ServerMessageSource`: one `subscribe`, one `close`),
+  so a browser transport and a test fake both satisfy it and no DOM types
+  leak into the core's contract. Every source normalizes its frames into
+  `ServerMessage` (`{ type, data }`); payload parsing stays a domain concern.
 - Types owned by a single internal module stay in that module.
 
 ## Dependency direction
@@ -159,8 +164,10 @@ expose a configuration seam instead of reading the environment itself.
 - MUST NOT depend on Redux, the Router or the notification layer.
 - Imports inside a lib are relative (`../core/flagsStore`, `../types`);
   consumers reach the lib only through the `~/libs/<lib>` specifier.
-- Composing two libs is the app's job, done at boot: `main.tsx` feeds
-  `resolveApiUrl('/api/feature-flags/events')` into `configureFeatureFlags`.
+- Libs do not import each other. The app supplies the app-specific
+  composition at boot: `main.tsx` configures the API base URL, the message
+  path and the event types in one `configureApi` call, and the featureFlags
+  store is fed by the app's message-routing Tasks.
 
 ## Error handling
 
@@ -188,8 +195,8 @@ expose a configuration seam instead of reading the environment itself.
 - Fakes and setup/teardown live in `<name>Harness.ts` files inside `tests/`;
   suites import the harness, never rebuild fakes inline.
 - Module-scope state MUST be reset between tests through the lib's reset
-  seams (`resetApi`, `resetFeatureFlags` + `resetFlagsStore`,
-  `resetBreakpoints`) — a harness setup SHOULD call them before configuring.
+  seams (`resetApi`, `resetFlagsStore`, `resetBreakpoints`) — a harness setup
+  SHOULD call them before configuring.
 - Core suites MUST run without React (plain calls against jsdom browser
   APIs); adapter suites use `renderHook` and flush updates inside `act`.
 - A harness consumers need MAY be published as a test seam — the only deep

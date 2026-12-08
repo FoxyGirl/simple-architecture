@@ -1,36 +1,26 @@
 import { act } from '@testing-library/react';
 
-import {
-  createEventSourceHarness,
-  type EventSourceHarness,
-} from '../../core/tests/featureFlagsHarness';
-import { configureFeatureFlags, resetFeatureFlags } from '../../core/configure';
+import { applyFeatureFlags } from '../../core/applyFeatureFlags';
 import { resetFlagsStore } from '../../core/flagsStore';
 
 import type { FeatureFlags } from '../../types';
 
-export type FeatureFlagHarness = EventSourceHarness & {
+export type FeatureFlagHarness = {
   emit: (flags: FeatureFlags) => void;
 };
 
 /**
- * Points the core at a fake EventSource factory for one test and returns a
- * harness that pushes stream snapshots inside `act`, so hook updates flush
- * like real events. Emitting twice models the reconnect self-heal: the fresh
- * snapshot replaces the previous one on the same listener.
+ * Resets the flag store for one test and returns a harness that applies a
+ * snapshot inside `act`, so hook updates flush like a real server message.
+ * Emitting twice models the server's fresh snapshot on reconnect: the new map
+ * replaces the previous one.
  */
 export const setUpFeatureFlags = (): FeatureFlagHarness => {
   resetFlagsStore();
-  resetFeatureFlags();
-
-  const harness = createEventSourceHarness();
-
-  configureFeatureFlags({ createEventSource: harness.createEventSource });
 
   return {
-    ...harness,
     emit: (flags) => {
-      act(() => harness.last().emit(flags));
+      act(() => applyFeatureFlags(JSON.stringify(flags)));
     },
   };
 };
@@ -38,5 +28,4 @@ export const setUpFeatureFlags = (): FeatureFlagHarness => {
 /** Drops the module state a rendered hook may have left behind. */
 export const resetFeatureFlagsHarness = (): void => {
   resetFlagsStore();
-  resetFeatureFlags();
 };

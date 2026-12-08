@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
 
 const DEBOUNCE_MS = 800;
@@ -38,28 +38,31 @@ export const useSearchDraft = ({
     };
   }, [abortSearch]);
 
-  const onQueryChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const nextValue = event.target.value;
-    const nextQuery = nextValue.trim();
+  const onQueryChange = useCallback(
+    (event: ChangeEvent<HTMLInputElement>) => {
+      const nextValue = event.target.value;
+      const nextQuery = nextValue.trim();
 
-    setValue(nextValue);
+      setValue(nextValue);
 
-    if (timerRef.current) {
-      clearTimeout(timerRef.current);
-    }
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+      }
 
-    if (nextQuery === search) {
-      timerRef.current = null;
-      return;
-    }
+      if (nextQuery === search) {
+        timerRef.current = null;
+        return;
+      }
 
-    timerRef.current = setTimeout(() => {
-      applySearch(nextQuery);
-      timerRef.current = null;
-    }, DEBOUNCE_MS);
-  };
+      timerRef.current = setTimeout(() => {
+        applySearch(nextQuery);
+        timerRef.current = null;
+      }, DEBOUNCE_MS);
+    },
+    [applySearch, search],
+  );
 
-  const clearQuery = () => {
+  const clearQuery = useCallback(() => {
     if (timerRef.current) {
       clearTimeout(timerRef.current);
       timerRef.current = null;
@@ -69,7 +72,7 @@ export const useSearchDraft = ({
     applySearch('');
     setValue('');
     inputRef.current?.focus();
-  };
+  }, [abortSearch, applySearch]);
 
   return {
     query: value,

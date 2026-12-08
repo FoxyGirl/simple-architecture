@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 
@@ -64,16 +64,19 @@ export const useFavoritesPage = () => {
     void initFavorites();
   }, []);
 
-  const selectPage = async (nextPage: number) => {
-    if (page === nextPage) return;
+  const selectPage = useCallback(
+    async (nextPage: number) => {
+      if (page === nextPage) return;
 
-    setIsLoading(true);
-    const result = await applyFavoritesPage(nextPage);
-    if (result.status === STATUS.ERROR) {
-      notify.error(result.message);
-    }
-    setIsLoading(false);
-  };
+      setIsLoading(true);
+      const result = await applyFavoritesPage(nextPage);
+      if (result.status === STATUS.ERROR) {
+        notify.error(result.message);
+      }
+      setIsLoading(false);
+    },
+    [page],
+  );
 
   const goToHome = () => {
     navigate('/');

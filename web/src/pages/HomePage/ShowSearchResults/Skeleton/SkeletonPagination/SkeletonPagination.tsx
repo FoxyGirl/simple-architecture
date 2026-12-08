@@ -1,10 +1,12 @@
+import { memo } from 'react';
+
 import { useIsDesktop } from '~/libs/breakpointManager';
 
 import styles from './SkeletonPagination.module.css';
 
 const DESKTOP_PAGE_COUNT = 3;
 
-export const SkeletonPagination = () => {
+export const SkeletonPagination = memo(() => {
   const isDesktop = useIsDesktop();
 
   if (!isDesktop) {
@@ -29,4 +31,4 @@ export const SkeletonPagination = () => {
       <span className={styles.info} />
     </div>
   );
-};
+});

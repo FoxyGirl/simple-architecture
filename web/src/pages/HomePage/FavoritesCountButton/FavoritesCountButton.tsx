@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Heart } from 'lucide-react';
 
 import { pluralize } from '~/utils';
@@ -9,7 +10,7 @@ import styles from './FavoritesCountButton.module.css';
 const SIGN_IN_PROMPT =
   'Please sign in to add your favorite shows to your Favorites list and keep track of the ones you love!';
 
-export const FavoritesCountButton = () => {
+export const FavoritesCountButton = memo(() => {
   const { goToFavorites, count, isSignedIn } = useFavoritesCountButton();
 
   if (!isSignedIn) {
@@ -33,4 +34,4 @@ export const FavoritesCountButton = () => {
       <span className={styles.label}>{pluralize(count, 'favorite')}</span>
     </button>
   );
-};
+});

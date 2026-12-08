@@ -1,9 +1,11 @@
+import { memo } from 'react';
+
 import { useIsDesktop } from '~/libs/breakpointManager';
 import { useResultsHead } from './logic/useResultsHead';
 
 import styles from './ResultsHead.module.css';
 
-export const ResultsHead = () => {
+export const ResultsHead = memo(() => {
   const { countLabel, compactCountLabel, resultsEcho } = useResultsHead();
 
   const isDesktop = useIsDesktop();
@@ -23,4 +25,4 @@ export const ResultsHead = () => {
       </p>
     </div>
   );
-};
+});

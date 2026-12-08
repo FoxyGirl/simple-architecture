@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import clsx from 'clsx';
 
 import { useGenreFilter } from './logic/useGenreFilter';
@@ -8,7 +9,7 @@ type GenreFilterProps = {
   onSelectGenre: (genre: string) => void;
 };
 
-export const GenreFilter = ({ onSelectGenre }: GenreFilterProps) => {
+export const GenreFilter = memo(({ onSelectGenre }: GenreFilterProps) => {
   const { chips, activeGenre } = useGenreFilter();
 
   return (
@@ -30,4 +31,4 @@ export const GenreFilter = ({ onSelectGenre }: GenreFilterProps) => {
       })}
     </div>
   );
-};
+});

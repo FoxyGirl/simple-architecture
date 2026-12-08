@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 
 import {
@@ -36,31 +36,37 @@ export const useResultsFrame = () => {
   // the loading state the newer run already set.
   const runIdRef = useRef(0);
 
-  const selectPage = async (nextPage: number) => {
-    if (nextPage === selection.page) return;
+  const selectPage = useCallback(
+    async (nextPage: number) => {
+      if (nextPage === selection.page) return;
 
-    const runId = ++runIdRef.current;
+      const runId = ++runIdRef.current;
 
-    setIsSelectionLoad(true);
-    await applyShowsPage(nextPage);
+      setIsSelectionLoad(true);
+      await applyShowsPage(nextPage);
 
-    if (runId !== runIdRef.current) return;
+      if (runId !== runIdRef.current) return;
 
-    setIsSelectionLoad(false);
-  };
+      setIsSelectionLoad(false);
+    },
+    [selection.page],
+  );
 
-  const selectGenre = async (nextGenre: string) => {
-    if (nextGenre === selection.genre) return;
+  const selectGenre = useCallback(
+    async (nextGenre: string) => {
+      if (nextGenre === selection.genre) return;
 
-    const runId = ++runIdRef.current;
+      const runId = ++runIdRef.current;
 
-    setIsSelectionLoad(true);
-    await applyShowsGenre(nextGenre);
+      setIsSelectionLoad(true);
+      await applyShowsGenre(nextGenre);
 
-    if (runId !== runIdRef.current) return;
+      if (runId !== runIdRef.current) return;
 
-    setIsSelectionLoad(false);
-  };
+      setIsSelectionLoad(false);
+    },
+    [selection.genre],
+  );
 
   return {
     shows,

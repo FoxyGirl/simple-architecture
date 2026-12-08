@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import clsx from 'clsx';
 import type { LucideIcon } from 'lucide-react';
 
@@ -22,37 +23,39 @@ type StatusPanelProps = {
   actionAccent?: boolean;
 };
 
-export const StatusPanel = ({
-  overline,
-  icon: Icon,
-  variant = 'empty',
-  title,
-  body,
-  actionIcon: ActionIcon,
-  actionLabel,
-  onAction,
-  actionAccent = false,
-}: StatusPanelProps) => (
-  <div className={styles.panel}>
-    <div className={styles.overline}>
-      <span className={styles.overlineDot} />
-      {overline}
+export const StatusPanel = memo(
+  ({
+    overline,
+    icon: Icon,
+    variant = 'empty',
+    title,
+    body,
+    actionIcon: ActionIcon,
+    actionLabel,
+    onAction,
+    actionAccent = false,
+  }: StatusPanelProps) => (
+    <div className={styles.panel}>
+      <div className={styles.overline}>
+        <span className={styles.overlineDot} />
+        {overline}
+      </div>
+
+      <div className={clsx(styles.iconDisc, VARIANT_CLASSES[variant])}>
+        <Icon size={34} aria-hidden="true" />
+      </div>
+
+      <h2 className={styles.title}>{title}</h2>
+      <p className={styles.body}>{body}</p>
+
+      <button
+        className={clsx(styles.action, { [styles.actionAccent]: actionAccent })}
+        type="button"
+        onClick={onAction}
+      >
+        <ActionIcon size={15} aria-hidden="true" />
+        {actionLabel}
+      </button>
     </div>
-
-    <div className={clsx(styles.iconDisc, VARIANT_CLASSES[variant])}>
-      <Icon size={34} aria-hidden="true" />
-    </div>
-
-    <h2 className={styles.title}>{title}</h2>
-    <p className={styles.body}>{body}</p>
-
-    <button
-      className={clsx(styles.action, { [styles.actionAccent]: actionAccent })}
-      type="button"
-      onClick={onAction}
-    >
-      <ActionIcon size={15} aria-hidden="true" />
-      {actionLabel}
-    </button>
-  </div>
+  ),
 );

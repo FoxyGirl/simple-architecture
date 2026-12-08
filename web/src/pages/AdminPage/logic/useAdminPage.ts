@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ChangeEvent, FormEvent } from 'react';
 import { useSelector } from 'react-redux';
 
 import { STATUS } from '~/constants';
@@ -10,19 +9,16 @@ import { selectSessionEmail } from '~/store/session';
 import type { FeatureFlagRow } from '../types';
 import { isAdminEmail } from '../utils';
 
-import {
-  createFeatureFlag,
-  fetchFeatureFlags,
-  toggleFeatureFlag,
-} from './tasks';
+import { fetchFeatureFlags, toggleFeatureFlag } from './tasks';
 import { useDeleteConfirmation } from './useDeleteConfirmation';
 
 /**
  * The AdminPage presenter: loads the flags once, prepares the Entity's rows
  * (the mapping stays here, never in the View) and owns the loading, the
- * fetch error and the delete confirmation. The admin check compares the
- * session email with VITE_ADMIN_EMAIL (normalized) and gates the write
- * controls; the backend still enforces POST/DELETE.
+ * fetch error and the delete confirmation. The creation form is its own
+ * component with its own presenter. The admin check compares the session
+ * email with VITE_ADMIN_EMAIL (normalized) and gates the write controls; the
+ * backend still enforces POST/DELETE.
  */
 export const useAdminPage = () => {
   const flags = useSelector(selectFeatureFlags);
@@ -31,9 +27,6 @@ export const useAdminPage = () => {
 
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [newFlagName, setNewFlagName] = useState('');
-  const [newFlagValue, setNewFlagValue] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const hasFetched = useRef(false);
 
   const { flagToDelete, onRequestDelete, onCancelDelete, onConfirmDelete } =
@@ -66,52 +59,16 @@ export const useAdminPage = () => {
     }
   };
 
-  const onNameChange = (event: ChangeEvent<HTMLInputElement>) => {
-    setNewFlagName(event.target.value);
-  };
-
-  const onInitialValueChange = (value: boolean) => {
-    setNewFlagValue(value);
-  };
-
-  const onCreateFlag = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    const name = newFlagName.trim();
-
-    if (name === '' || isSubmitting) return;
-
-    setIsSubmitting(true);
-    const result = await createFeatureFlag(name, newFlagValue);
-    setIsSubmitting(false);
-
-    if (result.status === STATUS.ERROR) {
-      notify.error(result.message);
-      return;
-    }
-
-    setNewFlagName('');
-    setNewFlagValue(false);
-  };
-
   return {
     flags: rows,
-    flagCount: rows.length,
     isLoading,
     isError: errorMessage !== null,
     errorMessage,
     isAdmin,
     flagToDelete,
-    newFlagName,
-    newFlagValue,
-    isSubmitting,
-    canSubmit: newFlagName.trim() !== '' && !isSubmitting,
     onToggleFlag,
     onRequestDelete,
     onCancelDelete,
     onConfirmDelete,
-    onNameChange,
-    onInitialValueChange,
-    onCreateFlag,
   };
 };

@@ -13,23 +13,15 @@ const SKELETON_ROWS = [0, 1, 2];
 export const AdminPage = () => {
   const {
     flags,
-    flagCount,
     isLoading,
     isError,
     errorMessage,
     isAdmin,
     flagToDelete,
-    newFlagName,
-    newFlagValue,
-    isSubmitting,
-    canSubmit,
     onToggleFlag,
     onRequestDelete,
     onCancelDelete,
     onConfirmDelete,
-    onNameChange,
-    onInitialValueChange,
-    onCreateFlag,
   } = useAdminPage();
 
   return (
@@ -81,23 +73,12 @@ export const AdminPage = () => {
           <div className={styles.body}>
             <FlagListPanel
               flags={flags}
-              flagCount={flagCount}
               isAdmin={isAdmin}
               onToggleFlag={onToggleFlag}
               onRequestDelete={onRequestDelete}
             />
 
-            {isAdmin && (
-              <AdminSidePanel
-                name={newFlagName}
-                value={newFlagValue}
-                isSubmitting={isSubmitting}
-                canSubmit={canSubmit}
-                onNameChange={onNameChange}
-                onValueChange={onInitialValueChange}
-                onSubmit={onCreateFlag}
-              />
-            )}
+            {isAdmin && <AdminSidePanel />}
           </div>
         )}
       </div>

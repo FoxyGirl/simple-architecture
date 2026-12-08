@@ -7,7 +7,6 @@ import styles from './FlagListPanel.module.css';
 
 type FlagListPanelProps = {
   flags: FeatureFlagRow[];
-  flagCount: number;
   isAdmin: boolean;
   onToggleFlag: (name: string, value: boolean) => void;
   onRequestDelete: (name: string) => void;
@@ -17,7 +16,6 @@ type FlagListPanelProps = {
  * admin, the per-row delete action. */
 export const FlagListPanel = ({
   flags,
-  flagCount,
   isAdmin,
   onToggleFlag,
   onRequestDelete,
@@ -26,7 +24,7 @@ export const FlagListPanel = ({
     <div className={styles.panelHead}>
       <div className={styles.panelHeadLeft}>
         <h2 className={styles.panelTitle}>All flags</h2>
-        <span className={styles.countPill}>{flagCount}</span>
+        <span className={styles.countPill}>{flags.length}</span>
       </div>
       <span className={styles.panelHint}>Boolean values</span>
     </div>

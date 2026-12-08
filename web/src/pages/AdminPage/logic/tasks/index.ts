@@ -1,4 +1,3 @@
-export { createFeatureFlag } from './createFeatureFlag';
 export { deleteFeatureFlag } from './deleteFeatureFlag';
 export { fetchFeatureFlags } from './fetchFeatureFlags';
 export { toggleFeatureFlag } from './toggleFeatureFlag';

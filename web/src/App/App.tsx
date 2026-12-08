@@ -9,6 +9,7 @@ import { HomePage } from '../pages/HomePage';
 import { SignInPage } from '../pages/SignInPage';
 import { AccountBar } from './AccountBar';
 import { useApp } from './logic/useApp';
+import { ServerMessageListener } from './ServerMessageListener';
 import { Toaster } from './Toaster';
 
 import styles from './App.module.css';
@@ -61,6 +62,7 @@ export const App = () => {
       </main>
 
       <Toaster />
+      <ServerMessageListener />
     </div>
   );
 };

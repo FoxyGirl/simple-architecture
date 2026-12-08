@@ -235,38 +235,38 @@ shipped them.
 
 **Tasks:**
 
-- [ ] Write the Task suites first (red) in
+- [x] Write the Task suites first (red) in
       `App/ServerMessageListener/logic/tasks/tests/`:
       `sortMessages.test.ts` (a `flags` message routes to
       `saveFeatureFlags`; unknown types are ignored) and
       `saveFeatureFlags.test.ts` (passes `message.data` verbatim to
       `applyFeatureFlags` — mock the `~/libs/featureFlags` barrel).
-- [ ] Implement the Tasks: `sortMessages.ts` (a switch on `message.type`
+- [x] Implement the Tasks: `sortMessages.ts` (a switch on `message.type`
       against `SERVER_MESSAGE_TYPE`) and `saveFeatureFlags.ts` (a thin
       delegation to `applyFeatureFlags`, no parsing or validation of its
       own).
-- [ ] Write the Presenter suite first (red):
+- [x] Write the Presenter suite first (red):
       `App/ServerMessageListener/tests/useServerMessageListener.test.tsx`
       using the api configuration seam with the fake message source —
       mount opens the connection; a `flags` message updates the store
       snapshot and re-renders a `useFeatureFlag` consumer; unmount closes
       the connection; a StrictMode double mount leaves exactly one open
       connection; the component renders nothing.
-- [ ] Implement the component: `ServerMessageListener.tsx` (the View
+- [x] Implement the component: `ServerMessageListener.tsx` (the View
       calls the Presenter and returns `null`; no CSS Module), `index.ts`
       (the barrel exporting the View only) and
       `logic/useServerMessageListener.ts`
       (`useEffect(() => subscribeToServerMessages(sortMessages), [])`;
       exposes nothing to the View).
-- [ ] Mount `<ServerMessageListener />` in `App.tsx` next to
+- [x] Mount `<ServerMessageListener />` in `App.tsx` next to
       `<Toaster />`; keep the App suites green (their partial `~/libs/api`
       mocks leave the real subscription in place, which stays a no-op
       with the default empty `messagesPath`).
-- [ ] Add the Listener-pattern note to `docs/architecture.md`: a
+- [x] Add the Listener-pattern note to `docs/architecture.md`: a
       component that renders `null`, whose Presenter subscribes to the
       api lib's message stream — a subscription, not data fetching — and
       routes messages to Tasks.
-- [ ] Final verification: `npm run typecheck`, `npm run lint`,
+- [x] Final verification: `npm run typecheck`, `npm run lint`,
       `npm run test` in both workspaces and `npm run test:e2e`; the
       manual dev check (`npm run server` + `npm run dev`): toggle a flag
       on `/admin-panel` and watch the show cards on an open HomePage in
@@ -274,11 +274,11 @@ shipped them.
 
 **Tests:**
 
-- [ ] `sortMessages.test.ts` and `saveFeatureFlags.test.ts` are green.
-- [ ] `useServerMessageListener.test.tsx` is green (open/close lifecycle,
+- [x] `sortMessages.test.ts` and `saveFeatureFlags.test.ts` are green.
+- [x] `useServerMessageListener.test.tsx` is green (open/close lifecycle,
       StrictMode single connection, live re-render through
       `useFeatureFlag`, renders nothing).
-- [ ] The App-level suites pass with the Listener mounted; the full
+- [x] The App-level suites pass with the Listener mounted; the full
       suite, typecheck, lint and the E2E regression are green.
 
 **When ready:**
@@ -292,30 +292,30 @@ order (the user commits).
 
 **Acceptance Criteria:**
 
-- [ ] `App/ServerMessageListener` renders `null`, has no CSS Module, is
+- [x] `App/ServerMessageListener` renders `null`, has no CSS Module, is
       exported through its `index.ts` barrel and is mounted in `App.tsx`.
-- [ ] Its Presenter subscribes on mount and unsubscribes on unmount; a
+- [x] Its Presenter subscribes on mount and unsubscribes on unmount; a
       StrictMode double mount leaves exactly one open connection.
-- [ ] `sortMessages` routes a `flags` message to `saveFeatureFlags` and
+- [x] `sortMessages` routes a `flags` message to `saveFeatureFlags` and
       ignores unknown message types; `saveFeatureFlags` passes
       `message.data` to `applyFeatureFlags`.
-- [ ] All PRD 014 suites exist and pass: api `stream.test.ts`,
+- [x] All PRD 014 suites exist and pass: api `stream.test.ts`,
       `sseMessageSource.test.ts`, the extended `configure.test.ts`
       (Phase 2); featureFlags `applyFeatureFlags.test.ts`, the reworked
       `flagsStore.test.ts` (Phase 2); the listener's
       `sortMessages.test.ts`, `saveFeatureFlags.test.ts` and
       `useServerMessageListener.test.tsx` (Phase 3).
-- [ ] The ShowCard / ShowRowCard / ShowDetails suites pass without
+- [x] The ShowCard / ShowRowCard / ShowDetails suites pass without
       changes, driven by the unchanged published `useFeatureFlagHarness`
       API.
-- [ ] `docs/libs.md`, `docs/architecture.md` and
+- [x] `docs/libs.md`, `docs/architecture.md` and
       `docs/coding-conventions.md` describe the `api` lib (requests +
       push stream), the reduced featureFlags store and the Listener
       component pattern; no file under `docs/` references `apiClient` or
       `resolveApiUrl`.
-- [ ] `npm run typecheck`, `npm run lint` and `npm run test` pass in both
+- [x] `npm run typecheck`, `npm run lint` and `npm run test` pass in both
       workspaces, and `npm run test:e2e` passes unchanged.
-- [ ] Manual verification in dev: a flag toggled on `/admin-panel`
+- [x] Manual verification in dev: a flag toggled on `/admin-panel`
       visibly updates the show cards on an open HomePage in another tab
       without reloading it.
 

@@ -160,6 +160,23 @@ Router is navigation.
   fixed in-app route, such as the header brand pointing Home. The link itself
   carries no navigation logic.
 
+### Listener
+
+A Listener is a component that bridges an external event stream into the
+application: it renders `null` and its Presenter subscribes to the api lib's
+server message stream. A subscription is not data fetching — the component
+requests nothing; the stream delivers normalized `{ type, data }` messages.
+
+- MUST render `null` and MUST NOT own a CSS Module.
+- MUST subscribe in its Presenter through `subscribeToServerMessages` and
+  return the unsubscribe from its effect, so the shared connection is
+  ref-counted and closes with the last listener.
+- MUST route every message to the domain Task that owns its type
+  (`sortMessages`); unknown message types are ignored.
+- MUST mount once at the level that owns the subscription:
+  `ServerMessageListener` lives in `App` and feeds the featureFlags store
+  through `sortMessages` -> `saveFeatureFlags`.
+
 ### Public Contract
 
 A View is published to its consumers through the `index.ts` barrel of its

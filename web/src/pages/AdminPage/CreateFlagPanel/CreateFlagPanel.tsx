@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Plus } from 'lucide-react';
 
 import { AdminToggle } from '../components/AdminToggle';
@@ -8,7 +9,7 @@ import styles from './CreateFlagPanel.module.css';
 
 /** The admin-only creation form: flag name, initial boolean value and the
  * submit action. The Presenter owns the draft, validation and submission. */
-export const CreateFlagPanel = () => {
+export const CreateFlagPanel = memo(() => {
   const {
     name,
     value,
@@ -63,4 +64,4 @@ export const CreateFlagPanel = () => {
       </button>
     </form>
   );
-};
+});

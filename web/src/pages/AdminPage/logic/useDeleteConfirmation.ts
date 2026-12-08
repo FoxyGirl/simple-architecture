@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { STATUS } from '~/constants';
 import { notify } from '~/notification';
@@ -19,15 +19,18 @@ export const useDeleteConfirmation = ({
 }: UseDeleteConfirmationParams) => {
   const [flagToDelete, setFlagToDelete] = useState<string | null>(null);
 
-  const onRequestDelete = (name: string) => {
-    if (!isAdmin) return;
+  const onRequestDelete = useCallback(
+    (name: string) => {
+      if (!isAdmin) return;
 
-    setFlagToDelete(name);
-  };
+      setFlagToDelete(name);
+    },
+    [isAdmin],
+  );
 
-  const onCancelDelete = () => {
+  const onCancelDelete = useCallback(() => {
     setFlagToDelete(null);
-  };
+  }, []);
 
   const onConfirmDelete = async () => {
     if (!isAdmin || flagToDelete === null) return;

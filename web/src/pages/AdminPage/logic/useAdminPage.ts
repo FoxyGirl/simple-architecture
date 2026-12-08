@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 
 import { STATUS } from '~/constants';
@@ -47,17 +47,18 @@ export const useAdminPage = () => {
     })();
   }, []);
 
-  const rows: FeatureFlagRow[] = Object.entries(flags ?? {}).map(
-    ([name, value]) => ({ name, value }),
+  const rows: FeatureFlagRow[] = useMemo(
+    () => Object.entries(flags ?? {}).map(([name, value]) => ({ name, value })),
+    [flags],
   );
 
-  const onToggleFlag = async (name: string, value: boolean) => {
+  const onToggleFlag = useCallback(async (name: string, value: boolean) => {
     const result = await toggleFeatureFlag(name, value);
 
     if (result.status === STATUS.ERROR) {
       notify.error(result.message);
     }
-  };
+  }, []);
 
   return {
     flags: rows,

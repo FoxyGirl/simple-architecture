@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { ShieldCheck } from 'lucide-react';
 
 import { CreateFlagPanel } from '../CreateFlagPanel';
@@ -6,7 +7,7 @@ import styles from './AdminSidePanel.module.css';
 
 /** The admin-only side column: the creation form plus the session badge and
  * the server-memory note from the design. */
-export const AdminSidePanel = () => (
+export const AdminSidePanel = memo(() => (
   <aside className={styles.side}>
     <CreateFlagPanel />
 
@@ -21,4 +22,4 @@ export const AdminSidePanel = () => (
       Flags are stored in server memory and reset when the server restarts.
     </p>
   </aside>
-);
+));

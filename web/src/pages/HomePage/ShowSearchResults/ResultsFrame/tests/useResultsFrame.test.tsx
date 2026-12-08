@@ -40,10 +40,6 @@ describe('useResultsFrame', () => {
 
     expect(result.current.shows).toEqual(storedPage.shows);
     expect(result.current.pageCount).toBe(3);
-    expect(result.current.totalCount).toBe(7);
-    expect(result.current.genres).toEqual(['Comedy', 'Drama']);
-    expect(result.current.genre).toBe('Drama');
-    expect(result.current.queryEcho).toBe('office');
     expect(result.current.page).toBe(2);
     expect(result.current.isSelectionLoad).toBe(false);
   });

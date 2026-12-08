@@ -5,14 +5,11 @@ import { useGenreFilter } from './logic/useGenreFilter';
 import styles from './GenreFilter.module.css';
 
 type GenreFilterProps = {
-  genres: string[];
-  activeGenre: string;
   onSelectGenre: (genre: string) => void;
 };
 
-export const GenreFilter = (props: GenreFilterProps) => {
-  const { genres, activeGenre, onSelectGenre } = props;
-  const { chips } = useGenreFilter(genres);
+export const GenreFilter = ({ onSelectGenre }: GenreFilterProps) => {
+  const { chips, activeGenre } = useGenreFilter();
 
   return (
     <div className={styles.filter} role="group" aria-label="Filter by genre">

@@ -16,32 +16,14 @@ import { useResultsFrame } from './logic/useResultsFrame';
  * stay on the requested page, and only the cards are replaced by skeletons.
  */
 export const ResultsFrame = () => {
-  const {
-    shows,
-    pageCount,
-    totalCount,
-    genres,
-    genre,
-    queryEcho,
-    page,
-    isSelectionLoad,
-    selectGenre,
-    selectPage,
-  } = useResultsFrame();
+  const { shows, pageCount, page, isSelectionLoad, selectGenre, selectPage } =
+    useResultsFrame();
 
   return (
     <>
-      <ResultsHead
-        totalCount={totalCount}
-        genre={genre}
-        queryEcho={queryEcho}
-      />
+      <ResultsHead />
 
-      <GenreFilter
-        genres={genres}
-        activeGenre={genre}
-        onSelectGenre={selectGenre}
-      />
+      <GenreFilter onSelectGenre={selectGenre} />
 
       {isSelectionLoad ? (
         <SkeletonCards count={RESULTS_PER_PAGE} />

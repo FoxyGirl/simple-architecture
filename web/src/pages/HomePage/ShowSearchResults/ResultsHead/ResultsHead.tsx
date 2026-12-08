@@ -3,14 +3,8 @@ import { useResultsHead } from './logic/useResultsHead';
 
 import styles from './ResultsHead.module.css';
 
-type ResultsHeadProps = {
-  totalCount: number;
-  genre: string;
-  queryEcho: string;
-};
-
-export const ResultsHead = (props: ResultsHeadProps) => {
-  const { countLabel, compactCountLabel, resultsEcho } = useResultsHead(props);
+export const ResultsHead = () => {
+  const { countLabel, compactCountLabel, resultsEcho } = useResultsHead();
 
   const isDesktop = useIsDesktop();
 

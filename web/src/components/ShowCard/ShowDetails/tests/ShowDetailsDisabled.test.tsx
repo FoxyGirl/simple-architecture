@@ -10,6 +10,18 @@ import { ShowDetails } from '..';
 
 import { show } from '../../tests/show';
 
+const renderDetails = () => {
+  const selected = show();
+
+  return render(
+    <ShowDetails
+      showName={selected.name}
+      summary={selected.summary}
+      webChannel={selected.webChannel}
+    />,
+  );
+};
+
 describe('ShowDetails feature flag', () => {
   afterEach(() => {
     cleanup();
@@ -19,7 +31,7 @@ describe('ShowDetails feature flag', () => {
   it('renders nothing before the stream delivers the flag', () => {
     setUpFeatureFlags();
 
-    const { container } = render(<ShowDetails show={show()} />);
+    const { container } = renderDetails();
 
     expect(container).toBeEmptyDOMElement();
     expect(
@@ -29,7 +41,7 @@ describe('ShowDetails feature flag', () => {
 
   it('shows the trigger when the stream enables the flag', () => {
     const flags = setUpFeatureFlags();
-    render(<ShowDetails show={show()} />);
+    renderDetails();
 
     flags.emit({ isShowDetailsEnabled: true });
 
@@ -40,7 +52,7 @@ describe('ShowDetails feature flag', () => {
 
   it('hides the trigger live when the stream disables the flag', () => {
     const flags = setUpFeatureFlags();
-    render(<ShowDetails show={show()} />);
+    renderDetails();
 
     flags.emit({ isShowDetailsEnabled: true });
     flags.emit({ isShowDetailsEnabled: false });

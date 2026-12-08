@@ -10,19 +10,15 @@ const VARIANT_CLASSES = {
 
 type StatusPanelVariant = keyof typeof VARIANT_CLASSES;
 
-type StatusPanelAction = {
-  icon: LucideIcon;
-  label: string;
-  onClick: () => void;
-};
-
 type StatusPanelProps = {
   overline: string;
   icon: LucideIcon;
   variant?: StatusPanelVariant;
   title: string;
   body: string;
-  action: StatusPanelAction;
+  actionIcon: LucideIcon;
+  actionLabel: string;
+  onAction: () => void;
   actionAccent?: boolean;
 };
 
@@ -32,7 +28,9 @@ export const StatusPanel = ({
   variant = 'empty',
   title,
   body,
-  action: { icon: ActionIcon, label, onClick },
+  actionIcon: ActionIcon,
+  actionLabel,
+  onAction,
   actionAccent = false,
 }: StatusPanelProps) => (
   <div className={styles.panel}>
@@ -51,10 +49,10 @@ export const StatusPanel = ({
     <button
       className={clsx(styles.action, { [styles.actionAccent]: actionAccent })}
       type="button"
-      onClick={onClick}
+      onClick={onAction}
     >
       <ActionIcon size={15} aria-hidden="true" />
-      {label}
+      {actionLabel}
     </button>
   </div>
 );

@@ -15,19 +15,23 @@ import styles from './ShowDetails.module.css';
  * prepared by the presenter — when it is off the whole feature renders
  * nothing, and the card never learns that it exists.
  */
-export const ShowDetails = ({ show }: ShowDetailsProps) => {
+export const ShowDetails = ({
+  showName,
+  summary,
+  webChannel,
+}: ShowDetailsProps) => {
   const {
     isEnabled,
     isDetailsOpen,
     isWebChannelOpen,
     detailsSummary,
     hasWebChannel,
-    webChannel,
+    webChannel: preparedWebChannel,
     openDetails,
     closeDetails,
     openWebChannel,
     closeWebChannel,
-  } = useShowDetails(show);
+  } = useShowDetails({ summary, webChannel });
 
   if (!isEnabled) {
     return null;
@@ -38,7 +42,7 @@ export const ShowDetails = ({ show }: ShowDetailsProps) => {
       <button
         className={styles.viewDetails}
         type="button"
-        aria-label={`View details for ${show.name}`}
+        aria-label={`View details for ${showName}`}
         onClick={openDetails}
       >
         <Eye size={15} aria-hidden="true" />
@@ -47,7 +51,7 @@ export const ShowDetails = ({ show }: ShowDetailsProps) => {
 
       {isDetailsOpen && (
         <DetailsDialog
-          showName={show.name}
+          showName={showName}
           summary={detailsSummary}
           hasWebChannel={hasWebChannel}
           onClose={closeDetails}
@@ -56,7 +60,10 @@ export const ShowDetails = ({ show }: ShowDetailsProps) => {
       )}
 
       {isWebChannelOpen && (
-        <WebChannelDialog details={webChannel} onClose={closeWebChannel} />
+        <WebChannelDialog
+          details={preparedWebChannel}
+          onClose={closeWebChannel}
+        />
       )}
     </>
   );

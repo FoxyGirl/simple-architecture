@@ -4,28 +4,32 @@ import { useFeatureFlag } from '~/libs/featureFlags';
 
 import { formatCountry, formatSummary } from '~/utils';
 
-import type { Show } from '~/types';
-import type { WebChannelDetails } from '../types';
+import type { ShowDetailsProps, WebChannelDetails } from '../types';
 
 const NO_DATA = '—';
 const NO_SUMMARY = 'No summary available.';
+
+type UseShowDetailsParams = Pick<ShowDetailsProps, 'summary' | 'webChannel'>;
 
 /**
  * The ShowDetails presenter owns the transient dialog state, reads the live
  * show-details flag and prepares everything both dialogs render: the
  * display-ready summary and the narrowed web-channel block (never its id).
  */
-export const useShowDetails = (show: Show) => {
+export const useShowDetails = ({
+  summary,
+  webChannel,
+}: UseShowDetailsParams) => {
   const isEnabled = useFeatureFlag('isShowDetailsEnabled');
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const [isWebChannelOpen, setIsWebChannelOpen] = useState(false);
 
-  const summary = isDetailsOpen ? formatSummary(show.summary) : '';
-  const webChannel: WebChannelDetails = {
-    name: show.webChannel?.name ?? NO_DATA,
-    country: formatCountry(show.webChannel?.country),
-    site: show.webChannel?.officialSite ?? '',
-    hasSite: Boolean(show.webChannel?.officialSite),
+  const formattedSummary = isDetailsOpen ? formatSummary(summary) : '';
+  const preparedWebChannel: WebChannelDetails = {
+    name: webChannel?.name ?? NO_DATA,
+    country: formatCountry(webChannel?.country),
+    site: webChannel?.officialSite ?? '',
+    hasSite: Boolean(webChannel?.officialSite),
   };
 
   const openDetails = () => setIsDetailsOpen(true);
@@ -40,9 +44,10 @@ export const useShowDetails = (show: Show) => {
     isEnabled,
     isDetailsOpen,
     isWebChannelOpen,
-    detailsSummary: isDetailsOpen && !summary ? NO_SUMMARY : summary,
-    hasWebChannel: Boolean(show.webChannel),
-    webChannel,
+    detailsSummary:
+      isDetailsOpen && !formattedSummary ? NO_SUMMARY : formattedSummary,
+    hasWebChannel: Boolean(webChannel),
+    webChannel: preparedWebChannel,
     openDetails,
     closeDetails,
     openWebChannel,

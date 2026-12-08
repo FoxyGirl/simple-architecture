@@ -61,7 +61,11 @@ export const ShowCard = (props: ShowCardProps) => {
           </span>
         </div>
 
-        <ShowDetails show={props.show} />
+        <ShowDetails
+          showName={props.show.name}
+          summary={props.show.summary}
+          webChannel={props.show.webChannel}
+        />
       </div>
 
       <div className={styles.info}>

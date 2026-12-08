@@ -14,7 +14,14 @@ import { show } from '../../tests/show';
  */
 export const renderDetails = (overrides?: Partial<Show>) => {
   const flags = setUpFeatureFlags();
-  const view = render(<ShowDetails show={show(overrides)} />);
+  const selected = show(overrides);
+  const view = render(
+    <ShowDetails
+      showName={selected.name}
+      summary={selected.summary}
+      webChannel={selected.webChannel}
+    />,
+  );
 
   flags.emit({ isShowDetailsEnabled: true });
 

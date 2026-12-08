@@ -49,11 +49,9 @@ export const ShowSearchResults = ({
             errorMessage ??
             'We couldn’t reach the TVmaze API. Check your connection and give it another go.'
           }
-          action={{
-            icon: RotateCcw,
-            label: 'Retry request',
-            onClick: onRetry,
-          }}
+          actionIcon={RotateCcw}
+          actionLabel="Retry request"
+          onAction={onRetry}
           actionAccent
         />
       )}
@@ -65,7 +63,9 @@ export const ShowSearchResults = ({
           variant="empty"
           title="No shows found."
           body="Try another search. Check the spelling or explore a different title from the TVmaze catalogue."
-          action={{ icon: Eraser, label: 'Clear search', onClick: onClear }}
+          actionIcon={Eraser}
+          actionLabel="Clear search"
+          onAction={onClear}
         />
       )}
 

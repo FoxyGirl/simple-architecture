@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import clsx from 'clsx';
 import { Star } from 'lucide-react';
 
@@ -14,7 +15,7 @@ import { useShowCard } from './logic/useShowCard';
 
 import styles from './ShowCard.module.css';
 
-export const ShowCard = (props: ShowCardProps) => {
+export const ShowCard = memo((props: ShowCardProps) => {
   const { neonCard, neonTitle } = useShowCard();
 
   return (
@@ -54,7 +55,7 @@ export const ShowCard = (props: ShowCardProps) => {
               <FavoriteButton
                 showName={props.show.name}
                 isFavorite={props.isFavorite}
-                onToggle={props.onToggleFavorite}
+                onToggle={() => props.onToggleFavorite(props.show)}
                 isPending={props.isPending}
               />
             )}
@@ -81,4 +82,4 @@ export const ShowCard = (props: ShowCardProps) => {
       </div>
     </article>
   );
-};
+});

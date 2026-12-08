@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useSelector } from 'react-redux';
 
 import { selectIsAuthenticated } from '~/store/session';
@@ -31,7 +32,10 @@ export const useShowList = ({
   const pendingFavoriteIds = useSelector(selectPendingFavoriteIds);
   const canFavorite = useSelector(selectIsAuthenticated);
 
-  const storedIsFavorite = (showId: number) => favoriteIds.includes(showId);
+  const storedIsFavorite = useCallback(
+    (showId: number) => favoriteIds.includes(showId),
+    [favoriteIds],
+  );
   const storedToggleFavorite = useFavoriteToggle(storedIsFavorite);
   const isPending = (showId: number) => pendingFavoriteIds.includes(showId);
 

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { STATUS } from '~/constants';
 
-import { requestJson } from '~/libs/apiClient';
+import { requestJson } from '~/libs/api';
 import { store } from '~/store';
 import {
   selectFavoriteShows,
@@ -14,8 +14,8 @@ import type { FavoritesListPage, Show } from '~/types';
 
 import { initialGetFavorites } from '../initialGetFavorites';
 
-vi.mock('~/libs/apiClient', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('~/libs/apiClient')>();
+vi.mock('~/libs/api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~/libs/api')>();
 
   return { ...actual, requestJson: vi.fn() };
 });

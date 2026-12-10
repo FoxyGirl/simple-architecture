@@ -1,41 +1,15 @@
-import type { ChangeEvent, FormEvent } from 'react';
+import { memo } from 'react';
 import { ShieldCheck } from 'lucide-react';
 
 import { CreateFlagPanel } from '../CreateFlagPanel';
 
 import styles from './AdminSidePanel.module.css';
 
-type AdminSidePanelProps = {
-  name: string;
-  value: boolean;
-  isSubmitting: boolean;
-  canSubmit: boolean;
-  onNameChange: (event: ChangeEvent<HTMLInputElement>) => void;
-  onValueChange: (value: boolean) => void;
-  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
-};
-
 /** The admin-only side column: the creation form plus the session badge and
  * the server-memory note from the design. */
-export const AdminSidePanel = ({
-  name,
-  value,
-  isSubmitting,
-  canSubmit,
-  onNameChange,
-  onValueChange,
-  onSubmit,
-}: AdminSidePanelProps) => (
+export const AdminSidePanel = memo(() => (
   <aside className={styles.side}>
-    <CreateFlagPanel
-      name={name}
-      value={value}
-      isSubmitting={isSubmitting}
-      canSubmit={canSubmit}
-      onNameChange={onNameChange}
-      onValueChange={onValueChange}
-      onSubmit={onSubmit}
-    />
+    <CreateFlagPanel />
 
     <div className={styles.identityCard}>
       <span className={styles.identityIcon} aria-hidden="true">
@@ -48,4 +22,4 @@ export const AdminSidePanel = ({
       Flags are stored in server memory and reset when the server restarts.
     </p>
   </aside>
-);
+));

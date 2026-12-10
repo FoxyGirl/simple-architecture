@@ -1,7 +1,7 @@
 import { act } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { requestJson } from '~/libs/apiClient';
+import { requestJson } from '~/libs/api';
 import { store } from '~/store';
 import { selectSearchState } from '~/store/shows';
 import {
@@ -21,8 +21,8 @@ import {
   storedPage,
 } from './frameHarness';
 
-vi.mock('~/libs/apiClient', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('~/libs/apiClient')>();
+vi.mock('~/libs/api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~/libs/api')>();
 
   return { ...actual, requestJson: vi.fn() };
 });
@@ -40,10 +40,6 @@ describe('useResultsFrame', () => {
 
     expect(result.current.shows).toEqual(storedPage.shows);
     expect(result.current.pageCount).toBe(3);
-    expect(result.current.totalCount).toBe(7);
-    expect(result.current.genres).toEqual(['Comedy', 'Drama']);
-    expect(result.current.genre).toBe('Drama');
-    expect(result.current.queryEcho).toBe('office');
     expect(result.current.page).toBe(2);
     expect(result.current.isSelectionLoad).toBe(false);
   });

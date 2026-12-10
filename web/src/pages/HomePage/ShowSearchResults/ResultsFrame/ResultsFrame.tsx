@@ -1,3 +1,5 @@
+import { memo } from 'react';
+
 import { Pagination } from '~/components/Pagination';
 import { ShowList } from '~/components/ShowList';
 import { SkeletonCards } from '~/components/SkeletonCards';
@@ -15,33 +17,15 @@ import { useResultsFrame } from './logic/useResultsFrame';
  * the head, the chips (with the new genre already pressed) and the pagination
  * stay on the requested page, and only the cards are replaced by skeletons.
  */
-export const ResultsFrame = () => {
-  const {
-    shows,
-    pageCount,
-    totalCount,
-    genres,
-    genre,
-    queryEcho,
-    page,
-    isSelectionLoad,
-    selectGenre,
-    selectPage,
-  } = useResultsFrame();
+export const ResultsFrame = memo(() => {
+  const { shows, pageCount, page, isSelectionLoad, selectGenre, selectPage } =
+    useResultsFrame();
 
   return (
     <>
-      <ResultsHead
-        totalCount={totalCount}
-        genre={genre}
-        queryEcho={queryEcho}
-      />
+      <ResultsHead />
 
-      <GenreFilter
-        genres={genres}
-        activeGenre={genre}
-        onSelectGenre={selectGenre}
-      />
+      <GenreFilter onSelectGenre={selectGenre} />
 
       {isSelectionLoad ? (
         <SkeletonCards count={RESULTS_PER_PAGE} />
@@ -52,4 +36,4 @@ export const ResultsFrame = () => {
       <Pagination page={page} pageCount={pageCount} onSelectPage={selectPage} />
     </>
   );
-};
+});

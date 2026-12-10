@@ -1,9 +1,4 @@
-import {
-  buildApiUrl,
-  requestJson,
-  toErrorMessage,
-  type QueryParam,
-} from '~/libs/apiClient';
+import { requestJson, toErrorMessage, type QueryParam } from '~/libs/api';
 import { STATUS } from '~/constants';
 import { store } from '~/store';
 import { setShowsError, setShowsResult } from '~/store/shows';
@@ -31,7 +26,7 @@ const requestSearchPage = (
   if (genre) params.push(['genre', genre]);
   if (page) params.push(['page', page]);
 
-  return requestJson<SearchPage>(buildApiUrl('/api/search', params), signal);
+  return requestJson<SearchPage>('/api/search', { params, signal });
 };
 
 /**

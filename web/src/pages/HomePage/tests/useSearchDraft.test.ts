@@ -53,6 +53,16 @@ describe('useSearchDraft', () => {
     expect(props.abortSearch).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps its handlers stable while its inputs do not change', () => {
+    const { result, rerender, props } = renderDraft();
+    const { onQueryChange, clearQuery } = result.current;
+
+    rerender(props);
+
+    expect(result.current.onQueryChange).toBe(onQueryChange);
+    expect(result.current.clearQuery).toBe(clearQuery);
+  });
+
   it('does not re-write a draft that equals the applied search', async () => {
     const { result, props } = renderDraft({ search: 'office' });
 

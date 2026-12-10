@@ -8,7 +8,7 @@ import type { Show } from '~/types';
 export type ShowCardProps = {
   show: Show;
   isFavorite: boolean;
-  onToggleFavorite: () => void;
+  onToggleFavorite: (show: Show) => void;
   isRemoved?: boolean;
   isPending?: boolean;
   canFavorite?: boolean;

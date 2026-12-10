@@ -1,3 +1,5 @@
+import { memo } from 'react';
+
 import { useIsDesktop } from '~/libs/breakpointManager';
 
 import { ShowCard } from '../ShowCard';
@@ -11,7 +13,7 @@ import styles from './ShowList.module.css';
 
 const neverRemoved = () => false;
 
-export const ShowList = (props: ShowListProps) => {
+export const ShowList = memo((props: ShowListProps) => {
   const { shows, isRemoved = neverRemoved } = props;
   const { canFavorite, isFavorite, isPending, toggleFavorite } =
     useShowList(props);
@@ -29,7 +31,7 @@ export const ShowList = (props: ShowListProps) => {
             isFavorite={isFavorite(show.id)}
             isRemoved={isRemoved(show.id)}
             isPending={isPending(show.id)}
-            onToggleFavorite={() => toggleFavorite(show)}
+            onToggleFavorite={toggleFavorite}
           />
         ) : (
           <ShowRowCard
@@ -39,10 +41,10 @@ export const ShowList = (props: ShowListProps) => {
             isFavorite={isFavorite(show.id)}
             isRemoved={isRemoved(show.id)}
             isPending={isPending(show.id)}
-            onToggleFavorite={() => toggleFavorite(show)}
+            onToggleFavorite={toggleFavorite}
           />
         ),
       )}
     </div>
   );
-};
+});

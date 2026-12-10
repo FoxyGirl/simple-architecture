@@ -73,9 +73,9 @@ Task is an implementation of a business operation or user-system interaction sce
 - MUST represent an operation at a high level of abstraction, hiding low-level implementation details from the Presenter.
 - MUST contain all business logic required to execute its operation.
 - MUST handle data fetching when it is part of the operation.
-- MUST delegate HTTP requests and low-level network communication to the shared API client library (`libs/apiClient`).
+- MUST delegate HTTP requests and low-level network communication to the shared API library (`libs/api`).
 - MUST compose the endpoint-specific request — path, query parameters, method and JSON body — inside the Task.
-- MUST NOT add per-endpoint API modules: `libs/apiClient/` contains only the common request plumbing (`core/configure.ts`, `core/errors.ts`, `core/request.ts`).
+- MUST NOT add per-endpoint API modules: `libs/api/` contains only the common request plumbing plus the push-message stream (`core/configure.ts`, `core/errors.ts`, `core/request.ts`, `core/stream.ts`, `core/sseMessageSource.ts`).
 - MUST use `store.dispatch` directly when application state needs to be updated.
 - MUST store the payload the backend returned when the backend owns the data, instead of merging or recomputing it from client-side state.
 - MUST NOT depend on Redux Hooks.
@@ -159,6 +159,23 @@ Router is navigation.
 - Views MAY render declarative router links (`Link`) when the destination is a
   fixed in-app route, such as the header brand pointing Home. The link itself
   carries no navigation logic.
+
+### Listener
+
+A Listener is a component that bridges an external event stream into the
+application: it renders `null` and its Presenter subscribes to the api lib's
+server message stream. A subscription is not data fetching — the component
+requests nothing; the stream delivers normalized `{ type, data }` messages.
+
+- MUST render `null` and MUST NOT own a CSS Module.
+- MUST subscribe in its Presenter through `subscribeToServerMessages` and
+  return the unsubscribe from its effect, so the shared connection is
+  ref-counted and closes with the last listener.
+- MUST route every message to the domain Task that owns its type
+  (`sortMessages`); unknown message types are ignored.
+- MUST mount once at the level that owns the subscription:
+  `ServerMessageListener` lives in `App` and feeds the featureFlags store
+  through `sortMessages` -> `saveFeatureFlags`.
 
 ### Public Contract
 

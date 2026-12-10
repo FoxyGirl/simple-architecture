@@ -1,65 +1,67 @@
-import type { ChangeEvent, FormEvent } from 'react';
+import { memo } from 'react';
 import { Plus } from 'lucide-react';
 
 import { AdminToggle } from '../components/AdminToggle';
 
-import styles from './CreateFlagPanel.module.css';
+import { useCreateFlagPanel } from './logic/useCreateFlagPanel';
 
-type CreateFlagPanelProps = {
-  name: string;
-  value: boolean;
-  isSubmitting: boolean;
-  canSubmit: boolean;
-  onNameChange: (event: ChangeEvent<HTMLInputElement>) => void;
-  onValueChange: (value: boolean) => void;
-  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
-};
+import styles from './CreateFlagPanel.module.css';
 
 /** The admin-only creation form: flag name, initial boolean value and the
  * submit action. The Presenter owns the draft, validation and submission. */
-export const CreateFlagPanel = ({
-  name,
-  value,
-  isSubmitting,
-  canSubmit,
-  onNameChange,
-  onValueChange,
-  onSubmit,
-}: CreateFlagPanelProps) => (
-  <form className={styles.createPanel} onSubmit={onSubmit} noValidate>
-    <div className={styles.createHead}>
-      <h2 className={styles.createTitle}>Create a feature flag</h2>
-      <p className={styles.createHint}>
-        Use camelCase, for example isCommentsEnabled.
-      </p>
-    </div>
+export const CreateFlagPanel = memo(() => {
+  const {
+    name,
+    value,
+    isSubmitting,
+    canSubmit,
+    onNameChange,
+    onValueChange,
+    onSubmit,
+  } = useCreateFlagPanel();
 
-    <input
-      className={styles.nameInput}
-      type="text"
-      value={name}
-      onChange={onNameChange}
-      placeholder="isFeatureEnabled"
-      aria-label="Flag name"
-      autoComplete="off"
-      spellCheck={false}
-    />
+  return (
+    <form className={styles.createPanel} onSubmit={onSubmit} noValidate>
+      <div className={styles.createHead}>
+        <h2 className={styles.createTitle}>Create a feature flag</h2>
+        <p className={styles.createHint}>
+          Use camelCase, for example isCommentsEnabled.
+        </p>
+      </div>
 
-    <div className={styles.createValueRow}>
-      <span className={styles.createValueLabel}>Initial value</span>
-      <span className={styles.createValueControls}>
-        <span className={styles.createValueState}>{value ? 'On' : 'Off'}</span>
-        <AdminToggle
-          label="Initial value"
-          checked={value}
-          onChange={onValueChange}
-        />
-      </span>
-    </div>
+      <input
+        className={styles.nameInput}
+        type="text"
+        value={name}
+        onChange={onNameChange}
+        placeholder="isFeatureEnabled"
+        aria-label="Flag name"
+        autoComplete="off"
+        spellCheck={false}
+      />
 
-    <button type="submit" className={styles.createButton} disabled={!canSubmit}>
-      <Plus size={16} aria-hidden="true" />
-      {isSubmitting ? 'Creating…' : 'Create flag'}
-    </button>
-  </form>
-);
+      <div className={styles.createValueRow}>
+        <span className={styles.createValueLabel}>Initial value</span>
+        <span className={styles.createValueControls}>
+          <span className={styles.createValueState}>
+            {value ? 'On' : 'Off'}
+          </span>
+          <AdminToggle
+            label="Initial value"
+            checked={value}
+            onChange={onValueChange}
+          />
+        </span>
+      </div>
+
+      <button
+        type="submit"
+        className={styles.createButton}
+        disabled={!canSubmit}
+      >
+        <Plus size={16} aria-hidden="true" />
+        {isSubmitting ? 'Creating…' : 'Create flag'}
+      </button>
+    </form>
+  );
+});

@@ -104,12 +104,17 @@ export const useHomePage = () => {
 
   const status = getSearchStatus();
 
+  const retry = useCallback(
+    () => retrySelection(selection),
+    [retrySelection, selection],
+  );
+
   return {
     status,
     query,
     inputRef,
     onQueryChange,
     clearQuery,
-    retry: () => retrySelection(selection),
+    retry,
   };
 };

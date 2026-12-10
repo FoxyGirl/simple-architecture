@@ -1,11 +1,14 @@
-import type { Show } from '~/types';
+import type { ShowNetwork } from '~/types';
 
 /**
- * The show-details feature props: the show whose summary and web channel the
- * dialogs render. The feature owns its transient dialog state.
+ * The show-details feature props: only the values the feature renders — the
+ * title plus the raw summary and web-channel data its presenter narrows for
+ * the dialogs. The feature owns its transient dialog state.
  */
 export type ShowDetailsProps = {
-  show: Show;
+  showName: string;
+  summary: string | null;
+  webChannel: ShowNetwork | null;
 };
 
 /**

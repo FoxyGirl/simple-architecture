@@ -1,3 +1,5 @@
+import { useCallback } from 'react';
+
 import { STATUS } from '~/constants';
 import type { Show } from '~/types';
 import { notify } from '~/notification';
@@ -24,27 +26,30 @@ export const useFavoriteToggle = (
   onToggled?: FavoriteToggleCallback,
   onToggleFailed?: FavoriteToggleCallback,
 ) => {
-  const toggleFavorite = async (show: Show): Promise<boolean | null> => {
-    const wasFavorite = isFavorite(show.id);
+  const toggleFavorite = useCallback(
+    async (show: Show): Promise<boolean | null> => {
+      const wasFavorite = isFavorite(show.id);
 
-    onToggled?.(show, wasFavorite);
+      onToggled?.(show, wasFavorite);
 
-    const result = await toggleShowFavorite(show, wasFavorite);
+      const result = await toggleShowFavorite(show, wasFavorite);
 
-    if (result.status !== STATUS.SUCCESS) {
-      onToggleFailed?.(show, wasFavorite);
-      notify.error(result.message);
-      return null;
-    }
+      if (result.status !== STATUS.SUCCESS) {
+        onToggleFailed?.(show, wasFavorite);
+        notify.error(result.message);
+        return null;
+      }
 
-    if (wasFavorite) {
-      notify.info(`"${show.name}" ${TOAST_MESSAGES.REMOVED}`);
-    } else {
-      notify.success(`"${show.name}" ${TOAST_MESSAGES.ADDED}`);
-    }
+      if (wasFavorite) {
+        notify.info(`"${show.name}" ${TOAST_MESSAGES.REMOVED}`);
+      } else {
+        notify.success(`"${show.name}" ${TOAST_MESSAGES.ADDED}`);
+      }
 
-    return wasFavorite;
-  };
+      return wasFavorite;
+    },
+    [isFavorite, onToggled, onToggleFailed],
+  );
 
   return toggleFavorite;
 };

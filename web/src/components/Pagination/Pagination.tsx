@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import clsx from 'clsx';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
@@ -15,7 +16,7 @@ type PaginationProps = {
   onSelectPage: (page: number) => void;
 };
 
-export const Pagination = (props: PaginationProps) => {
+export const Pagination = memo((props: PaginationProps) => {
   const { pages, isFirstPage, isLastPage, selectPage, goToPrev, goToNext } =
     usePagination(props);
 
@@ -76,4 +77,4 @@ export const Pagination = (props: PaginationProps) => {
       )}
     </nav>
   );
-};
+});

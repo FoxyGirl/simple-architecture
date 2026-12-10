@@ -1,4 +1,4 @@
-import { buildApiUrl, requestJson, toErrorMessage } from '~/libs/apiClient';
+import { requestJson, toErrorMessage } from '~/libs/api';
 import { STATUS } from '~/constants';
 import type { FavoritesSummaryResult } from './types';
 import { store } from '~/store';
@@ -10,7 +10,7 @@ import type { FavoritesSummary } from '~/types';
  * `{ count, ids }` summary the hearts and the count button mirror.
  */
 const fetchFavoritesCount = (): Promise<FavoritesSummary> =>
-  requestJson<FavoritesSummary>(buildApiUrl('/api/favorites/count'));
+  requestJson<FavoritesSummary>('/api/favorites/count');
 
 /**
  * The favorites-summary Task: reads the current `{ count, ids }` summary

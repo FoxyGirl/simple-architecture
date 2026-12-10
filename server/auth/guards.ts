@@ -66,3 +66,26 @@ export const requireAdmin = (req: Request, res: Response): string | null => {
 
   return email;
 };
+
+/**
+ * The analytics viewer guard (PRD 015): distinct from the `ADMIN_EMAILS`
+ * allowlist above — any session email containing the substring `admin`, in
+ * any case, may read the analytics viewer. Delegates the session resolution
+ * to `requireSession` (401), then answers 403 `{ error }` and short-circuits
+ * with `null` for a signed-in email without the substring.
+ */
+export const requireAnalyticsViewer = (
+  req: Request,
+  res: Response,
+): string | null => {
+  const email = requireSession(req, res);
+
+  if (email === null) return null;
+
+  if (!email.toLowerCase().includes('admin')) {
+    res.status(403).json({ error: 'Analytics access required' });
+    return null;
+  }
+
+  return email;
+};

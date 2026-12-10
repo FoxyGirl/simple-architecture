@@ -12,6 +12,7 @@ export {
   isAdminEmail,
   readAdminEmails,
   requireAdmin,
+  requireAnalyticsViewer,
   requireSession,
 } from './guards';
 export {

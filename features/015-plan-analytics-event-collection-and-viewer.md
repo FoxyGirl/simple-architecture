@@ -93,7 +93,7 @@ are stored in memory with attribution (session email vs `anonymousId`).
 
 **Tasks:**
 
-- [ ] Write the guard suite first (red): extend
+- [x] Write the guard suite first (red): extend
       `server/auth/tests/guards.test.ts` (or a new `viewer.test.ts`) for
       `requireAnalyticsViewer` — 401 without a session (delegates to
       `requireSession`), 403 for a signed-in email without `admin`,
@@ -101,7 +101,7 @@ are stored in memory with attribution (session email vs `anonymousId`).
       (`admin@test.dev`, `TeAm.AdMin@test.dev`). Implement it in
       `server/auth/guards.ts` + barrel export (distinct from
       `requireAdmin`/`ADMIN_EMAILS`, which stay untouched).
-- [ ] Write the storage/validation suites first (red) in
+- [x] Write the storage/validation suites first (red) in
       `server/routes/analytics/tests/`: `storage.test.ts` (add event with
       attribution — valid `anonymousId` -> `userKind: 'anonymous'` and
       userId = visitor id; session email -> `userKind: 'user'`; neither
@@ -111,20 +111,20 @@ are stored in memory with attribution (session email vs `anonymousId`).
       exported reset seam) and `validation.test.ts` (batch shape:
       non-object entries, empty/too-long event names, arbitrary payloads
       discarded; batch over the size limit rejected).
-- [ ] Implement `server/routes/analytics/types.ts` and `storage.ts`
+- [x] Implement `server/routes/analytics/types.ts` and `storage.ts`
       (module-scope in-memory store following the
       `routes/favorites/storage.ts` pattern, `randomUUID` event ids,
       reset seam for suites).
-- [ ] Implement `server/routes/analytics/analytics.ts` (Router):
+- [x] Implement `server/routes/analytics/analytics.ts` (Router):
       `POST /analytics/events` public, validates and stores the batch,
       always answers 2xx with no event body and never throws on garbage;
       `GET /analytics/users` and `GET /analytics/users/:id/events`
       behind `requireSession` + `requireAnalyticsViewer`
       (`:id` decoded via `decodeURIComponent`).
-- [ ] Wire the barrels and mounting: `routes/analytics/index.ts`
+- [x] Wire the barrels and mounting: `routes/analytics/index.ts`
       (exports `analyticsRouter`), `routes/index.ts`, and
       `app.use('/api', analyticsRouter)` in `app.ts`.
-- [ ] Write the app-level suite (red -> green):
+- [x] Write the app-level suite (red -> green):
       `server/tests/analytics-probe.ts` (login cookie helper, batch
       poster, users/history getters, storage reset) following
       `favorites-probe.ts`, and `server/tests/app.analytics.test.ts`
@@ -133,14 +133,14 @@ are stored in memory with attribution (session email vs `anonymousId`).
 
 **Tests:**
 
-- [ ] `routes/analytics/tests/` unit suites green (storage, attribution,
+- [x] `routes/analytics/tests/` unit suites green (storage, attribution,
       batch validation, reset seam).
-- [ ] `server/auth` guard suite green for `requireAnalyticsViewer`.
-- [ ] `server/tests/app.analytics.test.ts` green via supertest against
+- [x] `server/auth` guard suite green for `requireAnalyticsViewer`.
+- [x] `server/tests/app.analytics.test.ts` green via supertest against
       `createApp()`: POST without session/guard accepts a batch; GET
       answers 401/403/200 per the contract; invalid entries dropped;
       oversize batch rejected 4xx.
-- [ ] Full backend gate green: `npm run typecheck`, `npm run lint`,
+- [x] Full backend gate green: `npm run typecheck`, `npm run lint`,
       `npm run test`; `npm run test:e2e` passes as the regression gate.
 
 **When ready:**
@@ -153,24 +153,24 @@ yet).
 
 **Acceptance Criteria:**
 
-- [ ] `POST /api/analytics/events` without a session and without a guard
+- [x] `POST /api/analytics/events` without a session and without a guard
       accepts a batch: an event with a valid `anonymousId` is stored as
       anonymous, an event without one is stored as the user's event when
       a session cookie is present (userId = email), an event with
       neither identifier is dropped; the response is 2xx in both stored
       cases.
-- [ ] Invalid batch entries (a non-object, an empty/too-long name, an
+- [x] Invalid batch entries (a non-object, an empty/too-long name, an
       arbitrary payload shape) are discarded without crashing the route;
       a batch over the size limit is rejected (4xx).
-- [ ] `GET /api/analytics/users`: 401 without a session; 403 for a
+- [x] `GET /api/analytics/users`: 401 without a session; 403 for a
       session whose email lacks `admin` (in any case); 200 for
       `admin@test.dev` and for `TeAm.AdMin@test.dev`; the response
       contains users and anonymous visitors with `eventCount` and
       `lastEventAt`, non-empty identities only.
-- [ ] `GET /api/analytics/users/:id/events`: the same guard contract;
+- [x] `GET /api/analytics/users/:id/events`: the same guard contract;
       the history is sorted by ascending time; an unknown id -> an empty
       array.
-- [ ] The storage is in-memory with an exported reset seam; the unit
+- [x] The storage is in-memory with an exported reset seam; the unit
       suites in `routes/analytics/tests/` and
       `server/tests/app.analytics.test.ts` (supertest, probe helpers)
       exist and pass; the suites prove the routes never call TVmaze.

@@ -3,7 +3,7 @@ import { STATUS } from '~/constants';
 import { store } from '~/store';
 import { setFeatureFlags, type FeatureFlags } from '~/store/featureFlags';
 
-import type { FeatureFlagsResult } from './types';
+import type { FeatureFlagsResult } from '~/pages/AdminPage/logic/tasks';
 
 /** The write operation of this Task: remove an existing flag. */
 const removeFlag = (name: string): Promise<FeatureFlags> =>

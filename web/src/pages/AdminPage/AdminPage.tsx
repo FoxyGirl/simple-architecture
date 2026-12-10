@@ -1,7 +1,6 @@
 import { ShieldCheck, TriangleAlert } from 'lucide-react';
 
 import { AdminSidePanel } from './AdminSidePanel';
-import { DeleteFlagDialog } from './DeleteFlagDialog';
 import { FlagListPanel } from './FlagListPanel';
 import { useAdminPage } from './logic/useAdminPage';
 
@@ -11,18 +10,7 @@ const TITLE_ID = 'admin-page-title';
 const SKELETON_ROWS = [0, 1, 2];
 
 export const AdminPage = () => {
-  const {
-    flags,
-    isLoading,
-    isError,
-    errorMessage,
-    isAdmin,
-    flagToDelete,
-    onToggleFlag,
-    onRequestDelete,
-    onCancelDelete,
-    onConfirmDelete,
-  } = useAdminPage();
+  const { isLoading, isError, errorMessage, isAdmin } = useAdminPage();
 
   return (
     <section className={styles.page} aria-labelledby={TITLE_ID}>
@@ -43,7 +31,7 @@ export const AdminPage = () => {
           </p>
         </header>
 
-        {isLoading ? (
+        {isLoading && (
           <div className={styles.statusPanel} role="status">
             <p className={styles.statusText}>Loading feature flags…</p>
 
@@ -59,7 +47,8 @@ export const AdminPage = () => {
               ))}
             </div>
           </div>
-        ) : isError ? (
+        )}
+        {!isLoading && isError && (
           <div className={styles.errorPanel} role="alert">
             <span className={styles.errorIcon} aria-hidden="true">
               <TriangleAlert size={22} />
@@ -69,27 +58,15 @@ export const AdminPage = () => {
             </h2>
             <p className={styles.errorText}>{errorMessage}</p>
           </div>
-        ) : (
+        )}
+        {!isLoading && !isError && (
           <div className={styles.body}>
-            <FlagListPanel
-              flags={flags}
-              isAdmin={isAdmin}
-              onToggleFlag={onToggleFlag}
-              onRequestDelete={onRequestDelete}
-            />
+            <FlagListPanel />
 
             {isAdmin && <AdminSidePanel />}
           </div>
         )}
       </div>
-
-      {isAdmin && flagToDelete !== null && (
-        <DeleteFlagDialog
-          flagName={flagToDelete}
-          onCancel={onCancelDelete}
-          onConfirm={onConfirmDelete}
-        />
-      )}
     </section>
   );
 };

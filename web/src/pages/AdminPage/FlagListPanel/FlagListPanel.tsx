@@ -2,21 +2,26 @@ import { memo } from 'react';
 import { Trash2 } from 'lucide-react';
 
 import { AdminToggle } from '../components/AdminToggle';
-import type { FeatureFlagRow } from '../types';
+
+import { DeleteFlagDialog } from './DeleteFlagDialog';
+import { useFlagListPanel } from './logic/useFlagListPanel';
 
 import styles from './FlagListPanel.module.css';
 
-type FlagListPanelProps = {
-  flags: FeatureFlagRow[];
-  isAdmin: boolean;
-  onToggleFlag: (name: string, value: boolean) => void;
-  onRequestDelete: (name: string) => void;
-};
-
 /** The flag list panel: one row per flag with its toggle and, for the
- * admin, the per-row delete action. */
-export const FlagListPanel = memo(
-  ({ flags, isAdmin, onToggleFlag, onRequestDelete }: FlagListPanelProps) => (
+ * admin, the per-row delete action. The panel owns the delete-confirmation
+ * selection and renders the dialog itself. */
+export const FlagListPanel = memo(() => {
+  const {
+    flags,
+    flagToDelete,
+    isAdmin,
+    onRequestDelete,
+    onCancelDelete,
+    onToggleFlag,
+  } = useFlagListPanel();
+
+  return (
     <div className={styles.panel}>
       <div className={styles.panelHead}>
         <div className={styles.panelHeadLeft}>
@@ -55,6 +60,10 @@ export const FlagListPanel = memo(
           </li>
         ))}
       </ul>
+
+      {isAdmin && flagToDelete !== null && (
+        <DeleteFlagDialog flagName={flagToDelete} onClose={onCancelDelete} />
+      )}
     </div>
-  ),
-);
+  );
+});

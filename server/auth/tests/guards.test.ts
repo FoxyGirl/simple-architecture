@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { isAdminEmail, readAdminEmails } from '../admin';
+import { isAdminEmail, readAdminEmails } from '../guards';
 
 describe('admin allowlist', () => {
   afterEach(() => {

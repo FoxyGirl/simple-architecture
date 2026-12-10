@@ -1,6 +1,6 @@
 // The shared backend authentication module: the session store, the cookie
-// transport and the email rules. Routes import this barrel, never a file
-// inside it.
+// transport, the email rules and the request guards. Routes import this
+// barrel, never a file inside it.
 export {
   clearedSessionCookie,
   parseSessionCookie,
@@ -8,6 +8,12 @@ export {
   sessionCookieHeader,
 } from './cookie';
 export { isEmail, normalizeEmail } from './email';
+export {
+  isAdminEmail,
+  readAdminEmails,
+  requireAdmin,
+  requireSession,
+} from './guards';
 export {
   createSession,
   destroySession,

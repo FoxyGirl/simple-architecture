@@ -42,28 +42,28 @@ POST/DELETE, PATCH open to any signed-in user).
 
 **Tasks:**
 
-- [ ] Create `server/auth/guards.ts`: move `readAdminEmails`,
+- [x] Create `server/auth/guards.ts`: move `readAdminEmails`,
       `isAdminEmail`, `requireSession` and `requireAdmin` verbatim from
       `server/routes/feature-flags/admin.ts` (imports resolve inside
       `server/auth/` directly), and export them from the
       `server/auth/index.ts` barrel.
-- [ ] Delete `server/routes/feature-flags/admin.ts`; switch
+- [x] Delete `server/routes/feature-flags/admin.ts`; switch
       `routes/feature-flags/featureFlags.ts` to importing
       `requireAdmin`/`requireSession` from `@server/auth`.
-- [ ] Move `routes/feature-flags/tests/admin.test.ts` to
+- [x] Move `routes/feature-flags/tests/admin.test.ts` to
       `server/auth/tests/guards.test.ts` (import from `../guards`),
       keeping every assertion unchanged; add the barrel to the suite's
       import surface where the repo pattern requires it.
-- [ ] Run the full backend gate: `npm run typecheck`, `npm run lint`,
+- [x] Run the full backend gate: `npm run typecheck`, `npm run lint`,
       `npm run test` (the app-level `app.featureFlags*.test.ts` suites
       must pass with zero assertion changes).
 
 **Tests:**
 
-- [ ] `server/auth/tests/guards.test.ts` is green: allowlist parsing
+- [x] `server/auth/tests/guards.test.ts` is green: allowlist parsing
       (unset/empty/parsed/normalized), `isAdminEmail` case-insensitivity,
       guard behavior identical to the deleted suite.
-- [ ] All pre-existing server suites pass unchanged
+- [x] All pre-existing server suites pass unchanged
       (`routes/feature-flags/tests/`, `server/tests/app.*.test.ts`).
 
 **When ready:**
@@ -75,7 +75,7 @@ change.
 
 **Acceptance Criteria:**
 
-- [ ] `requireSession` and `requireAdmin` are exported from
+- [x] `requireSession` and `requireAdmin` are exported from
       `server/auth/`; `routes/feature-flags` uses them via `@server/auth`;
       all existing feature-flags suites pass with no behavior assertion
       changes (401/403/200 as before).

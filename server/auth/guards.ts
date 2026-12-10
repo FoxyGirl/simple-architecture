@@ -1,10 +1,14 @@
 import type { Request, Response } from 'express';
 
-import {
-  normalizeEmail,
-  parseSessionCookie,
-  resolveSessionEmail,
-} from '@server/auth';
+import { parseSessionCookie } from './cookie';
+import { normalizeEmail } from './email';
+import { resolveSessionEmail } from './session';
+
+// The shared request guards (extracted from the feature-flags routes per
+// PRD 015 Step 0): session resolution and the `ADMIN_EMAILS` allowlist
+// check live in the auth module so every route folder reuses one 401/403
+// contract. Each guard answers the error itself and short-circuits with
+// `null`; a non-null return is the resolved session email.
 
 /**
  * The admin allowlist for the feature-flag write endpoints (PRD 011): the

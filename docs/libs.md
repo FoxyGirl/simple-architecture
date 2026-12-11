@@ -7,6 +7,7 @@ Every lib in `web/src/libs/` MUST comply with the rules below.
 | Lib                 | Capability                                                     | Public API                                                                                                              |
 | ------------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `api`               | All server communication: HTTP requests and the message stream | `subscribeToServerMessages`, `requestJson`, `ApiError`, `toErrorMessage`, `configureApi`, `resetApi`                    |
+| `analytics`         | Write-only event transport: bounded queue, batched sends       | `trackEvent`, `flushAnalytics`, `configureAnalytics`, `resetAnalytics`                                                  |
 | `featureFlags`      | Live feature-flag store fed by server messages                 | `useFeatureFlag`, `applyFeatureFlags`                                                                                   |
 | `keyboardManager`   | Global keydown handling (last-mounted wins)                    | `useKeyboard`                                                                                                           |
 | `breakpointManager` | Responsive breakpoints over `matchMedia`                       | `useIsDesktop`, `useCurrentWidthLabel`, `getCurrentWidth`, `configureBreakpoints`, `getBreakpoints`, `resetBreakpoints` |
@@ -85,6 +86,12 @@ The barrel at the lib root is the public surface of the library.
 - MUST expose the external-store shape its adapters bind to:
   `subscribe(listener)` returning an unsubscribe function, plus a
   `getSnapshot()`-style getter.
+- A write-only lib is the documented exception (`analytics`): with no read
+  surface there is no `subscribe`/`getSnapshot` pair and no `adapters/`
+  folder — its core owns a bounded event queue and the batching around it
+  (threshold + interval flushes through the injected transport, `pagehide`
+  flushed via `navigator.sendBeacon`), and transport errors are swallowed
+  instead of being normalized into a readable state.
 - MUST own every low-level detail of its domain: `fetch`, URL building and
   the message-stream transport (`api`), the `window` keydown listener
   (`keyboardManager`), `matchMedia` (`breakpointManager`).

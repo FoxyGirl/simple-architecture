@@ -602,34 +602,34 @@ repository docs describe the shipped analytics module with no drift.
 
 **Tasks:**
 
-- [ ] Write `e2e/analytics.spec.js` (+ a small `analytics-helpers.js`
+- [x] Write `e2e/analytics.spec.js` (+ a small `analytics-helpers.js`
       probe module if needed, per the existing helper pattern): a search
       while signed in with an `admin`-substring email -> open
       `/analytics` -> the user is listed -> the search events appear in
       the history Timeline.
-- [ ] Extend the spec with the anonymous scenario (events without
+- [x] Extend the spec with the anonymous scenario (events without
       sign-in land under a visitor in the Anonymous group) and the
       redirect scenario (a signed-in non-viewer navigating to
       `/analytics` ends up on Home; no link in the AccountBar).
-- [ ] Update `AGENTS.md`: the analytics endpoints in the backend
+- [x] Update `AGENTS.md`: the analytics endpoints in the backend
       description, `libs/analytics` + `web/src/analytics/` in the
       frontend/stack description, the new route and access rule.
-- [ ] Update `docs/libs.md` (the `analytics` row in the lib table + a
+- [x] Update `docs/libs.md` (the `analytics` row in the lib table + a
       note on the write-only lib shape: queue/batching instead of
       subscribe/getSnapshot) and `docs/architecture.md` (the domain
       event catalog in `web/src/analytics/` and attribution stamped at
       track time).
-- [ ] Final verification: `npm run typecheck`, `npm run lint`,
+- [x] Final verification: `npm run typecheck`, `npm run lint`,
       `npm run test` in both workspaces and the full
       `npm run test:e2e`; manual dev verification of the PRD's viewer
       scenario (search -> `/analytics` -> history).
 
 **Tests:**
 
-- [ ] `e2e/analytics.spec.js` passes against the real stack (stub +
+- [x] `e2e/analytics.spec.js` passes against the real stack (stub +
       backend + frontend via the Playwright config).
-- [ ] The complete pre-existing E2E suite passes unchanged.
-- [ ] Full unit/integration suites, typecheck and lint green in both
+- [x] The complete pre-existing E2E suite passes unchanged.
+- [x] Full unit/integration suites, typecheck and lint green in both
       workspaces.
 
 **When ready:**
@@ -640,15 +640,15 @@ is committable phase-by-phase (the user commits).
 
 **Acceptance Criteria:**
 
-- [ ] `e2e/analytics.spec.js` passes: the signed-in `admin`-email
+- [x] `e2e/analytics.spec.js` passes: the signed-in `admin`-email
       scenario (search -> `/analytics` -> the user is in the list -> the
       search events are in the history), the anonymous scenario (events
       land under a visitor in the Anonymous group) and the non-admin
       redirect.
-- [ ] `AGENTS.md`, `docs/libs.md` and `docs/architecture.md` describe
+- [x] `AGENTS.md`, `docs/libs.md` and `docs/architecture.md` describe
       the analytics feature (endpoints, lib, domain catalog, access
       rule) with no divergence from the implementation.
-- [ ] `npm run typecheck`, `npm run lint` and `npm run test` pass in
+- [x] `npm run typecheck`, `npm run lint` and `npm run test` pass in
       both workspaces, and `npm run test:e2e` passes in full.
 
 ## PRD coverage map

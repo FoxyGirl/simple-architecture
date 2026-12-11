@@ -98,6 +98,7 @@ export default defineConfig([
       'react/no-danger-with-children': 'error',
       'react/no-direct-mutation-state': 'error',
       'import-x/no-unresolved': 'error',
+      'import-x/no-cycle': 'error',
       'import-x/no-duplicates': 'warn',
       'import-x/named': 'error',
       'import-x/default': 'error',

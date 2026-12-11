@@ -15,19 +15,21 @@ describe('HistoryTimeline', () => {
     expect(screen.getByText('6 events · signed-in user')).toBeVisible();
   });
 
-  it('groups the history by day in chronological order', () => {
+  it('groups the history by day with the newest day first', () => {
     setup();
 
     const [first, second] = dayHeadings();
-    expect(first).toHaveTextContent('Dec 10, 2026');
-    expect(second).toHaveTextContent('Dec 11, 2026');
+    expect(first).toHaveTextContent('Dec 11, 2026');
+    expect(second).toHaveTextContent('Dec 10, 2026');
 
     const descriptions = screen
       .getAllByRole('listitem')
       .map((item) => item.textContent ?? '');
-    expect(descriptions[0]).toContain('Opened the page /favorites');
+    expect(descriptions[0]).toContain('Selected "user@test.dev" in Analytics');
     expect(
-      descriptions.findIndex((text) => text.includes('Signed out')),
+      descriptions.findIndex((text) =>
+        text.includes('Selected "user@test.dev" in Analytics'),
+      ),
     ).toBeLessThan(
       descriptions.findIndex((text) => text.includes('App session started')),
     );

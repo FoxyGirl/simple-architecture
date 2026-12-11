@@ -19,7 +19,7 @@ export type HistoryTimelineParams = {
 
 /**
  * The HistoryTimeline presenter: prepares the selected identity's heading and
- * the day-grouped Timeline entries from the Entity — chronological order,
+ * the day-grouped Timeline entries from the Entity — newest-first order,
  * `HH:MM:SS` times and human-readable descriptions all derived here, so the
  * View only composes what it renders.
  */
@@ -33,7 +33,10 @@ export const useHistoryTimeline = ({
   const selectedUserId = useSelector(selectAnalyticsSelectedUserId);
 
   const selected = users.find((user) => user.id === selectedUserId) ?? null;
-  const dayGroups = useMemo(() => buildDayGroups(events), [events]);
+  const dayGroups = useMemo(
+    () => buildDayGroups([...events].reverse()),
+    [events],
+  );
 
   return {
     isHistoryLoading,

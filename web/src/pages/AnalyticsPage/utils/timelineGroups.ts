@@ -6,10 +6,11 @@ import { eventKind } from './eventKind';
 import { formatDayLabel, formatEventTime } from './eventTime';
 
 /**
- * Groups an ascending history into the Timeline's day groups: consecutive
- * events of one calendar day share a separator, every entry carries its
- * `HH:MM:SS` time, its human-readable description and its accent kind. The
- * backend serves the history ascending, so the groups stay chronological.
+ * Groups a history into the Timeline's day groups: consecutive events of one
+ * calendar day share a separator, every entry carries its `HH:MM:SS` time, its
+ * human-readable description and its accent kind. The presenter feeds the
+ * Entity's ascending history reversed, so the newest day group renders first
+ * and the entries inside every day stay in descending time order.
  */
 export const buildDayGroups = (
   events: AnalyticsEvent[],

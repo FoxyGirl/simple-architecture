@@ -24,7 +24,10 @@ export type AnalyticsTimelineEntry = {
   kind: AnalyticsEventKind;
 };
 
-/** One day group of the Timeline, entries in chronological order. */
+/**
+ * One day group of the Timeline, entries in descending time order; the
+ * newest day group renders first.
+ */
 export type AnalyticsDayGroup = {
   label: string;
   entries: AnalyticsTimelineEntry[];

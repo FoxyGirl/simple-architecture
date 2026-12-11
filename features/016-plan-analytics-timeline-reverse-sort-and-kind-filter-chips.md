@@ -22,32 +22,32 @@ with every existing suite updated to the new order contract.
 
 **Tasks:**
 
-- [ ] Rewrite the order assertions of
+- [x] Rewrite the order assertions of
       `web/src/pages/AnalyticsPage/HistoryTimeline/tests/HistoryTimeline.test.tsx`
       to the new contract (red first): the `Dec 11, 2026` day heading renders
       before `Dec 10, 2026`, and inside a day the later timestamp comes first
       (e.g. the 12:04:33 `analytics_user_select` entry above the 09:58:12
       `app_boot` entry).
-- [ ] In `HistoryTimeline/logic/useHistoryTimeline.ts`, feed the Entity's
+- [x] In `HistoryTimeline/logic/useHistoryTimeline.ts`, feed the Entity's
       ascending `selectAnalyticsEvents` array into `buildDayGroups` reversed,
       keeping the util's consecutive-same-day grouping contract untouched (no
       second grouping implementation).
-- [ ] Update the order contract comments in
+- [x] Update the order contract comments in
       `AnalyticsPage/utils/timelineGroups.ts` and in the `AnalyticsDayGroup`
       type doc of `AnalyticsPage/types.ts` (chronological -> newest-first,
       entries descending inside a day).
-- [ ] Audit the remaining order-sensitive suites
+- [x] Audit the remaining order-sensitive suites
       (`HistoryTimelineStates.test.tsx`, `AnalyticsPage/tests/*`,
       `e2e/analytics.spec.js`) and adjust only real order assertions (today:
       the E2E spec locates entries by description and stays order-agnostic).
 
 **Tests:**
 
-- [ ] The rewritten `HistoryTimeline.test.tsx` order test fails before the
+- [x] The rewritten `HistoryTimeline.test.tsx` order test fails before the
       presenter change and passes after it.
-- [ ] `HistoryTimelineStates.test.tsx` and the page suites pass unchanged or
+- [x] `HistoryTimelineStates.test.tsx` and the page suites pass unchanged or
       with order-only edits.
-- [ ] `npm run test -w web`, `npm run typecheck`, `npm run lint` pass;
+- [x] `npm run test -w web`, `npm run typecheck`, `npm run lint` pass;
       `npx playwright test e2e/analytics.spec.js` stays green.
 
 **When ready:** With an identity selected whose events span several days, the
@@ -56,9 +56,9 @@ newest to oldest; no suite asserts the old ascending order.
 
 **Acceptance Criteria:**
 
-- [ ] PRD "Order" criterion met: newest day group first, entries inside every
+- [x] PRD "Order" criterion met: newest day group first, entries inside every
       day in descending time order.
-- [ ] All pre-existing suites pass with no weakened assertions (order
+- [x] All pre-existing suites pass with no weakened assertions (order
       assertions rewritten to the new contract, not deleted).
 
 ### Phase 2: Kind Filter Chips With Multi-Select and Accent Outline

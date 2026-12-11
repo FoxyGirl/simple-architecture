@@ -41,22 +41,44 @@
 
 .legend {
   display: flex;
-  gap: var(--space-sm);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2xs);
   margin: 0;
   padding: 0;
-  list-style: none;
 }
 
-.legendItem {
-  display: flex;
+.chip {
+  display: inline-flex;
   align-items: center;
   gap: 5px;
-}
-
-.legendLabel {
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: transparent;
   color: var(--text-muted);
+  font-family: var(--font-body);
   font-size: 11px;
   font-weight: var(--weight-medium);
+  line-height: var(--leading-tight);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.chip:hover {
+  color: var(--text-primary);
+}
+
+.chip:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.chipActive {
+  border-color: var(--accent);
 }
 
 .dot {

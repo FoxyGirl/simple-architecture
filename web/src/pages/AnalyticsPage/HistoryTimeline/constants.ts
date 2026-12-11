@@ -13,6 +13,9 @@ import type { AnalyticsEventKind } from '../types';
 
 import styles from './HistoryTimeline.module.css';
 
+/** The unfiltered chip: no dot, first in the row, clears every selection. */
+export const ALL_EVENTS_LABEL = 'All events';
+
 /** The kinds the legend shows, in the canvas order. */
 export const LEGEND_KINDS: readonly AnalyticsEventKind[] = [
   EVENT_KIND.BROWSING,

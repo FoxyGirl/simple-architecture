@@ -7,6 +7,8 @@ declare const classes: {
   readonly badgeFlags: 'badgeFlags';
   readonly badgeSearch: 'badgeSearch';
   readonly badgeUnknown: 'badgeUnknown';
+  readonly chip: 'chip';
+  readonly chipActive: 'chipActive';
   readonly dayGroup: 'dayGroup';
   readonly dayLabel: 'dayLabel';
   readonly description: 'description';
@@ -26,8 +28,6 @@ declare const classes: {
   readonly head: 'head';
   readonly headIdentity: 'headIdentity';
   readonly legend: 'legend';
-  readonly legendItem: 'legendItem';
-  readonly legendLabel: 'legendLabel';
   readonly meta: 'meta';
   readonly panel: 'panel';
   readonly scroll: 'scroll';

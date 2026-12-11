@@ -1,11 +1,11 @@
 import clsx from 'clsx';
 
 import {
+  ALL_EVENTS_LABEL,
   KIND_BADGE_CLASSES,
   KIND_DOT_CLASSES,
   KIND_ICONS,
   KIND_LABELS,
-  LEGEND_KINDS,
 } from './constants';
 import { useHistoryTimeline } from './logic/useHistoryTimeline';
 
@@ -22,9 +22,12 @@ export const HistoryTimeline = (props: HistoryTimelineProps) => {
     headingLabel,
     headingMeta,
     isEmpty,
+    isAllEventsActive,
+    kindChips,
+    onToggleKind,
+    onSelectAllKinds,
     dayGroups,
   } = useHistoryTimeline(props);
-
   return (
     <section className={styles.panel}>
       <div className={styles.head}>
@@ -32,15 +35,31 @@ export const HistoryTimeline = (props: HistoryTimelineProps) => {
           <h2 className={styles.title}>{headingLabel ?? 'History'}</h2>
           {headingMeta !== null && <p className={styles.meta}>{headingMeta}</p>}
         </div>
-        <div className={styles.legend} aria-label="Event kinds">
-          {LEGEND_KINDS.map((kind) => (
-            <span key={kind} className={styles.legendItem}>
+        <div className={styles.legend} role="group" aria-label="Event kinds">
+          <button
+            type="button"
+            className={clsx(styles.chip, {
+              [styles.chipActive]: isAllEventsActive,
+            })}
+            aria-pressed={isAllEventsActive}
+            onClick={onSelectAllKinds}
+          >
+            {ALL_EVENTS_LABEL}
+          </button>
+          {kindChips.map(({ kind, isActive }) => (
+            <button
+              key={kind}
+              type="button"
+              className={clsx(styles.chip, { [styles.chipActive]: isActive })}
+              aria-pressed={isActive}
+              onClick={() => onToggleKind(kind)}
+            >
               <span
                 className={clsx(styles.dot, KIND_DOT_CLASSES[kind])}
                 aria-hidden="true"
               />
-              <span className={styles.legendLabel}>{KIND_LABELS[kind]}</span>
-            </span>
+              <span>{KIND_LABELS[kind]}</span>
+            </button>
           ))}
         </div>
       </div>

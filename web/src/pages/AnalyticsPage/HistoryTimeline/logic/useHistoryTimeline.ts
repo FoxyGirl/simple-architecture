@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 
 import { ANALYTICS_USER_KIND } from '~/constants';
@@ -9,7 +9,9 @@ import {
 } from '~/store/analytics';
 import { pluralize } from '~/utils/pluralize';
 
-import { buildDayGroups } from '../../utils';
+import type { AnalyticsEventKind } from '../../types';
+import { buildDayGroups, filterEventsByKinds } from '../../utils';
+import { LEGEND_KINDS } from '../constants';
 
 export type HistoryTimelineParams = {
   isHistoryLoading: boolean;
@@ -33,10 +35,28 @@ export const useHistoryTimeline = ({
   const selectedUserId = useSelector(selectAnalyticsSelectedUserId);
 
   const selected = users.find((user) => user.id === selectedUserId) ?? null;
+  const [selectedKinds, setSelectedKinds] = useState<
+    readonly AnalyticsEventKind[]
+  >([]);
   const dayGroups = useMemo(
-    () => buildDayGroups([...events].reverse()),
-    [events],
+    () =>
+      buildDayGroups([...filterEventsByKinds(events, selectedKinds)].reverse()),
+    [events, selectedKinds],
   );
+  const kindChips = LEGEND_KINDS.map((kind) => ({
+    kind,
+    isActive: selectedKinds.includes(kind),
+  }));
+
+  const onToggleKind = (kind: AnalyticsEventKind) => {
+    setSelectedKinds((current) =>
+      current.includes(kind)
+        ? current.filter((active) => active !== kind)
+        : [...current, kind],
+    );
+  };
+
+  const onSelectAllKinds = () => setSelectedKinds([]);
 
   return {
     isHistoryLoading,
@@ -53,6 +73,10 @@ export const useHistoryTimeline = ({
       !isHistoryError &&
       selected !== null &&
       events.length === 0,
+    isAllEventsActive: selectedKinds.length === 0,
+    kindChips,
+    onToggleKind,
+    onSelectAllKinds,
     dayGroups,
   };
 };

@@ -72,42 +72,42 @@ active chip and "All events" as the default/reset state.
 
 **Tasks:**
 
-- [ ] Add the pure util `AnalyticsPage/utils/filterEventsByKinds.ts`
+- [x] Add the pure util `AnalyticsPage/utils/filterEventsByKinds.ts`
       (`filterEventsByKinds(events, kinds)`: empty selection returns all
       events, otherwise only events whose `eventKind` is selected, so
       `unknown`-kind events survive only the unfiltered state) and export it
       through the `utils/index.ts` barrel.
-- [ ] Extend the `useHistoryTimeline` presenter with the presentation state
+- [x] Extend the `useHistoryTimeline` presenter with the presentation state
       `selectedKinds` (readonly array), `onToggleKind(kind)` and
       `onSelectAllKinds()`; pipe the Entity events through the util before
       the Phase 1 reverse+grouping step; expose the per-chip active flags and
       handlers to the View (no store writes, no Tasks, no refetches).
-- [ ] Rework `HistoryTimeline.tsx`: the legend `<span>`s become
+- [x] Rework `HistoryTimeline.tsx`: the legend `<span>`s become
       `<button type="button">` chips — "All events" first (label only, no
       dot, label constant in `HistoryTimeline/constants.ts`), then
       `LEGEND_KINDS` chips keeping their dot and label — wired to the
       presenter handlers with `aria-pressed`.
-- [ ] Rework `HistoryTimeline.module.css`: `.chip` pill button with a
+- [x] Rework `HistoryTimeline.module.css`: `.chip` pill button with a
       transparent 1px border and identical padding in both states (no layout
       shift), `.chipActive` setting `border-color: var(--accent)` for kinds
       and "All events" alike; regenerate
       `HistoryTimeline.module.css.d.ts` via `npm run css-types`.
-- [ ] Add `HistoryTimeline/tests/HistoryTimelineFilterChips.test.tsx`
+- [x] Add `HistoryTimeline/tests/HistoryTimelineFilterChips.test.tsx`
       covering: default state (All events pressed + outlined, kind chips
       unpressed, `unknown` event visible), single-kind filtering, the
       multi-select union, deselection of one kind, deselecting the last kind
       returning to "All events", the reset via clicking "All events", the
       outline class on exactly the active chips, and equal chip geometry
       active vs inactive.
-- [ ] Add `AnalyticsPage/utils/tests/filterEventsByKinds.test.ts` for the
+- [x] Add `AnalyticsPage/utils/tests/filterEventsByKinds.test.ts` for the
       util: empty selection passes everything (including `unknown`), a
       selection keeps only its kinds, multiple kinds union, order of the
       input preserved.
 
 **Tests:**
 
-- [ ] Both new suites are written red and turn green with the implementation.
-- [ ] Phase 1 suites and the page suites stay green; `npm run test -w web`,
+- [x] Both new suites are written red and turn green with the implementation.
+- [x] Phase 1 suites and the page suites stay green; `npm run test -w web`,
       `npm run typecheck`, `npm run lint` pass.
 
 **When ready:** A reviewer can narrow the Timeline to any combination of the
@@ -116,14 +116,14 @@ everything; active chips are visibly outlined with no row jitter.
 
 **Acceptance Criteria:**
 
-- [ ] PRD chip-row criterion: "All events" first, then Browsing, Search,
+- [x] PRD chip-row criterion: "All events" first, then Browsing, Search,
       Favorites, Account, Flags, every chip a button with `aria-pressed`.
-- [ ] PRD default-state, single-kind, union, deselect, last-deselect and
+- [x] PRD default-state, single-kind, union, deselect, last-deselect and
       reset-via-"All events" criteria met, including `unknown`-kind events
       visible only in the unfiltered state.
-- [ ] PRD outline criterion met: `var(--accent)` 1px outline on every active
+- [x] PRD outline criterion met: `var(--accent)` 1px outline on every active
       chip, no layout shift on toggle.
-- [ ] The changed stylesheet's `.d.ts` is regenerated and committed.
+- [x] The changed stylesheet's `.d.ts` is regenerated and committed.
 
 ### Phase 3: Filtered Count, Empty-Filter State and Selection Persistence
 

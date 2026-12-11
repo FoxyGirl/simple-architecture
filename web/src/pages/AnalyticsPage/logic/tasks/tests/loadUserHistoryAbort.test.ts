@@ -9,7 +9,7 @@ import {
   setAnalyticsEvents,
   setAnalyticsSelection,
 } from '~/store/analytics';
-import type { AnalyticsEvent } from '~/types';
+import type { AnalyticsEvent } from '~/types/analytics';
 
 import { loadUserHistory } from '../loadUserHistory';
 import {

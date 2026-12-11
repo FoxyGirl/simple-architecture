@@ -9,7 +9,7 @@ import {
   setAnalyticsSelection,
   setAnalyticsUsers,
 } from '~/store/analytics';
-import type { AnalyticsEvent, AnalyticsUserSummary } from '~/types';
+import type { AnalyticsEvent, AnalyticsUserSummary } from '~/types/analytics';
 
 import { HistoryTimeline } from '../HistoryTimeline';
 

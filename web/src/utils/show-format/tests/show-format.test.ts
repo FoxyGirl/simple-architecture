@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatCountry, formatSummary } from '../show-format';
+import { formatCountry } from '../formatCountry';
+import { formatSummary } from '../formatSummary';
 
 describe('formatSummary', () => {
   it('renders the TVmaze HTML as plain text paragraphs', () => {

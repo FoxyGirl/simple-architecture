@@ -2,7 +2,7 @@ import { render } from '@testing-library/react';
 
 import { setUpFeatureFlags } from '~/libs/featureFlags/adapters/tests/useFeatureFlagHarness';
 
-import type { Show } from '~/types';
+import type { Show } from '~/types/show';
 
 import { ShowDetails } from '..';
 

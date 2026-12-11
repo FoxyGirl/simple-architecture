@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react';
 
-import type { FavoritesSummary } from '~/types';
+import type { FavoritesSummary } from '~/types/show';
 
 import { renderHomePage, settle, typeQuery } from '../../../test/home-flow';
 

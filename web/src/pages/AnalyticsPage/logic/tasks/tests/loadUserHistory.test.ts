@@ -11,7 +11,7 @@ import {
   setAnalyticsSelection,
 } from '~/store/analytics';
 import { apiCalls } from '~/test/api-mock';
-import type { AnalyticsEvent } from '~/types';
+import type { AnalyticsEvent } from '~/types/analytics';
 
 import { loadUserHistory } from '../loadUserHistory';
 import {

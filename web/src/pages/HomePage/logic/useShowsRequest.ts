@@ -1,6 +1,8 @@
 import { useCallback, useRef, useState } from 'react';
 
-import { isSameRequest, toRequest, type SearchState } from '~/utils';
+import { isSameRequest } from '~/utils/search-state/isSameRequest';
+import { toRequest } from '~/utils/search-state/toRequest';
+import type { SearchState } from '~/utils/search-state/types';
 
 import type { SearchRequest } from '../types';
 

@@ -6,8 +6,8 @@ import {
   selectAnalyticsSelectedUserId,
   selectAnalyticsUsers,
 } from '~/store/analytics';
-import type { AnalyticsUserSummary } from '~/types';
-import { pluralize } from '~/utils';
+import type { AnalyticsUserSummary } from '~/types/analytics';
+import { pluralize } from '~/utils/pluralize';
 
 import type { AnalyticsIdentityRow } from '../../types';
 import { formatEventTime } from '../../utils';

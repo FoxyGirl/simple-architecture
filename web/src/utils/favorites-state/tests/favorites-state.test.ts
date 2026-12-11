@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { fromFavoritesParams, toFavoritesParams } from '../favorites-state';
+import { fromFavoritesParams } from '../fromFavoritesParams';
+import { toFavoritesParams } from '../toFavoritesParams';
 
 describe('favorites URL mirror codec', () => {
   it('serializes a page beyond the first into the query string', () => {

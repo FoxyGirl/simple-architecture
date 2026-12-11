@@ -11,7 +11,7 @@ import {
   setShowsGenresError,
 } from '~/store/shows';
 import { genresCalls, lastGenresCall, stubApi } from '~/test/api-mock';
-import type { GenresResponse } from '~/types';
+import type { GenresResponse } from '~/types/show';
 
 import { abortGenresFetch, fetchGenres } from '../fetchGenres';
 

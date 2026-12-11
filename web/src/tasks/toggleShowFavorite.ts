@@ -3,7 +3,7 @@ import { requestJson, toErrorMessage } from '~/libs/api';
 import { STATUS } from '~/constants';
 import { store } from '~/store';
 import { setFavoritesIds, setPendingToggleIds } from '~/store/favorites';
-import type { FavoritesSummary, Show } from '~/types';
+import type { FavoritesSummary, Show } from '~/types/show';
 
 import type { FavoritesSummaryResult } from './types';
 

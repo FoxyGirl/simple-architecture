@@ -13,7 +13,7 @@ import { store } from '~/store';
 import { setFavoritesIds } from '~/store/favorites';
 import { toggleShowFavorite } from '~/tasks/toggleShowFavorite';
 import { stubApi } from '~/test/api-mock';
-import type { Show } from '~/types';
+import type { Show } from '~/types/show';
 
 import {
   trackAnalyticsUserSelect,

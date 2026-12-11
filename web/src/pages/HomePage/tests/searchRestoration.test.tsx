@@ -3,8 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/libs/api';
 import { searchCalls, searchSelection, stubApi } from '~/test/api-mock';
-import type { SearchPage, Show } from '~/types';
-import type { SearchState } from '~/utils';
+import type { SearchPage, Show } from '~/types/show';
+import type { SearchState } from '~/utils/search-state/types';
 
 import {
   card,

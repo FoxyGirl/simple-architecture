@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/libs/api';
 import { genresCalls, searchCalls, stubApi } from '~/test/api-mock';
-import type { GenresResponse } from '~/types';
+import type { GenresResponse } from '~/types/show';
 
 import {
   office,

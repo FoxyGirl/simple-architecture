@@ -3,7 +3,8 @@ import { useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 
 import { selectIsAuthenticated, selectSessionEmail } from '~/store/session';
-import { isAnalyticsViewerEmail, resolveSignInReturnPath } from '~/utils';
+import { isAnalyticsViewerEmail } from '~/utils/isAnalyticsViewerEmail';
+import { resolveSignInReturnPath } from '~/utils/resolveSignInReturnPath';
 
 import { restoreSession } from './tasks/restoreSession';
 import { usePageViewTracking } from './usePageViewTracking';

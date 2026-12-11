@@ -6,7 +6,7 @@ import { requestJson } from '~/libs/api';
 import { store } from '~/store';
 import { selectFavoriteIds, selectFavoritesCount } from '~/store/favorites';
 import { apiCalls, stubApi } from '~/test/api-mock';
-import type { FavoritesSummary } from '~/types';
+import type { FavoritesSummary } from '~/types/show';
 
 import { syncFavoritesSummary } from '../syncFavoritesSummary';
 

@@ -1,7 +1,7 @@
 import { trackEvent } from '~/libs/analytics';
 import { store } from '~/store';
 import { selectSessionEmail } from '~/store/session';
-import type { Show } from '~/types';
+import type { Show } from '~/types/show';
 
 import { ANALYTICS_EVENT } from './events';
 import type { AnalyticsEventName } from './events';

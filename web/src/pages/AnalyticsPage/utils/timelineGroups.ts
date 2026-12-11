@@ -1,4 +1,4 @@
-import type { AnalyticsEvent } from '~/types';
+import type { AnalyticsEvent } from '~/types/analytics';
 
 import type { AnalyticsDayGroup } from '../types';
 import { describeEvent } from './describeEvent';

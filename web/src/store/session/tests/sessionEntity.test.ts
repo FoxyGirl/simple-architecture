@@ -18,7 +18,7 @@ import {
   selectFavoritesTotalCount,
   setPendingToggleIds,
 } from '~/store/favorites';
-import type { Show } from '~/types';
+import type { Show } from '~/types/show';
 
 const show = (id: number): Show => ({ id, name: `Show ${id}` }) as Show;
 

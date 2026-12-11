@@ -9,7 +9,7 @@ import {
   setAnalyticsUsers,
 } from '~/store/analytics';
 import { apiCalls } from '~/test/api-mock';
-import type { AnalyticsUserSummary } from '~/types';
+import type { AnalyticsUserSummary } from '~/types/analytics';
 
 import { loadAnalyticsUsers } from '../loadAnalyticsUsers';
 import {

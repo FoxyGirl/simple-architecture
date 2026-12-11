@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { trackShowDetailsOpen, trackShowExternalLinkClick } from '~/analytics';
 import { useFeatureFlag } from '~/libs/featureFlags';
 
-import { formatCountry, formatSummary } from '~/utils';
+import { formatCountry } from '~/utils/show-format/formatCountry';
+import { formatSummary } from '~/utils/show-format/formatSummary';
 
 import type { ShowDetailsProps, WebChannelDetails } from '../types';
 

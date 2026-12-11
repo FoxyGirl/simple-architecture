@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ANALYTICS_USER_KIND, type AnalyticsUserKind } from '~/constants';
 import { store } from '~/store';
 import { setAnalyticsSelection, setAnalyticsUsers } from '~/store/analytics';
-import type { AnalyticsUserSummary } from '~/types';
+import type { AnalyticsUserSummary } from '~/types/analytics';
 
 import { UserListPanel } from '../UserListPanel';
 

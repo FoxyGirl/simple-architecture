@@ -7,7 +7,7 @@ import {
   HOME_PATH,
   LOGIN_PATH,
 } from '~/constants';
-import type { SignInRedirectState } from '~/utils';
+import type { SignInRedirectState } from '~/utils/resolveSignInReturnPath';
 
 import { AdminPage } from '../pages/AdminPage';
 import { AnalyticsPage } from '../pages/AnalyticsPage';

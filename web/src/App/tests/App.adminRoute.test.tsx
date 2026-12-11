@@ -12,7 +12,7 @@ import { store } from '~/store';
 import { setFeatureFlags } from '~/store/featureFlags';
 import { clearSession } from '~/store/session';
 import { stubAdminApi } from '~/test/admin-api-mock';
-import type { AuthSession } from '~/types';
+import type { AuthSession } from '~/types/auth';
 
 import {
   adminHeading,

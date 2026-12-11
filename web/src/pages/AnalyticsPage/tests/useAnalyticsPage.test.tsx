@@ -9,7 +9,7 @@ import { store } from '~/store';
 import { selectAnalyticsUsers } from '~/store/analytics';
 import { clearSession } from '~/store/session';
 import { stubAnalyticsApi } from '~/test/analytics-api-mock';
-import type { AnalyticsUserSummary } from '~/types';
+import type { AnalyticsUserSummary } from '~/types/analytics';
 
 import { useAnalyticsPage } from '../logic/useAnalyticsPage';
 

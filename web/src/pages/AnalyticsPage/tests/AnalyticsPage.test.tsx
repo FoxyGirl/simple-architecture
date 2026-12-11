@@ -9,7 +9,7 @@ import { requestJson } from '~/libs/api';
 import { store } from '~/store';
 import { clearSession } from '~/store/session';
 import { stubAnalyticsApi } from '~/test/analytics-api-mock';
-import type { AnalyticsEvent, AnalyticsUserSummary } from '~/types';
+import type { AnalyticsEvent, AnalyticsUserSummary } from '~/types/analytics';
 
 import { AnalyticsPage } from '../AnalyticsPage';
 

@@ -13,7 +13,7 @@ import {
 } from '~/store/analytics';
 import { clearSession } from '~/store/session';
 import { stubAnalyticsApi } from '~/test/analytics-api-mock';
-import type { AnalyticsEvent, AnalyticsUserSummary } from '~/types';
+import type { AnalyticsEvent, AnalyticsUserSummary } from '~/types/analytics';
 
 import { useAnalyticsPage } from '../logic/useAnalyticsPage';
 

@@ -5,7 +5,7 @@ import { requestJson } from '~/libs/api';
 import { store } from '~/store';
 import { setFavoritesIds } from '~/store/favorites';
 import { stubApi } from '~/test/api-mock';
-import type { FavoritesSummary, Show } from '~/types';
+import type { FavoritesSummary, Show } from '~/types/show';
 
 import { toggleShowFavorite } from '../toggleShowFavorite';
 

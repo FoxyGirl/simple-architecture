@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isAnalyticsViewerEmail } from '..';
+import { isAnalyticsViewerEmail } from '../isAnalyticsViewerEmail';
 
 // The viewer rule of the analytics page (PRD 015): any email containing the
 // substring `admin`, in any case, may open the viewer — distinct from the

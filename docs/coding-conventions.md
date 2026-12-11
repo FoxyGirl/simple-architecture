@@ -218,10 +218,10 @@ font CDN is contacted at runtime. Use `var(--font-display)` for headings and
 
 Imports that cross directory boundaries MUST use an alias instead of a deep relative path.
 
-| Alias     | Target         | Example                                           |
-| --------- | -------------- | ------------------------------------------------- |
-| `~`       | `web/src`      | `import { formatYear } from '~/utils';`           |
-| `@server` | `server/` root | `import { getCachedShows } from '@server/cache';` |
+| Alias     | Target         | Example                                                        |
+| --------- | -------------- | -------------------------------------------------------------- |
+| `~`       | `web/src`      | `import { formatYear } from '~/utils/show-format/formatYear';` |
+| `@server` | `server/` root | `import { getCachedShows } from '@server/cache';`              |
 
 - `~` is the frontend source root (`web/src`), so any file can cross folders
   with `~/...`. `@server` is the backend alias and always resolves to the

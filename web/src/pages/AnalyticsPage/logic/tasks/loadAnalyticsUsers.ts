@@ -2,7 +2,7 @@ import { requestJson, toErrorMessage } from '~/libs/api';
 import { STATUS } from '~/constants';
 import { store } from '~/store';
 import { setAnalyticsUsers, setAnalyticsUsersStatus } from '~/store/analytics';
-import type { AnalyticsUserSummary } from '~/types';
+import type { AnalyticsUserSummary } from '~/types/analytics';
 
 import type { AnalyticsLoadResult } from './types';
 

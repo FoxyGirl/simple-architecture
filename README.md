@@ -124,9 +124,9 @@ Import specifiers carry no file extension. `~` aliases the frontend
 `web/src/` root and `@server` aliases the `server/` root:
 
 ```ts
-import type { Show } from '~/types';
+import type { Show } from '~/types/show';
 import { useFavoriteToggle } from '~/hooks/useFavoriteToggle';
-import { formatYear } from '~/utils';
+import { formatYear } from '~/utils/show-format/formatYear';
 import { getCachedShows } from '@server/cache';
 ```
 

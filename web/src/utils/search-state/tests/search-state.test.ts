@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import { ALL_GENRES } from '~/constants';
 
-import { fromSearchParams, toSearchParams, withSearch } from '../search-state';
+import { fromSearchParams } from '../fromSearchParams';
+import { toSearchParams } from '../toSearchParams';
+import { withSearch } from '../withSearch';
 
 describe('selection transitions', () => {
   it('withSearch applies the trimmed query and resets genre and page', () => {

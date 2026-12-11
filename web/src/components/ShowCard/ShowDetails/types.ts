@@ -1,4 +1,4 @@
-import type { ShowNetwork } from '~/types';
+import type { ShowNetwork } from '~/types/show';
 
 /**
  * The show-details feature props: only the values the feature renders or

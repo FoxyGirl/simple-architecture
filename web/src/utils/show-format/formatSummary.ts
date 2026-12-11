@@ -1,21 +1,3 @@
-import type { Show, ShowNetwork } from '~/types';
-
-export const formatRating = (average?: number | null): string =>
-  average === null || average === undefined ? 'NR' : average.toFixed(1);
-
-export const formatYear = (show: Show): string => {
-  const date = show.premiered ?? show.ended;
-  return date ? date.slice(0, 4) : '—';
-};
-
-export const formatNetwork = (show: Show): string =>
-  show.network?.name ?? show.webChannel?.name ?? '—';
-
-/** The country of a network or web channel; TVmaze may omit it entirely. */
-export const formatCountry = (
-  country: ShowNetwork['country'] | undefined,
-): string => (country ? `${country.name} · ${country.code}` : '—');
-
 /**
  * TVmaze summaries are HTML fragments; the details dialog renders them as
  * plain text paragraphs, so no remote markup ever reaches the DOM.

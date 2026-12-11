@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 
 import { STATUS } from '~/constants';
 import { trackSignIn, trackSignInError } from '~/analytics';
-import { resolveSignInReturnPath } from '~/utils';
+import { resolveSignInReturnPath } from '~/utils/resolveSignInReturnPath';
 
 import { isEmail } from '../utils';
 

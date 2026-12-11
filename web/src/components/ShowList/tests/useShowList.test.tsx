@@ -7,7 +7,7 @@ import { notify } from '~/notification';
 import { store } from '~/store';
 import { setFavoritesIds, selectFavoriteIds } from '~/store/favorites';
 import { favoriteWrites, stubApi } from '~/test/api-mock';
-import type { Show } from '~/types';
+import type { Show } from '~/types/show';
 
 import { useShowList } from '../logic/useShowList';
 

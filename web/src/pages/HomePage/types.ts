@@ -1,9 +1,9 @@
 import type { STATUS } from '~/constants';
-import type { SearchPage } from '~/types';
+import type { SearchPage } from '~/types/show';
 
 // The request shape belongs to the shared URL codec that produces it; it is
 // re-exported here for the page's own consumers (presenters and tasks).
-export type { SearchRequest } from '~/utils';
+export type { SearchRequest } from '~/utils/search-state/types';
 
 /**
  * The page presentation status: the four visual states. A Task-level outcome

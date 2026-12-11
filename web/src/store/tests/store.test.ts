@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { SearchPage, Show } from '~/types';
+import type { SearchPage, Show } from '~/types/show';
 
 import { store } from '..';
 import { setShowsResult, selectShows } from '../shows';

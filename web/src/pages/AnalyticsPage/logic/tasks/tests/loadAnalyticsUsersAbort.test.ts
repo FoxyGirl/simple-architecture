@@ -4,7 +4,7 @@ import { STATUS } from '~/constants';
 import { requestJson } from '~/libs/api';
 import { store } from '~/store';
 import { selectAnalyticsUsers, setAnalyticsUsers } from '~/store/analytics';
-import type { AnalyticsUserSummary } from '~/types';
+import type { AnalyticsUserSummary } from '~/types/analytics';
 
 import { loadAnalyticsUsers } from '../loadAnalyticsUsers';
 import {

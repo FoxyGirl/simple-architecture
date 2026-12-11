@@ -1,7 +1,7 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import type { SearchPage } from '~/types';
+import type { SearchPage } from '~/types/show';
 
 import { analyticsReducer } from '../../analytics';
 import { favoritesReducer } from '../../favorites';

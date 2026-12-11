@@ -1,5 +1,5 @@
 import type { STATUS } from '~/constants';
-import type { FavoritesSummary } from '~/types';
+import type { FavoritesSummary } from '~/types/show';
 
 /**
  * The outcome of the favorites-summary Tasks, returned to the caller.

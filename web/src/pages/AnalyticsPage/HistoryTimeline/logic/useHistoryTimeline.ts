@@ -7,7 +7,7 @@ import {
   selectAnalyticsSelectedUserId,
   selectAnalyticsUsers,
 } from '~/store/analytics';
-import { pluralize } from '~/utils';
+import { pluralize } from '~/utils/pluralize';
 
 import { buildDayGroups } from '../../utils';
 

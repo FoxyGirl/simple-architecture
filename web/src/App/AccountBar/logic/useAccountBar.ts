@@ -4,7 +4,7 @@ import { STATUS } from '~/constants';
 import { trackSignOut } from '~/analytics';
 import { notify } from '~/notification';
 import { selectSessionEmail } from '~/store/session';
-import { isAnalyticsViewerEmail } from '~/utils';
+import { isAnalyticsViewerEmail } from '~/utils/isAnalyticsViewerEmail';
 
 import type { AccountBarAccount } from '../types';
 

@@ -4,7 +4,7 @@ import { expect, vi } from 'vitest';
 import { ANALYTICS_USER_KIND } from '~/constants';
 import { notify } from '~/notification';
 import { toCall, type ApiCall } from '~/test/api-call';
-import type { AnalyticsEvent, AnalyticsUserSummary } from '~/types';
+import type { AnalyticsEvent, AnalyticsUserSummary } from '~/types/analytics';
 
 // Shared fixtures for the analytics viewer Task suites.
 

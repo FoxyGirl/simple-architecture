@@ -460,33 +460,33 @@ returning discriminated outcomes.
 
 **Tasks:**
 
-- [ ] Add the backend response shapes to `web/src/types.ts`:
+- [x] Add the backend response shapes to `web/src/types.ts`:
       `AnalyticsUserSummary` (`{ id, kind, label, eventCount,
 lastEventAt }`), `AnalyticsEvent` (`{ id, userId, userKind, name,
 payload, timestamp }`) — mirroring `server/types.ts`.
-- [ ] Write the slice suite first (red), then implement
+- [x] Write the slice suite first (red), then implement
       `web/src/store/analytics/` (`analyticsSlice.ts`, `selectors.ts`,
       `types.ts`, `index.ts`, `tests/`) per the existing slice pattern:
       users/events payloads stored verbatim, `selectedUserId`, loading
       statuses from the `STATUS` vocabulary; register it in
       `store/store.ts` and export from the store barrel.
-- [ ] Write the Task suites first (red) in
+- [x] Write the Task suites first (red) in
       `web/src/pages/AnalyticsPage/logic/tasks/tests/`: mocked
       `requestJson`, asserting endpoint paths, dispatches, and
       `STATUS.SUCCESS / ERROR / ABORTED` outcomes (errors via
       `toErrorMessage`, aborts reclassified, never thrown, never
       toasted).
-- [ ] Implement `loadAnalyticsUsers.ts` and `loadUserHistory.ts` in
+- [x] Implement `loadAnalyticsUsers.ts` and `loadUserHistory.ts` in
       `web/src/pages/AnalyticsPage/logic/tasks/` (dispatch straight to
       the store; `loadUserHistory` also sets `selectedUserId`).
-- [ ] Run the web gate: `npm run typecheck`, `npm run lint`,
+- [x] Run the web gate: `npm run typecheck`, `npm run lint`,
       `npm run test` — all green with the new suites.
 
 **Tests:**
 
-- [ ] Slice suite green: reducers store payloads verbatim, selectors
+- [x] Slice suite green: reducers store payloads verbatim, selectors
       derive the view data, reset/selection transitions covered.
-- [ ] Task suites green: success/error/aborted outcomes, correct
+- [x] Task suites green: success/error/aborted outcomes, correct
       endpoint composition (`/api/analytics/users`,
       `/api/analytics/users/:id/events` with an encoded id).
 
@@ -498,7 +498,7 @@ slice is inert until Phase 8 mounts the page).
 
 **Acceptance Criteria:**
 
-- [ ] The `analytics` slice is registered in the store; the
+- [x] The `analytics` slice is registered in the store; the
       `loadAnalyticsUsers`/`loadUserHistory` Tasks return discriminated
       outcomes and dispatch payloads verbatim; the slice and Task suites
       pass.

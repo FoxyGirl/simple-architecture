@@ -1,6 +1,7 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import { analyticsReducer } from '../../analytics';
 import { favoritesReducer } from '../../favorites';
 import { sessionReducer } from '../../session';
 import { showsReducer } from '../../shows';
@@ -17,6 +18,7 @@ const createTestStore = () =>
       featureFlags: featureFlagsReducer,
       session: sessionReducer,
       shows: showsReducer,
+      analytics: analyticsReducer,
     },
   });
 

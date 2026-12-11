@@ -43,7 +43,8 @@ Built with:
 | `npm run preview`      | Serve the production build                       |
 | `npm run typecheck`    | Typecheck both workspaces (no emit)              |
 | `npm run css-types`    | Regenerate CSS Module type files                 |
-| `npm run test`         | Vitest suites of both workspaces                 |
+| `npm run test:unit`    | Fast: Vitest tests hit by uncommitted changes    |
+| `npm run test:all`     | Full Vitest suites of both workspaces            |
 | `npm run test:e2e`     | Playwright E2E (boots stub + backend + frontend) |
 | `npm run lint`         | Check with ESLint                                |
 | `npm run lint:fix`     | Auto-fix ESLint issues                           |
@@ -201,11 +202,17 @@ forward to the workspaces (`npm run dev` -> `web`, `npm run server` ->
 
 ## Testing
 
-- `npm run test` runs the Vitest suites of both workspaces: `web/` uses
-  happy-dom with Testing Library, `server/` drives the exported Express app
-  with supertest (no port is bound). Each folder keeps its suite in a
+- `npm run test:unit` is the default fast check: it runs only the Vitest
+  suites affected by uncommitted changes, in both workspaces. `npm run test:all`
+  runs the full unit/integration suite (`npm run test` is an alias);
+  `npm run test:changed` narrows the run to the files passed after `--` (for
+  example `npm run test:changed -w web -- src/foo.ts`). In `web/` the suites
+  use happy-dom with Testing Library, in `server/` supertest drives the
+  exported Express app (no port is bound). Each folder keeps its suite in a
   colocated `tests/` subfolder.
-- `npm run test:e2e` runs the Playwright suite in `e2e/`. The config boots
+- `npm run test:e2e` runs the Playwright suite in `e2e/`;
+  `npm run test:e2e:changed` runs only the specs changed since `HEAD`. The
+  config boots
   three servers first: the local TVmaze stub on port 3002, the backend with
   `TVMAZE_BASE_URL=http://localhost:3002` (so it talks to the stub instead of
   the real API) and the frontend dev server. The stub counts upstream hits

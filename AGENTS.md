@@ -59,13 +59,22 @@ npm run build        # tsc -b && vite build -> web/dist/
 npm run preview      # serve the production build
 npm run typecheck    # tsc, no emit, in both workspaces (fails on type errors)
 npm run css-types    # regenerate the CSS Module type declarations
-npm run test         # Vitest suites of both workspaces (unit/integration)
-npm run test:e2e     # Playwright E2E (boots stub + backend + frontend servers)
+npm run test:unit    # DEFAULT fast check: tests affected by uncommitted changes (both workspaces)
+npm run test:all     # full Vitest suites of both workspaces (unit/integration)
+npm run test:changed # tests importing the given files: npm run test:changed -w web -- src/foo.ts
+npm run test         # alias of test:all
+npm run test:e2e     # Playwright E2E (slow; boots stub + backend + frontend servers)
+npm run test:e2e:changed # Playwright E2E limited to specs changed since HEAD
 npm run lint         # eslint .            (fails on errors)
 npm run lint:fix     # eslint . --fix
 npm run format       # prettier --write .  (rewrites every file)
 npm run format:check # prettier --check .  (read-only)
 ```
+
+Default workflow: run `npm run test:unit` while iterating — it runs only the
+Vitest suites affected by uncommitted changes. Run `npm run test:all` before
+finishing a task. E2E is slow and browser-based: run `npm run test:e2e` only
+when the change touches browser flows or the user explicitly asks.
 
 In `web/` tests live in a `tests/` folder inside the component folder they
 cover (e.g. `web/src/pages/HomePage/tests/`, happy-dom + Testing Library); the

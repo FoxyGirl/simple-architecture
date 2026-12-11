@@ -12,6 +12,8 @@
     "typecheck": "tsc -b --noEmit",
     "css-types": "node scripts/generate-css-types.mjs",
     "test": "vitest run",
+    "test:unit": "vitest --changed --run --passWithNoTests",
+    "test:changed": "vitest related --run --passWithNoTests",
     "build:server": "npm run build -w server",
     "start:server": "npm run start -w server"
   },

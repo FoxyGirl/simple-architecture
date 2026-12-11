@@ -68,7 +68,7 @@ npm run format:check # prettier --check .  (read-only)
 ```
 
 In `web/` tests live in a `tests/` folder inside the component folder they
-cover (e.g. `web/src/pages/HomePage/tests/`, jsdom + Testing Library); the
+cover (e.g. `web/src/pages/HomePage/tests/`, happy-dom + Testing Library); the
 backend follows the same rule — app-level suites live in `server/tests/`
 (supertest against the exported Express app) and each backend folder keeps the
 suite for its own code in `<folder>/tests/` (e.g.

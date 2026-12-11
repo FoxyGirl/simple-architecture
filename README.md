@@ -201,10 +201,10 @@ forward to the workspaces (`npm run dev` -> `web`, `npm run server` ->
 
 ## Testing
 
-- `npm run test` runs the Vitest suites of both workspaces: `web/` uses jsdom
-  with Testing Library, `server/` drives the exported Express app with
-  supertest (no port is bound). Each folder keeps its suite in a colocated
-  `tests/` subfolder.
+- `npm run test` runs the Vitest suites of both workspaces: `web/` uses
+  happy-dom with Testing Library, `server/` drives the exported Express app
+  with supertest (no port is bound). Each folder keeps its suite in a
+  colocated `tests/` subfolder.
 - `npm run test:e2e` runs the Playwright suite in `e2e/`. The config boots
   three servers first: the local TVmaze stub on port 3002, the backend with
   `TVMAZE_BASE_URL=http://localhost:3002` (so it talks to the stub instead of

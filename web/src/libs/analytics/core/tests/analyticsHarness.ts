@@ -26,10 +26,8 @@ export type AnalyticsHarness = {
 };
 
 /**
- * Harness: a recording fake transport (no suite touches the network), a
- * recording `navigator.sendBeacon` stub, transport failing modes and a
- * `pagehide` dispatcher. `setup` resets the lib seams before configuring;
- * `teardown` restores the inert state.
+ * Harness: a recording fake transport, a `sendBeacon` stub, failure modes and
+ * a `pagehide` dispatcher; `setup` resets the lib seams, `teardown` restores.
  */
 export const createAnalyticsHarness = (): AnalyticsHarness => {
   const sends: HarnessSend[] = [];
@@ -114,7 +112,8 @@ export const createAnalyticsHarness = (): AnalyticsHarness => {
       window.dispatchEvent(new Event('pagehide'));
     },
     removeSendBeacon: () => {
-      delete (navigator as { sendBeacon?: unknown }).sendBeacon;
+      // An own `undefined` hides the native prototype method (happy-dom).
+      (navigator as { sendBeacon?: unknown }).sendBeacon = undefined;
     },
   };
 };

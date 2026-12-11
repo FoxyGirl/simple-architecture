@@ -13,8 +13,8 @@ const noopSource = (): ServerMessageSource => ({
  * The default push transport: the browser's auto-reconnecting `EventSource`.
  * Every configured `eventTypes` entry is forwarded as `{ type, data }` with
  * the raw payload string — this module is the only SSE-aware place in the
- * library. Outside a browser (jsdom, SSR) the constructor is absent, so the
- * factory returns a no-op source and subscribing never crashes.
+ * library. Outside a browser (happy-dom, SSR) the constructor is absent, so
+ * the factory returns a no-op source and subscribing never crashes.
  */
 export const createSseMessageSource: CreateServerMessageSource = ({
   url,

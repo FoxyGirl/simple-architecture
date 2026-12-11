@@ -204,8 +204,9 @@ expose a configuration seam instead of reading the environment itself.
 - Module-scope state MUST be reset between tests through the lib's reset
   seams (`resetApi`, `resetFlagsStore`, `resetBreakpoints`) — a harness setup
   SHOULD call them before configuring.
-- Core suites MUST run without React (plain calls against jsdom browser
-  APIs); adapter suites use `renderHook` and flush updates inside `act`.
+- Core suites MUST run without React (plain calls against the happy-dom
+  browser APIs); adapter suites use `renderHook` and flush updates inside
+  `act`.
 - A harness consumers need MAY be published as a test seam — the only deep
   import allowed into a lib (`useFeatureFlagHarness`).
 - The 120-line file limit of [Coding Conventions](coding-conventions.md)

@@ -55,9 +55,14 @@ describe('ShowDetails tracking', () => {
     renderDetails();
 
     const dialog = openWebChannel();
-    fireEvent.click(
-      within(dialog).getByRole('link', { name: 'https://v.qq.com/' }),
-    );
+    const link = within(dialog).getByRole('link', {
+      name: 'https://v.qq.com/',
+    });
+
+    // happy-dom performs the anchor navigation: keep the test hermetic —
+    // the suite asserts the tracking, not the browser jump.
+    link.addEventListener('click', (event) => event.preventDefault());
+    fireEvent.click(link);
 
     expect(trackShowExternalLinkClick).toHaveBeenCalledTimes(1);
     expect(trackShowExternalLinkClick).toHaveBeenCalledWith(

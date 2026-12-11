@@ -405,31 +405,33 @@ frontend tokens (`web/src/styles/tokens.css`)
 
 **Tasks:**
 
-- [ ] Read the pen.dev skill docs via `read_skill` before editing:
+- [x] Read the pen.dev skill docs via `read_skill` before editing:
       `pen-schema.md`, `execute.md`, `design-system.md`,
       `code-website.md`; inspect the open documents via
       `get_app_state`.
-- [ ] Review the existing canvas structure (component frames on top,
+- [x] Review the existing canvas structure (component frames on top,
       screens below) and the `Design System` frame tokens; reuse
       existing components/tokens wherever possible.
-- [ ] Build the `Analytics Page` screen via `execute`: left panel —
+- [x] Build the `Analytics Page` screen via `execute`: left panel —
       the "Anonymous" group (expandable visitor entries) and user
       entries (email, event count, last active), with a selected state;
       right panel — the Timeline (day separators, human-readable event
       descriptions, `HH:MM:SS` times, event kind accents).
-- [ ] Keep the document root clean (only screens / component frames /
+- [x] Keep the document root clean (only screens / component frames /
       browser nodes); `save` the document.
-- [ ] If (and only if) a new token is unavoidable: add it to the canvas
+- [x] If (and only if) a new token is unavoidable: add it to the canvas
       variables, the `CSS VARIABLES` section and
-      `web/src/styles/tokens.css` in sync, with identical names/values.
+      `web/src/styles/tokens.css` in sync, with identical names/values
+      (no new token was needed — every style resolves to an existing
+      variable).
 
 **Tests:**
 
-- [ ] Re-read the saved document via the MCP tools and verify the node
+- [x] Re-read the saved document via the MCP tools and verify the node
       tree: the screen exists at the top level, the list panel and the
       Timeline match the PRD layout, and every fill/text style resolves
       to a design-system token (no hard-coded values).
-- [ ] `npm run format:check` / repo state unaffected (`.pen` is binary;
+- [x] `npm run format:check` / repo state unaffected (`.pen` is binary;
       no stray files created).
 
 **When ready:**
@@ -440,7 +442,7 @@ between canvas and `tokens.css`.
 
 **Acceptance Criteria:**
 
-- [ ] An `Analytics Page` screen exists in
+- [x] An `Analytics Page` screen exists in
       `design/ScreenScout-design.pen` (list + Anonymous group +
       Timeline) using design-system tokens; the document root contains
       only screens/component frames/browser nodes; any new tokens are

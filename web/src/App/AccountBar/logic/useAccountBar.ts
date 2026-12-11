@@ -1,7 +1,6 @@
 import { useSelector } from 'react-redux';
-import { useLocation, useNavigate } from 'react-router-dom';
 
-import { LOGIN_PATH, STATUS } from '~/constants';
+import { STATUS } from '~/constants';
 import { trackSignOut } from '~/analytics';
 import { notify } from '~/notification';
 import { selectSessionEmail } from '~/store/session';
@@ -13,26 +12,13 @@ import { logout } from './tasks/logout';
 
 /**
  * The account-bar presenter: it reads the signed-in email from the session
- * Entity and the current route, then prepares the account the View renders.
- * The Sign in action navigates to the dedicated Sign In page; on that page a
- * guest gets a Back to Home action that returns to the bare Home. Logout
- * runs the logout Task and reports a failure as a toast — the Task itself
- * never translates its outcome.
+ * Entity and prepares the account the View renders, plus the flag for the
+ * analytics link. Logout runs the logout Task and reports a failure as a
+ * toast — the Task itself never translates its outcome. The guest side
+ * (Sign in / Back to Home) is owned by the GuestAction presenter.
  */
 export const useAccountBar = () => {
   const email = useSelector(selectSessionEmail);
-  const location = useLocation();
-  const navigate = useNavigate();
-
-  const isSignInPage = location.pathname === LOGIN_PATH;
-
-  const goToSignIn = () => {
-    navigate(LOGIN_PATH);
-  };
-
-  const goToHome = () => {
-    navigate('/');
-  };
 
   const onLogout = async () => {
     const result = await logout();
@@ -50,12 +36,11 @@ export const useAccountBar = () => {
   const account: AccountBarAccount =
     email === null ? { kind: 'guest' } : { kind: 'user', email };
 
+  const isAnalyticsViewer = isAnalyticsViewerEmail(email);
+
   return {
     account,
-    isSignInPage,
-    isAnalyticsViewer: isAnalyticsViewerEmail(email),
-    goToSignIn,
-    goToHome,
+    isAnalyticsViewer,
     onLogout,
   };
 };

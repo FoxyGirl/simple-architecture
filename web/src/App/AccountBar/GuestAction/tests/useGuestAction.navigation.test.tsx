@@ -1,10 +1,7 @@
 import { cleanup, renderHook } from '@testing-library/react';
-import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { store } from '~/store';
-
-import { useAccountBar } from '../logic/useAccountBar';
+import { useGuestAction } from '../logic/useGuestAction';
 
 const navigate = vi.fn();
 const route = { pathname: '/' };
@@ -18,13 +15,9 @@ vi.mock('react-router-dom', async (importOriginal) => {
   };
 });
 
-const wrapper = ({ children }: { children: React.ReactNode }) => (
-  <Provider store={store}>{children}</Provider>
-);
+const renderAction = () => renderHook(() => useGuestAction());
 
-const renderBar = () => renderHook(() => useAccountBar(), { wrapper });
-
-describe('useAccountBar navigation', () => {
+describe('useGuestAction navigation', () => {
   beforeEach(() => {
     navigate.mockReset();
     route.pathname = '/';
@@ -33,7 +26,7 @@ describe('useAccountBar navigation', () => {
   afterEach(cleanup);
 
   it('opens the sign-in page', () => {
-    const { result } = renderBar();
+    const { result } = renderAction();
 
     result.current.goToSignIn();
 
@@ -42,7 +35,7 @@ describe('useAccountBar navigation', () => {
 
   it('opens the sign-in page from another route the same way', () => {
     route.pathname = '/favorites';
-    const { result } = renderBar();
+    const { result } = renderAction();
 
     result.current.goToSignIn();
 
@@ -51,7 +44,7 @@ describe('useAccountBar navigation', () => {
 
   it('returns to the bare Home', () => {
     route.pathname = '/login';
-    const { result } = renderBar();
+    const { result } = renderAction();
 
     result.current.goToHome();
 

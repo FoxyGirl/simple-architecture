@@ -1,22 +1,16 @@
-import { ArrowLeft, LogIn, LogOut, Tv } from 'lucide-react';
+import { LogOut, Tv } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import { ANALYTICS_PATH, HOME_PATH } from '~/constants';
 import { Button } from '~/ui-kit/Button';
 
+import { GuestAction } from './GuestAction';
 import { useAccountBar } from './logic/useAccountBar';
 
 import styles from './AccountBar.module.css';
 
 export const AccountBar = () => {
-  const {
-    account,
-    isSignInPage,
-    isAnalyticsViewer,
-    goToSignIn,
-    goToHome,
-    onLogout,
-  } = useAccountBar();
+  const { account, isAnalyticsViewer, onLogout } = useAccountBar();
 
   return (
     <header className={styles.bar}>
@@ -43,20 +37,8 @@ export const AccountBar = () => {
               onClick={onLogout}
             />
           </div>
-        ) : isSignInPage ? (
-          <Button
-            type="button"
-            label="Back to Home"
-            icon={<ArrowLeft size={13} />}
-            onClick={goToHome}
-          />
         ) : (
-          <Button
-            type="button"
-            label="Sign in"
-            icon={<LogIn size={13} />}
-            onClick={goToSignIn}
-          />
+          <GuestAction />
         )}
       </div>
     </header>

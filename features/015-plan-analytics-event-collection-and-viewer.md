@@ -187,7 +187,7 @@ are swallowed, the queue is bounded, and everything is injected through
 
 **Tasks:**
 
-- [ ] Write the harness and suites first (red):
+- [x] Write the harness and suites first (red):
       `libs/analytics/tests/analyticsHarness.ts` — a fake transport
       recording every send, controllable flush triggers, stubbed
       `sendBeacon`/`pagehide`; suites for the bounded queue (oldest
@@ -195,32 +195,32 @@ are swallowed, the queue is bounded, and everything is injected through
       one request per batch), inert default (no configuration -> no
       sends, no throws), transport errors (swallowed, no retry,
       subsequent `trackEvent` unaffected) and garbage resilience.
-- [ ] Implement `types.ts` (`AnalyticsEvent`, `AnalyticsConfig`, the
+- [x] Implement `types.ts` (`AnalyticsEvent`, `AnalyticsConfig`, the
       transport seam type) and `core/queue.ts` (module-scope bounded
       queue with eviction).
-- [ ] Implement `core/configure.ts`: `configureAnalytics` /
+- [x] Implement `core/configure.ts`: `configureAnalytics` /
       `resetAnalytics` with neutral inert defaults (no `import.meta.env`
       inside the lib).
-- [ ] Implement `core/flush.ts`: threshold + interval flush through the
+- [x] Implement `core/flush.ts`: threshold + interval flush through the
       configured transport, the `pagehide` -> `navigator.sendBeacon`
       path, and safe no-ops outside a browser (no `window`/`navigator`
       globals).
-- [ ] Implement `core/trackEvent.ts` (`trackEvent(name, payload)` —
+- [x] Implement `core/trackEvent.ts` (`trackEvent(name, payload)` —
       enqueue, never throws) and the explicit `flushAnalytics()`; wire
       the `index.ts` barrel exporting only `trackEvent`,
       `flushAnalytics`, `configureAnalytics`, `resetAnalytics` and the
       public types.
-- [ ] Run the web gate: `npm run typecheck`, `npm run lint`,
+- [x] Run the web gate: `npm run typecheck`, `npm run lint`,
       `npm run test`; the lib has no consumer yet, all pre-existing
       suites stay green.
 
 **Tests:**
 
-- [ ] Harness-driven suites green with the fake transport only — no real
+- [x] Harness-driven suites green with the fake transport only — no real
       network in any case.
-- [ ] `pagehide` flush proven through the stubbed global; outside a
+- [x] `pagehide` flush proven through the stubbed global; outside a
       browser the registration is a no-op and nothing crashes.
-- [ ] `resetAnalytics` restores the inert state (asserted in-suite).
+- [x] `resetAnalytics` restores the inert state (asserted in-suite).
 
 **When ready:**
 
@@ -231,18 +231,18 @@ respect the 120-line limit; the phase is committable on its own
 
 **Acceptance Criteria:**
 
-- [ ] `trackEvent(name, payload)` without configuration sends nothing
+- [x] `trackEvent(name, payload)` without configuration sends nothing
       and does not throw; after `configureAnalytics` events accumulate
       in the queue and leave as a single batch request on the
       threshold/interval; the fake transport via the configuration seam
       covers the whole path without the network.
-- [ ] A transport error is not rethrown, not retried and does not break
+- [x] A transport error is not rethrown, not retried and does not break
       subsequent `trackEvent` calls; when the queue overflows, the
       oldest events are evicted.
-- [ ] `pagehide` triggers the flush via `sendBeacon` (in jsdom — via a
+- [x] `pagehide` triggers the flush via `sendBeacon` (in jsdom — via a
       stubbed global); outside a browser, registering `pagehide` is a
       no-op.
-- [ ] `resetAnalytics` returns the lib to the inert state; the barrel
+- [x] `resetAnalytics` returns the lib to the inert state; the barrel
       exports only the public API; the harness-based suites pass.
 
 ### Phase 4: The app analytics domain (`web/src/analytics/`)

@@ -89,6 +89,21 @@ does not download browsers via npm — run `npx playwright install chromium`
 once on a fresh machine. Write tests before implementing a phase (red ->
 green); all later phases of the caching feature rely on this harness.
 
+## Testing and Verification Rules (Vitest + Playwright)
+
+### 1. Test Execution Commands (Strict Priority)
+
+- **NEVER** run `npm run test:all` or the full `npm run test:e2e` suite during the development cycle unless explicitly requested by the user.
+- For E2E verification, use only targeted test execution by modified file or tag:
+  `npx playwright test e2e/<filename>.spec.ts` or `npm run test:e2e:changed`.
+
+### 2. Limits on Generating New Tests
+
+- **DO NOT** write tests for trivial markup, CSS classes, static rendering without logic, or prop passing.
+- Unit tests (Vitest): cover only business logic, utilities, custom hooks, validation, and state branching. Write a maximum of **3–5 focused test cases per module**.
+- E2E tests (Playwright): write tests **ONLY** for critical end-to-end user flows (authentication, form submission, payments, navigation). Do not duplicate functionality already covered by Vitest.
+- Combine sequential steps of the same user scenario into a single `test(...)` instead of creating dozens of small tests that repeatedly reopen the page.
+
 ## Project Documentation
 
 Project documentation defines the mandatory rules and conventions

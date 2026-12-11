@@ -1,6 +1,7 @@
 import type { Mock } from 'vitest';
 import { expect, vi } from 'vitest';
 
+import { ANALYTICS_USER_KIND } from '~/constants';
 import { notify } from '~/notification';
 import { toCall, type ApiCall } from '~/test/api-call';
 import type { AnalyticsEvent, AnalyticsUserSummary } from '~/types';
@@ -9,7 +10,7 @@ import type { AnalyticsEvent, AnalyticsUserSummary } from '~/types';
 
 export const user = (id: string, eventCount: number): AnalyticsUserSummary => ({
   id,
-  kind: 'user',
+  kind: ANALYTICS_USER_KIND.USER,
   label: id,
   eventCount,
   lastEventAt: 1765450000000,
@@ -20,7 +21,7 @@ export const visitor = (
   eventCount: number,
 ): AnalyticsUserSummary => ({
   id,
-  kind: 'anonymous',
+  kind: ANALYTICS_USER_KIND.ANONYMOUS,
   label: id,
   eventCount,
   lastEventAt: 1765450000000,
@@ -40,7 +41,7 @@ export function historyEvent(id: string, timestamp: number): AnalyticsEvent {
   return {
     id,
     userId: 'admin@test.dev',
-    userKind: 'user',
+    userKind: ANALYTICS_USER_KIND.USER,
     // A fixture name outside the catalog: the catalog suite forbids event
     // name literals anywhere but events.ts, and the viewer reads names
     // opaquely, so fixtures carry an arbitrary snake_case name.

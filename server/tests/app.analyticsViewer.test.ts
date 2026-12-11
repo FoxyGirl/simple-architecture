@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import { ANALYTICS_USER_KIND } from '@server/routes/analytics';
+
 import {
   getUsers,
   getUsersAnonymous,
@@ -75,10 +77,10 @@ describe('analytics viewer API', () => {
       OTHER_VISITOR,
     ]);
     expect(rows.map((row) => row.kind)).toEqual([
-      'user',
-      'user',
-      'anonymous',
-      'anonymous',
+      ANALYTICS_USER_KIND.USER,
+      ANALYTICS_USER_KIND.USER,
+      ANALYTICS_USER_KIND.ANONYMOUS,
+      ANALYTICS_USER_KIND.ANONYMOUS,
     ]);
     expect(rows.map((row) => row.eventCount)).toEqual([2, 1, 1, 1]);
     expect(rows[0]?.label).toBe(USER);

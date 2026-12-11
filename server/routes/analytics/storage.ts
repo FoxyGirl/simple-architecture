@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+import { ANALYTICS_USER_KIND } from './constants';
 import type {
   AnalyticsEventEntry,
   AnalyticsUserSummary,
@@ -41,7 +42,10 @@ export const addEvent = (
   const event: StoredAnalyticsEvent = {
     id: randomUUID(),
     userId,
-    userKind: anonymousId !== '' ? 'anonymous' : 'user',
+    userKind:
+      anonymousId !== ''
+        ? ANALYTICS_USER_KIND.ANONYMOUS
+        : ANALYTICS_USER_KIND.USER,
     name: entry.name,
     payload: entry.payload ?? {},
     timestamp: Date.now(),
@@ -61,7 +65,7 @@ export const listUserSummaries = (): AnalyticsUserSummary[] => {
     .filter(([, events]) => events.length > 0)
     .map(([id, events]) => ({
       id,
-      kind: events[0]?.userKind ?? 'user',
+      kind: events[0]?.userKind ?? ANALYTICS_USER_KIND.USER,
       label: id,
       eventCount: events.length,
       lastEventAt: events.reduce(
@@ -71,8 +75,10 @@ export const listUserSummaries = (): AnalyticsUserSummary[] => {
     }));
 
   return [
-    ...summaries.filter((summary) => summary.kind === 'user'),
-    ...summaries.filter((summary) => summary.kind === 'anonymous'),
+    ...summaries.filter((summary) => summary.kind === ANALYTICS_USER_KIND.USER),
+    ...summaries.filter(
+      (summary) => summary.kind === ANALYTICS_USER_KIND.ANONYMOUS,
+    ),
   ];
 };
 

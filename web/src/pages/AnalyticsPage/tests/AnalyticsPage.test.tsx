@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import * as analytics from '~/analytics';
 import { ANALYTICS_EVENT } from '~/analytics';
+import { ANALYTICS_USER_KIND } from '~/constants';
 import { requestJson } from '~/libs/api';
 import { store } from '~/store';
 import { clearSession } from '~/store/session';
@@ -27,14 +28,14 @@ const api = vi.mocked(requestJson);
 const USERS: AnalyticsUserSummary[] = [
   {
     id: 'admin@test.dev',
-    kind: 'user',
+    kind: ANALYTICS_USER_KIND.USER,
     label: 'admin@test.dev',
     eventCount: 2,
     lastEventAt: new Date(2026, 11, 11, 12, 4, 33).getTime(),
   },
   {
     id: '7f3ae2c1-4b8d',
-    kind: 'anonymous',
+    kind: ANALYTICS_USER_KIND.ANONYMOUS,
     label: '7f3ae2c1-4b8d',
     eventCount: 1,
     lastEventAt: new Date(2026, 11, 11, 12, 3, 58).getTime(),
@@ -45,7 +46,7 @@ const EVENTS: AnalyticsEvent[] = [
   {
     id: 'e1',
     userId: 'admin@test.dev',
-    userKind: 'user',
+    userKind: ANALYTICS_USER_KIND.USER,
     name: ANALYTICS_EVENT.SEARCH_SUBMIT,
     payload: { query: 'breaking bad' },
     timestamp: new Date(2026, 11, 11, 10, 3, 31).getTime(),

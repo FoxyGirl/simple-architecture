@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { ANALYTICS_USER_KIND as KIND } from '../constants';
 import {
   addEvent,
   eventsByUserId,
@@ -29,7 +30,7 @@ describe('analytics storage', () => {
       null,
     );
 
-    expect(stored).toMatchObject({ userId: VISITOR, userKind: 'anonymous' });
+    expect(stored).toMatchObject({ userId: VISITOR, userKind: KIND.ANONYMOUS });
     expect(stored?.name).toBe('page_view');
     expect(stored?.payload).toEqual({ path: '/home' });
     expect(stored?.timestamp).toBe(T0);
@@ -40,7 +41,7 @@ describe('analytics storage', () => {
   it('stores an event without a visitor id under the session email', () => {
     const stored = addEvent({ name: 'search_submit' }, ADA);
 
-    expect(stored).toMatchObject({ userId: ADA, userKind: 'user' });
+    expect(stored).toMatchObject({ userId: ADA, userKind: KIND.USER });
     expect(stored?.payload).toEqual({});
   });
 
@@ -48,7 +49,7 @@ describe('analytics storage', () => {
     // Tracked before sign-in, flushed after it: the event stays anonymous.
     const stored = addEvent({ name: 'page_view', anonymousId: VISITOR }, ADA);
 
-    expect(stored?.userKind).toBe('anonymous');
+    expect(stored?.userKind).toBe(KIND.ANONYMOUS);
     expect(stored?.userId).toBe(VISITOR);
     expect(eventsByUserId[ADA]).toBeUndefined();
   });
@@ -86,7 +87,7 @@ describe('analytics storage', () => {
     const rows = listUserSummaries();
 
     expect(rows.map((row) => row.id)).toEqual([ADA, VISITOR]);
-    expect(rows.map((row) => row.kind)).toEqual(['user', 'anonymous']);
+    expect(rows.map((row) => row.kind)).toEqual([KIND.USER, KIND.ANONYMOUS]);
     expect(rows.map((row) => row.eventCount)).toEqual([2, 1]);
     expect(rows.map((row) => row.lastEventAt)).toEqual([T0 + 2000, T0]);
     expect(rows[0]?.label).toBe(ADA);

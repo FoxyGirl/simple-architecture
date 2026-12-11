@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { ANALYTICS_USER_KIND, type AnalyticsUserKind } from '~/constants';
 import { store } from '~/store';
 import { setAnalyticsSelection, setAnalyticsUsers } from '~/store/analytics';
 import type { AnalyticsUserSummary } from '~/types';
@@ -13,16 +14,16 @@ const at = (h: number, m: number, s: number): number =>
 
 const summary = (
   id: string,
-  kind: 'user' | 'anonymous',
+  kind: AnalyticsUserKind,
   eventCount: number,
   lastEventAt: number,
 ): AnalyticsUserSummary => ({ id, kind, label: id, eventCount, lastEventAt });
 
 const USERS: AnalyticsUserSummary[] = [
-  summary('admin@test.dev', 'user', 128, at(12, 4, 33)),
-  summary('user@test.dev', 'user', 42, at(11, 47, 2)),
-  summary('7f3ae2c1-4b8d', 'anonymous', 17, at(12, 3, 58)),
-  summary('9c02fb77-ea31', 'anonymous', 8, at(11, 22, 40)),
+  summary('admin@test.dev', ANALYTICS_USER_KIND.USER, 128, at(12, 4, 33)),
+  summary('user@test.dev', ANALYTICS_USER_KIND.USER, 42, at(11, 47, 2)),
+  summary('7f3ae2c1-4b8d', ANALYTICS_USER_KIND.ANONYMOUS, 17, at(12, 3, 58)),
+  summary('9c02fb77-ea31', ANALYTICS_USER_KIND.ANONYMOUS, 8, at(11, 22, 40)),
 ];
 
 // The panel View is exercised through the real store: its presenter reads the

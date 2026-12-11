@@ -3,6 +3,7 @@ import { Provider } from 'react-redux';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import * as analytics from '~/analytics';
+import { ANALYTICS_USER_KIND } from '~/constants';
 import { ApiError, requestJson } from '~/libs/api';
 import { notify } from '~/notification';
 import { store } from '~/store';
@@ -45,7 +46,7 @@ const at = (h: number, m: number, s: number): number =>
 const USERS: AnalyticsUserSummary[] = [
   {
     id: 'admin@test.dev',
-    kind: 'user',
+    kind: ANALYTICS_USER_KIND.USER,
     label: 'admin@test.dev',
     eventCount: 3,
     lastEventAt: at(12, 4, 33),
@@ -56,7 +57,7 @@ const EVENTS: AnalyticsEvent[] = [
   {
     id: 'e1',
     userId: 'admin@test.dev',
-    userKind: 'user',
+    userKind: ANALYTICS_USER_KIND.USER,
     name: analytics.ANALYTICS_EVENT.PAGE_VIEW,
     payload: { path: '/' },
     timestamp: at(10, 2, 41),
@@ -67,7 +68,6 @@ const wrapper = ({ children }: { children: React.ReactNode }) => (
   <Provider store={store}>{children}</Provider>
 );
 
-// The selection run: applies the identity, loads its history and tracks it.
 describe('useAnalyticsPage selection', () => {
   beforeEach(() => {
     api.mockReset();

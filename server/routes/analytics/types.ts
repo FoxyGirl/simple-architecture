@@ -1,5 +1,8 @@
+import type { ANALYTICS_USER_KIND } from './constants';
+
 /** Which identity an event is attributed to (PRD 015 Step 1). */
-export type AnalyticsUserKind = 'user' | 'anonymous';
+export type AnalyticsUserKind =
+  (typeof ANALYTICS_USER_KIND)[keyof typeof ANALYTICS_USER_KIND];
 
 /**
  * One entry of an ingested batch as the tracking lib sends it: the catalog

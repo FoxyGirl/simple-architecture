@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { ANALYTICS_USER_KIND } from '@server/routes/analytics';
+
 import {
   eventsByUserId,
   getUserHistory,
@@ -45,7 +47,7 @@ describe('analytics event ingestion', () => {
 
     expect(stored).toMatchObject({
       userId: VISITOR,
-      userKind: 'anonymous',
+      userKind: ANALYTICS_USER_KIND.ANONYMOUS,
       name: 'page_view',
       payload: { path: '/home' },
     });
@@ -62,7 +64,7 @@ describe('analytics event ingestion', () => {
     expect(response.body).toEqual({ accepted: 1 });
     expect(eventsByUserId[USER]?.[0]).toMatchObject({
       userId: USER,
-      userKind: 'user',
+      userKind: ANALYTICS_USER_KIND.USER,
       name: 'search_submit',
     });
   });
@@ -74,7 +76,9 @@ describe('analytics event ingestion', () => {
     ]);
 
     expect(response.body).toEqual({ accepted: 1 });
-    expect(eventsByUserId[VISITOR]?.[0]?.userKind).toBe('anonymous');
+    expect(eventsByUserId[VISITOR]?.[0]?.userKind).toBe(
+      ANALYTICS_USER_KIND.ANONYMOUS,
+    );
     expect(eventsByUserId[USER]).toBeUndefined();
   });
 

@@ -1,5 +1,6 @@
 import { configureStore } from '@reduxjs/toolkit';
 
+import { ANALYTICS_USER_KIND } from '~/constants';
 import type { AnalyticsEvent, AnalyticsUserSummary } from '~/types';
 
 import { analyticsReducer } from '../../analytics';
@@ -12,7 +13,7 @@ import { showsReducer } from '../../shows';
 
 export const user = (id: string, eventCount: number): AnalyticsUserSummary => ({
   id,
-  kind: 'user',
+  kind: ANALYTICS_USER_KIND.USER,
   label: id,
   eventCount,
   lastEventAt: 1765450000000,
@@ -24,7 +25,7 @@ export const historyEvent = (
 ): AnalyticsEvent => ({
   id,
   userId: 'admin@test.dev',
-  userKind: 'user',
+  userKind: ANALYTICS_USER_KIND.USER,
   // A fixture name outside the catalog: the catalog suite forbids event
   // name literals anywhere but events.ts, and the Entity reads names
   // opaquely, so fixtures carry an arbitrary snake_case name.

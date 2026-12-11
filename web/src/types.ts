@@ -1,6 +1,8 @@
 /** App-wide shapes: the TVmaze model, backend envelopes and request-layer
  * primitives. Owner-specific types stay in that owner's `types.ts`. */
 
+import type { AnalyticsUserKind } from './constants';
+
 export type ShowStatus =
   'Running' | 'Ended' | 'In Development' | 'To Be Determined' | 'Scheduled';
 
@@ -96,9 +98,6 @@ export type FavoritesListSnapshot = Pick<
 export type AuthSession = {
   email: string | null;
 };
-
-/** Which identity an event is attributed to: email or visitor id. */
-export type AnalyticsUserKind = 'user' | 'anonymous';
 
 /** The `GET /api/analytics/users` row: one identity, its count and time. */
 export type AnalyticsUserSummary = {

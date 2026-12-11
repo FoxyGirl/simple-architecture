@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import { ANALYTICS_USER_KIND } from '@server/routes/analytics';
+
 import {
   getUserHistory,
   getUserHistoryAnonymous,
@@ -60,7 +62,7 @@ describe('analytics history API', () => {
     expect(response.body).toHaveLength(1);
     expect(response.body[0]).toMatchObject({
       userId: USER,
-      userKind: 'user',
+      userKind: ANALYTICS_USER_KIND.USER,
       name: 'sign_in',
     });
   });

@@ -2,6 +2,7 @@ import { renderHook, waitFor } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { ANALYTICS_USER_KIND } from '~/constants';
 import { ApiError, requestJson } from '~/libs/api';
 import { notify } from '~/notification';
 import { store } from '~/store';
@@ -39,7 +40,7 @@ const user = (
   lastEventAt: number,
 ): AnalyticsUserSummary => ({
   id,
-  kind: 'user',
+  kind: ANALYTICS_USER_KIND.USER,
   label: id,
   eventCount,
   lastEventAt,

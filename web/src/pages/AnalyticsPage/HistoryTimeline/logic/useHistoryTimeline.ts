@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useSelector } from 'react-redux';
 
+import { ANALYTICS_USER_KIND } from '~/constants';
 import {
   selectAnalyticsEvents,
   selectAnalyticsSelectedUserId,
@@ -43,7 +44,7 @@ export const useHistoryTimeline = ({
     headingMeta:
       selected === null
         ? null
-        : `${selected.eventCount} ${pluralize(selected.eventCount, 'event')} · ${selected.kind === 'user' ? 'signed-in user' : 'anonymous visitor'}`,
+        : `${selected.eventCount} ${pluralize(selected.eventCount, 'event')} · ${selected.kind === ANALYTICS_USER_KIND.USER ? 'signed-in user' : 'anonymous visitor'}`,
     isEmpty:
       !isHistoryLoading &&
       !isHistoryError &&

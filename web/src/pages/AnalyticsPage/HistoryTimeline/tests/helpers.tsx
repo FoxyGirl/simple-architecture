@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { Provider } from 'react-redux';
 
 import { ANALYTICS_EVENT } from '~/analytics';
+import { ANALYTICS_USER_KIND } from '~/constants';
 import { store } from '~/store';
 import {
   setAnalyticsEvents,
@@ -25,7 +26,7 @@ export const event = (
 ): AnalyticsEvent => ({
   id,
   userId: 'admin@test.dev',
-  userKind: 'user',
+  userKind: ANALYTICS_USER_KIND.USER,
   name,
   payload,
   timestamp,
@@ -34,7 +35,7 @@ export const event = (
 export const USERS: AnalyticsUserSummary[] = [
   {
     id: 'admin@test.dev',
-    kind: 'user',
+    kind: ANALYTICS_USER_KIND.USER,
     label: 'admin@test.dev',
     eventCount: 6,
     lastEventAt: at(11, 12, 4, 33),

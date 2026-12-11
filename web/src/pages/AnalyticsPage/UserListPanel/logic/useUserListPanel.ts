@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 
+import { ANALYTICS_USER_KIND } from '~/constants';
 import {
   selectAnalyticsSelectedUserId,
   selectAnalyticsUsers,
@@ -43,8 +44,12 @@ export const useUserListPanel = ({
     });
 
     return [
-      users.filter((summary) => summary.kind === 'user').map(toRow),
-      users.filter((summary) => summary.kind === 'anonymous').map(toRow),
+      users
+        .filter((summary) => summary.kind === ANALYTICS_USER_KIND.USER)
+        .map(toRow),
+      users
+        .filter((summary) => summary.kind === ANALYTICS_USER_KIND.ANONYMOUS)
+        .map(toRow),
     ];
   }, [users, selectedUserId]);
 

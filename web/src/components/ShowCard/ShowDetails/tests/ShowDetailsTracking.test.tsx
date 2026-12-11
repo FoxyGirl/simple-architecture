@@ -1,0 +1,68 @@
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import * as analytics from '~/analytics';
+import { resetFeatureFlagsHarness } from '~/libs/featureFlags/adapters/tests/useFeatureFlagHarness';
+
+import { renderDetails } from './detailsHarness';
+
+vi.mock('~/analytics', async (importOriginal) =>
+  (await import('~/test/analytics-mock')).analyticsSpiesFactory(importOriginal),
+);
+
+const trackShowDetailsOpen = vi.mocked(analytics.trackShowDetailsOpen);
+const trackShowExternalLinkClick = vi.mocked(
+  analytics.trackShowExternalLinkClick,
+);
+
+const openDetails = () => {
+  fireEvent.click(
+    screen.getByRole('button', { name: 'View details for Show One' }),
+  );
+};
+
+const openWebChannel = () => {
+  openDetails();
+  fireEvent.click(screen.getByRole('button', { name: 'Web channel' }));
+
+  return screen.getByRole('dialog', { name: 'Web Channel' });
+};
+
+describe('ShowDetails tracking', () => {
+  beforeEach(() => {
+    trackShowDetailsOpen.mockClear();
+    trackShowExternalLinkClick.mockClear();
+  });
+
+  afterEach(() => {
+    cleanup();
+    resetFeatureFlagsHarness();
+  });
+
+  it('records show_details_open with the show id and name', () => {
+    renderDetails();
+
+    openDetails();
+
+    expect(trackShowDetailsOpen).toHaveBeenCalledTimes(1);
+    expect(trackShowDetailsOpen).toHaveBeenCalledWith({
+      id: 1,
+      name: 'Show One',
+    });
+  });
+
+  it('records show_external_link_click with the show and the url', () => {
+    renderDetails();
+
+    const dialog = openWebChannel();
+    fireEvent.click(
+      within(dialog).getByRole('link', { name: 'https://v.qq.com/' }),
+    );
+
+    expect(trackShowExternalLinkClick).toHaveBeenCalledTimes(1);
+    expect(trackShowExternalLinkClick).toHaveBeenCalledWith(
+      { id: 1, name: 'Show One' },
+      'https://v.qq.com/',
+    );
+  });
+});

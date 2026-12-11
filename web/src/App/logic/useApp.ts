@@ -6,6 +6,7 @@ import { selectIsAuthenticated } from '~/store/session';
 import { resolveSignInReturnPath } from '~/utils';
 
 import { restoreSession } from './tasks/restoreSession';
+import { usePageViewTracking } from './usePageViewTracking';
 
 /**
  * The App presenter: it restores the session once on boot, exposes the
@@ -22,6 +23,8 @@ export const useApp = () => {
   const location = useLocation();
   const [isSessionReady, setIsSessionReady] = useState(false);
   const hasRestored = useRef(false);
+
+  usePageViewTracking();
 
   const signInReturnPath = resolveSignInReturnPath(location.state);
 

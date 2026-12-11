@@ -2,6 +2,7 @@ import { useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import { LOGIN_PATH, STATUS } from '~/constants';
+import { trackSignOut } from '~/analytics';
 import { notify } from '~/notification';
 import { selectSessionEmail } from '~/store/session';
 
@@ -35,7 +36,14 @@ export const useAccountBar = () => {
   const onLogout = async () => {
     const result = await logout();
 
-    if (result.status === STATUS.ERROR) notify.error(result.message);
+    if (result.status === STATUS.ERROR) {
+      notify.error(result.message);
+      return;
+    }
+
+    // Tracked after the success: the session is already cleared, so the
+    // event carries the visitor attribution (stamped at track time).
+    trackSignOut();
   };
 
   const account: AccountBarAccount =

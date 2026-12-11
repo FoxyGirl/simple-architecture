@@ -329,45 +329,45 @@ behavior.
 
 **Tasks:**
 
-- [ ] Write the `usePageViewTracking` suite first (red), then implement
+- [x] Write the `usePageViewTracking` suite first (red), then implement
       it in `web/src/App/logic/` (effect on `useLocation` ->
       `trackPageView(path)`) and mount it in `App` (null-rendering or
       inside `useApp` per the architecture doc); `page_view` fires on
       every route change, including the first render.
-- [ ] HomePage search tracking (suite first): `search_submit` on an
+- [x] HomePage search tracking (suite first): `search_submit` on an
       executed search and debounced `search_input` from the search-field
       presenter — wired where the query reaches the presenter/Task, not
       into the raw `onChange`.
-- [ ] HomePage browse tracking (suite first): `genre_filter_change`
+- [x] HomePage browse tracking (suite first): `genre_filter_change`
       (with the genre), `page_change` (with the page number),
       `show_details_open` (show id/name) and
       `show_external_link_click` (show id, url) in the corresponding
       presenters/handlers.
-- [ ] Favorites tracking (suite first): `favorite_add` /
+- [x] Favorites tracking (suite first): `favorite_add` /
       `favorite_remove` with show id and name on the HomePage card
       toggle and on FavoritesPage toggle/removal — stamped at the
       optimistic-toggle call site so both signed-in and guest flows are
       covered.
-- [ ] Auth tracking (suite first): `sign_in` (email) on SignInPage
+- [x] Auth tracking (suite first): `sign_in` (email) on SignInPage
       success, `sign_in_error` on failure (no password text), `sign_out`
       in the AccountBar logout flow.
-- [ ] Admin tracking (suite first): `flag_create`, `flag_toggle`,
+- [x] Admin tracking (suite first): `flag_create`, `flag_toggle`,
       `flag_delete` with the flag name in the AdminPage presenters/Tasks.
-- [ ] Regression pass: the full web suite, typecheck and lint are green;
+- [x] Regression pass: the full web suite, typecheck and lint are green;
       a suite with a failing fake transport proves every tracked
       operation completes and shows no toast (fire-and-forget contract).
 
 **Tests:**
 
-- [ ] Each call site's suite asserts the emitted catalog event name and
+- [x] Each call site's suite asserts the emitted catalog event name and
       payload (mocked `~/analytics` barrel), including the debounce
       behavior for `search_input` (one event after ~600 ms of silence,
       not per keystroke).
-- [ ] Password fields emit nothing; the sign-in email appears only in
+- [x] Password fields emit nothing; the sign-in email appears only in
       `sign_in`.
-- [ ] Analytics transport failure changes no UI outcome: operations
+- [x] Analytics transport failure changes no UI outcome: operations
       succeed, no toasts, no re-render differences.
-- [ ] `npm run test:e2e` passes unchanged (tracking is invisible to the
+- [x] `npm run test:e2e` passes unchanged (tracking is invisible to the
       existing specs).
 
 **When ready:**
@@ -379,18 +379,18 @@ every suite is green and the phase is committable on its own.
 
 **Acceptance Criteria:**
 
-- [ ] Every route change records `page_view` with the path; a search
+- [x] Every route change records `page_view` with the path; a search
       records `search_submit`; typing in the search field records a
       single `search_input` after the debounce (~600 ms of silence), not
       per keystroke; genre change, pagination page change, opening the
       show details and an external link click record their respective
       events.
-- [ ] The favorite toggle records `favorite_add`/`favorite_remove` with
+- [x] The favorite toggle records `favorite_add`/`favorite_remove` with
       the show id and name (HomePage and FavoritesPage); sign-in records
       `sign_in` (success) or `sign_in_error`; sign-out records
       `sign_out`; flag operations record
       `flag_create`/`flag_toggle`/`flag_delete` with the flag name.
-- [ ] Password fields are not tracked; an analytics failure (a fake
+- [x] Password fields are not tracked; an analytics failure (a fake
       transport that errors) does not change UI behavior: operations
       complete and no toasts appear.
 

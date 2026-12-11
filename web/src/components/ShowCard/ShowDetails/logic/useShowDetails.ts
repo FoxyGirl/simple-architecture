@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { trackShowDetailsOpen, trackShowExternalLinkClick } from '~/analytics';
 import { useFeatureFlag } from '~/libs/featureFlags';
 
 import { formatCountry, formatSummary } from '~/utils';
@@ -9,14 +10,22 @@ import type { ShowDetailsProps, WebChannelDetails } from '../types';
 const NO_DATA = '—';
 const NO_SUMMARY = 'No summary available.';
 
-type UseShowDetailsParams = Pick<ShowDetailsProps, 'summary' | 'webChannel'>;
+type UseShowDetailsParams = Pick<
+  ShowDetailsProps,
+  'showId' | 'showName' | 'summary' | 'webChannel'
+>;
 
 /**
  * The ShowDetails presenter owns the transient dialog state, reads the live
  * show-details flag and prepares everything both dialogs render: the
  * display-ready summary and the narrowed web-channel block (never its id).
+ * Opening the details and clicking the channel's external site link are
+ * recorded as analytics events with the show identity — fire-and-forget,
+ * the dialogs open either way.
  */
 export const useShowDetails = ({
+  showId,
+  showName,
   summary,
   webChannel,
 }: UseShowDetailsParams) => {
@@ -32,13 +41,22 @@ export const useShowDetails = ({
     hasSite: Boolean(webChannel?.officialSite),
   };
 
-  const openDetails = () => setIsDetailsOpen(true);
+  const openDetails = () => {
+    trackShowDetailsOpen({ id: showId, name: showName });
+    setIsDetailsOpen(true);
+  };
   const closeDetails = () => {
     setIsDetailsOpen(false);
     setIsWebChannelOpen(false);
   };
   const openWebChannel = () => setIsWebChannelOpen(true);
   const closeWebChannel = () => setIsWebChannelOpen(false);
+  const onSiteClick = () => {
+    trackShowExternalLinkClick(
+      { id: showId, name: showName },
+      preparedWebChannel.site,
+    );
+  };
 
   return {
     isEnabled,
@@ -52,5 +70,6 @@ export const useShowDetails = ({
     closeDetails,
     openWebChannel,
     closeWebChannel,
+    onSiteClick,
   };
 };

@@ -63,6 +63,7 @@ export const ShowCard = memo((props: ShowCardProps) => {
         </div>
 
         <ShowDetails
+          showId={props.show.id}
           showName={props.show.name}
           summary={props.show.summary}
           webChannel={props.show.webChannel}

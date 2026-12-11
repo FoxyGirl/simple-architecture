@@ -15,6 +15,7 @@ const renderDetails = () => {
 
   return render(
     <ShowDetails
+      showId={selected.id}
       showName={selected.name}
       summary={selected.summary}
       webChannel={selected.webChannel}

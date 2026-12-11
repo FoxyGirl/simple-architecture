@@ -3,6 +3,7 @@ import type { ChangeEvent, FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import { STATUS } from '~/constants';
+import { trackSignIn, trackSignInError } from '~/analytics';
 import { resolveSignInReturnPath } from '~/utils';
 
 import { isEmail } from '../utils';
@@ -54,10 +55,14 @@ export const useSignInPage = () => {
     setIsSubmitting(false);
 
     if (result.status === STATUS.SUCCESS) {
+      trackSignIn(trimmed);
       navigate(resolveSignInReturnPath(location.state), { replace: true });
       return;
     }
 
+    // The failure event carries the backend message only — never the
+    // password input, and the email appears solely in the success event.
+    trackSignInError(result.message);
     setErrorMessage(result.message);
   };
 

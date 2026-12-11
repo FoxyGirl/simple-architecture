@@ -256,42 +256,42 @@ snapshot read outside React), composed once at boot via
 
 **Tasks:**
 
-- [ ] Create the event catalog `web/src/analytics/events.ts`: the
+- [x] Create the event catalog `web/src/analytics/events.ts`: the
       `ANALYTICS_EVENT` `as const` map with all 17 PRD names
       (`app_boot` … `analytics_user_select`) + barrel `index.ts`.
-- [ ] Write the visitor-id suite first (red), then implement
+- [x] Write the visitor-id suite first (red), then implement
       `web/src/analytics/visitorId.ts`: a UUID persisted under the
       `screenscout_visitor_id` localStorage key, reused on subsequent
       reads, recreated only when absent; safe when `localStorage`
       throws/unavailable.
-- [ ] Write the attribution suites first (red), then implement
+- [x] Write the attribution suites first (red), then implement
       `web/src/analytics/track.ts`: reads the session snapshot from the
       store outside React (`store.getState()` +
       `selectSessionEmail`); signed-in -> no `anonymousId`, signed-out
       -> `anonymousId` = visitor id; events tracked before `setSession`
       and flushed after it still carry `anonymousId`.
-- [ ] Implement the debounce utility for `search_input` (~600 ms of
+- [x] Implement the debounce utility for `search_input` (~600 ms of
       silence -> one event; a submit within the window cancels the
       pending input event) with its suite.
-- [ ] Implement the typed helpers (`trackPageView`, `trackSearchInput`,
+- [x] Implement the typed helpers (`trackPageView`, `trackSearchInput`,
       `trackSearchSubmit`, `trackFavoriteToggle`, `trackSignIn`,
       `trackSignInError`, `trackSignOut`, `trackFlag*`, …) delegating to
       the lib's `trackEvent` with catalog names only; suites assert the
       emitted name/payload per helper.
-- [ ] Wire the boot composition in `main.tsx`:
+- [x] Wire the boot composition in `main.tsx`:
       `configureAnalytics({ baseUrl: import.meta.env.VITE_API_URL ?? '',
 endpoint: '/api/analytics/events' })` next to `configureApi`, and
       fire `app_boot` at startup.
 
 **Tests:**
 
-- [ ] Visitor-id, attribution (before/after `setSession`), debounce and
+- [x] Visitor-id, attribution (before/after `setSession`), debounce and
       helper suites green (mock the `~/libs/analytics` barrel or use its
       configuration seam).
-- [ ] A repo-wide check proves no event-name string literal appears
+- [x] A repo-wide check proves no event-name string literal appears
       outside `web/src/analytics/events.ts` (catalog is the single
       source).
-- [ ] Web gate green: `npm run typecheck`, `npm run lint`,
+- [x] Web gate green: `npm run typecheck`, `npm run lint`,
       `npm run test`; jsdom suites send no real requests (the lib stays
       unconfigured outside `main.tsx`).
 
@@ -304,13 +304,13 @@ committable on its own.
 
 **Acceptance Criteria:**
 
-- [ ] Visitor id: the first track without a stored id creates a UUID in
+- [x] Visitor id: the first track without a stored id creates a UUID in
       `localStorage`; subsequent tracks reuse the same id.
-- [ ] The helpers stamp attribution at track time: without a session,
+- [x] The helpers stamp attribution at track time: without a session,
       events carry `anonymousId`; with a session, they do not; events
       tracked before `setSession` and flushed after it still contain
       `anonymousId`.
-- [ ] `main.tsx` calls `configureAnalytics` with the endpoint
+- [x] `main.tsx` calls `configureAnalytics` with the endpoint
       `/api/analytics/events`; the event-name catalog is exported from
       `web/src/analytics/` and used by every tracking call site (no
       event-name strings outside the catalog).

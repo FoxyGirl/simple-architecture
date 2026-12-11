@@ -516,52 +516,52 @@ human-readable Timeline) driven by the Phase 7 slice/Tasks, plus
 
 **Tasks:**
 
-- [ ] Write the helper suite first (red), then implement
+- [x] Write the helper suite first (red), then implement
       `isAnalyticsViewerEmail(email)` (`email.toLowerCase()
 .includes('admin')`) in `web/src/utils/` and export it from the
       utils barrel; the existing `isAdminEmail` (ADMIN_EMAILS allowlist)
       is untouched.
-- [ ] Add `ANALYTICS_PATH = '/analytics'` to `web/src/constants.ts`;
+- [x] Add `ANALYTICS_PATH = '/analytics'` to `web/src/constants.ts`;
       write the App guard suites first (red), then add the route to
       `App.tsx`: authenticated + viewer -> `<AnalyticsPage />`;
       authenticated non-viewer -> `<Navigate to={HOME_PATH} />`;
       unauthenticated -> `<Navigate to={LOGIN_PATH} state={{ from:
 ANALYTICS_PATH } satisfies SignInRedirectState} />` (the AdminPage
       pattern).
-- [ ] AccountBar: write the visibility suite first (red), then render
+- [x] AccountBar: write the visibility suite first (red), then render
       the "Analytics" link only when
       `isAnalyticsViewerEmail(sessionEmail)`; hidden for guests and
       non-viewer users.
-- [ ] Write the page presenter/View suites first (red):
+- [x] Write the page presenter/View suites first (red):
       `useAnalyticsPage` (loads users on mount, selects a user ->
       `loadUserHistory`, tracks `analytics_user_select`, exposes
       prepared flags/lists per the View↔Presenter contract); then
       scaffold `web/src/pages/AnalyticsPage/` (`AnalyticsPage.tsx`,
       `index.ts` View-only barrel, `types.ts`) per the AdminPage
       structure.
-- [ ] Implement the user list subcomponent (own directory +
+- [x] Implement the user list subcomponent (own directory +
       `logic/use<X>.ts` presenter): users section and the "Anonymous"
       group with visitor entries; each row shows the label, `eventCount`
       and last-activity time; click selects the entry (selected state
       per the canvas).
-- [ ] Implement the Timeline subcomponent + `utils/describeEvent.ts`
+- [x] Implement the Timeline subcomponent + `utils/describeEvent.ts`
       (suite first): `event name -> template` mapping over the catalog
       with payload substitution ("Performed a search: \"breaking
       bad\""), unknown names shown as-is, chronological order, day
       grouping, `HH:MM:SS` times; empty/loading/error states.
-- [ ] Style both panels with CSS Modules + `clsx` + `tokens.css` tokens
+- [x] Style both panels with CSS Modules + `clsx` + `tokens.css` tokens
       per the canvas screen; run `npm run css-types` and commit the
       generated `.d.ts`; every file <= 120 lines.
 
 **Tests:**
 
-- [ ] Helper, App-guard, AccountBar-visibility, presenter, View
+- [x] Helper, App-guard, AccountBar-visibility, presenter, View
       (jsdom + Testing Library), `describeEvent` and Timeline suites
       green.
-- [ ] Route matrix proven in suites: guest -> `/login` (with return),
+- [x] Route matrix proven in suites: guest -> `/login` (with return),
       `user@test.dev` -> Home, `admin@test.dev` /
       `TeAm.AdMin@test.dev` -> page renders.
-- [ ] Web gate green: `npm run typecheck`, `npm run lint`,
+- [x] Web gate green: `npm run typecheck`, `npm run lint`,
       `npm run test`; `npm run test:e2e` passes unchanged.
 
 **When ready:**
@@ -574,21 +574,21 @@ redirected from the URL. The phase is committable on its own.
 
 **Acceptance Criteria:**
 
-- [ ] `/analytics`: unauthenticated -> `/login` with a return;
+- [x] `/analytics`: unauthenticated -> `/login` with a return;
       authenticated without `admin` in the email -> Home; with `admin`
       in the email (any case) -> the page renders.
-- [ ] The "Analytics" link in the AccountBar is visible only to
+- [x] The "Analytics" link in the AccountBar is visible only to
       signed-in users with `admin` in their email; guests and other
       signed-in users do not see it.
-- [ ] The list shows users (email) and the "Anonymous" group with
+- [x] The list shows users (email) and the "Anonymous" group with
       visitors inside; each entry shows its event count and last
       activity time; clicking an entry loads and displays its history.
-- [ ] The selected user's history: chronological order, grouped by day,
+- [x] The selected user's history: chronological order, grouped by day,
       each event rendered as a human-readable description derived from
       the event name and payload (an unknown name is shown as-is) with
       the time as `HH:MM:SS`; selecting a user records
       `analytics_user_select`.
-- [ ] The layout matches the canvas screen: CSS Modules + `clsx` +
+- [x] The layout matches the canvas screen: CSS Modules + `clsx` +
       tokens, generated `.d.ts` files committed, files <= 120 lines.
 
 ### Phase 9: E2E coverage, documentation and the final gate

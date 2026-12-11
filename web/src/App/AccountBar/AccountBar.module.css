@@ -50,6 +50,23 @@
   min-width: 0;
 }
 
+.analyticsLink {
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}
+
+.analyticsLink:hover {
+  color: var(--accent-hover);
+}
+
+.analyticsLink:focus-visible {
+  border-radius: var(--radius-pill);
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
 .email {
   overflow: hidden;
   max-width: 240px;

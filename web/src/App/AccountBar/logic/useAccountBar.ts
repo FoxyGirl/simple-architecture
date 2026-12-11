@@ -5,6 +5,7 @@ import { LOGIN_PATH, STATUS } from '~/constants';
 import { trackSignOut } from '~/analytics';
 import { notify } from '~/notification';
 import { selectSessionEmail } from '~/store/session';
+import { isAnalyticsViewerEmail } from '~/utils';
 
 import type { AccountBarAccount } from '../types';
 
@@ -49,5 +50,12 @@ export const useAccountBar = () => {
   const account: AccountBarAccount =
     email === null ? { kind: 'guest' } : { kind: 'user', email };
 
-  return { account, isSignInPage, goToSignIn, goToHome, onLogout };
+  return {
+    account,
+    isSignInPage,
+    isAnalyticsViewer: isAnalyticsViewerEmail(email),
+    goToSignIn,
+    goToHome,
+    onLogout,
+  };
 };

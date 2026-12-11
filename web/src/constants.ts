@@ -17,6 +17,11 @@ export const LOGIN_PATH = '/login';
  * read and toggle flags; the page adds the admin-only write controls. */
 export const ADMIN_PATH = '/admin-panel';
 
+/** The AnalyticsPage route path: the event viewer. Signed-in users whose
+ * email contains `admin` (any case) can open it; everyone else is guarded
+ * out client-side and the backend answers them with 403. */
+export const ANALYTICS_PATH = '/analytics';
+
 /**
  * The status vocabulary shared by every Task result and page presenter: a
  * Task sets one on the outcome it returns, presenters compare it to branch.

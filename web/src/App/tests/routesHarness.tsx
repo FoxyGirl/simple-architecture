@@ -31,3 +31,6 @@ export const signInHeading = () =>
 
 export const adminHeading = () =>
   screen.queryByRole('heading', { name: 'Feature flags' });
+
+export const analyticsHeading = () =>
+  screen.queryByRole('heading', { name: 'Analytics' });

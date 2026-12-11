@@ -1,9 +1,16 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 
-import { ADMIN_PATH, FAVORITES_PATH, HOME_PATH, LOGIN_PATH } from '~/constants';
+import {
+  ADMIN_PATH,
+  ANALYTICS_PATH,
+  FAVORITES_PATH,
+  HOME_PATH,
+  LOGIN_PATH,
+} from '~/constants';
 import type { SignInRedirectState } from '~/utils';
 
 import { AdminPage } from '../pages/AdminPage';
+import { AnalyticsPage } from '../pages/AnalyticsPage';
 import { FavoritesPage } from '../pages/FavoritesPage';
 import { HomePage } from '../pages/HomePage';
 import { SignInPage } from '../pages/SignInPage';
@@ -15,7 +22,12 @@ import { Toaster } from './Toaster';
 import styles from './App.module.css';
 
 export const App = () => {
-  const { isSessionReady, isAuthenticated, signInReturnPath } = useApp();
+  const {
+    isSessionReady,
+    isAuthenticated,
+    isAnalyticsViewer,
+    signInReturnPath,
+  } = useApp();
 
   return (
     <div className={styles.app}>
@@ -53,6 +65,24 @@ export const App = () => {
                 <Navigate
                   to={LOGIN_PATH}
                   state={{ from: ADMIN_PATH } satisfies SignInRedirectState}
+                  replace
+                />
+              ) : null
+            }
+          />
+          <Route
+            path={ANALYTICS_PATH}
+            element={
+              isAuthenticated ? (
+                isAnalyticsViewer ? (
+                  <AnalyticsPage />
+                ) : (
+                  <Navigate to={HOME_PATH} replace />
+                )
+              ) : isSessionReady ? (
+                <Navigate
+                  to={LOGIN_PATH}
+                  state={{ from: ANALYTICS_PATH } satisfies SignInRedirectState}
                   replace
                 />
               ) : null

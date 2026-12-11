@@ -1,7 +1,7 @@
 import { ArrowLeft, LogIn, LogOut, Tv } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
-import { HOME_PATH } from '~/constants';
+import { ANALYTICS_PATH, HOME_PATH } from '~/constants';
 import { Button } from '~/ui-kit/Button';
 
 import { useAccountBar } from './logic/useAccountBar';
@@ -9,8 +9,14 @@ import { useAccountBar } from './logic/useAccountBar';
 import styles from './AccountBar.module.css';
 
 export const AccountBar = () => {
-  const { account, isSignInPage, goToSignIn, goToHome, onLogout } =
-    useAccountBar();
+  const {
+    account,
+    isSignInPage,
+    isAnalyticsViewer,
+    goToSignIn,
+    goToHome,
+    onLogout,
+  } = useAccountBar();
 
   return (
     <header className={styles.bar}>
@@ -22,6 +28,12 @@ export const AccountBar = () => {
 
         {account.kind === 'user' ? (
           <div className={styles.account}>
+            {isAnalyticsViewer && (
+              <Link className={styles.analyticsLink} to={ANALYTICS_PATH}>
+                Analytics
+              </Link>
+            )}
+
             <span className={styles.email}>{account.email}</span>
 
             <Button

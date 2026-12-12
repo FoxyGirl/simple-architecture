@@ -6,9 +6,10 @@ import { STATUS } from '~/constants';
 import {
   selectAnalyticsEventsStatus,
   selectAnalyticsUsersStatus,
+  selectAnalyticsSelectedUserId,
 } from '~/store/analytics';
 
-import { loadAnalyticsUsers, loadUserHistory } from './tasks';
+import { loadAnalyticsUsers, loadUserHistory, setAnalyticsUser } from './tasks';
 
 /**
  * The AnalyticsPage presenter: loads the identity list once on mount and owns
@@ -21,6 +22,7 @@ import { loadAnalyticsUsers, loadUserHistory } from './tasks';
 export const useAnalyticsPage = () => {
   const usersStatus = useSelector(selectAnalyticsUsersStatus);
   const eventsStatus = useSelector(selectAnalyticsEventsStatus);
+  const selectedUserId = useSelector(selectAnalyticsSelectedUserId);
 
   const [usersErrorMessage, setUsersErrorMessage] = useState<string | null>(
     null,
@@ -43,20 +45,27 @@ export const useAnalyticsPage = () => {
     })();
   }, []);
 
-  const onSelectUser = useCallback((userId: string) => {
-    setHistoryErrorMessage(null);
-
-    void (async () => {
-      const result = await loadUserHistory(userId);
+  useEffect(() => {
+    const getSelectedUserAnalytics = async (selectedUserId: string) => {
+      const result = await loadUserHistory(selectedUserId);
 
       if (result.status === STATUS.ERROR) {
         setHistoryErrorMessage(result.message);
 
         return;
       }
+    };
 
-      trackAnalyticsUserSelect(userId);
-    })();
+    if (selectedUserId) {
+      getSelectedUserAnalytics(selectedUserId);
+    }
+  }, [selectedUserId]);
+
+  const onSelectUser = useCallback((userId: string) => {
+    setHistoryErrorMessage(null);
+
+    setAnalyticsUser(userId);
+    trackAnalyticsUserSelect(userId);
   }, []);
 
   return {

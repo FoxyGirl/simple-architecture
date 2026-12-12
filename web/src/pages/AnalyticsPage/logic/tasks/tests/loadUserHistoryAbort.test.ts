@@ -12,6 +12,7 @@ import {
 import type { AnalyticsEvent } from '~/types/analytics';
 
 import { loadUserHistory } from '../loadUserHistory';
+import { setAnalyticsUser } from '../setAnalyticsUser';
 import {
   abortError,
   deferred,
@@ -52,7 +53,9 @@ describe('loadUserHistory Task cancellation', () => {
       },
     });
 
+    setAnalyticsUser('first@test.dev');
     const runOlder = loadUserHistory('first@test.dev');
+    setAnalyticsUser(ID);
     const runNewer = loadUserHistory(ID);
 
     expect(signals[0]?.aborted).toBe(true);

@@ -4,7 +4,6 @@ import { store } from '~/store';
 import {
   setAnalyticsEvents,
   setAnalyticsEventsStatus,
-  setAnalyticsSelection,
 } from '~/store/analytics';
 import type { AnalyticsEvent } from '~/types/analytics';
 
@@ -49,7 +48,6 @@ export const loadUserHistory = async (
   const controller = new AbortController();
   inFlight = controller;
 
-  store.dispatch(setAnalyticsSelection(userId));
   store.dispatch(setAnalyticsEventsStatus(STATUS.LOADING));
 
   try {

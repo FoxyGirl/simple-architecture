@@ -52,7 +52,7 @@ describe('loadUserHistory Task', () => {
     store.dispatch(setAnalyticsEvents(SENTINEL_EVENTS));
   });
 
-  it('GETs the encoded identity history and stores it verbatim', async () => {
+  it('GETs the encoded identity history and stores it without touching the selection', async () => {
     stubAnalyticsApi(api, { history: () => EVENTS_OK });
 
     const result = await loadUserHistory(ID);
@@ -61,20 +61,24 @@ describe('loadUserHistory Task', () => {
       expect.objectContaining({ path: ENCODED, method: 'GET' }),
     ]);
     expect(result).toEqual({ status: STATUS.SUCCESS });
-    expect(selectAnalyticsSelectedUserId(store.getState())).toBe(ID);
+    expect(selectAnalyticsSelectedUserId(store.getState())).toBe(
+      'previous@test.dev',
+    );
     expect(selectAnalyticsEvents(store.getState())).toEqual(EVENTS_OK);
     expect(selectAnalyticsEventsStatus(store.getState())).toBe(STATUS.SUCCESS);
     expectNoToasts();
   });
 
-  it('applies the selection and resets the history region up front', async () => {
+  it('marks the history region loading up front without resetting the selection', async () => {
     const pending = deferred<AnalyticsEvent[]>();
     stubAnalyticsApi(api, { history: () => pending.promise });
 
     const run = loadUserHistory(ID);
 
-    expect(selectAnalyticsSelectedUserId(store.getState())).toBe(ID);
-    expect(selectAnalyticsEvents(store.getState())).toEqual([]);
+    expect(selectAnalyticsSelectedUserId(store.getState())).toBe(
+      'previous@test.dev',
+    );
+    expect(selectAnalyticsEvents(store.getState())).toEqual(SENTINEL_EVENTS);
     expect(selectAnalyticsEventsStatus(store.getState())).toBe(STATUS.LOADING);
 
     pending.resolve(EVENTS_OK);
@@ -83,7 +87,7 @@ describe('loadUserHistory Task', () => {
     expect(selectAnalyticsEvents(store.getState())).toEqual(EVENTS_OK);
   });
 
-  it('reports the failure, marks the region and keeps the selection', async () => {
+  it('reports the failure, marks the region and leaves the selection and events untouched', async () => {
     stubAnalyticsApi(api, {
       history: () => {
         throw new Error('offline');
@@ -94,8 +98,10 @@ describe('loadUserHistory Task', () => {
 
     expect(result).toEqual({ status: STATUS.ERROR, message: 'offline' });
     expect(selectAnalyticsEventsStatus(store.getState())).toBe(STATUS.ERROR);
-    expect(selectAnalyticsEvents(store.getState())).toEqual([]);
-    expect(selectAnalyticsSelectedUserId(store.getState())).toBe(ID);
+    expect(selectAnalyticsEvents(store.getState())).toEqual(SENTINEL_EVENTS);
+    expect(selectAnalyticsSelectedUserId(store.getState())).toBe(
+      'previous@test.dev',
+    );
     expectNoToasts();
   });
 });

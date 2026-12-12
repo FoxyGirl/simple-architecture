@@ -10,8 +10,8 @@ import { store } from '~/store';
 import {
   selectAnalyticsEvents,
   selectAnalyticsSelectedUserId,
+  setAnalyticsSelection,
 } from '~/store/analytics';
-import { clearSession } from '~/store/session';
 import { stubAnalyticsApi } from '~/test/analytics-api-mock';
 import type { AnalyticsEvent, AnalyticsUserSummary } from '~/types/analytics';
 
@@ -73,7 +73,7 @@ describe('useAnalyticsPage selection', () => {
     api.mockReset();
     vi.mocked(analytics.trackAnalyticsUserSelect).mockClear();
     vi.mocked(notify.error).mockClear();
-    store.dispatch(clearSession());
+    store.dispatch(setAnalyticsSelection(null));
   });
 
   it('selecting a user loads the history and tracks the selection', async () => {

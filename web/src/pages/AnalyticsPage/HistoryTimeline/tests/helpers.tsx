@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { Provider } from 'react-redux';
+import { expect } from 'vitest';
 
 import { ANALYTICS_EVENT } from '~/analytics';
 import { ANALYTICS_USER_KIND } from '~/constants';
@@ -12,6 +13,8 @@ import {
 import type { AnalyticsEvent, AnalyticsUserSummary } from '~/types/analytics';
 
 import { HistoryTimeline } from '../HistoryTimeline';
+
+import styles from '../HistoryTimeline.module.css';
 
 // Shared fixtures for the HistoryTimeline suites.
 
@@ -89,3 +92,23 @@ export const setup = (
 
 export const dayHeadings = () =>
   screen.getAllByRole('heading').filter((heading) => heading.tagName === 'H3');
+
+export const chip = (name: string) => screen.getByRole('button', { name });
+
+export const chipRow = () => screen.getByRole('group', { name: 'Event kinds' });
+
+export const CHIP_KIND_LABELS = [
+  'Browsing',
+  'Search',
+  'Favorites',
+  'Account',
+  'Flags',
+];
+
+/** One chip's pressed state and accent outline, which must agree. */
+export const expectChipPressed = (name: string, isPressed: boolean) => {
+  const button = chip(name);
+
+  expect(button).toHaveAttribute('aria-pressed', String(isPressed));
+  expect(button.classList.contains(styles.chipActive)).toBe(isPressed);
+};

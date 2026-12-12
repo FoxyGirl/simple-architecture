@@ -135,33 +135,33 @@ view-level state: it survives identity switches and disappears on reload.
 
 **Tasks:**
 
-- [ ] Compute the `headingMeta` event count in `useHistoryTimeline` from the
+- [x] Compute the `headingMeta` event count in `useHistoryTimeline` from the
       filtered visible events (with `pluralize`), equal to the identity total
       when no filter is applied; the user/visitor suffix stays as today.
-- [ ] Split the empty conditions in the presenter and the View: identity with
+- [x] Split the empty conditions in the presenter and the View: identity with
       zero events keeps "No events recorded for this identity yet.", while
       "has events but none passes the filter" renders the new dedicated
       message; the no-selection message stays untouched.
-- [ ] Extend `HistoryTimelineFilterChips.test.tsx`: the meta count updates on
+- [x] Extend `HistoryTimelineFilterChips.test.tsx`: the meta count updates on
       every toggle and equals the total when unfiltered; the empty-filter
       message appears for a filter matching nothing while
       `HistoryTimelineStates.test.tsx` keeps the zero-events and
       no-selection messages green.
-- [ ] Add a persistence test: apply a filter, switch the selected identity
+- [x] Add a persistence test: apply a filter, switch the selected identity
       through the store selection, assert the same chips stay pressed and the
       filter applies to the new history; assert toggling chips writes nothing
       to `localStorage`/URL and dispatches no analytics Task (events array and
       loading statuses unchanged).
-- [ ] Assert in the `UserListPanel` suite (or the page suite) that the left
+- [x] Assert in the `UserListPanel` suite (or the page suite) that the left
       identity list counts stay the recorded totals while a Timeline filter
       is active.
 
 **Tests:**
 
-- [ ] The extended chip suite, the states suite and the UserListPanel/page
+- [x] The extended chip suite, the states suite and the UserListPanel/page
       suites pass; `npm run test -w web`, `npm run typecheck`, `npm run lint`
       pass.
-- [ ] `npm run test:e2e` stays green (the analytics spec is order- and
+- [x] `npm run test:e2e` stays green (the analytics spec is order- and
       filter-agnostic).
 
 **When ready:** The header count always matches the visible Timeline; the
@@ -171,13 +171,13 @@ selecting another and is gone after a page reload.
 
 **Acceptance Criteria:**
 
-- [ ] PRD count criterion met: filtered count in the header meta, total when
+- [x] PRD count criterion met: filtered count in the header meta, total when
       unfiltered, updates on every filter change.
-- [ ] PRD empty-state criterion met: dedicated empty-filter message distinct
+- [x] PRD empty-state criterion met: dedicated empty-filter message distinct
       from the zero-events and no-selection messages.
-- [ ] PRD left-list criterion met: identity list counts unaffected.
-- [ ] PRD state criterion met: selection persists across identity switches,
+- [x] PRD left-list criterion met: identity list counts unaffected.
+- [x] PRD state criterion met: selection persists across identity switches,
       absent from URL and storage after reload.
-- [ ] PRD quality gates met: util + HistoryTimeline suites cover every PRD
+- [x] PRD quality gates met: util + HistoryTimeline suites cover every PRD
       scenario and pass; `design/ScreenScout-design.pen` shows no diff
       (`git status` clean for the canvas).

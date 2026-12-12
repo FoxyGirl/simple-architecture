@@ -38,10 +38,13 @@ export const useHistoryTimeline = ({
   const [selectedKinds, setSelectedKinds] = useState<
     readonly AnalyticsEventKind[]
   >([]);
-  const dayGroups = useMemo(
-    () =>
-      buildDayGroups([...filterEventsByKinds(events, selectedKinds)].reverse()),
+  const visibleEvents = useMemo(
+    () => filterEventsByKinds(events, selectedKinds),
     [events, selectedKinds],
+  );
+  const dayGroups = useMemo(
+    () => buildDayGroups([...visibleEvents].reverse()),
+    [visibleEvents],
   );
   const kindChips = LEGEND_KINDS.map((kind) => ({
     kind,
@@ -58,25 +61,43 @@ export const useHistoryTimeline = ({
 
   const onSelectAllKinds = () => setSelectedKinds([]);
 
+  const isEmpty =
+    !isHistoryLoading &&
+    !isHistoryError &&
+    selected !== null &&
+    events.length === 0;
+  const isEmptyFiltered =
+    !isHistoryLoading &&
+    !isHistoryError &&
+    selected !== null &&
+    events.length > 0 &&
+    visibleEvents.length === 0;
+  const emptyMessage =
+    isHistoryLoading || isHistoryError
+      ? null
+      : selected === null
+        ? 'Select an identity to see its history.'
+        : isEmpty
+          ? 'No events recorded for this identity yet.'
+          : isEmptyFiltered
+            ? 'No events match the filters.'
+            : null;
+
   return {
     isHistoryLoading,
     isHistoryError,
     historyErrorMessage,
-    hasSelection: selected !== null,
     headingLabel: selected?.label ?? null,
     headingMeta:
       selected === null
         ? null
-        : `${selected.eventCount} ${pluralize(selected.eventCount, 'event')} · ${selected.kind === ANALYTICS_USER_KIND.USER ? 'signed-in user' : 'anonymous visitor'}`,
-    isEmpty:
-      !isHistoryLoading &&
-      !isHistoryError &&
-      selected !== null &&
-      events.length === 0,
+        : `${visibleEvents.length} ${pluralize(visibleEvents.length, 'event')} · ${selected.kind === ANALYTICS_USER_KIND.USER ? 'signed-in user' : 'anonymous visitor'}`,
+    emptyMessage,
     isAllEventsActive: selectedKinds.length === 0,
     kindChips,
     onToggleKind,
     onSelectAllKinds,
+    hasVisibleEvents: visibleEvents.length > 0,
     dayGroups,
   };
 };

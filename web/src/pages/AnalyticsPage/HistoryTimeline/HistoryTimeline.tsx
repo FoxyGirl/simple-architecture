@@ -18,14 +18,14 @@ export const HistoryTimeline = (props: HistoryTimelineProps) => {
     isHistoryLoading,
     isHistoryError,
     historyErrorMessage,
-    hasSelection,
     headingLabel,
     headingMeta,
-    isEmpty,
+    emptyMessage,
     isAllEventsActive,
     kindChips,
     onToggleKind,
     onSelectAllKinds,
+    hasVisibleEvents,
     dayGroups,
   } = useHistoryTimeline(props);
   return (
@@ -75,15 +75,8 @@ export const HistoryTimeline = (props: HistoryTimelineProps) => {
           <p className={styles.errorText}>{historyErrorMessage}</p>
         </div>
       )}
-      {!isHistoryLoading && !isHistoryError && !hasSelection && (
-        <p className={styles.empty}>Select an identity to see its history.</p>
-      )}
-      {!isHistoryLoading && !isHistoryError && hasSelection && isEmpty && (
-        <p className={styles.empty}>
-          No events recorded for this identity yet.
-        </p>
-      )}
-      {!isHistoryLoading && !isHistoryError && !isEmpty && (
+      {emptyMessage !== null && <p className={styles.empty}>{emptyMessage}</p>}
+      {!isHistoryLoading && !isHistoryError && hasVisibleEvents && (
         <div className={styles.scroll}>
           {dayGroups.map((group) => (
             <section key={group.label} className={styles.dayGroup}>

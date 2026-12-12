@@ -3,17 +3,14 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { ALL_EVENTS_LABEL } from '../constants';
 import styles from '../HistoryTimeline.module.css';
-import { seedHistory, setup } from './helpers';
-
-const chip = (name: string) => screen.getByRole('button', { name });
-const chipRow = () => screen.getByRole('group', { name: 'Event kinds' });
-const KIND_LABELS = ['Browsing', 'Search', 'Favorites', 'Account', 'Flags'];
-
-const expectPressed = (name: string, isPressed: boolean) => {
-  const button = chip(name);
-  expect(button).toHaveAttribute('aria-pressed', String(isPressed));
-  expect(button.classList.contains(styles.chipActive)).toBe(isPressed);
-};
+import {
+  CHIP_KIND_LABELS,
+  chip,
+  chipRow,
+  expectChipPressed,
+  seedHistory,
+  setup,
+} from './helpers';
 
 describe('HistoryTimeline kind filter chips', () => {
   beforeEach(() => seedHistory());
@@ -27,51 +24,43 @@ describe('HistoryTimeline kind filter chips', () => {
       within(chipRow())
         .getAllByRole('button')
         .map((button) => button.textContent),
-    ).toEqual([ALL_EVENTS_LABEL, ...KIND_LABELS]);
+    ).toEqual([ALL_EVENTS_LABEL, ...CHIP_KIND_LABELS]);
 
-    expectPressed(ALL_EVENTS_LABEL, true);
-    for (const label of KIND_LABELS) expectPressed(label, false);
-
+    expectChipPressed(ALL_EVENTS_LABEL, true);
+    for (const label of CHIP_KIND_LABELS) expectChipPressed(label, false);
+    expect(screen.getByText('6 events · signed-in user')).toBeVisible();
     expect(screen.getByText('legacy_ping')).toBeVisible();
   });
 
-  it('shows only the events of a clicked kind', () => {
+  it('narrows to one kind, unions more, and drops a deselected kind', () => {
     setup();
 
     fireEvent.click(chip('Search'));
 
-    expectPressed('Search', true);
-    expectPressed(ALL_EVENTS_LABEL, false);
-    expect(
-      screen.getByText('Performed a search: "breaking bad"'),
-    ).toBeVisible();
+    expectChipPressed('Search', true);
+    expectChipPressed(ALL_EVENTS_LABEL, false);
+    expect(screen.getByText('1 event · signed-in user')).toBeVisible();
     expect(screen.queryByText('Signed out')).not.toBeInTheDocument();
     expect(
       screen.queryByText('Opened the page /favorites'),
     ).not.toBeInTheDocument();
     expect(screen.queryByText('legacy_ping')).not.toBeInTheDocument();
-  });
 
-  it('unions multiple kinds and drops one deselected kind', () => {
-    setup();
-
-    fireEvent.click(chip('Search'));
     fireEvent.click(chip('Account'));
 
-    expectPressed('Search', true);
-    expectPressed('Account', true);
+    expectChipPressed('Search', true);
+    expectChipPressed('Account', true);
+    expect(screen.getByText('2 events · signed-in user')).toBeVisible();
+    expect(screen.getByText('Signed out')).toBeVisible();
     expect(
       screen.getByText('Performed a search: "breaking bad"'),
     ).toBeVisible();
-    expect(screen.getByText('Signed out')).toBeVisible();
-    expect(
-      screen.queryByText('Opened the page /favorites'),
-    ).not.toBeInTheDocument();
 
     fireEvent.click(chip('Search'));
 
-    expectPressed('Search', false);
-    expectPressed('Account', true);
+    expectChipPressed('Search', false);
+    expectChipPressed('Account', true);
+    expect(screen.getByText('1 event · signed-in user')).toBeVisible();
     expect(
       screen.queryByText('Performed a search: "breaking bad"'),
     ).not.toBeInTheDocument();
@@ -82,20 +71,28 @@ describe('HistoryTimeline kind filter chips', () => {
     setup();
 
     fireEvent.click(chip('Flags'));
+
+    expect(screen.getByText('0 events · signed-in user')).toBeVisible();
+    expect(screen.getByText('No events match the filters.')).toBeVisible();
+    expect(screen.queryByText(/No events recorded/)).not.toBeInTheDocument();
+
     fireEvent.click(chip('Flags'));
 
-    expectPressed(ALL_EVENTS_LABEL, true);
-    expectPressed('Flags', false);
+    expectChipPressed(ALL_EVENTS_LABEL, true);
+    expectChipPressed('Flags', false);
+    expect(screen.getByText('6 events · signed-in user')).toBeVisible();
     expect(screen.getByText('legacy_ping')).toBeVisible();
 
     fireEvent.click(chip('Browsing'));
     fireEvent.click(chip('Account'));
+    expect(screen.getByText('4 events · signed-in user')).toBeVisible();
+
     fireEvent.click(chip(ALL_EVENTS_LABEL));
 
-    expectPressed(ALL_EVENTS_LABEL, true);
-    expectPressed('Browsing', false);
-    expectPressed('Account', false);
-    expect(screen.getByText('legacy_ping')).toBeVisible();
+    expectChipPressed(ALL_EVENTS_LABEL, true);
+    expectChipPressed('Browsing', false);
+    expectChipPressed('Account', false);
+    expect(screen.getByText('6 events · signed-in user')).toBeVisible();
   });
 
   it('keeps the base chip class on every chip and outlines only the active ones', () => {
@@ -107,10 +104,10 @@ describe('HistoryTimeline kind filter chips', () => {
       expect(button).toHaveClass(styles.chip);
     }
 
-    expectPressed('Search', true);
+    expectChipPressed('Search', true);
     for (const label of [
       ALL_EVENTS_LABEL,
-      ...KIND_LABELS.filter((name) => name !== 'Search'),
+      ...CHIP_KIND_LABELS.filter((name) => name !== 'Search'),
     ]) {
       expect(chip(label)).not.toHaveClass(styles.chipActive);
     }

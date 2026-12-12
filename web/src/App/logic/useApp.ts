@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 
-import { selectIsAuthenticated } from '~/store/session';
-import { resolveSignInReturnPath } from '~/utils';
+import { selectIsAuthenticated, selectSessionEmail } from '~/store/session';
+import { isAnalyticsViewerEmail } from '~/utils/isAnalyticsViewerEmail';
+import { resolveSignInReturnPath } from '~/utils/resolveSignInReturnPath';
 
 import { restoreSession } from './tasks/restoreSession';
+import { usePageViewTracking } from './usePageViewTracking';
 
 /**
  * The App presenter: it restores the session once on boot, exposes the
@@ -19,11 +21,15 @@ import { restoreSession } from './tasks/restoreSession';
  */
 export const useApp = () => {
   const isAuthenticated = useSelector(selectIsAuthenticated);
+  const sessionEmail = useSelector(selectSessionEmail);
   const location = useLocation();
   const [isSessionReady, setIsSessionReady] = useState(false);
   const hasRestored = useRef(false);
 
+  usePageViewTracking();
+
   const signInReturnPath = resolveSignInReturnPath(location.state);
+  const isAnalyticsViewer = isAnalyticsViewerEmail(sessionEmail);
 
   useEffect(() => {
     if (hasRestored.current) return;
@@ -35,6 +41,7 @@ export const useApp = () => {
   return {
     isSessionReady,
     isAuthenticated,
+    isAnalyticsViewer,
     signInReturnPath,
   };
 };

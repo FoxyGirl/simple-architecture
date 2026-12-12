@@ -1,8 +1,9 @@
+import { trackFavoriteToggle } from '~/analytics';
 import { requestJson, toErrorMessage } from '~/libs/api';
 import { STATUS } from '~/constants';
 import { store } from '~/store';
 import { setFavoritesIds, setPendingToggleIds } from '~/store/favorites';
-import type { FavoritesSummary, Show } from '~/types';
+import type { FavoritesSummary, Show } from '~/types/show';
 
 import type { FavoritesSummaryResult } from './types';
 
@@ -39,6 +40,10 @@ export const toggleShowFavorite = async (
   show: Show,
   isFavorite: boolean,
 ): Promise<FavoritesSummaryResult> => {
+  // The analytics stamp happens at the optimistic-toggle moment, so both
+  // pages and both card layouts are covered by this single call site.
+  trackFavoriteToggle(show, !isFavorite);
+
   const favoriteIds = store.getState().favorites.ids;
   const optimisticIds = isFavorite
     ? favoriteIds.filter((id) => id !== show.id)

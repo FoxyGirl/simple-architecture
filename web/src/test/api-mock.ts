@@ -1,6 +1,6 @@
 import type { Mock } from 'vitest';
 
-import type { FavoritesSummary, GenresResponse, Show } from '~/types';
+import type { FavoritesSummary, GenresResponse, Show } from '~/types/show';
 
 import { toCall, type ApiCall } from './api-call';
 

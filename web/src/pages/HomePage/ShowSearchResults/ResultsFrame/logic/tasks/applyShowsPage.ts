@@ -1,6 +1,6 @@
 import { store } from '~/store';
 import { setShowsSelection } from '~/store/shows';
-import { toRequest } from '~/utils';
+import { toRequest } from '~/utils/search-state/toRequest';
 
 import { fetchShowsPage } from '~/pages/HomePage/logic/tasks/fetchShowsPage';
 

@@ -2,7 +2,9 @@ import { memo } from 'react';
 import clsx from 'clsx';
 import { Star } from 'lucide-react';
 
-import { formatNetwork, formatRating, formatYear } from '~/utils';
+import { formatNetwork } from '~/utils/show-format/formatNetwork';
+import { formatRating } from '~/utils/show-format/formatRating';
+import { formatYear } from '~/utils/show-format/formatYear';
 
 import { FavoriteButton } from '../FavoriteButton';
 import { ShowStatusBadge } from '../ShowStatusBadge';
@@ -63,6 +65,7 @@ export const ShowCard = memo((props: ShowCardProps) => {
         </div>
 
         <ShowDetails
+          showId={props.show.id}
           showName={props.show.name}
           summary={props.show.summary}
           webChannel={props.show.webChannel}

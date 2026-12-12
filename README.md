@@ -1,15 +1,37 @@
 # Simple Architecture
 
-A simple React app built with:
+**ScreenScout** — a React single-page app for browsing TV shows: search,
+filter by genre, paginate results and view show details. It doubles as a
+reference implementation of the "Simple Architecture" pattern (a
+View/Presenter/Task/Entity flavor of VIPER) documented in `docs/`.
 
-- [React 19](https://react.dev/)
-- [TypeScript 6](https://www.typescriptlang.org/) (`strict`)
+Features:
+
+- Debounced TV show search (proxied through the backend), genre filtering,
+  pagination and show details
+- Favorites per signed-in email — optimistic toggles and a paginated list
+- Email-only sign-in with a session cookie and an AccountBar
+- An admin panel for live feature flags, pushed to every client over SSE
+- Analytics: every meaningful user action is tracked into the backend and
+  rendered on a guarded master-detail viewer page
+
+Built with:
+
+- [React 19](https://react.dev/) + [TypeScript 6](https://www.typescriptlang.org/) (`strict`)
 - [Vite 7](https://vite.dev/)
 - [React Router 7](https://reactrouter.com/)
+- [Redux Toolkit](https://redux-toolkit.js.org/) + react-redux — the store is
+  the single source of truth
+- [Express 5](https://expressjs.com/) backend (TypeScript ESM, run with tsx)
+- [lucide-react](https://lucide.dev/) icons, [clsx](https://github.com/lukeed/clsx),
+  [sonner](https://sonner.emilkowal.ski/) toasts
 - [Vitest](https://vitest.dev/) + [supertest](https://github.com/ladjs/supertest)
   (unit/integration) and [Playwright](https://playwright.dev/) (E2E)
-- [ESLint 9](https://eslint.org/) (flat config)
-- [Prettier](https://prettier.io/)
+- [ESLint 9](https://eslint.org/) (flat config) + [Prettier](https://prettier.io/)
+- [husky](https://typicode.github.io/husky/) + [lint-staged](https://github.com/lint-staged/lint-staged)
+  pre-commit hooks
+- A [pen.dev](https://pen.dev/) design canvas (`design/ScreenScout-design.pen`)
+  as the visual source of truth
 
 ## Scripts
 
@@ -21,7 +43,8 @@ A simple React app built with:
 | `npm run preview`      | Serve the production build                       |
 | `npm run typecheck`    | Typecheck both workspaces (no emit)              |
 | `npm run css-types`    | Regenerate CSS Module type files                 |
-| `npm run test`         | Vitest suites of both workspaces                 |
+| `npm run test:unit`    | Fast: Vitest tests hit by uncommitted changes    |
+| `npm run test:all`     | Full Vitest suites of both workspaces            |
 | `npm run test:e2e`     | Playwright E2E (boots stub + backend + frontend) |
 | `npm run lint`         | Check with ESLint                                |
 | `npm run lint:fix`     | Auto-fix ESLint issues                           |
@@ -31,7 +54,8 @@ A simple React app built with:
 
 ## Running the app
 
-The app runs as two processes — start both in separate terminals:
+The app runs as two processes — start both in separate terminals (Node
+20.19+ required by Vite 7; the repo is developed on Node 24 / npm 11):
 
 | Terminal 1         | Terminal 2                       |
 | ------------------ | -------------------------------- |
@@ -40,11 +64,48 @@ The app runs as two processes — start both in separate terminals:
 
 The frontend only calls its own origin under `/api/...`; the Vite dev
 server proxies `/api` to the backend (see `server.proxy` in
-`web/vite.config.ts`), and the backend owns the TVmaze interaction plus the
-favorites API (`/api/search`, `POST/DELETE /api/favorites`,
-`GET /api/favorites/count` and the paginated `GET /api/favorites` list served
-from the in-memory storage). With `npm run server` stopped, searches show the
-app's error panel and recover via "Retry request" once it is up again.
+`web/vite.config.ts`). The backend owns the TVmaze interaction and serves
+everything else from plain in-memory storage (a server restart clears
+favorites, flags, sessions and analytics):
+
+| Area          | Endpoints                                                                                                              |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Search        | `GET /api/search` (5-minute TVmaze cache, genre filtering, pagination), `GET /api/search/genres`                       |
+| Favorites     | `POST`/`DELETE /api/favorites/:id`, `GET /api/favorites/count`, paginated `GET /api/favorites`                         |
+| Auth          | `POST /api/auth/login`, `GET /api/auth/me`, `POST /api/auth/logout` (email-only session cookie)                        |
+| Feature flags | `GET`/`POST /api/feature-flags`, `PATCH`/`DELETE /api/feature-flags/:name`, SSE stream `GET /api/feature-flags/events` |
+| Analytics     | public batch ingest `POST /api/analytics/events`, viewer reads `GET /api/analytics/users[/:id/events]`                 |
+
+With `npm run server` stopped, searches show the app's error panel and
+recover via "Retry request" once it is up again.
+
+## Pages and access rules
+
+| Route          | Page      | Access                                                                                                                  |
+| -------------- | --------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `/`            | Home      | everyone (guests browse and search; favorites need sign-in)                                                             |
+| `/favorites`   | Favorites | signed-in users                                                                                                         |
+| `/login`       | Sign in   | signed-out visitors (deep links return here after sign-in)                                                              |
+| `/admin-panel` | Admin     | signed-in users see and toggle the flags; creating/deleting requires the `ADMIN_EMAILS` env allowlist (comma-separated) |
+| `/analytics`   | Analytics | signed-in emails containing `admin` (any case) — the backend re-enforces it                                             |
+
+## Analytics
+
+Two layers keep tracking app-agnostic and fire-and-forget (a failing
+transport never changes UI behavior):
+
+- `web/src/libs/analytics` — a write-only transport lib: a bounded event
+  queue, threshold/interval batch flushes to `POST /api/analytics/events`
+  and a `pagehide` flush via `navigator.sendBeacon`; errors are swallowed.
+- `web/src/analytics/` — the app domain: the event-name catalog (the single
+  source of every event name), the localStorage visitor id and typed
+  helpers that stamp attribution **at track time**: signed-in events carry
+  the session email, signed-out events the visitor id — so events queued
+  before sign-in and flushed after it stay anonymous.
+
+The `/analytics` viewer page (identity list with an Anonymous group plus a
+day-grouped, human-readable Timeline) reads the collected events back
+through the regular Task/Entity/Presenter flow.
 
 ## TypeScript
 
@@ -64,9 +125,9 @@ Import specifiers carry no file extension. `~` aliases the frontend
 `web/src/` root and `@server` aliases the `server/` root:
 
 ```ts
-import type { Show } from '~/types';
+import type { Show } from '~/types/show';
 import { useFavoriteToggle } from '~/hooks/useFavoriteToggle';
-import { formatYear } from '~/utils';
+import { formatYear } from '~/utils/show-format/formatYear';
 import { getCachedShows } from '@server/cache';
 ```
 
@@ -91,31 +152,48 @@ becomes a compile error.
 [husky](https://typicode.github.io/husky/) + [lint-staged](https://github.com/lint-staged/lint-staged) run
 on every commit, against **staged files only**:
 
-| Staged file type                             | Tasks                              |
-| -------------------------------------------- | ---------------------------------- |
-| `*.js`, `*.jsx`, `*.ts`, `*.tsx`             | `eslint --fix`, `prettier --write` |
-| `*.json`, `*.css`, `*.md`, `*.html`, `*.yml` | `prettier --write`                 |
+| Staged file type                                                  | Tasks                              |
+| ----------------------------------------------------------------- | ---------------------------------- |
+| `*.js`, `*.jsx`, `*.mjs`, `*.cjs`, `*.ts`, `*.tsx`                | `eslint --fix`, `prettier --write` |
+| `*.json`, `*.jsonc`, `*.css`, `*.md`, `*.html`, `*.yml`, `*.yaml` | `prettier --write`                 |
 
-Fixable problems are repaired automatically and the commit continues;
-unfixable errors (e.g. `no-undef`) **abort the commit**. Husky installs itself
-via the `prepare` script, so `npm install` wires up the hooks automatically.
+`package-lock.json` is excluded. Fixable problems are repaired
+automatically and the commit continues; unfixable errors (e.g. `no-undef`)
+**abort the commit**. Husky installs itself via the `prepare` script, so
+`npm install` wires up the hooks automatically.
 
 ## Structure
 
 The repository is an npm-workspaces monorepo with a shared tooling root:
 
 ```
-web/          # frontend workspace: the Vite + React app
-  src/        # app code: pages, components, store, api, styles, ui-kit
-  scripts/    # CSS Module type declaration generator
+web/            # frontend workspace: the Vite + React app
+  src/
+    analytics/  # event catalog, visitor id, typed tracking helpers
+    App/        # shell: AccountBar, Toaster, ServerMessageListener, routes
+    components/ # shared components (ShowCard, Pagination, SkeletonCards, ...)
+    hooks/      # shared hooks (useFavoriteToggle, ...)
+    libs/       # app-agnostic libs (api, analytics, featureFlags, keyboardManager, breakpointManager)
+    notification/ # sonner-based notify API
+    pages/      # HomePage, FavoritesPage, SignInPage, AdminPage, AnalyticsPage
+    store/      # Redux store + slices (shows, favorites, session, featureFlags, analytics)
+    styles/     # design tokens (tokens.css)
+    tasks/      # shared Tasks (toggleShowFavorite, syncFavoritesSummary)
+    ui-kit/     # presentational primitives
+    utils/
+  scripts/      # CSS Module type declaration generator
 
-server/       # backend workspace: the Express API
-  routes/     # one folder per HTTP route (search, favorites)
-  cache/      # 5-minute TVmaze response cache
-  tvmaze/     # TVmaze client
-  pagination/ # shared pagination helpers
+server/         # backend workspace: the Express API
+  auth/         # session parsing + guards (requireSession, requireAdmin, requireAnalyticsViewer)
+  cache/        # 5-minute TVmaze response cache
+  pagination/   # shared pagination helpers
+  routes/       # one folder per route area (search, favorites, auth, feature-flags, analytics)
+  tvmaze/       # TVmaze client
+  tests/        # app-level supertest suites
 
-e2e/          # Playwright specs + the local TVmaze stub
+e2e/            # Playwright specs + the local TVmaze stub
+design/         # pen.dev canvas — the visual source of truth
+docs/           # architecture, component organization, conventions, libs rules
 ```
 
 ESLint, Prettier and husky/lint-staged stay at the repo root; the root scripts
@@ -124,10 +202,17 @@ forward to the workspaces (`npm run dev` -> `web`, `npm run server` ->
 
 ## Testing
 
-- `npm run test` runs the Vitest suites of both workspaces: `web/` uses jsdom
-  with Testing Library, `server/` drives the exported Express app with
-  supertest (no port is bound).
-- `npm run test:e2e` runs the Playwright suite in `e2e/`. The config boots
+- `npm run test:unit` is the default fast check: it runs only the Vitest
+  suites affected by uncommitted changes, in both workspaces. `npm run test:all`
+  runs the full unit/integration suite (`npm run test` is an alias);
+  `npm run test:changed` narrows the run to the files passed after `--` (for
+  example `npm run test:changed -w web -- src/foo.ts`). In `web/` the suites
+  use happy-dom with Testing Library, in `server/` supertest drives the
+  exported Express app (no port is bound). Each folder keeps its suite in a
+  colocated `tests/` subfolder.
+- `npm run test:e2e` runs the Playwright suite in `e2e/`;
+  `npm run test:e2e:changed` runs only the specs changed since `HEAD`. The
+  config boots
   three servers first: the local TVmaze stub on port 3002, the backend with
   `TVMAZE_BASE_URL=http://localhost:3002` (so it talks to the stub instead of
   the real API) and the frontend dev server. The stub counts upstream hits
@@ -162,4 +247,19 @@ hard-code a colour, radius, spacing value or shadow:
 }
 ```
 
-See `AGENTS.md` for the full conventions.
+The tokens mirror the `Design System` frame of the pen.dev canvas
+(`design/ScreenScout-design.pen`); new screens are designed there first.
+
+## Documentation
+
+The docs are the source of truth for implementation decisions:
+
+- [docs/architecture.md](docs/architecture.md) — the View/Presenter/Task/
+  Entity/Router rules, data flow and the analytics domain
+- [docs/component-organization.md](docs/component-organization.md) — directory
+  structure, ownership and reuse rules
+- [docs/coding-conventions.md](docs/coding-conventions.md) — styling, design
+  tokens, naming and the 120-line file limit
+- [docs/libs.md](docs/libs.md) — rules for the app-agnostic libraries in
+  `web/src/libs/`
+- [AGENTS.md](AGENTS.md) — repo guidance for AI agents (and humans)

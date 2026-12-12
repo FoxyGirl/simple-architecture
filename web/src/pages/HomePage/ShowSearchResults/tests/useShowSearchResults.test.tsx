@@ -9,7 +9,7 @@ import {
   setShowsGenresError,
   setShowsResult,
 } from '~/store/shows';
-import type { SearchPage, Show } from '~/types';
+import type { SearchPage, Show } from '~/types/show';
 
 import type { SearchStatus } from '../../types';
 

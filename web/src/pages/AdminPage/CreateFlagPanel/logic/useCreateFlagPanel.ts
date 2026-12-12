@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 
 import { STATUS } from '~/constants';
+import { trackFlagCreate } from '~/analytics';
 import { notify } from '~/notification';
 
 import { createFeatureFlag } from './tasks';
@@ -41,6 +42,7 @@ export const useCreateFlagPanel = () => {
       return;
     }
 
+    trackFlagCreate(trimmedName);
     setName('');
     setValue(false);
   };

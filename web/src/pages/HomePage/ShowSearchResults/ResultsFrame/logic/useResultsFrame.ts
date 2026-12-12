@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 
+import { trackGenreFilterChange, trackPageChange } from '~/analytics';
 import {
   selectPage as selectServedPage,
   selectPageCount,
@@ -40,6 +41,8 @@ export const useResultsFrame = () => {
     async (nextPage: number) => {
       if (nextPage === selection.page) return;
 
+      trackPageChange(nextPage);
+
       const runId = ++runIdRef.current;
 
       setIsSelectionLoad(true);
@@ -55,6 +58,8 @@ export const useResultsFrame = () => {
   const selectGenre = useCallback(
     async (nextGenre: string) => {
       if (nextGenre === selection.genre) return;
+
+      trackGenreFilterChange(nextGenre);
 
       const runId = ++runIdRef.current;
 

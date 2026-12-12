@@ -3,7 +3,7 @@ import { STATUS } from '~/constants';
 import { store } from '~/store';
 import { clearSession } from '~/store/session';
 import { clearFavorites } from '~/store/favorites';
-import type { AuthSession } from '~/types';
+import type { AuthSession } from '~/types/auth';
 
 import type { LogoutResult } from './types';
 

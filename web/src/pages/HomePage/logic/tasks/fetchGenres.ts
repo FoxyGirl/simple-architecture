@@ -2,7 +2,7 @@ import { requestJson, toErrorMessage } from '~/libs/api';
 import { STATUS } from '~/constants';
 import { store } from '~/store';
 import { setShowsGenres, setShowsGenresError } from '~/store/shows';
-import type { GenresResponse } from '~/types';
+import type { GenresResponse } from '~/types/show';
 
 import type { GenresFetchResult } from '../../types';
 

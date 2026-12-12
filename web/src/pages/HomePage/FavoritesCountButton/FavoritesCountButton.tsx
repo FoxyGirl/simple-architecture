@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { Heart } from 'lucide-react';
 
-import { pluralize } from '~/utils';
+import { pluralize } from '~/utils/pluralize';
 
 import { useFavoritesCountButton } from './logic/useFavoritesCountButton';
 

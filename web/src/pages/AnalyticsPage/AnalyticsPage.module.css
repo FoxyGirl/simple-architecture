@@ -1,0 +1,67 @@
+.page {
+  flex: 1;
+  background: var(--bg);
+  color: var(--text-primary);
+  /* The app shell reserves --space-xl below main; the negative margin lets
+     the page surface cover that gutter so the panels reach the bottom. */
+  margin-bottom: calc(-1 * var(--space-xl));
+  padding-bottom: var(--space-xl);
+}
+
+.inner {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 40px var(--space-lg) 64px;
+}
+
+@media (min-width: 1024px) {
+  .inner {
+    padding: 64px var(--gutter) 96px;
+  }
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 32px;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: var(--weight-semibold);
+  letter-spacing: 2px;
+}
+
+.headline {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 40px;
+  font-weight: var(--weight-bold);
+  line-height: 1.15;
+}
+
+.subhead {
+  max-width: 640px;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.body {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-lg);
+}
+
+@media (max-width: 1023px) {
+  .body {
+    flex-direction: column;
+  }
+}

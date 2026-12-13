@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { ANALYTICS_EVENT } from '~/analytics';
 
 import { EVENT_KIND } from '../../constants';
-import { describeEvent, eventKind } from '..';
+import { describeEvent } from '../describeEvent';
+import { eventKind } from '../eventKind';
 
 // The Timeline renders human-readable descriptions derived from the catalog
 // name and the stamped payload (PRD 015); unknown names render as-is.

@@ -10,7 +10,8 @@ import {
 import { pluralize } from '~/utils/pluralize';
 
 import type { AnalyticsEventKind } from '../../types';
-import { buildDayGroups, filterEventsByKinds } from '../../utils';
+import { filterEventsByKinds } from '../../utils/filterEventsByKinds';
+import { buildDayGroups } from '../../utils/timelineGroups';
 import { LEGEND_KINDS } from '../constants';
 
 export type HistoryTimelineParams = {

@@ -10,7 +10,7 @@ import type { AnalyticsUserSummary } from '~/types/analytics';
 import { pluralize } from '~/utils/pluralize';
 
 import type { AnalyticsIdentityRow } from '../../types';
-import { formatEventTime } from '../../utils';
+import { formatEventTime } from '../../utils/eventTime';
 
 export type UserListPanelParams = {
   isUsersLoading: boolean;

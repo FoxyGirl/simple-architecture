@@ -5,7 +5,7 @@ import { STATUS } from '~/constants';
 
 import { selectSessionEmail } from '~/store/session';
 
-import { isAdminEmail } from '../utils';
+import { isAdminEmail } from '../utils/isAdminEmail';
 
 import { fetchFeatureFlags } from './tasks/fetchFeatureFlags';
 

@@ -10,7 +10,7 @@ import { notify } from '~/notification';
 
 import { toggleFeatureFlag } from './tasks/toggleFeatureFlag';
 
-import { isAdminEmail } from '../../utils';
+import { isAdminEmail } from '../../utils/isAdminEmail';
 
 import type { FeatureFlagRow } from '../../types';
 

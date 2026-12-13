@@ -5,7 +5,7 @@ import { ANALYTICS_USER_KIND } from '~/constants';
 import type { AnalyticsEvent } from '~/types/analytics';
 
 import { EVENT_KIND } from '../../constants';
-import { filterEventsByKinds } from '..';
+import { filterEventsByKinds } from '../filterEventsByKinds';
 
 const event = (id: string, name: string): AnalyticsEvent => ({
   id,

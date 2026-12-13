@@ -57,16 +57,14 @@ barrel file. The barrel is the public surface of the directory.
 
 - Every component directory MUST contain an `index.ts` that re-exports the
   component: `export { ShowCard } from './ShowCard.tsx';`.
-- Every helper directory (for example `utils/`) MUST contain an `index.ts` that
-  re-exports its public helpers: `export { filterShowsByGenre } from
-'./genres.ts';`.
 - The barrel file MUST be named `index.ts` — not `index.tsx`.
-- Consumers MUST import from a directory (`import { ShowCard } from
-'./ShowCard';`, `import { resolveSelection } from '../utils';`) and MUST NOT
-  reach into the files inside it (`./ShowCard/ShowCard`, `../utils/selection.ts`).
-- Tasks are the exception to the directory-import rule: a Task folder
-  (`logic/tasks/` or a shared `tasks/`) MUST NOT contain an `index.ts`, and
-  consumers import its files directly:
+- Consumers MUST import a component from its directory
+  (`import { ShowCard } from './ShowCard';`) and MUST NOT reach into the files
+  inside it (`./ShowCard/ShowCard`).
+- `utils/` and task folders (`logic/tasks/` or a shared `tasks/`) are the
+  exception to the directory-import rule: they MUST NOT contain an `index.ts`,
+  and consumers import their files directly:
+  `import { resolveSelection } from '../utils/selection';`,
   `import { fetchShowsPage } from './tasks/fetchShowsPage';`.
 - The barrel of a component directory MUST export the component only.
   Presenters (`use<Component>.ts`), styles, constants and helper modules stay
@@ -94,8 +92,7 @@ barrel file. The barrel is the public surface of the directory.
 │
 ├── utils/
 │   ├── helperA.ts               # Pure utility functions shared within the Page
-│   ├── helperB.ts
-│   └── index.ts                 # Public entry point for shared utilities
+│   └── helperB.ts
 │
 ├── components/                  # Components shared by multiple components within the Page
 │   │
@@ -140,8 +137,7 @@ barrel file. The barrel is the public surface of the directory.
 │   │                            # SubComponent2 Presenter; added because this component has its own presentation logic
 │   │
 │   └── utils/                   # Pure utility functions used exclusively by Component1
-│       ├── helperA.ts
-│       └── index.ts
+│       └── helperA.ts
 │
 └── <Component2>/
     ├── <Component2>.tsx         # Component2 View
@@ -173,7 +169,7 @@ barrel file. The barrel is the public surface of the directory.
 - Purely presentational components MUST NOT have an unnecessary `logic/` folder.
 - Components without a Presenter MUST receive all required data, values, and handlers through props.
 - A component's `index.ts` MUST export its View only. Internal implementation details MUST remain private.
-- Shared pure utility functions MUST be placed in the nearest appropriate `utils/` folder and exported through its `index.ts`.
+- Shared pure utility functions MUST be placed in the nearest appropriate `utils/` folder and imported directly from their files — a `utils/` folder MUST NOT contain an `index.ts`.
 
 ### Grouping levels (non-component directories)
 
@@ -185,7 +181,7 @@ through flat, kind-named folders directly in that directory:
 - `components/` — application components reused by several descendants;
 - `hooks/` — Presenter-level hooks reused by several descendants;
 - `tasks/` — Tasks reused by several descendants;
-- `utils/` — pure helpers, exported through their own `index.ts`.
+- `utils/` — pure helpers, imported directly from their files.
 
 `logic/` exists only inside a component directory, where it holds that
 component's Presenter and Tasks. Exclusive code stays with its owner (in the

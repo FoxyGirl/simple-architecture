@@ -6,7 +6,7 @@ import { STATUS } from '~/constants';
 import { trackSignIn, trackSignInError } from '~/analytics';
 import { resolveSignInReturnPath } from '~/utils/resolveSignInReturnPath';
 
-import { isEmail } from '../utils';
+import { isEmail } from './utils/isEmail';
 
 import { signIn } from './tasks/signIn';
 

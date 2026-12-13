@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { isAdminEmail } from '..';
+import { isAdminEmail } from '../isAdminEmail';
 
 describe('isAdminEmail', () => {
   afterEach(() => vi.unstubAllEnvs());

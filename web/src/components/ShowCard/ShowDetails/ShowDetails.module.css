@@ -1,0 +1,37 @@
+/* The canvas reveals this action on card hover and keyboard focus. The card
+   publishes that state as the `--card-action-*` custom properties because a
+   CSS Module cannot target its parent's classes. */
+.viewDetails {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  height: 41px;
+  padding: 0 var(--space-md);
+  border: none;
+  border-radius: var(--radius-btn);
+  background: var(--accent);
+  color: var(--text-on-accent);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  opacity: var(--card-action-opacity, 0);
+  transform: translateY(var(--card-action-offset, var(--space-2xs)));
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
+}
+
+.viewDetails:hover {
+  background: var(--accent-hover);
+}
+
+.viewDetails:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}

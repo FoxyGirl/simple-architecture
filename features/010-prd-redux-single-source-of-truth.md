@@ -1,7 +1,7 @@
 # PRD: Redux Store as the Single Source of Truth for View State
 
 **Date**: 2026-11-26
-**Status**: Draft
+**Status**: Implementation has been changed
 
 ## Purpose
 

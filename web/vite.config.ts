@@ -7,6 +7,9 @@ import react from '@vitejs/plugin-react';
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
 const generatorPath = path.join(rootDir, 'scripts', 'generate-css-types.mjs');
 
+// Temporarily disabled: set back to `true` to restore auto-memoization.
+const reactCompilerEnabled = false;
+
 /**
  * Keeps the generated CSS Module type declarations in sync while the dev
  * server runs, so a new or renamed class is typed the moment it is saved.
@@ -38,7 +41,21 @@ const cssModuleTypes = (): Plugin => {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), cssModuleTypes()],
+  plugins: [
+    // React Compiler runs as a Babel plugin: it auto-memoizes components and
+    // hooks at build time ('infer' mode picks up components by naming/usage,
+    // no manual annotations needed).
+    react({
+      babel: reactCompilerEnabled
+        ? {
+            plugins: [
+              ['babel-plugin-react-compiler', { compilationMode: 'infer' }],
+            ],
+          }
+        : undefined,
+    }),
+    cssModuleTypes(),
+  ],
   resolve: {
     alias: {
       '~': fileURLToPath(new URL('./src', import.meta.url)),

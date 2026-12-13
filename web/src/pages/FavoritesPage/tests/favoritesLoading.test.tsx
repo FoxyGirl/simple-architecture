@@ -1,10 +1,10 @@
 import { act, fireEvent, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { requestJson } from '~/api/request';
-import type { FavoritesListPage } from '~/types';
+import { requestJson } from '~/libs/api';
+import type { FavoritesListPage } from '~/types/show';
 
-import skeletonStyles from '../../components/SkeletonCards/SkeletonCards.module.css';
+import skeletonStyles from '~/components/SkeletonCards/SkeletonCards.module.css';
 import {
   button,
   createFavoritesBackend,
@@ -13,8 +13,8 @@ import {
 } from './favoritesHarness';
 import { stubFavoritesApi } from './stubFavoritesApi';
 
-vi.mock('~/api/request', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('~/api/request')>();
+vi.mock('~/libs/api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~/libs/api')>();
 
   return { ...actual, requestJson: vi.fn() };
 });

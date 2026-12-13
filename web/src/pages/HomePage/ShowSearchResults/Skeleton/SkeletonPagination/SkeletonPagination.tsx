@@ -1,11 +1,13 @@
-import { useMediaQuery } from '~/hooks/useMediaQuery';
+import { memo } from 'react';
+
+import { useIsDesktop } from '~/libs/breakpointManager';
 
 import styles from './SkeletonPagination.module.css';
 
 const DESKTOP_PAGE_COUNT = 3;
 
-export const SkeletonPagination = () => {
-  const { isDesktop } = useMediaQuery();
+export const SkeletonPagination = memo(() => {
+  const isDesktop = useIsDesktop();
 
   if (!isDesktop) {
     return (
@@ -29,4 +31,4 @@ export const SkeletonPagination = () => {
       <span className={styles.info} />
     </div>
   );
-};
+});

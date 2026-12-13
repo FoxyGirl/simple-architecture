@@ -1,5 +1,10 @@
 import { test, expect } from '@playwright/test';
 
+// The cache-counter assertions need a cold backend cache; a retry would meet
+// the same warm server and fail spuriously, so this file opts out of the
+// global retry.
+test.describe.configure({ retries: 0 });
+
 // Upstream hits recorded by the stub's per-query counter. The stub keeps
 // running between specs, so assertions compare against the value read
 // before the interaction (delta) instead of an absolute count.

@@ -5,7 +5,8 @@ import {
   setShowsGenresError,
   setShowsSelection,
 } from '~/store/shows';
-import { toRequest, type SearchState } from '~/utils';
+import { toRequest } from '~/utils/search-state/toRequest';
+import type { SearchState } from '~/utils/search-state/types';
 
 import type { SearchApplyResult } from '../../types';
 
@@ -15,8 +16,6 @@ import { abortGenresFetch, fetchGenres } from './fetchGenres';
 export const applySearchState = async (
   next: SearchState,
 ): Promise<SearchApplyResult> => {
-  // The store's URL mirror listener rewrites the query string on its own
-  // after every selection dispatch — the Task only ever writes the Entity.
   store.dispatch(setShowsSelection(next));
 
   if (!next.search) {

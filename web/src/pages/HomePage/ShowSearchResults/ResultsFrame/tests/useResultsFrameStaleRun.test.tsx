@@ -1,13 +1,13 @@
 import { act } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { requestJson } from '~/api/request';
+import { requestJson } from '~/libs/api';
 import { stubApi } from '~/test/api-mock';
 
 import { deferred, envelope, renderFrame, resetFrame } from './frameHarness';
 
-vi.mock('~/api/request', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('~/api/request')>();
+vi.mock('~/libs/api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~/libs/api')>();
 
   return { ...actual, requestJson: vi.fn() };
 });

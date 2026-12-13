@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 
-import { syncFavoritesSummary } from '~/pages/tasks/syncFavoritesSummary';
+import { syncFavoritesSummary } from '~/tasks/syncFavoritesSummary';
 import { selectSessionEmail } from '~/store/session';
 import { selectFavoritesCount } from '~/store/favorites';
 

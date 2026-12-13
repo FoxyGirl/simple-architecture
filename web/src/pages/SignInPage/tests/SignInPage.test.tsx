@@ -9,15 +9,15 @@ import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { requestJson } from '~/api/request';
+import { requestJson } from '~/libs/api';
 import { store } from '~/store';
 import { stubApi } from '~/test/api-mock';
 import buttonStyles from '~/ui-kit/Button/Button.module.css';
 
 import { SignInPage } from '../SignInPage';
 
-vi.mock('~/api/request', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('~/api/request')>();
+vi.mock('~/libs/api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~/libs/api')>();
   return { ...actual, requestJson: vi.fn() };
 });
 

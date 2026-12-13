@@ -4,10 +4,12 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "server": "tsx index.ts",
+    "server": "tsx --env-file-if-exists=.env index.ts",
     "build": "tsc",
-    "start": "tsx index.ts",
+    "start": "tsx --env-file-if-exists=.env index.ts",
     "test": "vitest run",
+    "test:unit": "vitest --changed --run --passWithNoTests",
+    "test:changed": "vitest related --run --passWithNoTests",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

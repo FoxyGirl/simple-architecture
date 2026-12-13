@@ -1,4 +1,4 @@
-import type { Show } from '~/types';
+import type { Show } from '~/types/show';
 
 /** The requested favorites list page. */
 export type FavoritesSelection = {

@@ -1,16 +1,15 @@
-import { toErrorMessage } from '~/api/errors';
-import { buildApiUrl, requestJson } from '~/api/request';
+import { requestJson, toErrorMessage } from '~/libs/api';
 import { STATUS } from '~/constants';
 import { store } from '~/store';
 import { setSession } from '~/store/session';
 import { clearFavorites } from '~/store/favorites';
-import type { AuthSession } from '~/types';
+import type { AuthSession } from '~/types/auth';
 
 import type { SignInResult } from './types';
 
 /** The write operation of this Task: start a session for the address. */
 const login = (email: string): Promise<AuthSession> =>
-  requestJson<AuthSession>(buildApiUrl('/api/auth/login'), {
+  requestJson<AuthSession>('/api/auth/login', {
     method: 'POST',
     body: { email: email.trim() },
   });

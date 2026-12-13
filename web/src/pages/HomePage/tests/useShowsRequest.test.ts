@@ -1,10 +1,10 @@
 import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { requestJson } from '~/api/request';
+import { requestJson } from '~/libs/api';
 import { store } from '~/store';
 import { searchCalls, stubApi } from '~/test/api-mock';
-import type { SearchPage } from '~/types';
+import type { SearchPage } from '~/types/show';
 
 import {
   office,
@@ -13,8 +13,8 @@ import {
   runSelection,
 } from './showsRequestHarness';
 
-vi.mock('~/api/request', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('~/api/request')>();
+vi.mock('~/libs/api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~/libs/api')>();
 
   return { ...actual, requestJson: vi.fn() };
 });

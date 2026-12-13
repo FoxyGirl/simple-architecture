@@ -1,5 +1,19 @@
 @import './styles/tokens.css';
 
+/* Self-hosted webfonts (docs/coding-conventions.md → Fonts): only the weights
+   the app uses; Vite bundles the woff2 files into dist/, so no third-party
+   font CDN is contacted at runtime. */
+@import '@fontsource/sora/400.css';
+@import '@fontsource/sora/500.css';
+@import '@fontsource/sora/600.css';
+@import '@fontsource/sora/700.css';
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/600.css';
+
 :root {
   font-family: var(--font-body);
   font-weight: var(--weight-regular);

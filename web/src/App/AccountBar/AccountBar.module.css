@@ -25,6 +25,13 @@
   font-size: 14px;
   font-weight: var(--weight-bold);
   letter-spacing: -0.2px;
+  text-decoration: none;
+}
+
+.brand:focus-visible {
+  border-radius: var(--radius-pill);
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .brandIcon {
@@ -32,11 +39,32 @@
   color: var(--accent);
 }
 
+.brandText {
+  margin-top: 7px;
+}
+
 .account {
   display: inline-flex;
   align-items: center;
   gap: var(--space-sm);
   min-width: 0;
+}
+
+.analyticsLink {
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}
+
+.analyticsLink:hover {
+  color: var(--accent-hover);
+}
+
+.analyticsLink:focus-visible {
+  border-radius: var(--radius-pill);
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .email {

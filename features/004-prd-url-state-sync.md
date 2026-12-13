@@ -1,7 +1,7 @@
 # PRD: URL State Synchronization
 
 **Date**: 2026-11-20
-**Status**: Draft
+**Status**: Implementation has been changed
 
 ## Purpose
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { SearchPage, Show } from '~/types';
+import type { SearchPage, Show } from '~/types/show';
 
 import { store } from '..';
 import { setShowsResult, selectShows } from '../shows';
@@ -14,9 +14,11 @@ const result: SearchPage = {
 
 // Plain store smoke — no React involved.
 describe('store', () => {
-  it('is created with the shows, favorites and session entities only', () => {
+  it('is created with the shows, favorites, session, feature-flags and analytics entities only', () => {
     expect(Object.keys(store.getState()).sort()).toEqual([
+      'analytics',
       'favorites',
+      'featureFlags',
       'session',
       'shows',
     ]);
@@ -28,6 +30,14 @@ describe('store', () => {
       genresError: null,
     });
     expect(store.getState().session).toEqual({ email: null });
+    expect(store.getState().featureFlags).toEqual({ flags: null });
+    expect(store.getState().analytics).toEqual({
+      users: [],
+      selectedUserId: null,
+      events: [],
+      usersStatus: 'idle',
+      eventsStatus: 'idle',
+    });
   });
 
   it('round-trips a search result through dispatch and the selectors', () => {

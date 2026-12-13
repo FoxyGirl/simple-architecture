@@ -2,15 +2,25 @@
  * `genre` filter. */
 export const ALL_GENRES = 'All genres';
 
-/** The Home route path: the Entity mirrors the shows selection under it. */
+/** The Home route path: the HomePage mirrors the shows selection under it. */
 export const HOME_PATH = '/';
 
-/** The Favorites route path: the Entity seeds its page from it on boot. */
+/** The Favorites route path: the store seeds its page from it on boot, and
+ * the FavoritesPage mirrors its page under it. */
 export const FAVORITES_PATH = '/favorites';
 
 /** The Sign In route path: the account bar navigates to it and the route
  * guard reads it. */
 export const LOGIN_PATH = '/login';
+
+/** The AdminPage route path: feature-flag management. Signed-in users can
+ * read and toggle flags; the page adds the admin-only write controls. */
+export const ADMIN_PATH = '/admin-panel';
+
+/** The AnalyticsPage route path: the event viewer. Signed-in users whose
+ * email contains `admin` (any case) can open it; everyone else is guarded
+ * out client-side and the backend answers them with 403. */
+export const ANALYTICS_PATH = '/analytics';
 
 /**
  * The status vocabulary shared by every Task result and page presenter: a
@@ -25,3 +35,26 @@ export const STATUS = {
   ERROR: 'error',
   ABORTED: 'aborted',
 } as const;
+
+/**
+ * The server push-message types the app subscribes to: the wire event names
+ * shared by the boot `eventTypes` configuration and the message routing.
+ */
+export const SERVER_MESSAGE_TYPE = {
+  FLAGS: 'flags',
+} as const;
+
+/**
+ * The analytics identity attribution vocabulary (PRD 015): `USER` for the
+ * session email, `ANONYMOUS` for the client-stamped visitor id. The values
+ * are the backend's wire contract — the server mirrors them in its own
+ * `ANALYTICS_USER_KIND`.
+ */
+export const ANALYTICS_USER_KIND = {
+  USER: 'user',
+  ANONYMOUS: 'anonymous',
+} as const;
+
+/** The union of the identity kinds, derived from the constant. */
+export type AnalyticsUserKind =
+  (typeof ANALYTICS_USER_KIND)[keyof typeof ANALYTICS_USER_KIND];

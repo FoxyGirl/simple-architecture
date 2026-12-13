@@ -1,19 +1,14 @@
-import { useMediaQuery } from '~/hooks/useMediaQuery';
+import { memo } from 'react';
 
+import { useIsDesktop } from '~/libs/breakpointManager';
 import { useResultsHead } from './logic/useResultsHead';
 
 import styles from './ResultsHead.module.css';
 
-type ResultsHeadProps = {
-  totalCount: number;
-  genre: string;
-  queryEcho: string;
-};
+export const ResultsHead = memo(() => {
+  const { countLabel, compactCountLabel, resultsEcho } = useResultsHead();
 
-export const ResultsHead = (props: ResultsHeadProps) => {
-  const { countLabel, compactCountLabel, resultsEcho } = useResultsHead(props);
-
-  const { isDesktop } = useMediaQuery();
+  const isDesktop = useIsDesktop();
 
   return (
     <div className={styles.head}>
@@ -30,4 +25,4 @@ export const ResultsHead = (props: ResultsHeadProps) => {
       </p>
     </div>
   );
-};
+});

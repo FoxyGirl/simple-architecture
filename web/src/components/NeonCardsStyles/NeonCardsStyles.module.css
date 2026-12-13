@@ -1,0 +1,93 @@
+/**
+ * The neon-cards styles, fully self-contained.
+ *
+ * This module is the whole feature: the neon palette, the layered cyan/pink
+ * glow of the grid card and the list row, and the glowing show title. No base
+ * stylesheet mentions neon — deleting the `NeonCardsStyles/` folder together
+ * with the two imports and class arguments in `ShowCard` / `ShowRowCard`
+ * removes the feature without a trace.
+ *
+ * The selectors repeat the class and name the element
+ * (`article.neonCard.neonCard`) so they outrank the base module rules —
+ * including `.card:hover` and `.card.removed:hover` — from a separate
+ * stylesheet, whatever the CSS injection order is.
+ */
+
+/* The neon palette is feature-local, not a design token: it lives and dies
+   with this file instead of `styles/tokens.css` and the design canvas. */
+:root {
+  --neon-cyan: #22d3ee;
+  --neon-pink: #ff4fd8;
+  --neon-cyan-strong: rgba(34, 211, 238, 0.55);
+  --neon-pink-strong: rgba(255, 79, 216, 0.5);
+  --neon-cyan-halo: rgba(34, 211, 238, 0.3);
+  --neon-pink-halo: rgba(255, 79, 216, 0.26);
+}
+
+/* Both cards animate their glow; the transition lives here so the base row —
+   which does not transition box-shadow — stays untouched. */
+article.neonCard.neonCard,
+article.neonRow.neonRow {
+  transition:
+    border-color var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out);
+}
+
+/* ---- ShowCard (grid) ---- */
+
+/* Layers, inside out: the cyan border (declared on the element), a pink
+   hairline ring, a tight cyan glow, a wide pink glow and a cyan halo. */
+article.neonCard.neonCard {
+  border-color: var(--neon-cyan);
+  box-shadow:
+    0 0 0 2px var(--neon-pink),
+    0 0 14px var(--neon-cyan-strong),
+    0 0 36px var(--neon-pink-strong),
+    0 0 72px var(--neon-cyan-halo);
+}
+
+article.neonCard.neonCard:hover,
+article.neonCard.neonCard:focus-within {
+  border-color: var(--neon-pink);
+  box-shadow:
+    0 0 0 2px var(--neon-cyan),
+    0 0 18px var(--neon-cyan-strong),
+    0 0 48px var(--neon-pink-strong),
+    0 0 96px var(--neon-cyan-halo),
+    0 0 140px var(--neon-pink-halo);
+}
+
+/* ---- ShowRowCard (list) ---- */
+
+article.neonRow.neonRow {
+  border-color: var(--neon-cyan);
+  box-shadow:
+    0 0 0 2px var(--neon-pink),
+    0 0 12px var(--neon-cyan-strong),
+    0 0 30px var(--neon-pink-strong),
+    0 0 60px var(--neon-cyan-halo);
+}
+
+article.neonRow.neonRow:hover {
+  border-color: var(--neon-pink);
+  box-shadow:
+    0 0 0 2px var(--neon-cyan),
+    0 0 16px var(--neon-cyan-strong),
+    0 0 40px var(--neon-pink-strong),
+    0 0 80px var(--neon-cyan-halo),
+    0 0 110px var(--neon-pink-halo);
+}
+
+/* ---- Show title (both cards) ---- */
+
+/* Bright pink text over a layered cyan glow. */
+h3.neonTitle {
+  color: var(--neon-pink);
+  text-shadow:
+    0 0 6px var(--neon-cyan-strong),
+    0 0 18px var(--neon-cyan-strong),
+    0 0 42px var(--neon-cyan-halo);
+  transition:
+    color var(--duration-base) var(--ease-out),
+    text-shadow var(--duration-base) var(--ease-out);
+}

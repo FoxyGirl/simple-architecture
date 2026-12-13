@@ -3,7 +3,7 @@ import { Provider } from 'react-redux';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { vi } from 'vitest';
 
-import type { Show } from '~/types';
+import type { Show } from '~/types/show';
 import { store } from '~/store';
 import { setSession } from '~/store/session';
 import { setFavoritesSelection, setFavoritesIds } from '~/store/favorites';
@@ -69,8 +69,8 @@ export const createFavoritesBackend = () => {
 export type FavoritesBackend = ReturnType<typeof createFavoritesBackend>;
 
 // Every suite starts from a clean Entity, the first list page, mock history
-// and a bare URL — the store's URL mirror listener follows the selection, so
-// a suite must never inherit a query string from the previous one.
+// and a bare URL — the page's mirror effect follows the selection, so a
+// suite must never inherit a query string from the previous one.
 export const resetFavorites = (backend: FavoritesBackend) => {
   backend.reset();
   store.dispatch(setFavoritesIds(backend.summary()));

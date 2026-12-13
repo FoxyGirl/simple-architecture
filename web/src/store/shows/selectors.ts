@@ -1,5 +1,5 @@
-import type { SearchPage } from '~/types';
-import type { SearchState } from '~/utils';
+import type { SearchPage } from '~/types/show';
+import type { SearchState } from '~/utils/search-state/types';
 
 import type { RootState } from '../types';
 

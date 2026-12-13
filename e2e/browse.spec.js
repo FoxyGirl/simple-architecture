@@ -1,5 +1,10 @@
 import { test, expect } from '@playwright/test';
 
+// The cache-counter assertion needs a cold backend cache; a retry would meet
+// the same warm server and fail spuriously, so this file opts out of the
+// global retry.
+test.describe.configure({ retries: 0 });
+
 // Browsing spec for the server-driven genre filtering and pagination.
 // The "world" query serves six fixture shows, four of them Drama, so both
 // the unfiltered set and the Drama filter span two pages. Every genre/page

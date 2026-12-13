@@ -1,7 +1,7 @@
 # PRD: Shows Entity (Redux Store) and Fetch Tasks
 
 **Date**: 2026-11-18
-**Status**: Draft
+**Status**: Implementation has been changed
 
 ## Purpose
 

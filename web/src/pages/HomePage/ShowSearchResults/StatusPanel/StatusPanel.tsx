@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import clsx from 'clsx';
 import type { LucideIcon } from 'lucide-react';
 
@@ -10,51 +11,51 @@ const VARIANT_CLASSES = {
 
 type StatusPanelVariant = keyof typeof VARIANT_CLASSES;
 
-type StatusPanelAction = {
-  icon: LucideIcon;
-  label: string;
-  onClick: () => void;
-};
-
 type StatusPanelProps = {
   overline: string;
   icon: LucideIcon;
   variant?: StatusPanelVariant;
   title: string;
   body: string;
-  action: StatusPanelAction;
+  actionIcon: LucideIcon;
+  actionLabel: string;
+  onAction: () => void;
   actionAccent?: boolean;
 };
 
-export const StatusPanel = ({
-  overline,
-  icon: Icon,
-  variant = 'empty',
-  title,
-  body,
-  action: { icon: ActionIcon, label, onClick },
-  actionAccent = false,
-}: StatusPanelProps) => (
-  <div className={styles.panel}>
-    <div className={styles.overline}>
-      <span className={styles.overlineDot} />
-      {overline}
+export const StatusPanel = memo(
+  ({
+    overline,
+    icon: Icon,
+    variant = 'empty',
+    title,
+    body,
+    actionIcon: ActionIcon,
+    actionLabel,
+    onAction,
+    actionAccent = false,
+  }: StatusPanelProps) => (
+    <div className={styles.panel}>
+      <div className={styles.overline}>
+        <span className={styles.overlineDot} />
+        {overline}
+      </div>
+
+      <div className={clsx(styles.iconDisc, VARIANT_CLASSES[variant])}>
+        <Icon size={34} aria-hidden="true" />
+      </div>
+
+      <h2 className={styles.title}>{title}</h2>
+      <p className={styles.body}>{body}</p>
+
+      <button
+        className={clsx(styles.action, { [styles.actionAccent]: actionAccent })}
+        type="button"
+        onClick={onAction}
+      >
+        <ActionIcon size={15} aria-hidden="true" />
+        {actionLabel}
+      </button>
     </div>
-
-    <div className={clsx(styles.iconDisc, VARIANT_CLASSES[variant])}>
-      <Icon size={34} aria-hidden="true" />
-    </div>
-
-    <h2 className={styles.title}>{title}</h2>
-    <p className={styles.body}>{body}</p>
-
-    <button
-      className={clsx(styles.action, { [styles.actionAccent]: actionAccent })}
-      type="button"
-      onClick={onClick}
-    >
-      <ActionIcon size={15} aria-hidden="true" />
-      {label}
-    </button>
-  </div>
+  ),
 );

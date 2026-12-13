@@ -1,9 +1,8 @@
-import { toErrorMessage } from '~/api/errors';
-import { buildApiUrl, requestJson } from '~/api/request';
+import { requestJson, toErrorMessage, type QueryParam } from '~/libs/api';
 import { STATUS } from '~/constants';
 import { store } from '~/store';
 import { setShowsError, setShowsResult } from '~/store/shows';
-import type { QueryParam, SearchPage } from '~/types';
+import type { SearchPage } from '~/types/show';
 
 import type { SearchRequest, ShowsFetchResult } from '../../types';
 
@@ -27,7 +26,7 @@ const requestSearchPage = (
   if (genre) params.push(['genre', genre]);
   if (page) params.push(['page', page]);
 
-  return requestJson<SearchPage>(buildApiUrl('/api/search', params), signal);
+  return requestJson<SearchPage>('/api/search', { params, signal });
 };
 
 /**

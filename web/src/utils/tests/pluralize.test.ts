@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { pluralize } from '..';
+import { pluralize } from '../pluralize';
 
 describe('pluralize', () => {
   it('keeps the singular word when the count is exactly one', () => {

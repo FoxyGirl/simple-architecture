@@ -20,28 +20,34 @@ const defaultResults = (page) =>
 test('a repeated identical search is served from the backend cache', async ({
   page,
   request,
-}) => {
-  const hitsBefore = await upstreamHits(request, 'breaking');
+}, testInfo) => {
+  // A retry restarts the test against the same backend process, whose cache
+  // can already hold the first attempt's queries: every attempt searches its
+  // own query keys, so the cold-cache premise holds on retries too.
+  const query = `breaking-${testInfo.retry}`;
+  const other = `lost-${testInfo.retry}`;
+
+  const hitsBefore = await upstreamHits(request, query);
 
   // First search: the cache is empty -> exactly one upstream request.
   await page.goto('/');
-  await searchInput(page).fill('breaking');
+  await searchInput(page).fill(query);
   await expect(defaultResults(page)).toBeVisible();
-  expect(await upstreamHits(request, 'breaking')).toBe(hitsBefore + 1);
+  expect(await upstreamHits(request, query)).toBe(hitsBefore + 1);
 
   // The same search on a reloaded page: served from the backend cache,
   // so the upstream counter does not move.
   await page.reload();
-  await searchInput(page).fill('breaking');
+  await searchInput(page).fill(query);
   await expect(defaultResults(page)).toBeVisible();
-  expect(await upstreamHits(request, 'breaking')).toBe(hitsBefore + 1);
+  expect(await upstreamHits(request, query)).toBe(hitsBefore + 1);
 
   // A different query is cached independently -> its own upstream hit,
-  // while "breaking" stays at one.
-  const otherBefore = await upstreamHits(request, 'lost');
-  await searchInput(page).fill('lost');
+  // while the first query stays at one.
+  const otherBefore = await upstreamHits(request, other);
+  await searchInput(page).fill(other);
   await expect
-    .poll(() => upstreamHits(request, 'lost'), { timeout: 15000 })
+    .poll(() => upstreamHits(request, other), { timeout: 15000 })
     .toBe(otherBefore + 1);
-  expect(await upstreamHits(request, 'breaking')).toBe(hitsBefore + 1);
+  expect(await upstreamHits(request, query)).toBe(hitsBefore + 1);
 });

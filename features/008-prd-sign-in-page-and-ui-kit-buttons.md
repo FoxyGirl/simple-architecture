@@ -1,7 +1,7 @@
 # PRD: Sign In Page and UI-Kit Buttons
 
 **Date**: 2026-11-23
-**Status**: Implemented
+**Status**: Implementation has been changed
 **Revision**: 2026-11-23 — implemented in two phases (the Sign In page replacing
 the modal, then the ui-kit Button and the icon buttons). Every functional
 criterion was verified against the unit and E2E suites. The design-canvas work

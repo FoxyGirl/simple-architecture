@@ -1,7 +1,7 @@
 # PRD: Express Backend with Caching
 
 **Date**: 2026-11-17
-**Status**: Draft
+**Status**: Implementation has been changed
 **Revision**: 2026-11-17 — automated testing instruments (Vitest, supertest,
 Playwright) and the `TVMAZE_BASE_URL` test seam moved into scope at user
 request; the former "test infrastructure" exclusion was removed accordingly.

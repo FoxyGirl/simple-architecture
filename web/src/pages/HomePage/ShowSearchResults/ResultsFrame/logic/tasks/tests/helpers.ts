@@ -1,4 +1,4 @@
-import type { SearchPage, Show } from '~/types';
+import type { SearchPage, Show } from '~/types/show';
 
 // Shared fixtures for the ResultsFrame selection-transition Task suites.
 

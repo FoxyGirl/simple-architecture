@@ -1,0 +1,109 @@
+.createPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: 22px;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--radius-card);
+  background: var(--admin-surface);
+}
+
+.createHead {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.createTitle {
+  margin: 0;
+  color: var(--admin-text-primary);
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: var(--weight-semibold);
+}
+
+.createHint {
+  margin: 0;
+  color: var(--admin-text-secondary);
+  font-size: 12px;
+}
+
+.nameInput {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--radius-btn);
+  background: var(--admin-surface);
+  color: var(--admin-text-primary);
+  font-family: var(--font-body);
+  font-size: 13px;
+}
+
+.nameInput::placeholder {
+  color: var(--admin-text-muted);
+}
+
+.nameInput:focus-visible {
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.createValueRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.createValueLabel {
+  color: var(--admin-text-secondary);
+  font-size: 12px;
+  font-weight: var(--weight-medium);
+}
+
+.createValueControls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.createValueState {
+  color: var(--admin-text-muted);
+  font-size: 12px;
+  font-weight: var(--weight-semibold);
+}
+
+.createButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  width: 100%;
+  padding: 11px 16px;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-btn);
+  background: var(--accent);
+  color: var(--text-on-accent);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  transition:
+    background var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.createButton:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.createButton:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.createButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}

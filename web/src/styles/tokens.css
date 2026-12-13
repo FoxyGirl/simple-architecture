@@ -46,6 +46,18 @@
   --star-light: #fcd34d;
   --favorite: #f14981;
 
+  /* Color - admin light theme (AdminPage, PRD 012) */
+  --admin-bg: #f3f4f7;
+  --admin-surface: #ffffff;
+  --admin-surface-muted: #eef0f4;
+  --admin-border: #e1e4ea;
+  --admin-text-primary: #171a23;
+  --admin-text-secondary: #545b6b;
+  --admin-text-muted: #6e7585;
+  --admin-toggle-off: #d2d6de;
+  --admin-danger: #d6455d;
+  --admin-danger-soft: #d6455d14;
+
   /* Typography */
   --font-display: 'Sora', system-ui, sans-serif;
   --font-body: 'Inter', system-ui, sans-serif;

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { IDLE_SEARCH_STATE } from '~/utils';
+import { IDLE_SEARCH_STATE } from '~/utils/search-state/idleSearchState';
 
 const IDLE_SELECTIONS = {
   shows: { ...IDLE_SEARCH_STATE },

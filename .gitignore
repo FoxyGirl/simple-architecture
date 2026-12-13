@@ -12,6 +12,10 @@ dist
 dist-ssr
 *.local
 
+# Environment files (admin email and local overrides)
+.env
+.env.*
+
 # Vite dependency cache
 .vite
 

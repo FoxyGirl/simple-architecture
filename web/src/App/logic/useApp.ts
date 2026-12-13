@@ -1,13 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
+import { useLocation } from 'react-router-dom';
 
-import { selectIsAuthenticated } from '~/store/session';
+import { selectIsAuthenticated, selectSessionEmail } from '~/store/session';
+import { isAnalyticsViewerEmail } from '~/utils/isAnalyticsViewerEmail';
+import { resolveSignInReturnPath } from '~/utils/resolveSignInReturnPath';
 
 import { restoreSession } from './tasks/restoreSession';
+import { usePageViewTracking } from './usePageViewTracking';
 
 /**
- * The App presenter: it restores the session once on boot and exposes the
- * prepared flags the routes guard on. The restore's in-flight status is local
+ * The App presenter: it restores the session once on boot, exposes the
+ * prepared flags the routes guard on and resolves the path a signed-in
+ * visitor leaves the Sign In route for — the guarded route stored in the
+ * location state, or the bare Home. The restore's in-flight status is local
  * operation state, never Entity data; `isSessionReady` tells the routes when
  * the answer has landed, `isAuthenticated` is the prepared session flag.
  * Signing in or out keeps the same prepared flags — the session Entity is
@@ -15,8 +21,15 @@ import { restoreSession } from './tasks/restoreSession';
  */
 export const useApp = () => {
   const isAuthenticated = useSelector(selectIsAuthenticated);
+  const sessionEmail = useSelector(selectSessionEmail);
+  const location = useLocation();
   const [isSessionReady, setIsSessionReady] = useState(false);
   const hasRestored = useRef(false);
+
+  usePageViewTracking();
+
+  const signInReturnPath = resolveSignInReturnPath(location.state);
+  const isAnalyticsViewer = isAnalyticsViewerEmail(sessionEmail);
 
   useEffect(() => {
     if (hasRestored.current) return;
@@ -28,5 +41,7 @@ export const useApp = () => {
   return {
     isSessionReady,
     isAuthenticated,
+    isAnalyticsViewer,
+    signInReturnPath,
   };
 };

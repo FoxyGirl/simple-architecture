@@ -69,6 +69,11 @@ const server = createServer((req, res) => {
   sendJson(res, 404, { error: 'not found' });
 });
 
+// Keep idle keep-alive sockets open well past the longest test gap: closing
+// one while a client (the backend's fetch or Playwright's request context)
+// reuses it surfaces as a spurious ECONNRESET under parallel load.
+server.keepAliveTimeout = 65_000;
+
 server.listen(PORT, () => {
   console.log(`TVmaze E2E stub listening on http://localhost:${PORT}`);
 });

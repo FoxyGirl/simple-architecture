@@ -16,6 +16,7 @@ import styles from './ShowDetails.module.css';
  * nothing, and the card never learns that it exists.
  */
 export const ShowDetails = ({
+  showId,
   showName,
   summary,
   webChannel,
@@ -31,7 +32,8 @@ export const ShowDetails = ({
     closeDetails,
     openWebChannel,
     closeWebChannel,
-  } = useShowDetails({ summary, webChannel });
+    onSiteClick,
+  } = useShowDetails({ showId, showName, summary, webChannel });
 
   if (!isEnabled) {
     return null;
@@ -63,6 +65,7 @@ export const ShowDetails = ({
         <WebChannelDialog
           details={preparedWebChannel}
           onClose={closeWebChannel}
+          onSiteClick={onSiteClick}
         />
       )}
     </>

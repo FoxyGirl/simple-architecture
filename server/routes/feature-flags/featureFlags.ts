@@ -1,6 +1,7 @@
 import { Router } from 'express';
 
-import { requireAdmin, requireSession } from './admin';
+import { requireAdmin, requireSession } from '@server/auth';
+
 import {
   addFlag,
   getAllFlags,

@@ -12,7 +12,8 @@ import {
 } from '~/store/favorites';
 
 import { notify } from '~/notification';
-import { pluralize, toFavoritesParams } from '~/utils';
+import { toFavoritesParams } from '~/utils/favorites-state/toFavoritesParams';
+import { pluralize } from '~/utils/pluralize';
 
 import { RESULTS_PER_PAGE } from '../constants';
 

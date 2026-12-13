@@ -1,6 +1,6 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
-import type { AuthSession } from '~/types';
+import type { AuthSession } from '~/types/auth';
 
 import type { SessionState } from './types';
 

@@ -2,7 +2,7 @@ import { requestJson, toErrorMessage } from '~/libs/api';
 import { STATUS } from '~/constants';
 import { store } from '~/store';
 import { setFavorites } from '~/store/favorites';
-import type { FavoritesListPage } from '~/types';
+import type { FavoritesListPage } from '~/types/show';
 
 import type { FavoritesListResult } from '../../types';
 

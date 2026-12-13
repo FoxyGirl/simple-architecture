@@ -7,7 +7,8 @@ import {
   selectShowsError,
   selectSearchState,
 } from '~/store/shows';
-import { toSearchParams, withSearch } from '~/utils';
+import { toSearchParams } from '~/utils/search-state/toSearchParams';
+import { withSearch } from '~/utils/search-state/withSearch';
 
 import type { SearchStatus } from '../types';
 
@@ -30,8 +31,6 @@ export const useHomePage = () => {
     );
   }, [selection]);
 
-  // A query-level run loads the page and its genre list in parallel; either
-  // failure surfaces as the page error, and the retry re-runs both.
   const showsError = useSelector(selectShowsError);
   const genresError = useSelector(selectGenresError);
   const errorMessage = showsError ?? genresError;
@@ -74,14 +73,10 @@ export const useHomePage = () => {
     [runRequest],
   );
 
-  // The search field is a controlled presentational component: the draft,
-  // its debounce, the focus handling and the unmount abort all live at
-  // Presenter level. The pending draft is `null` while the input shows the
-  // applied store search; otherwise it owns the screen — a non-empty draft is
-  // inevitably going to be requested (loading), an empty one is the idle
-  // state. With no draft the applied search decides: no search is idle, a
-  // search shows the outcome of its request — loading while either the
-  // request hook's run or the mount restoration is still in flight.
+  // The search field is controlled by this presenter: draft, debounce, focus
+  // and unmount abort live here. A pending draft drives the status — empty is
+  // idle, non-empty is about to be requested; with no draft the applied
+  // search decides, staying loading while either run is in flight.
   const { query, pendingDraft, inputRef, onQueryChange, clearQuery } =
     useSearchDraft({
       search,

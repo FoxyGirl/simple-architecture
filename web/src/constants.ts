@@ -17,6 +17,11 @@ export const LOGIN_PATH = '/login';
  * read and toggle flags; the page adds the admin-only write controls. */
 export const ADMIN_PATH = '/admin-panel';
 
+/** The AnalyticsPage route path: the event viewer. Signed-in users whose
+ * email contains `admin` (any case) can open it; everyone else is guarded
+ * out client-side and the backend answers them with 403. */
+export const ANALYTICS_PATH = '/analytics';
+
 /**
  * The status vocabulary shared by every Task result and page presenter: a
  * Task sets one on the outcome it returns, presenters compare it to branch.
@@ -38,3 +43,18 @@ export const STATUS = {
 export const SERVER_MESSAGE_TYPE = {
   FLAGS: 'flags',
 } as const;
+
+/**
+ * The analytics identity attribution vocabulary (PRD 015): `USER` for the
+ * session email, `ANONYMOUS` for the client-stamped visitor id. The values
+ * are the backend's wire contract — the server mirrors them in its own
+ * `ANALYTICS_USER_KIND`.
+ */
+export const ANALYTICS_USER_KIND = {
+  USER: 'user',
+  ANONYMOUS: 'anonymous',
+} as const;
+
+/** The union of the identity kinds, derived from the constant. */
+export type AnalyticsUserKind =
+  (typeof ANALYTICS_USER_KIND)[keyof typeof ANALYTICS_USER_KIND];

@@ -1,4 +1,4 @@
-import type { ShowStatus } from '~/types';
+import type { ShowStatus } from '~/types/show';
 
 import styles from './ShowStatusBadge.module.css';
 

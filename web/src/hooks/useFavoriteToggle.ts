@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 
 import { STATUS } from '~/constants';
-import type { Show } from '~/types';
+import type { Show } from '~/types/show';
 import { notify } from '~/notification';
 
 import { TOAST_MESSAGES } from '~/pages/constants';

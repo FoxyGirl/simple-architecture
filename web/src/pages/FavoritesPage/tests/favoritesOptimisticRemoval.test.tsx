@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { requestJson } from '~/libs/api';
 import { notify } from '~/notification';
 import { favoritesPageRequests } from '~/test/api-mock';
-import type { FavoritesSummary } from '~/types';
+import type { FavoritesSummary } from '~/types/show';
 
 import cardStyles from '~/components/ShowRowCard/ShowRowCard.module.css';
 import {

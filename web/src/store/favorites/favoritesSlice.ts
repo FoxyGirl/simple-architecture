@@ -1,6 +1,6 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
-import type { FavoritesListSnapshot, FavoritesSummary } from '~/types';
+import type { FavoritesListSnapshot, FavoritesSummary } from '~/types/show';
 
 import type { FavoritesSelection, FavoritesState } from './types';
 

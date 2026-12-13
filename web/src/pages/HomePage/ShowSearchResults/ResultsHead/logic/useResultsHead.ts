@@ -5,7 +5,7 @@ import {
   selectSearchQuery,
   selectTotalCount,
 } from '~/store/shows';
-import { pluralize } from '~/utils';
+import { pluralize } from '~/utils/pluralize';
 
 import { ALL_GENRES } from '../../constants';
 

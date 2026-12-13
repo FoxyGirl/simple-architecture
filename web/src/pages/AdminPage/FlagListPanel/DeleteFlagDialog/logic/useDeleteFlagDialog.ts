@@ -1,4 +1,5 @@
 import { STATUS } from '~/constants';
+import { trackFlagDelete } from '~/analytics';
 import { notify } from '~/notification';
 
 import { deleteFeatureFlag } from './tasks';
@@ -32,7 +33,10 @@ export const useDeleteFlagDialog = ({
 
     if (result.status === STATUS.ERROR) {
       notify.error(result.message);
+      return;
     }
+
+    trackFlagDelete(flagName);
   };
 
   return { dialogLabel, title, onCancel, onConfirm };

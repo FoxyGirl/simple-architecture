@@ -13,8 +13,9 @@ import {
   setShowsSelection,
 } from '~/store/shows';
 
-import type { GenresResponse, SearchPage, Show } from '~/types';
-import { IDLE_SEARCH_STATE, type SearchState } from '~/utils';
+import type { GenresResponse, SearchPage, Show } from '~/types/show';
+import { IDLE_SEARCH_STATE } from '~/utils/search-state/idleSearchState';
+import type { SearchState } from '~/utils/search-state/types';
 
 import { HomePage } from '../pages/HomePage';
 
@@ -63,9 +64,7 @@ const input = () =>
   screen.getByRole('textbox', { name: 'Search for TV shows' });
 
 export const chip = (name: string) => screen.getByRole('button', { name });
-
 export const arrow = (name: string) => screen.getByRole('button', { name });
-
 export const card = (name: string) => screen.getByRole('heading', { name });
 
 export const typeQuery = (value: string) => {

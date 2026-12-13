@@ -12,6 +12,8 @@
     "typecheck": "tsc -b --noEmit",
     "css-types": "node scripts/generate-css-types.mjs",
     "test": "vitest run",
+    "test:unit": "vitest --changed --run --passWithNoTests",
+    "test:changed": "vitest related --run --passWithNoTests",
     "build:server": "npm run build -w server",
     "start:server": "npm run start -w server"
   },
@@ -37,7 +39,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^5.0.4",
     "babel-plugin-react-compiler": "^1.0.0",
-    "jsdom": "^31.0.1",
+    "happy-dom": "^21.0.4",
     "react-scan": "^0.5.7",
     "typescript": "^6.0.3",
     "vite": "^7.1.9",

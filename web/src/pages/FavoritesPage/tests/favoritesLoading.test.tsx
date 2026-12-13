@@ -2,7 +2,7 @@ import { act, fireEvent, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/libs/api';
-import type { FavoritesListPage } from '~/types';
+import type { FavoritesListPage } from '~/types/show';
 
 import skeletonStyles from '~/components/SkeletonCards/SkeletonCards.module.css';
 import {

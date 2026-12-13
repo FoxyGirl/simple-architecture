@@ -20,17 +20,6 @@ vi.mock('~/notification', () => ({
 }));
 
 const api = vi.mocked(requestJson);
-const navigate = vi.fn();
-const route = { pathname: '/' };
-
-vi.mock('react-router-dom', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('react-router-dom')>();
-  return {
-    ...actual,
-    useLocation: () => route,
-    useNavigate: () => navigate,
-  };
-});
 
 const wrapper = ({ children }: { children: React.ReactNode }) => (
   <Provider store={store}>{children}</Provider>
@@ -41,8 +30,6 @@ const renderBar = () => renderHook(() => useAccountBar(), { wrapper });
 describe('useAccountBar', () => {
   beforeEach(() => {
     api.mockReset();
-    navigate.mockReset();
-    route.pathname = '/';
     vi.mocked(notify.error).mockClear();
     store.dispatch(clearSession());
     store.dispatch(setFavoritesIds({ count: 0, ids: [] }));
@@ -56,17 +43,6 @@ describe('useAccountBar', () => {
     const { result } = renderBar();
 
     expect(result.current.account).toEqual({ kind: 'guest' });
-    expect(result.current.isSignInPage).toBe(false);
-  });
-
-  it('prepares the sign-in route actions', () => {
-    route.pathname = '/login';
-    const { result } = renderBar();
-    expect(result.current.isSignInPage).toBe(true);
-    result.current.goToSignIn();
-    result.current.goToHome();
-    expect(navigate).toHaveBeenNthCalledWith(1, '/login');
-    expect(navigate).toHaveBeenNthCalledWith(2, '/');
   });
 
   it('exposes the signed-in email and logs out through the Task', async () => {

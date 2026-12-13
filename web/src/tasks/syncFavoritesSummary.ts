@@ -3,7 +3,7 @@ import { STATUS } from '~/constants';
 import type { FavoritesSummaryResult } from './types';
 import { store } from '~/store';
 import { setFavoritesIds } from '~/store/favorites';
-import type { FavoritesSummary } from '~/types';
+import type { FavoritesSummary } from '~/types/show';
 
 /**
  * The read operation of this Task: the backend serves the current

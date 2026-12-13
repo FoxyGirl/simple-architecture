@@ -2,7 +2,7 @@ import { render } from '@testing-library/react';
 
 import { setUpFeatureFlags } from '~/libs/featureFlags/adapters/tests/useFeatureFlagHarness';
 
-import type { Show } from '~/types';
+import type { Show } from '~/types/show';
 
 import { ShowDetails } from '..';
 
@@ -17,6 +17,7 @@ export const renderDetails = (overrides?: Partial<Show>) => {
   const selected = show(overrides);
   const view = render(
     <ShowDetails
+      showId={selected.id}
       showName={selected.name}
       summary={selected.summary}
       webChannel={selected.webChannel}

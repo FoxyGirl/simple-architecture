@@ -1,4 +1,4 @@
-import type { Show } from '~/types';
+import type { Show } from '~/types/show';
 
 /**
  * Presentational show-card props: the show it renders plus the favorite

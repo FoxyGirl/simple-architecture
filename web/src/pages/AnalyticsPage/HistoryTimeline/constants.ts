@@ -1,0 +1,62 @@
+import {
+  Circle,
+  Eye,
+  Flag,
+  Heart,
+  LogIn,
+  Search,
+  type LucideIcon,
+} from 'lucide-react';
+
+import { EVENT_KIND } from '../constants';
+import type { AnalyticsEventKind } from '../types';
+
+import styles from './HistoryTimeline.module.css';
+
+/** The unfiltered chip: no dot, first in the row, clears every selection. */
+export const ALL_EVENTS_LABEL = 'All events';
+
+/** The kinds the legend shows, in the canvas order. */
+export const LEGEND_KINDS: readonly AnalyticsEventKind[] = [
+  EVENT_KIND.BROWSING,
+  EVENT_KIND.SEARCH,
+  EVENT_KIND.FAVORITES,
+  EVENT_KIND.ACCOUNT,
+  EVENT_KIND.FLAGS,
+];
+
+export const KIND_LABELS: Record<AnalyticsEventKind, string> = {
+  browsing: 'Browsing',
+  search: 'Search',
+  favorites: 'Favorites',
+  account: 'Account',
+  flags: 'Flags',
+  unknown: 'Other',
+};
+
+export const KIND_ICONS: Record<AnalyticsEventKind, LucideIcon> = {
+  browsing: Eye,
+  search: Search,
+  favorites: Heart,
+  account: LogIn,
+  flags: Flag,
+  unknown: Circle,
+};
+
+export const KIND_DOT_CLASSES: Record<AnalyticsEventKind, string> = {
+  browsing: styles.dotBrowsing,
+  search: styles.dotSearch,
+  favorites: styles.dotFavorites,
+  account: styles.dotAccount,
+  flags: styles.dotFlags,
+  unknown: styles.dotUnknown,
+};
+
+export const KIND_BADGE_CLASSES: Record<AnalyticsEventKind, string> = {
+  browsing: styles.badgeBrowsing,
+  search: styles.badgeSearch,
+  favorites: styles.badgeFavorites,
+  account: styles.badgeAccount,
+  flags: styles.badgeFlags,
+  unknown: styles.badgeUnknown,
+};

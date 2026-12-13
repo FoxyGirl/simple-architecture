@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 
 import {
+  analyticsRouter,
   authRouter,
   favoritesRouter,
   featureFlagsRouter,
@@ -70,6 +71,7 @@ export const createApp = () => {
   app.use('/api', searchRouter);
   app.use('/api', favoritesRouter);
   app.use('/api', featureFlagsRouter);
+  app.use('/api', analyticsRouter);
 
   return app;
 };

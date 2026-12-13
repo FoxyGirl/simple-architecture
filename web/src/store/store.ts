@@ -1,8 +1,10 @@
 import { configureStore } from '@reduxjs/toolkit';
 
 import { FAVORITES_PATH } from '~/constants';
-import { fromFavoritesParams, fromSearchParams } from '~/utils';
+import { fromFavoritesParams } from '~/utils/favorites-state/fromFavoritesParams';
+import { fromSearchParams } from '~/utils/search-state/fromSearchParams';
 
+import { analyticsReducer } from './analytics';
 import { favoritesReducer, setFavoritesSelection } from './favorites';
 import { featureFlagsReducer } from './featureFlags';
 import { sessionReducer } from './session';
@@ -14,6 +16,7 @@ export const store = configureStore({
     favorites: favoritesReducer,
     session: sessionReducer,
     featureFlags: featureFlagsReducer,
+    analytics: analyticsReducer,
   },
 });
 

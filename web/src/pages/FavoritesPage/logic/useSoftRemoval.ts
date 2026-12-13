@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 
 import { useFavoriteToggle } from '~/hooks/useFavoriteToggle';
 
-import type { Show } from '~/types';
+import type { Show } from '~/types/show';
 import type { RemovedMarking } from '../types';
 
 /**

@@ -7,7 +7,9 @@ import { Provider } from 'react-redux';
 import { BrowserRouter } from 'react-router-dom';
 import './index.css';
 import { App } from './App';
+import { trackAppBoot } from './analytics';
 import { SERVER_MESSAGE_TYPE } from './constants';
+import { configureAnalytics } from './libs/analytics';
 import { configureApi } from './libs/api';
 import { store } from './store';
 
@@ -20,6 +22,17 @@ configureApi({
   messagesPath: '/api/feature-flags/events',
   eventTypes: [SERVER_MESSAGE_TYPE.FLAGS],
 });
+
+// Compose the analytics transport once at boot (the same seam pattern):
+// the lib queues and batches events for the public ingest endpoint.
+configureAnalytics({
+  baseUrl: import.meta.env.VITE_API_URL ?? '',
+  endpoint: '/api/analytics/events',
+});
+
+// The first tracked event: the app started (attributed at track time, so
+// it stays anonymous until the session restore signs the user in).
+trackAppBoot();
 
 const rootElement = document.getElementById('root');
 

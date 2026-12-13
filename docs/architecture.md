@@ -258,3 +258,23 @@ The rules below govern two contracts: the View ↔ its Presenter
 
 A Presenter's unit suite asserts its public interface — the prepared flags
 and narrowed payloads — not its internals: the interface IS the contract.
+
+## The analytics domain (`web/src/analytics/`)
+
+Event tracking is an app-level domain directory next to `notification/`,
+composed once at boot in `main.tsx` (`configureAnalytics` next to
+`configureApi`). The transport itself lives in `libs/analytics`.
+
+- The event catalog (`events.ts`) is the single source of the event names —
+  an event-name string literal MUST NOT appear anywhere else in `web/src`.
+- The typed helpers (`trackPageView`, `trackSearchSubmit`, …) delegate to the
+  lib's `trackEvent` and stamp attribution at track time: they read the
+  session snapshot from the store outside React (`store.getState()`), so an
+  event tracked before sign-in and flushed after it stays anonymous
+  (`anonymousId` = the localStorage visitor id).
+- Tracking is fire-and-forget: it MUST NOT affect operation outcomes, show
+  toasts or block rendering — a failing transport changes no UI behavior.
+- The `/analytics` viewer page reads the collected events back through the
+  regular Task/Entity/Presenter flow; access is limited to signed-in emails
+  containing `admin` (any case) — a client-side UX gate that the backend
+  re-enforces as the source of truth.

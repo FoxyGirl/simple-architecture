@@ -11,31 +11,41 @@ The repository is an npm-workspaces monorepo with two packages: `web/`
 (the React frontend) and `server/` (an Express backend serving the
 `/api/search` endpoint — TVmaze proxying with a 5-minute cache, genre
 filtering and pagination — the query-scoped `/api/search/genres` genre
-list, plus the favorites endpoints under `/api/favorites`: add, remove,
-count and a paginated list, served from a plain in-memory storage and
-never from TVmaze). Shared tooling (ESLint, Prettier, husky) lives at the
-root; root scripts forward to the workspaces.
+list, the favorites endpoints under `/api/favorites`: add, remove, count
+and a paginated list, plus the analytics endpoints under
+`/api/analytics`: the public batch ingest `POST /events` and the viewer
+reads `GET /users` and `GET /users/:id/events` behind the session +
+email-contains-`admin` guard — all served from plain in-memory storage
+and never from TVmaze). Shared tooling (ESLint, Prettier, husky) lives at
+the root; root scripts forward to the workspaces.
+
+Every meaningful user action is tracked into the backend analytics
+storage — the write-only `web/src/libs/analytics` transport and the
+`web/src/analytics/` event domain (catalog, visitor id, attribution
+stamped at track time) — and is viewable on the `/analytics` page,
+visible only to signed-in emails containing `admin` (any case).
 
 Stack:
 
-| Concern  | Choice                                                                                                      |
-| -------- | ----------------------------------------------------------------------------------------------------------- |
-| Build    | Vite 7                                                                                                      |
-| UI       | React 19                                                                                                    |
-| Compiler | React Compiler (`babel-plugin-react-compiler`) — auto-memoization via `@vitejs/plugin-react` babel option   |
-| Language | TypeScript 6 (`strict`, `noUncheckedIndexedAccess`)                                                         |
-| Routing  | React Router 7 (`react-router-dom`)                                                                         |
-| State    | Redux Toolkit + react-redux (store and Entity in `web/src/store/`; the store is the single source of truth) |
-| Icons    | lucide-react                                                                                                |
-| Classes  | clsx                                                                                                        |
-| Toasts   | sonner — `notify` API in `web/src/notification/`, outlet in `App/Toaster`                                   |
-| API      | Express backend (`server/`): TVmaze search + favorites; browser calls `/api` only                           |
-| Backend  | Express 5 (`server/`, TypeScript ESM run with tsx, port 3001)                                               |
-| Tests    | Vitest (both workspaces), supertest, Playwright (E2E)                                                       |
-| Lint     | ESLint 9 (flat config) + typescript-eslint + `eslint-config-prettier`                                       |
-| Format   | Prettier 3                                                                                                  |
-| Hooks    | husky 9 + lint-staged 17 (pre-commit)                                                                       |
-| Design   | pen.dev canvas — `design/ScreenScout-design.pen`                                                            |
+| Concern   | Choice                                                                                                                                                          |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Build     | Vite 7                                                                                                                                                          |
+| UI        | React 19                                                                                                                                                        |
+| Compiler  | React Compiler (`babel-plugin-react-compiler`) — auto-memoization via `@vitejs/plugin-react` babel option                                                       |
+| Language  | TypeScript 6 (`strict`, `noUncheckedIndexedAccess`)                                                                                                             |
+| Routing   | React Router 7 (`react-router-dom`)                                                                                                                             |
+| State     | Redux Toolkit + react-redux (store and Entity in `web/src/store/`; the store is the single source of truth)                                                     |
+| Icons     | lucide-react                                                                                                                                                    |
+| Classes   | clsx                                                                                                                                                            |
+| Toasts    | sonner — `notify` API in `web/src/notification/`, outlet in `App/Toaster`                                                                                       |
+| API       | Express backend (`server/`): TVmaze search + favorites + analytics; browser calls `/api` only                                                                   |
+| Analytics | `web/src/libs/analytics` write-only transport (queue/batching) + the `web/src/analytics/` event catalog; `/analytics` viewer page for emails containing `admin` |
+| Backend   | Express 5 (`server/`, TypeScript ESM run with tsx, port 3001)                                                                                                   |
+| Tests     | Vitest (both workspaces), supertest, Playwright (E2E)                                                                                                           |
+| Lint      | ESLint 9 (flat config) + typescript-eslint + `eslint-config-prettier`                                                                                           |
+| Format    | Prettier 3                                                                                                                                                      |
+| Hooks     | husky 9 + lint-staged 17 (pre-commit)                                                                                                                           |
+| Design    | pen.dev canvas — `design/ScreenScout-design.pen`                                                                                                                |
 
 Node 24 / npm 11. Vite 7 requires Node 20.19+ or 22.12+.
 
@@ -49,16 +59,25 @@ npm run build        # tsc -b && vite build -> web/dist/
 npm run preview      # serve the production build
 npm run typecheck    # tsc, no emit, in both workspaces (fails on type errors)
 npm run css-types    # regenerate the CSS Module type declarations
-npm run test         # Vitest suites of both workspaces (unit/integration)
-npm run test:e2e     # Playwright E2E (boots stub + backend + frontend servers)
+npm run test:unit    # DEFAULT fast check: tests affected by uncommitted changes (both workspaces)
+npm run test:all     # full Vitest suites of both workspaces (unit/integration)
+npm run test:changed # tests importing the given files: npm run test:changed -w web -- src/foo.ts
+npm run test         # alias of test:all
+npm run test:e2e     # Playwright E2E (slow; boots stub + backend + frontend servers)
+npm run test:e2e:changed # Playwright E2E limited to specs changed since HEAD
 npm run lint         # eslint .            (fails on errors)
 npm run lint:fix     # eslint . --fix
 npm run format       # prettier --write .  (rewrites every file)
 npm run format:check # prettier --check .  (read-only)
 ```
 
+Default workflow: run `npm run test:unit` while iterating — it runs only the
+Vitest suites affected by uncommitted changes. Run `npm run test:all` before
+finishing a task. E2E is slow and browser-based: run `npm run test:e2e` only
+when the change touches browser flows or the user explicitly asks.
+
 In `web/` tests live in a `tests/` folder inside the component folder they
-cover (e.g. `web/src/pages/HomePage/tests/`, jsdom + Testing Library); the
+cover (e.g. `web/src/pages/HomePage/tests/`, happy-dom + Testing Library); the
 backend follows the same rule — app-level suites live in `server/tests/`
 (supertest against the exported Express app) and each backend folder keeps the
 suite for its own code in `<folder>/tests/` (e.g.
@@ -69,6 +88,21 @@ reads its upstream base URL from `TVMAZE_BASE_URL` (default
 does not download browsers via npm — run `npx playwright install chromium`
 once on a fresh machine. Write tests before implementing a phase (red ->
 green); all later phases of the caching feature rely on this harness.
+
+## Testing and Verification Rules (Vitest + Playwright)
+
+### 1. Test Execution Commands (Strict Priority)
+
+- **NEVER** run `npm run test:all` or the full `npm run test:e2e` suite during the development cycle unless explicitly requested by the user.
+- For E2E verification, use only targeted test execution by modified file or tag:
+  `npx playwright test e2e/<filename>.spec.ts` or `npm run test:e2e:changed`.
+
+### 2. Limits on Generating New Tests
+
+- **DO NOT** write tests for trivial markup, CSS classes, static rendering without logic, or prop passing.
+- Unit tests (Vitest): cover only business logic, utilities, custom hooks, validation, and state branching. Write a maximum of **3–5 focused test cases per module**.
+- E2E tests (Playwright): write tests **ONLY** for critical end-to-end user flows (authentication, form submission, payments, navigation). Do not duplicate functionality already covered by Vitest.
+- Combine sequential steps of the same user scenario into a single `test(...)` instead of creating dozens of small tests that repeatedly reopen the page.
 
 ## Project Documentation
 

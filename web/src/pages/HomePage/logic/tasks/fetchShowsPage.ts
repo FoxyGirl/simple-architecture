@@ -2,7 +2,7 @@ import { requestJson, toErrorMessage, type QueryParam } from '~/libs/api';
 import { STATUS } from '~/constants';
 import { store } from '~/store';
 import { setShowsError, setShowsResult } from '~/store/shows';
-import type { SearchPage } from '~/types';
+import type { SearchPage } from '~/types/show';
 
 import type { SearchRequest, ShowsFetchResult } from '../../types';
 

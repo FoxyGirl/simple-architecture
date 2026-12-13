@@ -15,6 +15,7 @@ const label = 'Web Channel';
 export const WebChannelDialog = ({
   details,
   onClose,
+  onSiteClick,
 }: WebChannelDialogProps) => (
   <Modal label={label} onClose={onClose}>
     <h2 className={styles.title}>{`${label}: ${details.name}`}</h2>
@@ -34,6 +35,7 @@ export const WebChannelDialog = ({
               href={details.site}
               target="_blank"
               rel="noreferrer"
+              onClick={onSiteClick}
             >
               {details.site}
             </a>

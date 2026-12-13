@@ -5,6 +5,7 @@ import { selectFeatureFlags } from '~/store/featureFlags';
 import { selectSessionEmail } from '~/store/session';
 
 import { STATUS } from '~/constants';
+import { trackFlagToggle } from '~/analytics';
 import { notify } from '~/notification';
 
 import { toggleFeatureFlag } from './tasks';
@@ -46,7 +47,10 @@ export const useFlagListPanel = () => {
 
     if (result.status === STATUS.ERROR) {
       notify.error(result.message);
+      return;
     }
+
+    trackFlagToggle(name);
   }, []);
 
   return {

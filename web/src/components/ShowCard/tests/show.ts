@@ -1,4 +1,4 @@
-import type { Show, ShowNetwork } from '~/types';
+import type { Show, ShowNetwork } from '~/types/show';
 
 export const webChannel = (): ShowNetwork => ({
   id: 104,

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { HOME_PATH } from '~/constants';
 
-import { resolveSignInReturnPath } from '..';
+import { resolveSignInReturnPath } from '../resolveSignInReturnPath';
 
 describe('resolveSignInReturnPath', () => {
   it('returns the in-app path a route guard handed over', () => {

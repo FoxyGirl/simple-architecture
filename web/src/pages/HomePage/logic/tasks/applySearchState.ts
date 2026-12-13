@@ -5,7 +5,8 @@ import {
   setShowsGenresError,
   setShowsSelection,
 } from '~/store/shows';
-import { toRequest, type SearchState } from '~/utils';
+import { toRequest } from '~/utils/search-state/toRequest';
+import type { SearchState } from '~/utils/search-state/types';
 
 import type { SearchApplyResult } from '../../types';
 

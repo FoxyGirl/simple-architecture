@@ -1,4 +1,4 @@
-import type { Show } from '~/types';
+import type { Show } from '~/types/show';
 
 /**
  * The favorites aspect is derived by the presenter from the Entity by

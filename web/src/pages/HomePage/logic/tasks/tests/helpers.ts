@@ -1,4 +1,4 @@
-import type { GenresResponse, SearchPage, Show } from '~/types';
+import type { GenresResponse, SearchPage, Show } from '~/types/show';
 
 import type { SearchRequest } from '../../../types';
 

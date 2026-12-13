@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/libs/api';
 import { favoritesPageRequests } from '~/test/api-mock';
-import type { Show } from '~/types';
+import type { Show } from '~/types/show';
 
 import {
   createFavoritesBackend,

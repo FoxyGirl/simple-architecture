@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { ALL_GENRES } from '~/constants';
 import { store } from '~/store';
 import { setShowsResult, setShowsSelection } from '~/store/shows';
-import type { SearchPage } from '~/types';
+import type { SearchPage } from '~/types/show';
 
 import { useResultsHead } from '../logic/useResultsHead';
 

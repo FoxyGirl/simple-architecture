@@ -10,7 +10,7 @@ import {
   setFavoritesSelection,
 } from '~/store/favorites';
 import { favoritesPageRequests, stubApi } from '~/test/api-mock';
-import type { FavoritesListPage, Show } from '~/types';
+import type { FavoritesListPage, Show } from '~/types/show';
 
 import { initialGetFavorites } from '../initialGetFavorites';
 

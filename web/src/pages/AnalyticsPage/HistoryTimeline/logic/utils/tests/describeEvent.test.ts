@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ANALYTICS_EVENT } from '~/analytics';
 
-import { EVENT_KIND } from '../../constants';
+import { EVENT_KIND } from '../../../constants';
 import { describeEvent } from '../describeEvent';
 import { eventKind } from '../eventKind';
 

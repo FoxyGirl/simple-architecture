@@ -187,9 +187,9 @@ separation stays visible in the import graph.
 - The `index.ts` MUST re-export the View only.
 - Consumers MUST import from the component directory (`./ShowCard`), never from
   the file inside it (`./ShowCard/ShowCard`).
-- Shared pure helpers are the exception: a `utils/` directory MUST NOT contain
-  an `index.ts`; consumers import the helper file directly
-  (`../utils/resolveSelection`).
+- Shared pure helpers are the exception: a `utils/` directory (including
+  `logic/utils/`) MUST NOT contain an `index.ts`; consumers import the helper
+  file directly (`../utils/resolveSelection`).
 - The barrel MUST contain re-exports only — it MUST NOT hold logic.
 - See [Component Organization](component-organization.md) for the full barrel
   rules.

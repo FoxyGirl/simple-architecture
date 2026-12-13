@@ -30,7 +30,7 @@ Every component outside `src/ui-kit/` — a page, a feature component or a subco
 - MUST expose the component through `index.ts`.
 - MUST keep its styles in `<Component>.module.css` next to the component (CSS Module).
 - MUST include usePresenter (`use<Component>.ts`) only when the component needs behavior or data preparation; a purely presentational component MUST NOT have one.
-- MAY colocate additional component-specific files (`constants.ts`, `types.ts`, `utils.ts`, assets) in the same directory.
+- MAY colocate additional component-specific files (`constants.ts`, `types.ts`, assets) in the same directory.
 
 ### `src/ui-kit/` — shared UI components
 
@@ -61,9 +61,9 @@ barrel file. The barrel is the public surface of the directory.
 - Consumers MUST import a component from its directory
   (`import { ShowCard } from './ShowCard';`) and MUST NOT reach into the files
   inside it (`./ShowCard/ShowCard`).
-- `utils/` and task folders (`logic/tasks/` or a shared `tasks/`) are the
-  exception to the directory-import rule: they MUST NOT contain an `index.ts`,
-  and consumers import their files directly:
+- Utility folders (`utils/`, `logic/utils/`) and task folders (`logic/tasks/`
+  or a shared `tasks/`) are the exception to the directory-import rule: they
+  MUST NOT contain an `index.ts`, and consumers import their files directly:
   `import { resolveSelection } from '../utils/selection';`,
   `import { fetchShowsPage } from './tasks/fetchShowsPage';`.
 - The barrel of a component directory MUST export the component only.
@@ -86,12 +86,15 @@ barrel file. The barrel is the public surface of the directory.
 ├── logic/
 │   ├── use<Page>.ts             # Page Presenter; prepares data and handlers for the Page View
 │   │
-│   └── tasks/                   # Tasks shared by multiple components within this Page
-│       ├── taskA.ts
-│       └── taskB.ts
+│   ├── tasks/                   # Tasks used by the Page and its components
+│   │   ├── taskA.ts
+│   │   └── taskB.ts
+│   │
+│   └── utils/                   # Pure helpers used exclusively by the Page
+│       └── helperC.ts
 │
-├── utils/
-│   ├── helperA.ts               # Pure utility functions shared within the Page
+├── utils/                       # Pure helpers shared by multiple components within the Page
+│   ├── helperA.ts
 │   └── helperB.ts
 │
 ├── components/                  # Components shared by multiple components within the Page
@@ -111,33 +114,33 @@ barrel file. The barrel is the public surface of the directory.
 │   ├── logic/
 │   │   ├── use<Component1>.ts   # Component1 Presenter
 │   │   │
-│   │   └── tasks/               # Tasks used exclusively by Component1
-│   │       ├── taskA.ts
-│   │       └── taskB.ts
+│   │   ├── tasks/               # Tasks used exclusively by Component1
+│   │   │   ├── taskA.ts
+│   │   │   └── taskB.ts
+│   │   │
+│   │   └── utils/               # Pure helpers used exclusively by Component1
+│   │       └── helperA.ts
 │   │
-│   ├── components/              # Components used exclusively by Component1
-│   │   │
-│   │   ├── <SharedComponent>/
-│   │   │   ├── <SharedComponent>.tsx
-│   │   │   ├── <SharedComponent>.module.css
-│   │   │   └── index.ts         # Presentational component; no Presenter required
-│   │   │
-│   │   ├── <SubComponent1>/
-│   │   │   ├── <SubComponent1>.tsx
-│   │   │   ├── <SubComponent1>.module.css
-│   │   │   └── index.ts         # Presentational component; receives data and handlers through props
-│   │   │
-│   │   └── <SubComponent2>/
-│   │       ├── <SubComponent2>.tsx
-│   │       ├── <SubComponent2>.module.css
-│   │       ├── index.ts
-│   │       │
-│   │       └── logic/
-│   │           └── use<SubComponent2>.ts
-│   │                            # SubComponent2 Presenter; added because this component has its own presentation logic
-│   │
-│   └── utils/                   # Pure utility functions used exclusively by Component1
-│       └── helperA.ts
+│   └── components/              # Components used exclusively by Component1
+│       │
+│       ├── <SharedComponent>/
+│       │   ├── <SharedComponent>.tsx
+│       │   ├── <SharedComponent>.module.css
+│       │   └── index.ts         # Presentational component; no Presenter required
+│       │
+│       ├── <SubComponent1>/
+│       │   ├── <SubComponent1>.tsx
+│       │   ├── <SubComponent1>.module.css
+│       │   └── index.ts         # Presentational component; receives data and handlers through props
+│       │
+│       └── <SubComponent2>/
+│           ├── <SubComponent2>.tsx
+│           ├── <SubComponent2>.module.css
+│           ├── index.ts
+│           │
+│           └── logic/
+│               └── use<SubComponent2>.ts
+│                                # SubComponent2 Presenter; added because this component has its own presentation logic
 │
 └── <Component2>/
     ├── <Component2>.tsx         # Component2 View
@@ -162,14 +165,16 @@ barrel file. The barrel is the public surface of the directory.
 
 ### Structure rules
 
-- A component MUST have a `logic/` folder only if it requires its own Presenter or component-specific Tasks.
+- A component MUST have a `logic/` folder only if it requires its own Presenter, component-specific Tasks or exclusive helpers.
 - A Presenter MUST be located in the `logic/` folder of its associated component.
 - Tasks used exclusively by a component MUST be placed in its `logic/tasks/` folder.
 - Tasks shared by multiple components MUST be placed in the `tasks/` folder at their nearest common ancestor level.
+- Pure utility functions used exclusively by a component MUST be placed in its `logic/utils/` folder.
+- Pure utility functions shared by multiple components MUST be placed in the nearest appropriate `utils/` folder.
 - Purely presentational components MUST NOT have an unnecessary `logic/` folder.
 - Components without a Presenter MUST receive all required data, values, and handlers through props.
 - A component's `index.ts` MUST export its View only. Internal implementation details MUST remain private.
-- Shared pure utility functions MUST be placed in the nearest appropriate `utils/` folder and imported directly from their files — a `utils/` folder MUST NOT contain an `index.ts`.
+- Utility functions MUST be imported directly from their files — a `utils/` folder MUST NOT contain an `index.ts`.
 
 ### Grouping levels (non-component directories)
 
@@ -181,15 +186,16 @@ through flat, kind-named folders directly in that directory:
 - `components/` — application components reused by several descendants;
 - `hooks/` — Presenter-level hooks reused by several descendants;
 - `tasks/` — Tasks reused by several descendants;
-- `utils/` — pure helpers, imported directly from their files.
+- `utils/` — pure helpers shared by several descendants, imported directly from their files.
 
 `logic/` exists only inside a component directory, where it holds that
-component's Presenter and Tasks. Exclusive code stays with its owner (in the
-owner's `logic/`), shared code moves to the kind-named folder of the nearest
-common ancestor level: a component ancestor keeps it in
-`<Component>/logic/tasks/`, a grouping ancestor in `<Group>/tasks/`. A Task
-MUST exist in exactly one place — a copy left behind in an owning component is
-a duplicate and MUST be removed.
+component's Presenter, Tasks and exclusive helpers. Exclusive code stays with
+its owner (in the owner's `logic/`), shared code moves to the kind-named folder
+of the nearest common ancestor level: a component ancestor keeps Tasks in
+`<Component>/logic/tasks/`, a grouping ancestor in `<Group>/tasks/`, and
+shared helpers in the nearest `utils/` folder. A Task MUST exist in exactly one
+place — a copy left behind in an owning component is a duplicate and MUST be
+removed.
 
 ## Backend (`server/`) organization
 

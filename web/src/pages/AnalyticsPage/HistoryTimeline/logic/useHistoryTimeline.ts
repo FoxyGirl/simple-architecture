@@ -9,10 +9,9 @@ import {
 } from '~/store/analytics';
 import { pluralize } from '~/utils/pluralize';
 
-import type { AnalyticsEventKind } from '../../types';
-import { filterEventsByKinds } from '../../utils/filterEventsByKinds';
-import { buildDayGroups } from '../../utils/timelineGroups';
-import { LEGEND_KINDS } from '../constants';
+import { LEGEND_KINDS, type AnalyticsEventKind } from '../constants';
+import { buildDayGroups } from './utils/buildDayGroups';
+import { filterEventsByKinds } from './utils/filterEventsByKinds';
 
 export type HistoryTimelineParams = {
   isHistoryLoading: boolean;

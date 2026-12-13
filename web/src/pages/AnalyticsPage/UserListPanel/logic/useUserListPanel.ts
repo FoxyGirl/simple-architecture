@@ -6,11 +6,11 @@ import {
   selectAnalyticsSelectedUserId,
   selectAnalyticsUsers,
 } from '~/store/analytics';
-import type { AnalyticsUserSummary } from '~/types/analytics';
 import { pluralize } from '~/utils/pluralize';
+import { formatTime } from '~/utils/time/formatTime';
 
+import type { AnalyticsUserSummary } from '~/types/analytics';
 import type { AnalyticsIdentityRow } from '../../types';
-import { formatEventTime } from '../../utils/eventTime';
 
 export type UserListPanelParams = {
   isUsersLoading: boolean;
@@ -39,7 +39,7 @@ export const useUserListPanel = ({
     const toRow = (summary: AnalyticsUserSummary): AnalyticsIdentityRow => ({
       id: summary.id,
       label: summary.label,
-      metaLabel: `${summary.eventCount} ${pluralize(summary.eventCount, 'event')} · last ${formatEventTime(summary.lastEventAt)}`,
+      metaLabel: `${summary.eventCount} ${pluralize(summary.eventCount, 'event')} · last ${formatTime(summary.lastEventAt)}`,
       isSelected: summary.id === selectedUserId,
     });
 

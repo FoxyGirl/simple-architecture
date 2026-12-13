@@ -1,9 +1,10 @@
 import type { AnalyticsEvent } from '~/types/analytics';
+import { formatDayLabel } from '~/utils/time/formatDayLabel';
+import { formatTime } from '~/utils/time/formatTime';
 
-import type { AnalyticsDayGroup } from '../types';
+import type { AnalyticsDayGroup } from '../../types';
 import { describeEvent } from './describeEvent';
 import { eventKind } from './eventKind';
-import { formatDayLabel, formatEventTime } from './eventTime';
 
 /**
  * Groups a history into the Timeline's day groups: consecutive events of one
@@ -28,7 +29,7 @@ export const buildDayGroups = (
 
     group.entries.push({
       id: event.id,
-      timeLabel: formatEventTime(event.timestamp),
+      timeLabel: formatTime(event.timestamp),
       description: describeEvent(event.name, event.payload),
       kind: eventKind(event.name),
     });

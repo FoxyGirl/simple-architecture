@@ -1,7 +1,6 @@
 import { ANALYTICS_EVENT } from '~/analytics';
 
-import { EVENT_KIND } from '../constants';
-import type { AnalyticsEventKind } from '../types';
+import { EVENT_KIND, type AnalyticsEventKind } from '../../constants';
 
 const {
   APP_BOOT,

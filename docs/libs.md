@@ -24,7 +24,7 @@ Every lib in `web/src/libs/` MUST comply with the rules below.
 - MUST NOT contain business logic — that belongs to Tasks.
 - MUST NOT contain UI — presentational primitives belong to `src/ui-kit/`.
 - MUST NOT be created for a single consumer: a helper used by exactly one
-  owner stays in that owner's `utils/` (see
+  owner stays in that owner's `logic/utils/` (see
   [Component Organization](component-organization.md)). A lib appears only
   when there is a concrete cross-cutting reuse requirement.
 

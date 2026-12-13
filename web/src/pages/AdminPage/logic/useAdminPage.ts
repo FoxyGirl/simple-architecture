@@ -7,7 +7,7 @@ import { selectSessionEmail } from '~/store/session';
 
 import { isAdminEmail } from '../utils';
 
-import { fetchFeatureFlags } from './tasks';
+import { fetchFeatureFlags } from './tasks/fetchFeatureFlags';
 
 /**
  * The AdminPage presenter: loads the flags once, prepares the Entity's rows

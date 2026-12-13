@@ -17,7 +17,8 @@ import { pluralize } from '~/utils/pluralize';
 
 import { RESULTS_PER_PAGE } from '../constants';
 
-import { applyFavoritesPage, initialGetFavorites } from './tasks';
+import { applyFavoritesPage } from './tasks/applyFavoritesPage';
+import { initialGetFavorites } from './tasks/initialGetFavorites';
 import { useSoftRemoval } from './useSoftRemoval';
 
 export const useFavoritesPage = () => {

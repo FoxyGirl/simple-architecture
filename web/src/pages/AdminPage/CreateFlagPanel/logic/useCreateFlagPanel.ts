@@ -5,7 +5,7 @@ import { STATUS } from '~/constants';
 import { trackFlagCreate } from '~/analytics';
 import { notify } from '~/notification';
 
-import { createFeatureFlag } from './tasks';
+import { createFeatureFlag } from './tasks/createFeatureFlag';
 
 /**
  * The CreateFlagPanel presenter: owns the draft, the validation and the

@@ -9,7 +9,9 @@ import {
   selectAnalyticsSelectedUserId,
 } from '~/store/analytics';
 
-import { loadAnalyticsUsers, loadUserHistory, setAnalyticsUser } from './tasks';
+import { loadAnalyticsUsers } from './tasks/loadAnalyticsUsers';
+import { loadUserHistory } from './tasks/loadUserHistory';
+import { setAnalyticsUser } from './tasks/setAnalyticsUser';
 
 /**
  * The AnalyticsPage presenter: loads the identity list once on mount and owns

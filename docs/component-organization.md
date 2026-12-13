@@ -64,6 +64,10 @@ barrel file. The barrel is the public surface of the directory.
 - Consumers MUST import from a directory (`import { ShowCard } from
 './ShowCard';`, `import { resolveSelection } from '../utils';`) and MUST NOT
   reach into the files inside it (`./ShowCard/ShowCard`, `../utils/selection.ts`).
+- Tasks are the exception to the directory-import rule: a Task folder
+  (`logic/tasks/` or a shared `tasks/`) MUST NOT contain an `index.ts`, and
+  consumers import its files directly:
+  `import { fetchShowsPage } from './tasks/fetchShowsPage';`.
 - The barrel of a component directory MUST export the component only.
   Presenters (`use<Component>.ts`), styles, constants and helper modules stay
   private to their directory.

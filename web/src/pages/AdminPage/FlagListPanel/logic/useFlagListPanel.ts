@@ -8,7 +8,7 @@ import { STATUS } from '~/constants';
 import { trackFlagToggle } from '~/analytics';
 import { notify } from '~/notification';
 
-import { toggleFeatureFlag } from './tasks';
+import { toggleFeatureFlag } from './tasks/toggleFeatureFlag';
 
 import { isAdminEmail } from '../../utils';
 

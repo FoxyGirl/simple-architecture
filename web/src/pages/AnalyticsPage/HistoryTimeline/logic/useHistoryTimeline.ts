@@ -51,7 +51,7 @@ export const useHistoryTimeline = ({
   );
 
   const {
-    isHistoryLoading: isHistoryLoadingDeferred,
+    isHistoryLoading: isHistoryLoadingDelayed,
     isHistoryReady,
     isHistoryFailed,
     emptyMessage,
@@ -69,7 +69,7 @@ export const useHistoryTimeline = ({
   });
 
   return {
-    isHistoryLoading: isHistoryLoadingDeferred,
+    isHistoryLoading: isHistoryLoadingDelayed,
     isHistoryReady,
     isHistoryFailed,
     historyErrorMessage,

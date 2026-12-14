@@ -74,3 +74,6 @@ export const KIND_BADGE_CLASSES: Record<AnalyticsEventKind, string> = {
   flags: styles.badgeFlags,
   unknown: styles.badgeUnknown,
 };
+
+/** The anti-flash guard window: states that settle sooner never render. */
+export const FLASH_GUARD_DELAY_MS = 200;

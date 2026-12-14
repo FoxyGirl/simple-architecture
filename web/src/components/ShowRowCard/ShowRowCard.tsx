@@ -86,3 +86,5 @@ export const ShowRowCard = memo(
     );
   },
 );
+
+ShowRowCard.displayName = 'ShowRowCard';

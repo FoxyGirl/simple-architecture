@@ -41,3 +41,5 @@ export const ShowsSearchField = memo(
     </div>
   ),
 );
+
+ShowsSearchField.displayName = 'ShowsSearchField';

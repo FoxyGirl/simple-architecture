@@ -16,3 +16,5 @@ export const Skeleton = memo(() => (
     <SkeletonPagination />
   </>
 ));
+
+Skeleton.displayName = 'Skeleton';

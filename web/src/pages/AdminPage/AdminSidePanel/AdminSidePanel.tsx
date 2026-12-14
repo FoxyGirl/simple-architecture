@@ -23,3 +23,5 @@ export const AdminSidePanel = memo(() => (
     </p>
   </aside>
 ));
+
+AdminSidePanel.displayName = 'AdminSidePanel';

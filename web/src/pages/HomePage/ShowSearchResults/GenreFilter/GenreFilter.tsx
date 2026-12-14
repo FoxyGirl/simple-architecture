@@ -32,3 +32,5 @@ export const GenreFilter = memo(({ onSelectGenre }: GenreFilterProps) => {
     </div>
   );
 });
+
+GenreFilter.displayName = 'GenreFilter';

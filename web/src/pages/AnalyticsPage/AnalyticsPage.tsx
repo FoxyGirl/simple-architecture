@@ -57,3 +57,5 @@ export const AnalyticsPage = memo(() => {
     </section>
   );
 });
+
+AnalyticsPage.displayName = 'AnalyticsPage';

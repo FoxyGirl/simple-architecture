@@ -85,3 +85,5 @@ export const FavoritesPage = memo(() => {
     </section>
   );
 });
+
+FavoritesPage.displayName = 'FavoritesPage';

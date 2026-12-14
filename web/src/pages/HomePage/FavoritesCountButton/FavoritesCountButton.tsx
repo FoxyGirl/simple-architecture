@@ -35,3 +35,5 @@ export const FavoritesCountButton = memo(() => {
     </button>
   );
 });
+
+FavoritesCountButton.displayName = 'FavoritesCountButton';

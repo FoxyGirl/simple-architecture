@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import clsx from 'clsx';
 import { X } from 'lucide-react';
 import { createPortal } from 'react-dom';
@@ -12,7 +13,7 @@ import styles from './Modal.module.css';
  * caller composes. It stays presentational — mounting, content and the close
  * handler come in through props, while the behavior lives in its presenter.
  */
-export const Modal = (props: ModalProps) => {
+export const Modal = memo((props: ModalProps) => {
   const { handleOverlayClick } = useModal(props);
 
   return createPortal(
@@ -41,4 +42,6 @@ export const Modal = (props: ModalProps) => {
     </div>,
     document.body,
   );
-};
+});
+
+Modal.displayName = 'Modal';

@@ -71,3 +71,5 @@ export const AdminPage = memo(() => {
     </section>
   );
 });
+
+AdminPage.displayName = 'AdminPage';

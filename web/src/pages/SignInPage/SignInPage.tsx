@@ -67,3 +67,5 @@ export const SignInPage = memo(() => {
     </section>
   );
 });
+
+SignInPage.displayName = 'SignInPage';

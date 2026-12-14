@@ -72,3 +72,5 @@ export const ShowSearchResults = memo(
     );
   },
 );
+
+ShowSearchResults.displayName = 'ShowSearchResults';

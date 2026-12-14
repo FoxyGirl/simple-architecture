@@ -45,3 +45,5 @@ export const HomePage = memo(() => {
     </>
   );
 });
+
+HomePage.displayName = 'HomePage';

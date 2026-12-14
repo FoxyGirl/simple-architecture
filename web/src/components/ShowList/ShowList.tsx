@@ -48,3 +48,5 @@ export const ShowList = memo((props: ShowListProps) => {
     </div>
   );
 });
+
+ShowList.displayName = 'ShowList';

@@ -65,3 +65,5 @@ export const CreateFlagPanel = memo(() => {
     </form>
   );
 });
+
+CreateFlagPanel.displayName = 'CreateFlagPanel';

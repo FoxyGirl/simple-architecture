@@ -67,3 +67,5 @@ export const FlagListPanel = memo(() => {
     </div>
   );
 });
+
+FlagListPanel.displayName = 'FlagListPanel';

@@ -19,3 +19,5 @@ export const SkeletonCards = memo(({ count }: SkeletonCardsProps) => (
     ))}
   </div>
 ));
+
+SkeletonCards.displayName = 'SkeletonCards';

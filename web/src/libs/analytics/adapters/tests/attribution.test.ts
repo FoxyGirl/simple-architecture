@@ -27,7 +27,7 @@ describe('analytics attribution', () => {
       endpoint: '/api/analytics/events',
       flushThreshold: 100,
       getSessionEmail: () => sessionEmail,
-      transport: async (_url, events) => {
+      transport: async (_path, events) => {
         sent.push(events);
       },
     });

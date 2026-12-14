@@ -55,9 +55,10 @@ compiler options live in `tsconfig.app.json` (the app) and `tsconfig.node.json`
 
 - `src/libs/api/` owns all server communication — a public `index.ts` barrel
   over a framework-agnostic `core/` (`configure.ts`, `errors.ts`,
-  `request.ts`, `stream.ts`, `sseMessageSource.ts`: URL building, JSON
-  parsing, error normalization, the ref-counted push-message stream and its
-  SSE transport). Its public shapes live in the library's `types.ts`.
+  `request.ts`, `beacon.ts`, `stream.ts`, `sseMessageSource.ts`: URL
+  building, JSON parsing, error normalization, the fire-and-forget beacon
+  send, the ref-counted push-message stream and its SSE transport). Its
+  public shapes live in the library's `types.ts`.
 - The library is app-agnostic and MUST NOT read `import.meta.env`: the app
   composes the base URL, the messages path and the event types once at boot
   in `main.tsx` through a single `configureApi` call. With the default empty

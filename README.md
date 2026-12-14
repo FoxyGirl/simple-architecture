@@ -96,7 +96,9 @@ transport never changes UI behavior):
 
 - `web/src/libs/analytics` — a write-only transport lib: a bounded event
   queue, threshold/interval batch flushes to `POST /api/analytics/events`
-  and a `pagehide` flush via `navigator.sendBeacon`; errors are swallowed.
+  and a `pagehide` flush through the api lib's `sendBeaconJson`. Both
+  transports are injected at boot through `configureAnalytics`, so the lib
+  itself never touches the network; errors are swallowed.
 - `web/src/libs/analytics/adapters/` — the project adapter: the event-name
   catalog (the single source of every event name), the localStorage visitor
   id and typed helpers that stamp attribution **at track time**. The session

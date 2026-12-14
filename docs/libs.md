@@ -5,13 +5,13 @@ browser-API detail so the application never touches it directly. Its `core/`
 is app-agnostic; its `adapters/` layer adapts the capability to the current
 project. Every lib in `web/src/libs/` MUST comply with the rules below.
 
-| Lib                 | Capability                                                     | Public API                                                                                                                                       |
-| ------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `api`               | All server communication: HTTP requests and the message stream | `subscribeToServerMessages`, `requestJson`, `ApiError`, `toErrorMessage`, `configureApi`, `resetApi`                                             |
-| `analytics`         | Write-only event transport + the project's event adapter       | `trackEvent`, `flushAnalytics`, `configureAnalytics`, `resetAnalytics` + the adapter: `ANALYTICS_EVENT`, the `track*` helpers, `createDebouncer` |
-| `featureFlags`      | Live feature-flag store fed by server messages                 | `useFeatureFlag`, `applyFeatureFlags`                                                                                                            |
-| `keyboardManager`   | Global keydown handling (last-mounted wins)                    | `useKeyboard`                                                                                                                                    |
-| `breakpointManager` | Responsive breakpoints over `matchMedia`                       | `useIsDesktop`, `useCurrentWidthLabel`, `getCurrentWidth`, `configureBreakpoints`, `getBreakpoints`, `resetBreakpoints`                          |
+| Lib                 | Capability                                                                      | Public API                                                                                                                                       |
+| ------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `api`               | All server communication: HTTP requests, the beacon send and the message stream | `subscribeToServerMessages`, `requestJson`, `sendBeaconJson`, `ApiError`, `toErrorMessage`, `configureApi`, `resetApi`                           |
+| `analytics`         | Write-only event transport + the project's event adapter                        | `trackEvent`, `flushAnalytics`, `configureAnalytics`, `resetAnalytics` + the adapter: `ANALYTICS_EVENT`, the `track*` helpers, `createDebouncer` |
+| `featureFlags`      | Live feature-flag store fed by server messages                                  | `useFeatureFlag`, `applyFeatureFlags`                                                                                                            |
+| `keyboardManager`   | Global keydown handling (last-mounted wins)                                     | `useKeyboard`                                                                                                                                    |
+| `breakpointManager` | Responsive breakpoints over `matchMedia`                                        | `useIsDesktop`, `useCurrentWidthLabel`, `getCurrentWidth`, `configureBreakpoints`, `getBreakpoints`, `resetBreakpoints`                          |
 
 ## What belongs in a lib
 
@@ -99,17 +99,22 @@ The barrel at the lib root is the public surface of the library.
 - A write-only lib is the documented exception (`analytics`): with no read
   surface there is no `subscribe`/`getSnapshot` pair — its core owns a
   bounded event queue and the batching around it (threshold + interval
-  flushes through the injected transport, `pagehide` flushed via
-  `navigator.sendBeacon`), and transport errors are swallowed instead of
-  being normalized into a readable state. Reaching the queue bound flushes
-  the accumulated batch and starts a fresh queue, so an overflow costs an
-  extra send instead of dropped events; while the transport is inert the
-  bound drops the incoming event instead, and nothing is ever evicted from
-  the queue. Its `adapters/` still exist and hold the project-facing event
-  catalog, attribution and typed helpers.
-- MUST own every low-level detail of its domain: `fetch`, URL building and
-  the message-stream transport (`api`), the `window` keydown listener
-  (`keyboardManager`), `matchMedia` (`breakpointManager`).
+  flushes through the injected transport, `pagehide` flushed through the
+  injected beacon transport), and transport errors are swallowed instead of
+  being normalized into a readable state. It owns no network detail at all:
+  both transports arrive through the configuration seam and the app wires
+  them to the `api` lib at boot (`requestJson` for the batches,
+  `sendBeaconJson` for `pagehide`); a refused or unavailable beacon falls
+  back to the regular transport with the same batch. Reaching the queue
+  bound flushes the accumulated batch and starts a fresh queue, so an
+  overflow costs an extra send instead of dropped events; while the
+  transport is inert the bound drops the incoming event instead, and
+  nothing is ever evicted from the queue. Its `adapters/` still exist and
+  hold the project-facing event catalog, attribution and typed helpers.
+- MUST own every low-level detail of its domain: `fetch`,
+  `navigator.sendBeacon`, URL building and the message-stream transport
+  (`api`), the `window` keydown listener (`keyboardManager`), `matchMedia`
+  (`breakpointManager`).
 - MUST ref-count shared browser resources: the resource is acquired on the
   first subscription and released on the last unsubscribe — one keydown
   listener, one message-source connection, one `MediaQueryList` store per
@@ -167,8 +172,9 @@ expose a configuration seam instead of reading the environment itself.
   lib's own code but MUST NOT appear in the public barrel.
 - Defaults MUST be app-agnostic and safe out of the box: the empty base URL
   keeps requests same-origin relative, an empty messages path keeps the push
-  stream inert, and a missing browser API falls back to a no-op transport so
-  consumers never crash outside a browser.
+  stream inert, a missing browser API falls back to a no-op transport so
+  consumers never crash outside a browser, and the analytics transports
+  default to inert no-ops until the app injects the real senders.
 - An inert default is the pre-boot state, not a supported mode: the
   configure call MUST reject the inert value when it is passed explicitly
   (`configureAnalytics` throws on an empty `endpoint`), so a mis-composed
@@ -215,8 +221,10 @@ expose a configuration seam instead of reading the environment itself.
   consumers reach the lib only through the `~/libs/<lib>` specifier.
 - Libs do not import each other. The app supplies the app-specific
   composition at boot: `main.tsx` configures the API base URL, the message
-  path and the event types in one `configureApi` call, and the featureFlags
-  store is fed by the app's message-routing Tasks.
+  path and the event types in one `configureApi` call, injects the analytics
+  transports built on the api lib (`requestJson`, `sendBeaconJson`) through
+  `configureAnalytics`, and the featureFlags store is fed by the app's
+  message-routing Tasks.
 
 ## Error handling
 

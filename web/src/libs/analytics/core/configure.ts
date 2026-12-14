@@ -1,6 +1,9 @@
-import type { AnalyticsConfig } from '../types';
+import type {
+  AnalyticsBeaconTransport,
+  AnalyticsConfig,
+  AnalyticsTransport,
+} from '../types';
 
-import { fetchAnalyticsTransport } from './fetchTransport';
 import { clearQueue } from './queue';
 
 /**
@@ -8,22 +11,26 @@ import { clearQueue } from './queue';
  * every send path inert — events queue but never leave — until the app
  * composes the real endpoint at boot, so it is a pre-boot state, not a
  * supported mode (`configureAnalytics` rejects an explicitly empty one);
- * the empty base URL keeps the ingest URL same-origin relative (the Vite
- * dev proxy case); and the queue bound matches the server's per-batch limit
+ * both transports are inert no-ops until the app injects the real senders
+ * it builds on the api lib (the api config owns the base URL and every
+ * network detail); and the queue bound matches the server's per-batch limit
  * so one full drain is always an acceptable batch.
  */
 export const DEFAULT_FLUSH_INTERVAL_MS = 5000;
 export const DEFAULT_FLUSH_THRESHOLD = 20;
 export const DEFAULT_MAX_QUEUE_SIZE = 100;
 
+const inertTransport: AnalyticsTransport = async () => {};
+const inertBeaconTransport: AnalyticsBeaconTransport = () => false;
+
 const DEFAULT_CONFIG: AnalyticsConfig = {
-  baseUrl: '',
+  beaconTransport: inertBeaconTransport,
   endpoint: '',
   flushIntervalMs: DEFAULT_FLUSH_INTERVAL_MS,
   flushThreshold: DEFAULT_FLUSH_THRESHOLD,
   getSessionEmail: () => null,
   maxQueueSize: DEFAULT_MAX_QUEUE_SIZE,
-  transport: fetchAnalyticsTransport,
+  transport: inertTransport,
 };
 
 let config: AnalyticsConfig = DEFAULT_CONFIG;
@@ -44,12 +51,13 @@ const assertPositiveInt = (name: string, value: number | undefined): void => {
 
 /**
  * Override the analytics configuration — the composition seam. The app
- * supplies the base URL, the ingest endpoint and the session-email reader
- * once at boot in `main.tsx`; suites inject the fake transport through the
- * same call. Throws on an explicitly empty endpoint (the empty default is
- * the pre-boot inert state, never a configured one) and on a non-positive
- * batching value. A changed `flushIntervalMs` applies from the next timer
- * start (the running interval keeps its previous cadence until it drains).
+ * supplies the ingest endpoint, both transports (built on the api lib) and
+ * the session-email reader once at boot in `main.tsx`; suites inject the
+ * fake transports through the same call. Throws on an explicitly empty
+ * endpoint (the empty default is the pre-boot inert state, never a
+ * configured one) and on a non-positive batching value. A changed
+ * `flushIntervalMs` applies from the next timer start (the running interval
+ * keeps its previous cadence until it drains).
  */
 export const configureAnalytics = (
   overrides: Partial<AnalyticsConfig>,

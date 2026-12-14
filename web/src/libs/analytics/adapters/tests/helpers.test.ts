@@ -43,7 +43,7 @@ describe('analytics typed helpers', () => {
       endpoint: '/api/analytics/events',
       flushThreshold: 100,
       getSessionEmail: () => ADA,
-      transport: async (_url, events) => {
+      transport: async (_path, events) => {
         sent.push(events);
       },
     });

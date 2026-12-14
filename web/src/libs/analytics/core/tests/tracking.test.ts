@@ -4,7 +4,7 @@ import { flushAnalytics } from '../flush';
 import { getQueueSize } from '../queue';
 import { trackEvent } from '../trackEvent';
 
-import { HARNESS_URL, createAnalyticsHarness } from './analyticsHarness';
+import { HARNESS_PATH, createAnalyticsHarness } from './analyticsHarness';
 
 describe('analytics tracking and batching', () => {
   const harness = createAnalyticsHarness();
@@ -25,7 +25,7 @@ describe('analytics tracking and batching', () => {
     trackEvent('show_details_open', { showId: 42 });
 
     expect(harness.sends).toHaveLength(1);
-    expect(harness.sends[0]?.url).toBe(HARNESS_URL);
+    expect(harness.sends[0]?.path).toBe(HARNESS_PATH);
     expect(harness.sends[0]?.events).toEqual([
       { name: 'page_view', payload: { path: '/' }, anonymousId: 'visitor-1' },
       { name: 'search_submit', payload: { query: 'breaking bad' } },

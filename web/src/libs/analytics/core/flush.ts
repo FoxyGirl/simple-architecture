@@ -2,11 +2,13 @@ import { getAnalyticsConfig } from './configure';
 import { drainEvents } from './queue';
 
 // The flush plumbing the lib owns: the interval timer, the explicit flush
-// through the configured transport and the `pagehide` -> `sendBeacon` path.
-// Every send is fire-and-forget: transport errors are swallowed, a failed
-// batch is never retried (it is already drained) and an empty queue never
-// produces an empty request. Outside a browser the pagehide registration
-// is a safe no-op — no `window`, no `navigator`, nothing crashes.
+// through the configured transport and the `pagehide` -> beacon-transport
+// path. Every network detail lives behind the injected transports (the app
+// wires them to the api lib at boot). Every send is fire-and-forget:
+// transport errors are swallowed, a failed batch is never retried (it is
+// already drained) and an empty queue never produces an empty request.
+// Outside a browser the pagehide registration is a safe no-op — no
+// `window`, nothing crashes.
 
 let flushTimer: ReturnType<typeof setInterval> | null = null;
 let pagehideRegistered = false;
@@ -19,18 +21,13 @@ export const stopFlushTimer = (): void => {
   }
 };
 
-const buildIngestUrl = (): string => {
-  const { baseUrl, endpoint } = getAnalyticsConfig();
-
-  return `${baseUrl}${endpoint}`;
-};
-
 /**
  * Drains the queue and hands the batch to the configured transport — one
- * request per batch. Inert while the endpoint is empty: the events stay
- * queued and nothing sends. The timer stops on every pass, so a running
- * interval restarts (with the current configuration) on the next tracked
- * event and an inert reset self-heals on the next tick.
+ * request per batch, addressed by the configured endpoint path (the
+ * transport resolves the full URL). Inert while the endpoint is empty: the
+ * events stay queued and nothing sends. The timer stops on every pass, so a
+ * running interval restarts (with the current configuration) on the next
+ * tracked event and an inert reset self-heals on the next tick.
  */
 export const flushAnalytics = (): void => {
   stopFlushTimer();
@@ -44,7 +41,7 @@ export const flushAnalytics = (): void => {
   if (events.length === 0) return;
 
   try {
-    void Promise.resolve(transport(buildIngestUrl(), events)).catch(() => {
+    void Promise.resolve(transport(endpoint, events)).catch(() => {
       // Fire-and-forget: a failed batch is dropped, never retried.
     });
   } catch {
@@ -61,35 +58,27 @@ export const ensureFlushTimer = (): void => {
   flushTimer = setInterval(flushAnalytics, flushIntervalMs);
 };
 
-const flushViaSendBeacon = (): void => {
-  const events = drainEvents();
-
-  if (events.length === 0) return;
-
-  const body = new Blob([JSON.stringify({ events })], {
-    type: 'application/json',
-  });
-
-  navigator.sendBeacon(buildIngestUrl(), body);
-};
-
-// Runs while the page hides: sendBeacon survives the document teardown
-// (a fetch would not). Without sendBeacon the best effort falls back to
-// the regular transport flush; a refused beacon loses its batch silently
-// (the documented fire-and-forget contract).
+// Runs while the page hides: the injected beacon transport (the api lib's
+// sendBeaconJson at boot) survives the document teardown, where a fetch
+// would not. A refused or unavailable beacon (`false` verdict) falls back
+// to the regular transport with the same drained batch — a best effort that
+// may or may not leave; a failed fallback drops the batch per the
+// fire-and-forget contract.
 const handlePagehide = (): void => {
   try {
-    if (getAnalyticsConfig().endpoint === '') return;
+    const { beaconTransport, endpoint, transport } = getAnalyticsConfig();
 
-    if (
-      typeof navigator !== 'undefined' &&
-      typeof navigator.sendBeacon === 'function'
-    ) {
-      flushViaSendBeacon();
-      return;
-    }
+    if (endpoint === '') return;
 
-    flushAnalytics();
+    const events = drainEvents();
+
+    if (events.length === 0) return;
+
+    if (beaconTransport(endpoint, events)) return;
+
+    void Promise.resolve(transport(endpoint, events)).catch(() => {
+      // Fire-and-forget: a failed fallback batch is dropped, never retried.
+    });
   } catch {
     // The pagehide path must never throw into the browser.
   }

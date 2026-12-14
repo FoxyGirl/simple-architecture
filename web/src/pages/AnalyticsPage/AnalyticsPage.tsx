@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { BarChart3 } from 'lucide-react';
 
 import { HistoryTimeline } from './HistoryTimeline';
@@ -8,7 +9,7 @@ import styles from './AnalyticsPage.module.css';
 
 const TITLE_ID = 'analytics-page-title';
 
-export const AnalyticsPage = () => {
+export const AnalyticsPage = memo(() => {
   const {
     onSelectUser,
     isUsersLoading,
@@ -55,4 +56,4 @@ export const AnalyticsPage = () => {
       </div>
     </section>
   );
-};
+});

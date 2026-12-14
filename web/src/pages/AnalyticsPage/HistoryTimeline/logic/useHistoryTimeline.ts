@@ -7,6 +7,7 @@ import {
   selectAnalyticsSelectedUserId,
   selectAnalyticsUsers,
 } from '~/store/analytics';
+import { firstMatching } from '~/utils/firstMatching';
 import { pluralize } from '~/utils/pluralize';
 
 import { LEGEND_KINDS, type AnalyticsEventKind } from '../constants';
@@ -72,16 +73,14 @@ export const useHistoryTimeline = ({
     selected !== null &&
     events.length > 0 &&
     visibleEvents.length === 0;
-  const emptyMessage =
-    isHistoryLoading || isHistoryError
-      ? null
-      : selected === null
-        ? 'Select an identity to see its history.'
-        : isEmpty
-          ? 'No events recorded for this identity yet.'
-          : isEmptyFiltered
-            ? 'No events match the filters.'
-            : null;
+  const emptyMessage = firstMatching([
+    [
+      !isHistoryLoading && !isHistoryError && selected === null,
+      () => 'Select an identity to see its history.',
+    ],
+    [isEmpty, () => 'No events recorded for this identity yet.'],
+    [isEmptyFiltered, () => 'No events match the filters.'],
+  ]);
 
   return {
     isHistoryLoading,

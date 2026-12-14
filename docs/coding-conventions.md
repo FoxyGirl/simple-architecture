@@ -260,6 +260,9 @@ and ESLint flat config. Notable ESLint rules:
   dependencies.
 - `react-refresh/only-export-components` warns if a component file exports
   non-component values (constants are allowed).
+- `no-nested-ternary` is an error — pick a value through the `firstMatching`
+  helper (`~/utils/firstMatching`) instead of chaining ternaries:
+  `firstMatching([[isError, () => 'Try again'], [isLoading, () => 'Loading']])`.
 - `max-lines` warns when a code file grows past 120 lines — split it into
   smaller modules. Every line counts, blank lines and comments included. It
   measures code files only (`.js`, `.jsx`, `.ts`, `.tsx`); Markdown, JSON, CSS

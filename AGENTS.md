@@ -27,25 +27,25 @@ visible only to signed-in emails containing `admin` (any case).
 
 Stack:
 
-| Concern   | Choice                                                                                                                                                          |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Build     | Vite 7                                                                                                                                                          |
-| UI        | React 19                                                                                                                                                        |
-| Compiler  | React Compiler (`babel-plugin-react-compiler`) — auto-memoization via `@vitejs/plugin-react` babel option                                                       |
-| Language  | TypeScript 6 (`strict`, `noUncheckedIndexedAccess`)                                                                                                             |
-| Routing   | React Router 7 (`react-router-dom`)                                                                                                                             |
-| State     | Redux Toolkit + react-redux (store and Entity in `web/src/store/`; the store is the single source of truth)                                                     |
-| Icons     | lucide-react                                                                                                                                                    |
-| Classes   | clsx                                                                                                                                                            |
-| Toasts    | sonner — `notify` API in `web/src/notification/`, outlet in `App/Toaster`                                                                                       |
-| API       | Express backend (`server/`): TVmaze search + favorites + analytics; browser calls `/api` only                                                                   |
-| Analytics | `web/src/libs/analytics` write-only transport (queue/batching) + the `web/src/analytics/` event catalog; `/analytics` viewer page for emails containing `admin` |
-| Backend   | Express 5 (`server/`, TypeScript ESM run with tsx, port 3001)                                                                                                   |
-| Tests     | Vitest (both workspaces), supertest, Playwright (E2E)                                                                                                           |
-| Lint      | ESLint 9 (flat config) + typescript-eslint + `eslint-config-prettier`                                                                                           |
-| Format    | Prettier 3                                                                                                                                                      |
-| Hooks     | husky 9 + lint-staged 17 (pre-commit)                                                                                                                           |
-| Design    | pen.dev canvas — `design/ScreenScout-design.pen`                                                                                                                |
+| Concern   | Choice                                                                                                                                                                  |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Build     | Vite 7                                                                                                                                                                  |
+| UI        | React 19                                                                                                                                                                |
+| Compiler  | React Compiler (`babel-plugin-react-compiler`) — disabled (`reactCompilerEnabled = false` in `web/vite.config.ts`); manual memoization per `rules/react-memoization.md` |
+| Language  | TypeScript 6 (`strict`, `noUncheckedIndexedAccess`)                                                                                                                     |
+| Routing   | React Router 7 (`react-router-dom`)                                                                                                                                     |
+| State     | Redux Toolkit + react-redux (store and Entity in `web/src/store/`; the store is the single source of truth)                                                             |
+| Icons     | lucide-react                                                                                                                                                            |
+| Classes   | clsx                                                                                                                                                                    |
+| Toasts    | sonner — `notify` API in `web/src/notification/`, outlet in `App/Toaster`                                                                                               |
+| API       | Express backend (`server/`): TVmaze search + favorites + analytics; browser calls `/api` only                                                                           |
+| Analytics | `web/src/libs/analytics` write-only transport (queue/batching) + the `web/src/analytics/` event catalog; `/analytics` viewer page for emails containing `admin`         |
+| Backend   | Express 5 (`server/`, TypeScript ESM run with tsx, port 3001)                                                                                                           |
+| Tests     | Vitest (both workspaces), supertest, Playwright (E2E)                                                                                                                   |
+| Lint      | ESLint 9 (flat config) + typescript-eslint + `eslint-config-prettier`                                                                                                   |
+| Format    | Prettier 3                                                                                                                                                              |
+| Hooks     | husky 9 + lint-staged 17 (pre-commit)                                                                                                                                   |
+| Design    | pen.dev canvas — `design/ScreenScout-design.pen`                                                                                                                        |
 
 Node 24 / npm 11. Vite 7 requires Node 20.19+ or 22.12+.
 
@@ -139,6 +139,12 @@ documentation.**
 
 When working with React components and hooks, follow
 the rules defined in `rules/react-memoization.md`.
+
+The React Compiler is currently **disabled** (`reactCompilerEnabled = false` in
+`web/vite.config.ts`), so follow the "React Compiler Disabled" rules from
+`rules/react-memoization.md`: wrap eligible components in `React.memo`, and use
+`useCallback`/`useMemo` only where that document requires them. If the compiler
+is enabled again, remove the manual memoization that becomes redundant.
 
 ## Design system workflow
 

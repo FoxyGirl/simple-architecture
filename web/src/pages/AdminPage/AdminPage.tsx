@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { ShieldCheck, TriangleAlert } from 'lucide-react';
 
 import { AdminSidePanel } from './AdminSidePanel';
@@ -9,7 +10,7 @@ import styles from './AdminPage.module.css';
 const TITLE_ID = 'admin-page-title';
 const SKELETON_ROWS = [0, 1, 2];
 
-export const AdminPage = () => {
+export const AdminPage = memo(() => {
   const { isLoading, isError, errorMessage, isAdmin } = useAdminPage();
 
   return (
@@ -69,4 +70,4 @@ export const AdminPage = () => {
       </div>
     </section>
   );
-};
+});

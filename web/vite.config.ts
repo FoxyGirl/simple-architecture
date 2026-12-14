@@ -7,7 +7,7 @@ import react from '@vitejs/plugin-react';
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
 const generatorPath = path.join(rootDir, 'scripts', 'generate-css-types.mjs');
 
-// Temporarily disabled: set back to `true` to restore auto-memoization.
+// Disabled intentionally; see AGENTS.md and rules/react-memoization.md.
 const reactCompilerEnabled = false;
 
 /**

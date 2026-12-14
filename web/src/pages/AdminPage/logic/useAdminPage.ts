@@ -5,6 +5,9 @@ import { STATUS } from '~/constants';
 
 import { selectSessionEmail } from '~/store/session';
 
+import { isFailed } from '~/utils/request-state/isFailed';
+import { isReady } from '~/utils/request-state/isReady';
+
 import { isAdminEmail } from '../utils/isAdminEmail';
 
 import { fetchFeatureFlags } from './tasks/fetchFeatureFlags';
@@ -40,9 +43,12 @@ export const useAdminPage = () => {
     })();
   }, []);
 
+  const isError = errorMessage !== null;
+
   return {
     isLoading,
-    isError: errorMessage !== null,
+    isReady: isReady({ isLoading, isError }),
+    isFailed: isFailed({ isLoading, isError }),
     errorMessage,
     isAdmin,
   };

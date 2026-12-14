@@ -146,6 +146,13 @@ The React Compiler is currently **disabled** (`reactCompilerEnabled = false` in
 `useCallback`/`useMemo` only where that document requires them. If the compiler
 is enabled again, remove the manual memoization that becomes redundant.
 
+## Derived state
+
+When deriving UI-state flags in presenters, follow `rules/derived-state.md`:
+one condition (or one named utility call) per derived value, the loading/error
+interpretation through `~/utils/request-state`, and domain utilities
+(`getIs…` / `getHas…`) in the owning component's `logic/utils/`.
+
 ## Design system workflow
 
 `design/ScreenScout-design.pen` is a **pen.dev canvas** and the source of truth

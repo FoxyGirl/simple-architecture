@@ -1,18 +1,22 @@
 import { useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 
-import { ANALYTICS_USER_KIND } from '~/constants';
 import {
   selectAnalyticsEvents,
   selectAnalyticsSelectedUserId,
   selectAnalyticsUsers,
 } from '~/store/analytics';
 import { firstMatching } from '~/utils/firstMatching';
-import { pluralize } from '~/utils/pluralize';
+import { isFailed } from '~/utils/request-state/isFailed';
+import { isReady } from '~/utils/request-state/isReady';
 
 import { LEGEND_KINDS, type AnalyticsEventKind } from '../constants';
 import { buildDayGroups } from './utils/buildDayGroups';
 import { filterEventsByKinds } from './utils/filterEventsByKinds';
+import { getHeadingMeta } from './utils/getHeadingMeta';
+import { getIsAwaitingSelection } from './utils/getIsAwaitingSelection';
+import { getIsEmptyFilteredHistory } from './utils/getIsEmptyFilteredHistory';
+import { getIsEmptyHistory } from './utils/getIsEmptyHistory';
 
 export type HistoryTimelineParams = {
   isHistoryLoading: boolean;
@@ -62,35 +66,45 @@ export const useHistoryTimeline = ({
 
   const onSelectAllKinds = () => setSelectedKinds([]);
 
-  const isEmpty =
-    !isHistoryLoading &&
-    !isHistoryError &&
-    selected !== null &&
-    events.length === 0;
-  const isEmptyFiltered =
-    !isHistoryLoading &&
-    !isHistoryError &&
-    selected !== null &&
-    events.length > 0 &&
-    visibleEvents.length === 0;
+  const isHistoryReady = isReady({
+    isLoading: isHistoryLoading,
+    isError: isHistoryError,
+  });
+  const isHistoryFailed = isFailed({
+    isLoading: isHistoryLoading,
+    isError: isHistoryError,
+  });
+  const hasSelection = selected !== null;
+
+  const historyState = {
+    isLoading: isHistoryLoading,
+    isError: isHistoryError,
+    hasSelection,
+    eventsCount: events.length,
+    visibleEventsCount: visibleEvents.length,
+  };
+  const isAwaitingSelection = getIsAwaitingSelection(historyState);
+  const isEmpty = getIsEmptyHistory(historyState);
+  const isEmptyFiltered = getIsEmptyFilteredHistory(historyState);
+
   const emptyMessage = firstMatching([
-    [
-      !isHistoryLoading && !isHistoryError && selected === null,
-      () => 'Select an identity to see its history.',
-    ],
+    [isAwaitingSelection, () => 'Select an identity to see its history.'],
     [isEmpty, () => 'No events recorded for this identity yet.'],
     [isEmptyFiltered, () => 'No events match the filters.'],
   ]);
 
+  const headingMeta = getHeadingMeta({
+    kind: selected?.kind ?? null,
+    visibleEventsCount: visibleEvents.length,
+  });
+
   return {
     isHistoryLoading,
-    isHistoryError,
+    isHistoryReady,
+    isHistoryFailed,
     historyErrorMessage,
     headingLabel: selected?.label ?? null,
-    headingMeta:
-      selected === null
-        ? null
-        : `${visibleEvents.length} ${pluralize(visibleEvents.length, 'event')} · ${selected.kind === ANALYTICS_USER_KIND.USER ? 'signed-in user' : 'anonymous visitor'}`,
+    headingMeta,
     emptyMessage,
     isAllEventsActive: selectedKinds.length === 0,
     kindChips,

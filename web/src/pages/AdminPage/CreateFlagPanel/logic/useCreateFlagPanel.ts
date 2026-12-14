@@ -6,6 +6,7 @@ import { trackFlagCreate } from '~/analytics';
 import { notify } from '~/notification';
 
 import { createFeatureFlag } from './tasks/createFeatureFlag';
+import { getCanSubmit } from './utils/getCanSubmit';
 
 /**
  * The CreateFlagPanel presenter: owns the draft, the validation and the
@@ -18,6 +19,8 @@ export const useCreateFlagPanel = () => {
   const [value, setValue] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const canSubmit = getCanSubmit({ name, isSubmitting });
+
   const onNameChange = (event: ChangeEvent<HTMLInputElement>) => {
     setName(event.target.value);
   };
@@ -29,9 +32,9 @@ export const useCreateFlagPanel = () => {
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    const trimmedName = name.trim();
+    if (!canSubmit) return;
 
-    if (trimmedName === '' || isSubmitting) return;
+    const trimmedName = name.trim();
 
     setIsSubmitting(true);
     const result = await createFeatureFlag(trimmedName, value);
@@ -51,7 +54,7 @@ export const useCreateFlagPanel = () => {
     name,
     value,
     isSubmitting,
-    canSubmit: name.trim() !== '' && !isSubmitting,
+    canSubmit,
     onNameChange,
     onValueChange,
     onSubmit,

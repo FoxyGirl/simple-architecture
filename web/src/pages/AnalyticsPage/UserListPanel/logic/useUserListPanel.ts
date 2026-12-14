@@ -7,7 +7,10 @@ import {
   selectAnalyticsUsers,
 } from '~/store/analytics';
 import { pluralize } from '~/utils/pluralize';
+import { isFailed } from '~/utils/request-state/isFailed';
 import { formatTime } from '~/utils/time/formatTime';
+import { getHasUsers } from './utils/getHasUsers';
+import { getIsEmptyUserList } from './utils/getIsEmptyUserList';
 
 import type { AnalyticsUserSummary } from '~/types/analytics';
 import type { AnalyticsIdentityRow } from '../../types';
@@ -58,14 +61,32 @@ export const useUserListPanel = ({
     [],
   );
 
+  const isUsersFailed = isFailed({
+    isLoading: isUsersLoading,
+    isError: isUsersError,
+  });
+
+  const isEmpty = getIsEmptyUserList({
+    isLoading: isUsersLoading,
+    isError: isUsersError,
+    usersCount: users.length,
+  });
+
+  const hasUsers = getHasUsers({
+    isLoading: isUsersLoading,
+    isError: isUsersError,
+    usersCount: users.length,
+  });
+
   return {
     isUsersLoading,
-    isUsersError,
+    isUsersFailed,
     usersErrorMessage,
     onSelectUser,
     isAnonymousOpen,
     onToggleAnonymous,
-    isEmpty: !isUsersLoading && !isUsersError && users.length === 0,
+    isEmpty,
+    hasUsers,
     totalCount: users.length,
     userRows,
     anonymousRows,

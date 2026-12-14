@@ -1,6 +1,9 @@
 import { useState } from 'react';
 
-import { trackShowDetailsOpen, trackShowExternalLinkClick } from '~/analytics';
+import {
+  trackShowDetailsOpen,
+  trackShowExternalLinkClick,
+} from '~/libs/analytics';
 import { useFeatureFlag } from '~/libs/featureFlags';
 
 import { formatCountry } from '~/utils/show-format/formatCountry';

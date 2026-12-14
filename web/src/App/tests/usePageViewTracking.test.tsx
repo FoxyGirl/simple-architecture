@@ -1,11 +1,11 @@
 import { cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import * as analytics from '~/analytics';
+import * as analytics from '~/libs/analytics';
 
 import { usePageViewTracking } from '../logic/usePageViewTracking';
 
-vi.mock('~/analytics', async (importOriginal) =>
+vi.mock('~/libs/analytics', async (importOriginal) =>
   (await import('~/test/analytics-mock')).analyticsSpiesFactory(importOriginal),
 );
 

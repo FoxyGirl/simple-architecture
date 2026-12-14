@@ -1,4 +1,4 @@
-import { ANALYTICS_EVENT } from '~/analytics';
+import { ANALYTICS_EVENT } from '~/libs/analytics';
 
 const text = (payload: Record<string, unknown>, key: string): string => {
   const value = payload[key];

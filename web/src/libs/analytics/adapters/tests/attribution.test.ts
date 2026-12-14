@@ -1,14 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { AnalyticsEvent } from '~/libs/analytics';
-import {
-  configureAnalytics,
-  flushAnalytics,
-  resetAnalytics,
-} from '~/libs/analytics';
-import { store } from '~/store';
-import { clearSession, setSession } from '~/store/session';
-
+import { configureAnalytics, resetAnalytics } from '../../core/configure';
+import { flushAnalytics } from '../../core/flush';
+import type { AnalyticsEvent } from '../../types';
 import { ANALYTICS_EVENT } from '../events';
 import { trackPageView } from '../track';
 
@@ -16,19 +10,23 @@ const ADA = 'ada@example.com';
 const VISITOR_KEY = 'screenscout_visitor_id';
 
 // The attribution suites drive the real lib through its configuration seam
-// with a fake transport: no request ever leaves the suite, and the asserted
-// batches are exactly what the ingest endpoint would receive.
+// with a fake transport and an injected session reader: no request ever
+// leaves the suite, and the asserted batches are exactly what the ingest
+// endpoint would receive.
 describe('analytics attribution', () => {
   let sent: AnalyticsEvent[][];
+  let sessionEmail: string | null;
 
   beforeEach(() => {
     vi.useFakeTimers();
     localStorage.clear();
-    store.dispatch(clearSession());
+    resetAnalytics();
+    sessionEmail = null;
     sent = [];
     configureAnalytics({
       endpoint: '/api/analytics/events',
       flushThreshold: 100,
+      getSessionEmail: () => sessionEmail,
       transport: async (_url, events) => {
         sent.push(events);
       },
@@ -57,7 +55,7 @@ describe('analytics attribution', () => {
   });
 
   it('omits anonymousId while signed in', () => {
-    store.dispatch(setSession({ email: ADA }));
+    sessionEmail = ADA;
 
     trackPageView('/favorites');
     flushAnalytics();
@@ -67,10 +65,10 @@ describe('analytics attribution', () => {
     ]);
   });
 
-  it('keeps the pre-sign-in stamp when the flush happens after setSession', () => {
+  it('keeps the pre-sign-in stamp when the flush happens after sign-in', () => {
     trackPageView('/home');
 
-    store.dispatch(setSession({ email: ADA }));
+    sessionEmail = ADA;
     trackPageView('/favorites');
     flushAnalytics();
 

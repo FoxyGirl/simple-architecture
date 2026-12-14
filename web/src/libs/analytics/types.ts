@@ -40,6 +40,14 @@ export type AnalyticsConfig = {
   endpoint: string;
   flushIntervalMs: number;
   flushThreshold: number;
+  /**
+   * The injected attribution reader: returns the signed-in session email or
+   * `null` while the visitor is anonymous. The app composes it at boot from
+   * its own store (`() => selectSessionEmail(store.getState())`), so the lib
+   * never imports the store or Redux. Defaults to `() => null` — every event
+   * stays anonymous until the app injects a real reader.
+   */
+  getSessionEmail: () => string | null;
   maxQueueSize: number;
   transport: AnalyticsTransport;
 };

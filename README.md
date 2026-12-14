@@ -97,11 +97,12 @@ transport never changes UI behavior):
 - `web/src/libs/analytics` — a write-only transport lib: a bounded event
   queue, threshold/interval batch flushes to `POST /api/analytics/events`
   and a `pagehide` flush via `navigator.sendBeacon`; errors are swallowed.
-- `web/src/analytics/` — the app domain: the event-name catalog (the single
-  source of every event name), the localStorage visitor id and typed
-  helpers that stamp attribution **at track time**: signed-in events carry
-  the session email, signed-out events the visitor id — so events queued
-  before sign-in and flushed after it stay anonymous.
+- `web/src/libs/analytics/adapters/` — the project adapter: the event-name
+  catalog (the single source of every event name), the localStorage visitor
+  id and typed helpers that stamp attribution **at track time**. The session
+  email arrives through the `getSessionEmail` reader injected at boot, so
+  signed-in events carry the email, signed-out events the visitor id — and
+  events queued before sign-in and flushed after it stay anonymous.
 
 The `/analytics` viewer page (identity list with an Anonymous group plus a
 day-grouped, human-readable Timeline) reads the collected events back

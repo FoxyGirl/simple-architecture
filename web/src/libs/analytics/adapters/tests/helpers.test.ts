@@ -1,14 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { AnalyticsEvent } from '~/libs/analytics';
-import {
-  configureAnalytics,
-  flushAnalytics,
-  resetAnalytics,
-} from '~/libs/analytics';
-import { store } from '~/store';
-import { clearSession, setSession } from '~/store/session';
-
+import { configureAnalytics, resetAnalytics } from '../../core/configure';
+import { flushAnalytics } from '../../core/flush';
+import type { AnalyticsEvent } from '../../types';
 import { ANALYTICS_EVENT } from '../events';
 import {
   trackAnalyticsUserSelect,
@@ -35,23 +29,24 @@ const SHOW = { id: 1, name: 'Show One' };
 const IMDB = 'https://www.imdb.com/title/tt0903747';
 
 // The helper suites drive the real lib through its configuration seam with
-// a fake transport — no request leaves the suite, and the session is signed
-// in so attribution adds no `anonymousId` noise to the asserted contract.
+// a fake transport — no request leaves the suite, and the injected session
+// reader is signed in so attribution adds no `anonymousId` noise to the
+// asserted contract.
 describe('analytics typed helpers', () => {
   let sent: AnalyticsEvent[][];
 
   beforeEach(() => {
     vi.useFakeTimers();
-    store.dispatch(clearSession());
+    resetAnalytics();
     sent = [];
     configureAnalytics({
       endpoint: '/api/analytics/events',
       flushThreshold: 100,
+      getSessionEmail: () => ADA,
       transport: async (_url, events) => {
         sent.push(events);
       },
     });
-    store.dispatch(setSession({ email: ADA }));
   });
 
   afterEach(() => {

@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { ANALYTICS_EVENT } from '~/analytics';
+import { ANALYTICS_EVENT } from '~/libs/analytics';
 import { ANALYTICS_USER_KIND } from '~/constants';
 import { store } from '~/store';
 import {

@@ -2,8 +2,8 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import * as analytics from '~/analytics';
-import { ANALYTICS_EVENT } from '~/analytics';
+import * as analytics from '~/libs/analytics';
+import { ANALYTICS_EVENT } from '~/libs/analytics';
 import { ANALYTICS_USER_KIND } from '~/constants';
 import { requestJson } from '~/libs/api';
 import { store } from '~/store';
@@ -18,7 +18,7 @@ vi.mock('~/libs/api', async (importOriginal) => {
   return { ...actual, requestJson: vi.fn() };
 });
 
-vi.mock('~/analytics', async (importOriginal) => {
+vi.mock('~/libs/analytics', async (importOriginal) => {
   const factory = (await import('~/test/analytics-mock')).analyticsSpiesFactory;
   return factory(importOriginal);
 });

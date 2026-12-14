@@ -1,20 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
-import { STATUS } from '~/constants';
-import { requestJson } from '~/libs/api';
-import type { AnalyticsTransport } from '~/libs/analytics';
-import {
-  configureAnalytics,
-  flushAnalytics,
-  resetAnalytics,
-} from '~/libs/analytics';
-import { notify } from '~/notification';
-import { store } from '~/store';
-import { setFavoritesIds } from '~/store/favorites';
-import { toggleShowFavorite } from '~/tasks/toggleShowFavorite';
-import { stubApi } from '~/test/api-mock';
-import type { Show } from '~/types/show';
-
+import { configureAnalytics, resetAnalytics } from '../../core/configure';
+import { flushAnalytics } from '../../core/flush';
+import type { AnalyticsTransport } from '../../types';
 import {
   trackAnalyticsUserSelect,
   trackAppBoot,
@@ -34,16 +22,6 @@ import {
   trackSignOut,
 } from '../track';
 
-vi.mock('~/libs/api', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('~/libs/api')>();
-
-  return { ...actual, requestJson: vi.fn() };
-});
-vi.mock('~/notification', () => ({
-  notify: { success: vi.fn(), info: vi.fn(), error: vi.fn() },
-}));
-
-const api = vi.mocked(requestJson);
 const SHOW = { id: 1, name: 'Show One' };
 
 // The threshold of 1 flushes every tracked event into the broken transport.
@@ -59,16 +37,11 @@ const rejecting: AnalyticsTransport = async () => {
 };
 
 describe('fire-and-forget contract', () => {
-  beforeEach(() => {
-    api.mockReset();
-    vi.mocked(notify.error).mockClear();
-    store.dispatch(setFavoritesIds({ count: 0, ids: [] }));
-  });
-
   afterEach(resetAnalytics);
 
-  it('every helper survives a rejecting transport without a toast', () => {
+  it('every helper survives a rejecting transport', () => {
     configureFailing(rejecting);
+
     expect(() => {
       trackAppBoot();
       trackPageView('/home');
@@ -88,8 +61,6 @@ describe('fire-and-forget contract', () => {
       trackAnalyticsUserSelect('user-1');
       flushAnalytics();
     }).not.toThrow();
-
-    expect(notify.error).not.toHaveBeenCalled();
   });
 
   it('every helper survives a synchronously throwing transport', () => {
@@ -101,20 +72,5 @@ describe('fire-and-forget contract', () => {
       trackPageView('/home');
       flushAnalytics();
     }).not.toThrow();
-
-    expect(notify.error).not.toHaveBeenCalled();
-  });
-
-  it('the favorite toggle completes while analytics is down', async () => {
-    configureFailing(rejecting);
-    stubApi(api, { addFavorite: () => ({ count: 1, ids: [1] }) });
-
-    const result = await toggleShowFavorite(
-      { ...SHOW, genres: ['Drama'] } as Show,
-      false,
-    );
-
-    expect(result.status).toBe(STATUS.SUCCESS);
-    expect(notify.error).not.toHaveBeenCalled();
   });
 });

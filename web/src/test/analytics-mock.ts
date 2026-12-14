@@ -1,13 +1,13 @@
 import { expect, vi } from 'vitest';
 
-type AnalyticsModule = typeof import('~/analytics');
+type AnalyticsModule = typeof import('~/libs/analytics');
 
 /**
- * The shared `vi.mock` factory for the `~/analytics` barrel (the api-mock
+ * The shared `vi.mock` factory for the `~/libs/analytics` barrel (the api-mock
  * pattern): every `track*` helper becomes a `vi.fn()` spy while the catalog,
  * the debouncer factory and the other exports stay real — debounced tracking
  * paths run their true timers without emitting a real event. Suites wire it
- * as `vi.mock('~/analytics', async (importOriginal) => (await
+ * as `vi.mock('~/libs/analytics', async (importOriginal) => (await
  * import('~/test/analytics-mock')).analyticsSpiesFactory(importOriginal))`
  * and read the spies through the mocked namespace import.
  */
@@ -24,7 +24,7 @@ export const analyticsSpiesFactory = async (
   );
 };
 
-/** Clears every `track*` spy of a mocked `~/analytics` barrel. */
+/** Clears every `track*` spy of a mocked `~/libs/analytics` barrel. */
 export const clearTrackers = (analytics: unknown): void => {
   for (const [name, value] of Object.entries(analytics as object)) {
     if (name.startsWith('track')) {

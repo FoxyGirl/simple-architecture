@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { expect } from 'vitest';
 
-import { ANALYTICS_EVENT } from '~/analytics';
+import { ANALYTICS_EVENT } from '~/libs/analytics';
 import { ANALYTICS_USER_KIND } from '~/constants';
 import { store } from '~/store';
 import {

@@ -1,5 +1,5 @@
 import { STATUS } from '~/constants';
-import { trackFlagDelete } from '~/analytics';
+import { trackFlagDelete } from '~/libs/analytics';
 import { notify } from '~/notification';
 
 import { deleteFeatureFlag } from './tasks/deleteFeatureFlag';

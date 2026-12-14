@@ -1,7 +1,7 @@
 import { act } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import * as analytics from '~/analytics';
+import * as analytics from '~/libs/analytics';
 import { requestJson } from '~/libs/api';
 import { stubApi } from '~/test/api-mock';
 
@@ -13,7 +13,7 @@ vi.mock('~/libs/api', async (importOriginal) => {
   return { ...actual, requestJson: vi.fn() };
 });
 
-vi.mock('~/analytics', async (importOriginal) =>
+vi.mock('~/libs/analytics', async (importOriginal) =>
   (await import('~/test/analytics-mock')).analyticsSpiesFactory(importOriginal),
 );
 

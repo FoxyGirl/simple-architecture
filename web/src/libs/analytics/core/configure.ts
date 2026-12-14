@@ -20,6 +20,7 @@ const DEFAULT_CONFIG: AnalyticsConfig = {
   endpoint: '',
   flushIntervalMs: DEFAULT_FLUSH_INTERVAL_MS,
   flushThreshold: DEFAULT_FLUSH_THRESHOLD,
+  getSessionEmail: () => null,
   maxQueueSize: DEFAULT_MAX_QUEUE_SIZE,
   transport: fetchAnalyticsTransport,
 };
@@ -28,10 +29,10 @@ let config: AnalyticsConfig = DEFAULT_CONFIG;
 
 /**
  * Override the analytics configuration — the composition seam. The app
- * supplies the base URL and the ingest endpoint once at boot in
- * `main.tsx`; suites inject the fake transport through the same call.
- * A changed `flushIntervalMs` applies from the next timer start (the
- * running interval keeps its previous cadence until it drains).
+ * supplies the base URL, the ingest endpoint and the session-email reader
+ * once at boot in `main.tsx`; suites inject the fake transport through the
+ * same call. A changed `flushIntervalMs` applies from the next timer start
+ * (the running interval keeps its previous cadence until it drains).
  */
 export const configureAnalytics = (
   overrides: Partial<AnalyticsConfig>,

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 
 import { STATUS } from '~/constants';
-import { trackFlagCreate } from '~/analytics';
+import { trackFlagCreate } from '~/libs/analytics';
 import { notify } from '~/notification';
 
 import { createFeatureFlag } from './tasks/createFeatureFlag';

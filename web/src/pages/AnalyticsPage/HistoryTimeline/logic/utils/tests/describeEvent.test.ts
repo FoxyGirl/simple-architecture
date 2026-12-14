@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { ANALYTICS_EVENT } from '~/analytics';
+import { ANALYTICS_EVENT } from '~/libs/analytics';
 
 import { EVENT_KIND } from '../../../constants';
 import { describeEvent } from '../describeEvent';

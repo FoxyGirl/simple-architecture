@@ -1,4 +1,4 @@
-import { ANALYTICS_EVENT } from '~/analytics';
+import { ANALYTICS_EVENT } from '~/libs/analytics';
 
 import { EVENT_KIND, type AnalyticsEventKind } from '../../constants';
 

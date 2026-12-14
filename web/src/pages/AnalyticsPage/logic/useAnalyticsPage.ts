@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 
-import { trackAnalyticsUserSelect } from '~/analytics';
+import { trackAnalyticsUserSelect } from '~/libs/analytics';
 import { STATUS } from '~/constants';
 import {
   selectAnalyticsEventsStatus,

@@ -7,11 +7,11 @@ import { Provider } from 'react-redux';
 import { BrowserRouter } from 'react-router-dom';
 import './index.css';
 import { App } from './App';
-import { trackAppBoot } from './analytics';
 import { SERVER_MESSAGE_TYPE } from './constants';
-import { configureAnalytics } from './libs/analytics';
+import { configureAnalytics, trackAppBoot } from './libs/analytics';
 import { configureApi } from './libs/api';
 import { store } from './store';
+import { selectSessionEmail } from './store/session';
 
 scan({ enabled: import.meta.env.DEV });
 
@@ -24,10 +24,13 @@ configureApi({
 });
 
 // Compose the analytics transport once at boot (the same seam pattern):
-// the lib queues and batches events for the public ingest endpoint.
+// the lib queues and batches events for the public ingest endpoint, and the
+// injected reader stamps attribution at track time without the lib knowing
+// the store.
 configureAnalytics({
   baseUrl: import.meta.env.VITE_API_URL ?? '',
   endpoint: '/api/analytics/events',
+  getSessionEmail: () => selectSessionEmail(store.getState()),
 });
 
 // The first tracked event: the app started (attributed at track time, so

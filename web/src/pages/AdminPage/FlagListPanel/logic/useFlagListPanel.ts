@@ -5,7 +5,7 @@ import { selectFeatureFlags } from '~/store/featureFlags';
 import { selectSessionEmail } from '~/store/session';
 
 import { STATUS } from '~/constants';
-import { trackFlagToggle } from '~/analytics';
+import { trackFlagToggle } from '~/libs/analytics';
 import { notify } from '~/notification';
 
 import { toggleFeatureFlag } from './tasks/toggleFeatureFlag';

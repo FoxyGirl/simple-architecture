@@ -5,7 +5,7 @@ import {
   createDebouncer,
   trackSearchInput,
   trackSearchSubmit,
-} from '~/analytics';
+} from '~/libs/analytics';
 
 const DEBOUNCE_MS = 800;
 

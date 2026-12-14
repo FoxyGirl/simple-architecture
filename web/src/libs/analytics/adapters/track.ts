@@ -1,14 +1,12 @@
-import { trackEvent } from '~/libs/analytics';
-import { store } from '~/store';
-import { selectSessionEmail } from '~/store/session';
-import type { Show } from '~/types/show';
+import { getAnalyticsConfig } from '../core/configure';
+import { trackEvent } from '../core/trackEvent';
 
 import { ANALYTICS_EVENT } from './events';
 import type { AnalyticsEventName } from './events';
 import { getVisitorId } from './visitorId';
 
 /** The show fields the events carry: the id and the human-readable name. */
-type TrackedShow = Pick<Show, 'id' | 'name'>;
+type TrackedShow = { id: number; name: string };
 
 const showPayload = (show: TrackedShow): Record<string, unknown> => ({
   showId: show.id,
@@ -16,19 +14,32 @@ const showPayload = (show: TrackedShow): Record<string, unknown> => ({
 });
 
 /**
- * The attribution-aware track core (PRD 015): reads the session snapshot
- * from the store outside React and stamps attribution at track time —
- * signed-in events carry no `anonymousId`, signed-out events carry the
- * localStorage visitor id. Stamping at track time (not at flush time) is
- * what keeps events queued before sign-in anonymous. Every helper below
- * delegates here with a catalog name only; the write-only `libs/analytics`
- * transport owns queueing and delivery.
+ * Reads the injected session-email getter — the composition seam: the app
+ * passes `() => selectSessionEmail(store.getState())` to
+ * `configureAnalytics` at boot, so the lib never imports the store or
+ * Redux. A throwing getter is treated as signed out.
+ */
+const readSessionEmail = (): string | null => {
+  try {
+    return getAnalyticsConfig().getSessionEmail();
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * The attribution-aware track core (PRD 015): stamps attribution at track
+ * time — signed-in events carry no `anonymousId`, signed-out events carry
+ * the localStorage visitor id. Stamping at track time (not at flush time)
+ * keeps events queued before sign-in anonymous. Every helper below
+ * delegates here with a catalog name only; the write-only `core/` transport
+ * owns queueing and delivery.
  */
 const track = (
   name: AnalyticsEventName,
   payload: Record<string, unknown> = {},
 ): void => {
-  const email = selectSessionEmail(store.getState());
+  const email = readSessionEmail();
 
   trackEvent(name, payload, email === null ? getVisitorId() : undefined);
 };

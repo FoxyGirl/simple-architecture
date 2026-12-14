@@ -80,6 +80,20 @@ compiler options live in `tsconfig.app.json` (the app) and `tsconfig.node.json`
 
 - `erasableSyntaxOnly` is on: MUST NOT use `enum` or `namespace`. Use a plain
   object with `as const` and derive the union type from it.
+- MUST wrap a conditional body that performs work in braces — never
+  `if (condition) call();` on one line. The explicit block keeps the body
+  visible and survives the second statement that tends to appear later:
+
+  ```ts
+  if (getQueueSize() >= maxQueueSize) {
+    flushAnalytics();
+  }
+  ```
+
+  An early-exit guard MAY stay on one line (`if (event === null) return;`) —
+  it ends the flow instead of performing work. The rule applies to new and
+  modified code; existing one-liners are not swept.
+
 - MUST narrow `unknown` values explicitly — a caught error is `unknown`:
 
   ```ts

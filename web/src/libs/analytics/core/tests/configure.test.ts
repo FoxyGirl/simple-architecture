@@ -41,6 +41,34 @@ describe('analytics configuration', () => {
     expect(config.transport).toBe(fetchAnalyticsTransport);
   });
 
+  it('throws on an explicitly empty endpoint', () => {
+    expect(() => configureAnalytics({ endpoint: '' })).toThrow(
+      /endpoint must be a non-empty string/,
+    );
+    expect(() => configureAnalytics({ endpoint: '   ' })).toThrow(
+      /endpoint must be a non-empty string/,
+    );
+
+    configureAnalytics({ endpoint: '/api/analytics/events' });
+
+    expect(getAnalyticsConfig().endpoint).toBe('/api/analytics/events');
+  });
+
+  it('throws on a non-positive or fractional batching value', () => {
+    expect(() => configureAnalytics({ flushThreshold: 0 })).toThrow(
+      /flushThreshold must be an integer >= 1/,
+    );
+    expect(() => configureAnalytics({ flushThreshold: 1.5 })).toThrow(
+      /flushThreshold must be an integer >= 1/,
+    );
+    expect(() => configureAnalytics({ maxQueueSize: -1 })).toThrow(
+      /maxQueueSize must be an integer >= 1/,
+    );
+    expect(() => configureAnalytics({ flushIntervalMs: 0 })).toThrow(
+      /flushIntervalMs must be an integer >= 1/,
+    );
+  });
+
   it('resetAnalytics restores the defaults and empties the queue', () => {
     harness.setup();
     trackEvent('page_view');

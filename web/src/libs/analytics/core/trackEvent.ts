@@ -6,7 +6,7 @@ import {
   ensurePagehideListener,
   flushAnalytics,
 } from './flush';
-import { enqueueEvent, getQueueSize } from './queue';
+import { getQueueSize, pushEvent } from './queue';
 
 const isPlainObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -36,11 +36,16 @@ const toEvent = (
 /**
  * Enqueues one analytics event — the lib's only write entry point. Never
  * throws: garbage names are dropped, garbage payloads normalize to `{}`.
- * Enqueuing at or past `flushThreshold` flushes the whole queue as a
- * single batch immediately; below the threshold the interval flush picks
- * the events up. The first enqueue registers the `pagehide` listener and
- * starts the timer. While unconfigured (empty endpoint) events queue but
- * never send — tracking is inert and safe from any context.
+ * A full queue is handed to the transport before the new event is appended,
+ * so reaching `maxQueueSize` flushes instead of dropping the oldest events;
+ * the newcomer starts a fresh queue. While the transport is inert (no
+ * endpoint) nothing is deliverable, so a full queue drops the incoming
+ * event instead of growing — the queue never exceeds `maxQueueSize` and
+ * nothing is ever evicted from it. Enqueuing at or past `flushThreshold`
+ * flushes the whole queue as a single batch immediately; below the threshold
+ * the interval flush picks the events up. Every call also arms the `pagehide`
+ * listener and the interval timer — both idempotent, and armed even when the
+ * event was dropped — so tracking is safe from any context.
  */
 export const trackEvent = (
   name: string,
@@ -50,15 +55,33 @@ export const trackEvent = (
   try {
     const event = toEvent(name, payload, anonymousId);
 
-    if (event === null) return;
+    if (event === null) {
+      return;
+    }
 
     const { flushThreshold, maxQueueSize } = getAnalyticsConfig();
 
-    enqueueEvent(event, maxQueueSize);
+    // The queue is full: attempt to deliver what accumulated and start
+    // collecting anew, rather than evicting the oldest events.
+    if (getQueueSize() >= maxQueueSize) {
+      flushAnalytics();
+    }
+
+    // Still full means the flush was inert (no endpoint configured) and
+    // nothing is deliverable: drop the newcomer instead of growing.
+    if (getQueueSize() < maxQueueSize) {
+      pushEvent(event);
+    }
+
+    // Registered even for a dropped event, so the pagehide path and the
+    // interval never stay un-armed; the interval the flush above stopped is
+    // restarted here.
     ensurePagehideListener();
     ensureFlushTimer();
 
-    if (getQueueSize() >= flushThreshold) flushAnalytics();
+    if (getQueueSize() >= flushThreshold) {
+      flushAnalytics();
+    }
   } catch {
     // The lib never throws outward: tracking must not break consumers.
   }

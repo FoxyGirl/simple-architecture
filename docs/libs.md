@@ -101,8 +101,12 @@ The barrel at the lib root is the public surface of the library.
   bounded event queue and the batching around it (threshold + interval
   flushes through the injected transport, `pagehide` flushed via
   `navigator.sendBeacon`), and transport errors are swallowed instead of
-  being normalized into a readable state. Its `adapters/` still exist and
-  hold the project-facing event catalog, attribution and typed helpers.
+  being normalized into a readable state. Reaching the queue bound flushes
+  the accumulated batch and starts a fresh queue, so an overflow costs an
+  extra send instead of dropped events; while the transport is inert the
+  bound drops the incoming event instead, and nothing is ever evicted from
+  the queue. Its `adapters/` still exist and hold the project-facing event
+  catalog, attribution and typed helpers.
 - MUST own every low-level detail of its domain: `fetch`, URL building and
   the message-stream transport (`api`), the `window` keydown listener
   (`keyboardManager`), `matchMedia` (`breakpointManager`).
@@ -111,7 +115,8 @@ The barrel at the lib root is the public surface of the library.
   listener, one message-source connection, one `MediaQueryList` store per
   query.
 - SHOULD validate configuration input and fail loudly on misuse
-  (`configureBreakpoints` throws on non-ascending values).
+  (`configureBreakpoints` throws on non-ascending values, `configureAnalytics`
+  on an empty endpoint or a non-positive batching value).
 - Malformed external input MUST be ignored, never thrown into consumers: the
   last good state survives a bad payload (`parseFlags` returns `null` on
   invalid JSON, and the snapshot is untouched).
@@ -164,6 +169,10 @@ expose a configuration seam instead of reading the environment itself.
   keeps requests same-origin relative, an empty messages path keeps the push
   stream inert, and a missing browser API falls back to a no-op transport so
   consumers never crash outside a browser.
+- An inert default is the pre-boot state, not a supported mode: the
+  configure call MUST reject the inert value when it is passed explicitly
+  (`configureAnalytics` throws on an empty `endpoint`), so a mis-composed
+  boot fails loudly instead of silently dropping every event.
 - MUST NOT read `import.meta.env` or any app config. The app composes libs
   once at boot in `main.tsx` through a single
   `configureApi({ baseUrl, messagesPath, eventTypes })` call — the app owns

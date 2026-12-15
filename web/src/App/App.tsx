@@ -1,105 +1,57 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter } from 'react-router-dom';
 
-import {
-  ADMIN_PATH,
-  ANALYTICS_PATH,
-  FAVORITES_PATH,
-  HOME_PATH,
-  LOGIN_PATH,
-} from '~/constants';
-import { firstMatching } from '~/utils/firstMatching';
-import type { SignInRedirectState } from '~/utils/resolveSignInReturnPath';
+import { Provider } from 'react-redux';
 
-import { AdminPage } from '../pages/AdminPage';
-import { AnalyticsPage } from '../pages/AnalyticsPage';
-import { FavoritesPage } from '../pages/FavoritesPage';
-import { HomePage } from '../pages/HomePage';
-import { SignInPage } from '../pages/SignInPage';
-import { AccountBar } from './AccountBar';
-import { useApp } from './logic/useApp';
+import { store } from '~/store';
+import { selectSessionEmail } from '~/store/session';
+import { SERVER_MESSAGE_TYPE } from '~/constants';
+import { configureAnalytics, trackAppBoot } from '~/libs/analytics';
+import { configureApi, requestJson, sendBeaconJson } from '~/libs/api';
+
 import { ServerMessageListener } from './ServerMessageListener';
 import { Toaster } from './Toaster';
+import { Layout } from './Layout';
+import { Routes } from './Routes';
 
-import styles from './App.module.css';
+import './App.css';
 
-const adminRedirectState = {
-  from: ADMIN_PATH,
-} satisfies SignInRedirectState;
+// Compose the API layer once at boot: the libraries stay app-agnostic and
+// the app supplies its configured base and push-channel details.
+configureApi({
+  baseUrl: import.meta.env.VITE_API_URL ?? '',
+  messagesPath: '/api/feature-flags/events',
+  eventTypes: [SERVER_MESSAGE_TYPE.FLAGS],
+});
 
-const analyticsRedirectState = {
-  from: ANALYTICS_PATH,
-} satisfies SignInRedirectState;
+// Compose the analytics seams once at boot (the same seam pattern): the lib
+// queues and batches events for the public ingest endpoint but never
+// touches the network — both senders are built on the api lib, which owns
+// the base URL (`requestJson` for the batched flushes, `sendBeaconJson` for
+// the pagehide beacon) — and the injected reader stamps attribution at
+// track time without the lib knowing the store.
+configureAnalytics({
+  beaconTransport: (path, events) => sendBeaconJson(path, { events }),
+  endpoint: '/api/analytics/events',
+  getSessionEmail: () => selectSessionEmail(store.getState()),
+  transport: async (path, events) => {
+    await requestJson(path, { method: 'POST', body: { events } });
+  },
+});
+
+// The first tracked event: the app started (attributed at track time, so
+// it stays anonymous until the session restore signs the user in).
+trackAppBoot();
 
 export const App = () => {
-  const {
-    isSessionReady,
-    isAuthenticated,
-    isAnalyticsViewer,
-    signInReturnPath,
-  } = useApp();
-
   return (
-    <div className={styles.app}>
-      <AccountBar />
-
-      <main className={styles.content}>
-        <Routes>
-          <Route path={HOME_PATH} element={<HomePage />} />
-          <Route
-            path={LOGIN_PATH}
-            element={firstMatching([
-              [
-                isAuthenticated,
-                () => <Navigate to={signInReturnPath} replace />,
-              ],
-              [isSessionReady, () => <SignInPage />],
-            ])}
-          />
-          <Route
-            path={FAVORITES_PATH}
-            element={firstMatching([
-              [isAuthenticated, () => <FavoritesPage />],
-              [isSessionReady, () => <Navigate to={HOME_PATH} replace />],
-            ])}
-          />
-          <Route
-            path={ADMIN_PATH}
-            element={firstMatching([
-              [isAuthenticated, () => <AdminPage />],
-              [
-                isSessionReady,
-                () => (
-                  <Navigate
-                    to={LOGIN_PATH}
-                    state={adminRedirectState}
-                    replace
-                  />
-                ),
-              ],
-            ])}
-          />
-          <Route
-            path={ANALYTICS_PATH}
-            element={firstMatching([
-              [isAuthenticated && isAnalyticsViewer, () => <AnalyticsPage />],
-              [isAuthenticated, () => <Navigate to={HOME_PATH} replace />],
-              [
-                isSessionReady,
-                () => (
-                  <Navigate
-                    to={LOGIN_PATH}
-                    state={analyticsRedirectState}
-                    replace
-                  />
-                ),
-              ],
-            ])}
-          />
-        </Routes>
-      </main>
-
-      <Toaster />
-      <ServerMessageListener />
-    </div>
+    <Provider store={store}>
+      <BrowserRouter>
+        <Layout>
+          <Routes />
+        </Layout>
+        <Toaster />
+        <ServerMessageListener />
+      </BrowserRouter>
+    </Provider>
   );
 };

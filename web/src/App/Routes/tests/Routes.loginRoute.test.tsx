@@ -22,7 +22,7 @@ vi.mock('~/libs/api', async (importOriginal) => {
 
 const api = vi.mocked(requestJson);
 
-describe('App login route guard', () => {
+describe('Routes login route guard', () => {
   beforeEach(() => {
     api.mockReset();
     store.dispatch(clearSession());

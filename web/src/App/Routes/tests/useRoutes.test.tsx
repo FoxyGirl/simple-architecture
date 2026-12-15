@@ -8,7 +8,7 @@ import { store } from '~/store';
 import { clearSession } from '~/store/session';
 import { apiCalls, stubApi } from '~/test/api-mock';
 
-import { useApp } from '../logic/useApp';
+import { useRoutes } from '../logic/useRoutes';
 
 vi.mock('~/libs/api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~/libs/api')>();
@@ -23,7 +23,7 @@ const wrapper = ({ children }: { children: React.ReactNode }) => (
   </Provider>
 );
 
-describe('useApp', () => {
+describe('useRoutes', () => {
   beforeEach(() => {
     api.mockReset();
     store.dispatch(clearSession());
@@ -34,7 +34,7 @@ describe('useApp', () => {
   it('restores the session on mount and reports readiness', async () => {
     stubApi(api, { authMe: () => ({ email: 'ada@example.com' }) });
 
-    const { result } = renderHook(() => useApp(), { wrapper });
+    const { result } = renderHook(() => useRoutes(), { wrapper });
 
     expect(result.current.isSessionReady).toBe(false);
 
@@ -53,7 +53,7 @@ describe('useApp', () => {
       },
     });
 
-    const { result } = renderHook(() => useApp(), { wrapper });
+    const { result } = renderHook(() => useRoutes(), { wrapper });
 
     await waitFor(() => expect(result.current.isSessionReady).toBe(true));
 

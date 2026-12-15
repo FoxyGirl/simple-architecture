@@ -28,7 +28,7 @@ vi.mock('~/libs/api', async (importOriginal) => {
 
 const api = vi.mocked(requestJson);
 
-describe('App admin route guard', () => {
+describe('Routes admin route guard', () => {
   beforeEach(() => {
     api.mockReset();
     store.dispatch(clearSession());

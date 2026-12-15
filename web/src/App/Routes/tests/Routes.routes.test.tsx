@@ -25,7 +25,7 @@ const api = vi.mocked(requestJson);
 
 const emptyPage = { shows: [], page: 1, pageCount: 1, totalCount: 0 };
 
-describe('App favorites route guard', () => {
+describe('Routes favorites route guard', () => {
   beforeEach(() => {
     api.mockReset();
     store.dispatch(clearSession());

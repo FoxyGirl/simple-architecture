@@ -24,7 +24,7 @@ const api = vi.mocked(requestJson);
 // The `/analytics` guard matrix (PRD 015): guests leave for the sign-in page
 // with a return to the viewer, signed-in non-viewers land on Home, and only
 // emails containing `admin` in any case render the page.
-describe('App analytics route guard', () => {
+describe('Routes analytics route guard', () => {
   beforeEach(() => {
     api.mockReset();
     store.dispatch(clearSession());

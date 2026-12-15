@@ -259,9 +259,30 @@ The rules below govern two contracts: the View ↔ its Presenter
 A Presenter's unit suite asserts its public interface — the prepared flags
 and narrowed payloads — not its internals: the interface IS the contract.
 
+## The App shell (`web/src/App/`)
+
+`App` is the composition root; it owns no route table and no presenter
+logic itself:
+
+- `App.tsx` composes the shared libs once at boot (`configureApi`,
+  `configureAnalytics` and the first `trackAppBoot` event) and renders the
+  provider stack — the Redux `Provider`, the `BrowserRouter` — around
+  `Layout`, `Routes`, `Toaster` and `ServerMessageListener`. `main.tsx`
+  only mounts `<App />` inside `StrictMode`.
+- `Layout/` is the static chrome around every route: the sticky
+  `AccountBar` and the `<main>` content slot (`Layout.module.css`); it
+  receives the routed content as `children`.
+- `Routes/` owns the route table and its guards. Its presenter `useRoutes`
+  restores the session once at boot and exposes the prepared flags
+  (`isSessionReady`, `isAuthenticated`, `isAnalyticsViewer`,
+  `signInReturnPath`) the guards branch on; `usePageViewTracking` and the
+  boot `tasks/` (`restoreSession`) live in its `logic/`.
+- `Toaster` (the sonner outlet) and `ServerMessageListener` stay direct
+  children of `App`, outside the `Layout`.
+
 ## The analytics lib (`web/src/libs/analytics/`)
 
-Event tracking is a shared lib composed once at boot in `main.tsx`
+Event tracking is a shared lib composed once at boot in `App.tsx`
 (`configureAnalytics` next to `configureApi`). Its `core/` owns the
 write-only transport (queue/batching); its `adapters/` layer owns the
 project-facing analytics domain — the event catalog, the visitor id, the

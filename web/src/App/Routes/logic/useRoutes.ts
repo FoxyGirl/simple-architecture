@@ -10,7 +10,7 @@ import { restoreSession } from './tasks/restoreSession';
 import { usePageViewTracking } from './usePageViewTracking';
 
 /**
- * The App presenter: it restores the session once on boot, exposes the
+ * The Routes presenter: it restores the session once on boot, exposes the
  * prepared flags the routes guard on and resolves the path a signed-in
  * visitor leaves the Sign In route for — the guarded route stored in the
  * location state, or the bare Home. The restore's in-flight status is local
@@ -19,7 +19,7 @@ import { usePageViewTracking } from './usePageViewTracking';
  * Signing in or out keeps the same prepared flags — the session Entity is
  * the single source. The StrictMode double-mount restores only once.
  */
-export const useApp = () => {
+export const useRoutes = () => {
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const sessionEmail = useSelector(selectSessionEmail);
   const location = useLocation();

@@ -1,4 +1,4 @@
-@import './styles/tokens.css';
+@import '../styles/tokens.css';
 
 /* Self-hosted webfonts (docs/coding-conventions.md → Fonts): only the weights
    the app uses; Vite bundles the woff2 files into dist/, so no third-party

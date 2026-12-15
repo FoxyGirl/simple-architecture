@@ -180,7 +180,7 @@ expose a configuration seam instead of reading the environment itself.
   (`configureAnalytics` throws on an empty `endpoint`), so a mis-composed
   boot fails loudly instead of silently dropping every event.
 - MUST NOT read `import.meta.env` or any app config. The app composes libs
-  once at boot in `main.tsx` through a single
+  once at boot in `App.tsx` through a single
   `configureApi({ baseUrl, messagesPath, eventTypes })` call — the app owns
   the base URL, the stream path and its wire event names.
 - An injectable factory in the config (`createMessageSource`) is the test
@@ -220,7 +220,7 @@ expose a configuration seam instead of reading the environment itself.
 - Imports inside a lib are relative (`../core/flagsStore`, `../types`);
   consumers reach the lib only through the `~/libs/<lib>` specifier.
 - Libs do not import each other. The app supplies the app-specific
-  composition at boot: `main.tsx` configures the API base URL, the message
+  composition at boot: `App.tsx` configures the API base URL, the message
   path and the event types in one `configureApi` call, injects the analytics
   transports built on the api lib (`requestJson`, `sendBeaconJson`) through
   `configureAnalytics`, and the featureFlags store is fed by the app's

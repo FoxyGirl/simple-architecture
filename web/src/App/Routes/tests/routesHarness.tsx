@@ -5,15 +5,17 @@ import { MemoryRouter } from 'react-router-dom';
 import { store } from '~/store';
 import { LocationProbe } from '~/test/location-probe';
 
-import { App } from '../App';
+import { Routes } from '..';
 
-// Shared render helpers for the App route-guard suites.
+// Shared render helpers for the Routes guard suites: the Routes component
+// renders bare route guards (no router of its own), so the suite supplies
+// the MemoryRouter and the store around it.
 export const renderAt = (entry: string) =>
   render(
     <Provider store={store}>
       <MemoryRouter initialEntries={[entry]}>
         <LocationProbe />
-        <App />
+        <Routes />
       </MemoryRouter>
     </Provider>,
   );

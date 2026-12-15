@@ -61,7 +61,7 @@ compiler options live in `tsconfig.app.json` (the app) and `tsconfig.node.json`
   public shapes live in the library's `types.ts`.
 - The library is app-agnostic and MUST NOT read `import.meta.env`: the app
   composes the base URL, the messages path and the event types once at boot
-  in `main.tsx` through a single `configureApi` call. With the default empty
+  in `App.tsx` through a single `configureApi` call. With the default empty
   base URL requests stay same-origin relative; with the default empty
   messages path the push stream stays inert.
 - Endpoint-specific request composition — path, HTTP method, body, query
@@ -150,7 +150,8 @@ Readability, maintainability, and clear separation of responsibilities MUST take
 out of the box — no config needed.
 
 - One `Component.module.css` per component, next to the component file
-  (`src/App.module.css`, `src/pages/HomePage/HomePage.module.css`).
+  (`src/App/Layout/Layout.module.css`,
+  `src/pages/HomePage/HomePage.module.css`).
 - Import it as the default export and use it via `className`:
 
   ```jsx
@@ -168,8 +169,9 @@ out of the box — no config needed.
 - Class names are hashed at build time — never reference a module class from a
   global stylesheet or with a raw string (`className="hero"` will not match).
   Global styles are for element defaults, not for styling components.
-- The only non-module CSS files are `src/index.css` (global reset) and
-  `src/styles/tokens.css` (custom properties). Both must stay global —
+- The only non-module CSS files are `src/App/App.css` (global reset,
+  imported by `App.tsx`) and `src/styles/tokens.css` (custom properties).
+  Both must stay global —
   `:root` variables and element resets cannot be scoped to a module.
 
 ### Conditional class names — `clsx`
@@ -217,13 +219,13 @@ import styles from './ShowCard.module.css';
   layout (`--card-poster-aspect`, `--gutter`), spacing (`--space-2xs` …
   `--space-xl`), elevation (`--shadow-card`, `--focus-ring`), motion
   (`--duration-*`, `--ease-out`).
-- `src/index.css` imports `tokens.css` first — keep that import first, CSS
+- `src/App/App.css` imports `tokens.css` first — keep that import first, CSS
   requires it.
 
 ## Fonts
 
 Sora (display), Inter (body) and JetBrains Mono (code snippets) are
-self-hosted with the `@fontsource/*` packages: `src/index.css` imports only
+self-hosted with the `@fontsource/*` packages: `src/App/App.css` imports only
 the weights the app uses (Sora and Inter 400/500/600/700, JetBrains Mono
 400/600) and Vite bundles the woff2 files into `dist/`, so no third-party
 font CDN is contacted at runtime. Use `var(--font-display)` for headings and

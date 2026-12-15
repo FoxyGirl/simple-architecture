@@ -172,8 +172,7 @@ The repository is an npm-workspaces monorepo with a shared tooling root:
 ```
 web/            # frontend workspace: the Vite + React app
   src/
-    analytics/  # event catalog, visitor id, typed tracking helpers
-    App/        # shell: AccountBar, Toaster, ServerMessageListener, routes
+    App/        # composition root: Layout (AccountBar), Routes (guards), Toaster, ServerMessageListener
     components/ # shared components (ShowCard, Pagination, SkeletonCards, ...)
     hooks/      # shared hooks (useFavoriteToggle, ...)
     libs/       # app-agnostic libs (api, analytics, featureFlags, keyboardManager, breakpointManager)
@@ -236,8 +235,8 @@ import styles from './HomePage.module.css';
 <section className={styles.hero}>…</section>;
 ```
 
-Only `web/src/index.css` (reset) and `web/src/styles/tokens.css` (design tokens
-as `:root` custom properties) are global. Always style with tokens — never
+Only `web/src/App/App.css` (reset) and `web/src/styles/tokens.css` (design
+tokens as `:root` custom properties) are global. Always style with tokens — never
 hard-code a colour, radius, spacing value or shadow:
 
 ```css

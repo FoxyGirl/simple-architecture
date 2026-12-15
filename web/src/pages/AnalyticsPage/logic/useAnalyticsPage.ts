@@ -63,12 +63,16 @@ export const useAnalyticsPage = () => {
     }
   }, [selectedUserId]);
 
-  const onSelectUser = useCallback((userId: string) => {
-    setHistoryErrorMessage(null);
+  const onSelectUser = useCallback(
+    (userId: string) => {
+      if (userId === selectedUserId) return;
+      setHistoryErrorMessage(null);
 
-    setAnalyticsUser(userId);
-    trackAnalyticsUserSelect(userId);
-  }, []);
+      setAnalyticsUser(userId);
+      trackAnalyticsUserSelect(userId);
+    },
+    [selectedUserId],
+  );
 
   return {
     onSelectUser,

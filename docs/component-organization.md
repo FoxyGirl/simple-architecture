@@ -178,7 +178,7 @@ barrel file. The barrel is the public surface of the directory.
 
 ### Grouping levels (non-component directories)
 
-A directory that only groups components — for example `src/pages/` — is not a
+A directory that only groups components — for example `src/routes/` — is not a
 component itself: it has no View, no Presenter and no barrel, so it MUST NOT
 contain a `logic/` folder. The code shared below such a level is published
 through flat, kind-named folders directly in that directory:

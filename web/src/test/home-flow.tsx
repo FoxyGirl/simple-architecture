@@ -17,7 +17,7 @@ import type { GenresResponse, SearchPage, Show } from '~/types/show';
 import { IDLE_SEARCH_STATE } from '~/utils/search-state/idleSearchState';
 import type { SearchState } from '~/utils/search-state/types';
 
-import { HomePage } from '../pages/HomePage';
+import { HomePage } from '../routes/HomePage';
 
 // Shared helpers for the HomePage server-driven search-flow test suites.
 // NOTE: favorites mocking lives in the suites themselves — vi.mock does not

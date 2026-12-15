@@ -151,7 +151,7 @@ out of the box — no config needed.
 
 - One `Component.module.css` per component, next to the component file
   (`src/App/Layout/Layout.module.css`,
-  `src/pages/HomePage/HomePage.module.css`).
+  `src/routes/HomePage/HomePage.module.css`).
 - Import it as the default export and use it via `className`:
 
   ```jsx

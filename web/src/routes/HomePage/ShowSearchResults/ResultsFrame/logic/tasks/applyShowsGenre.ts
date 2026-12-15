@@ -2,7 +2,7 @@ import { store } from '~/store';
 import { setShowsSelection } from '~/store/shows';
 import { toRequest } from '~/utils/search-state/toRequest';
 
-import { fetchShowsPage } from '~/pages/HomePage/logic/tasks/fetchShowsPage';
+import { fetchShowsPage } from '~/routes/HomePage/logic/tasks/fetchShowsPage';
 
 export const applyShowsGenre = async (genre: string) => {
   const search = store.getState().shows.selection.search;

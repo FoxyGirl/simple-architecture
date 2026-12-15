@@ -149,7 +149,7 @@ They are the only lib layer that MAY know project specifics.
   attribution and delegates to `trackEvent`).
 - MUST NOT touch browser APIs directly — browser plumbing stays in core
   (`matchMedia`, keydown, `sendBeacon`); an adapter consumes it.
-- MUST NOT import app code (`store/`, `pages/`, `components/`,
+- MUST NOT import app code (`store/`, `routes/`, `components/`,
   `src/types.ts`) or another lib: the project-dependent parts arrive through
   configuration seams — the app injects `getSessionEmail` into
   `configureAnalytics`, and the adapter reads it through the internal config
@@ -211,7 +211,7 @@ expose a configuration seam instead of reading the environment itself.
 
 - App code → lib barrel → `adapters/` → `core/` → `types.ts`. Nothing points
   the other way: core MUST NOT import adapters, and no lib file MUST import
-  app code (`store/`, `pages/`, `components/`, `src/types.ts`) or another lib.
+  app code (`store/`, `routes/`, `components/`, `src/types.ts`) or another lib.
 - Project-dependent values reach the lib only through configuration seams:
   the app injects `getSessionEmail` into `configureAnalytics` and the
   analytics adapter reads it through the internal config getter — no lib

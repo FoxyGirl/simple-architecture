@@ -280,6 +280,25 @@ logic itself:
 - `Toaster` (the sonner outlet) and `ServerMessageListener` stay direct
   children of `App`, outside the `Layout`.
 
+## The routed screens (`web/src/routes/`)
+
+Every screen the route table renders lives in its own component directory
+under `web/src/routes/`, named after the route it serves (`HomePage`,
+`FavoritesPage`, `SignInPage`, `AdminPage`, `AnalyticsPage`).
+
+- A screen follows the component rules like any other component: its View is
+  published through the directory's `index.ts`, its Presenter lives in
+  `logic/`, and its exclusive Tasks and helpers stay inside it (see
+  [Component Organization](component-organization.md)).
+- `routes/` is a grouping level, not a component: it has no View, Presenter
+  or barrel. Code shared by several screens is published through the flat,
+  kind-named folders directly in `routes/`, and shared constants live in
+  `routes/constants.ts`.
+- `App/Routes/` is the routing layer — the route table and its guards. It
+  imports the screen Views from `web/src/routes/` and mounts them under their
+  URLs; a screen MUST NOT own the route table, and the routing layer MUST NOT
+  render screen markup itself.
+
 ## The analytics lib (`web/src/libs/analytics/`)
 
 Event tracking is a shared lib composed once at boot in `App.tsx`

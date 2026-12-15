@@ -79,7 +79,7 @@ favorites, flags, sessions and analytics):
 With `npm run server` stopped, searches show the app's error panel and
 recover via "Retry request" once it is up again.
 
-## Pages and access rules
+## Routes and access rules
 
 | Route          | Page      | Access                                                                                                                  |
 | -------------- | --------- | ----------------------------------------------------------------------------------------------------------------------- |
@@ -177,7 +177,7 @@ web/            # frontend workspace: the Vite + React app
     hooks/      # shared hooks (useFavoriteToggle, ...)
     libs/       # app-agnostic libs (api, analytics, featureFlags, keyboardManager, breakpointManager)
     notification/ # sonner-based notify API
-    pages/      # HomePage, FavoritesPage, SignInPage, AdminPage, AnalyticsPage
+    routes/     # route screens: HomePage, FavoritesPage, SignInPage, AdminPage, AnalyticsPage
     store/      # Redux store + slices (shows, favorites, session, featureFlags, analytics)
     styles/     # design tokens (tokens.css)
     tasks/      # shared Tasks (toggleShowFavorite, syncFavoritesSummary)

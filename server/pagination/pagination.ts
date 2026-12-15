@@ -5,7 +5,7 @@ import type { Show } from '@server/types';
 // consumer — per the backend organization rule, helpers reused by several
 // routes live in the nearest common ancestor's folder. The page size
 // mirrors the frontend UI constant
-// (web/src/pages/HomePage/ShowSearchResults/constants.ts).
+// (web/src/routes/HomePage/ShowSearchResults/constants.ts).
 export const RESULTS_PER_PAGE = 3;
 
 const clamp = (value: number, min: number, max: number) =>

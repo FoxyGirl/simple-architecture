@@ -8,6 +8,8 @@ import {
 } from '~/store/shows';
 
 import type { SearchStatus } from '../../types';
+import { getHasDataFrame } from './utils/getHasDataFrame';
+import { getIsEmptyResponse } from './utils/getIsEmptyResponse';
 
 type ShowSearchResultsDataParams = {
   status: SearchStatus;
@@ -31,14 +33,13 @@ export const useShowSearchResults = ({
   const genresError = useSelector(selectGenresError);
   const errorMessage = showsError ?? genresError;
 
-  const isDataEmpty = status === STATUS.SUCCESS && totalCount === 0;
   const isIdle = status === STATUS.IDLE;
   const isLoading = status === STATUS.LOADING;
   const isError = status === STATUS.ERROR;
-  const isSuccess = status === STATUS.SUCCESS;
 
-  const hasDataFrame = isSuccess && !isDataEmpty;
-  const isEmptyResponse = !isLoading && isSuccess && isDataEmpty;
+  const showsResultState = { status, totalCount };
+  const hasDataFrame = getHasDataFrame(showsResultState);
+  const isEmptyResponse = getIsEmptyResponse(showsResultState);
 
   return {
     hasDataFrame,

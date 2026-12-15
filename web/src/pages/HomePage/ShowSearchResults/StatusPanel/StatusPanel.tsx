@@ -59,3 +59,5 @@ export const StatusPanel = memo(
     </div>
   ),
 );
+
+StatusPanel.displayName = 'StatusPanel';

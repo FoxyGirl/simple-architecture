@@ -5,12 +5,12 @@ import { selectFeatureFlags } from '~/store/featureFlags';
 import { selectSessionEmail } from '~/store/session';
 
 import { STATUS } from '~/constants';
-import { trackFlagToggle } from '~/analytics';
+import { trackFlagToggle } from '~/libs/analytics';
 import { notify } from '~/notification';
 
-import { toggleFeatureFlag } from './tasks';
+import { toggleFeatureFlag } from './tasks/toggleFeatureFlag';
 
-import { isAdminEmail } from '../../utils';
+import { isAdminEmail } from '../../utils/isAdminEmail';
 
 import type { FeatureFlagRow } from '../../types';
 

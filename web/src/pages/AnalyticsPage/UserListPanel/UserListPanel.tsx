@@ -9,12 +9,13 @@ type UserListPanelProps = Parameters<typeof useUserListPanel>[0];
 export const UserListPanel = (props: UserListPanelProps) => {
   const {
     isUsersLoading,
-    isUsersError,
+    isUsersFailed,
     usersErrorMessage,
     onSelectUser,
     isAnonymousOpen,
     onToggleAnonymous,
     isEmpty,
+    hasUsers,
     totalCount,
     userRows,
     anonymousRows,
@@ -32,16 +33,16 @@ export const UserListPanel = (props: UserListPanelProps) => {
           <p className={styles.statusText}>Loading identities…</p>
         </div>
       )}
-      {!isUsersLoading && isUsersError && (
+      {isUsersFailed && (
         <div className={styles.error} role="alert">
           <p className={styles.errorTitle}>Couldn&apos;t load identities</p>
           <p className={styles.errorText}>{usersErrorMessage}</p>
         </div>
       )}
-      {!isUsersLoading && !isUsersError && isEmpty && (
+      {isEmpty && (
         <p className={styles.empty}>No identities have recorded events yet.</p>
       )}
-      {!isUsersLoading && !isUsersError && !isEmpty && (
+      {hasUsers && (
         <div className={styles.list}>
           {userRows.length > 0 && (
             <p className={styles.sectionLabel}>Signed-in users</p>

@@ -1,4 +1,4 @@
-import { trackFavoriteToggle } from '~/analytics';
+import { trackFavoriteToggle } from '~/libs/analytics';
 import { requestJson, toErrorMessage } from '~/libs/api';
 import { STATUS } from '~/constants';
 import { store } from '~/store';

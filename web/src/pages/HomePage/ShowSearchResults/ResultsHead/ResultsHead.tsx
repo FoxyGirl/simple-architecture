@@ -26,3 +26,5 @@ export const ResultsHead = memo(() => {
     </div>
   );
 });
+
+ResultsHead.displayName = 'ResultsHead';

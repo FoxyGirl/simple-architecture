@@ -3,7 +3,7 @@ import { Provider } from 'react-redux';
 import type { ChangeEvent, FormEvent } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import * as analytics from '~/analytics';
+import * as analytics from '~/libs/analytics';
 import { ApiError, requestJson } from '~/libs/api';
 import { notify } from '~/notification';
 import { store } from '~/store';
@@ -21,7 +21,7 @@ vi.mock('~/libs/api', async (importOriginal) => {
 vi.mock('~/notification', () => ({
   notify: { success: vi.fn(), info: vi.fn(), error: vi.fn() },
 }));
-vi.mock('~/analytics', async (importOriginal) =>
+vi.mock('~/libs/analytics', async (importOriginal) =>
   (await import('~/test/analytics-mock')).analyticsSpiesFactory(importOriginal),
 );
 

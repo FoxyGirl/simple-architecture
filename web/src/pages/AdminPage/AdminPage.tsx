@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { ShieldCheck, TriangleAlert } from 'lucide-react';
 
 import { AdminSidePanel } from './AdminSidePanel';
@@ -9,8 +10,9 @@ import styles from './AdminPage.module.css';
 const TITLE_ID = 'admin-page-title';
 const SKELETON_ROWS = [0, 1, 2];
 
-export const AdminPage = () => {
-  const { isLoading, isError, errorMessage, isAdmin } = useAdminPage();
+export const AdminPage = memo(() => {
+  const { isLoading, isReady, isFailed, errorMessage, isAdmin } =
+    useAdminPage();
 
   return (
     <section className={styles.page} aria-labelledby={TITLE_ID}>
@@ -48,7 +50,7 @@ export const AdminPage = () => {
             </div>
           </div>
         )}
-        {!isLoading && isError && (
+        {isFailed && (
           <div className={styles.errorPanel} role="alert">
             <span className={styles.errorIcon} aria-hidden="true">
               <TriangleAlert size={22} />
@@ -59,7 +61,7 @@ export const AdminPage = () => {
             <p className={styles.errorText}>{errorMessage}</p>
           </div>
         )}
-        {!isLoading && !isError && (
+        {isReady && (
           <div className={styles.body}>
             <FlagListPanel />
 
@@ -69,4 +71,6 @@ export const AdminPage = () => {
       </div>
     </section>
   );
-};
+});
+
+AdminPage.displayName = 'AdminPage';

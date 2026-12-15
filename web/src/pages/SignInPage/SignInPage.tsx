@@ -1,3 +1,5 @@
+import { memo } from 'react';
+
 import { Button } from '~/ui-kit/Button';
 
 import { useSignInPage } from './logic/useSignInPage';
@@ -8,7 +10,7 @@ const TITLE_ID = 'sign-in-title';
 const EMAIL_ID = 'sign-in-email';
 const ERROR_ID = 'sign-in-error';
 
-export const SignInPage = () => {
+export const SignInPage = memo(() => {
   const {
     email,
     isSubmitting,
@@ -64,4 +66,6 @@ export const SignInPage = () => {
       </form>
     </section>
   );
-};
+});
+
+SignInPage.displayName = 'SignInPage';

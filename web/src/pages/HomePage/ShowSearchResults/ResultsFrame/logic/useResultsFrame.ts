@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 
-import { trackGenreFilterChange, trackPageChange } from '~/analytics';
+import { trackGenreFilterChange, trackPageChange } from '~/libs/analytics';
 import {
   selectPage as selectServedPage,
   selectPageCount,

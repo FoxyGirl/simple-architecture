@@ -16,7 +16,8 @@ type HistoryTimelineProps = Parameters<typeof useHistoryTimeline>[0];
 export const HistoryTimeline = (props: HistoryTimelineProps) => {
   const {
     isHistoryLoading,
-    isHistoryError,
+    isHistoryReady,
+    isHistoryFailed,
     historyErrorMessage,
     headingLabel,
     headingMeta,
@@ -69,14 +70,14 @@ export const HistoryTimeline = (props: HistoryTimelineProps) => {
           <p className={styles.statusText}>Loading history…</p>
         </div>
       )}
-      {!isHistoryLoading && isHistoryError && (
+      {isHistoryFailed && (
         <div className={styles.error} role="alert">
           <p className={styles.errorTitle}>Couldn&apos;t load history</p>
           <p className={styles.errorText}>{historyErrorMessage}</p>
         </div>
       )}
       {emptyMessage !== null && <p className={styles.empty}>{emptyMessage}</p>}
-      {!isHistoryLoading && !isHistoryError && hasVisibleEvents && (
+      {isHistoryReady && hasVisibleEvents && (
         <div className={styles.scroll}>
           {dayGroups.map((group) => (
             <section key={group.label} className={styles.dayGroup}>

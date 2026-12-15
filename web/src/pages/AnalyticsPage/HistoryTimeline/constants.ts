@@ -8,13 +8,27 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
-import { EVENT_KIND } from '../constants';
-import type { AnalyticsEventKind } from '../types';
-
 import styles from './HistoryTimeline.module.css';
 
 /** The unfiltered chip: no dot, first in the row, clears every selection. */
 export const ALL_EVENTS_LABEL = 'All events';
+
+/**
+ * The accent kinds of the viewer Timeline: every catalog event maps onto one
+ * of them (the canvas legend), and foreign names fall back to `unknown`. The
+ * View reads the kind only through the prepared class maps of the Timeline.
+ */
+export const EVENT_KIND = {
+  BROWSING: 'browsing',
+  SEARCH: 'search',
+  FAVORITES: 'favorites',
+  ACCOUNT: 'account',
+  FLAGS: 'flags',
+  UNKNOWN: 'unknown',
+} as const;
+
+/** The union of the accent kinds, derived from the constant. */
+export type AnalyticsEventKind = (typeof EVENT_KIND)[keyof typeof EVENT_KIND];
 
 /** The kinds the legend shows, in the canvas order. */
 export const LEGEND_KINDS: readonly AnalyticsEventKind[] = [
@@ -60,3 +74,6 @@ export const KIND_BADGE_CLASSES: Record<AnalyticsEventKind, string> = {
   flags: styles.badgeFlags,
   unknown: styles.badgeUnknown,
 };
+
+/** The anti-flash guard window: states that settle sooner never render. */
+export const FLASH_GUARD_DELAY_MS = 200;

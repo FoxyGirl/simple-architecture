@@ -1,17 +1,16 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useSelector } from 'react-redux';
 
-import { ANALYTICS_USER_KIND } from '~/constants';
 import {
   selectAnalyticsEvents,
   selectAnalyticsSelectedUserId,
   selectAnalyticsUsers,
 } from '~/store/analytics';
-import { pluralize } from '~/utils/pluralize';
 
-import type { AnalyticsEventKind } from '../../types';
-import { buildDayGroups, filterEventsByKinds } from '../../utils';
-import { LEGEND_KINDS } from '../constants';
+import { useEventKindFilter } from './useEventKindFilter';
+import { useHistoryStates } from './useHistoryStates';
+import { buildDayGroups } from './utils/buildDayGroups';
+import { getHeadingMeta } from './utils/getHeadingMeta';
 
 export type HistoryTimelineParams = {
   isHistoryLoading: boolean;
@@ -23,7 +22,8 @@ export type HistoryTimelineParams = {
  * The HistoryTimeline presenter: prepares the selected identity's heading and
  * the day-grouped Timeline entries from the Entity — newest-first order,
  * `HH:MM:SS` times and human-readable descriptions all derived here, so the
- * View only composes what it renders.
+ * View only composes what it renders. The kind filter and the state
+ * interpretation are delegated to their aspect hooks.
  */
 export const useHistoryTimeline = ({
   isHistoryLoading,
@@ -35,65 +35,48 @@ export const useHistoryTimeline = ({
   const selectedUserId = useSelector(selectAnalyticsSelectedUserId);
 
   const selected = users.find((user) => user.id === selectedUserId) ?? null;
-  const [selectedKinds, setSelectedKinds] = useState<
-    readonly AnalyticsEventKind[]
-  >([]);
-  const visibleEvents = useMemo(
-    () => filterEventsByKinds(events, selectedKinds),
-    [events, selectedKinds],
-  );
+  const hasSelection = selected !== null;
+
+  const {
+    visibleEvents,
+    kindChips,
+    isAllEventsActive,
+    onToggleKind,
+    onSelectAllKinds,
+  } = useEventKindFilter({ events });
+
   const dayGroups = useMemo(
     () => buildDayGroups([...visibleEvents].reverse()),
     [visibleEvents],
   );
-  const kindChips = LEGEND_KINDS.map((kind) => ({
-    kind,
-    isActive: selectedKinds.includes(kind),
-  }));
 
-  const onToggleKind = (kind: AnalyticsEventKind) => {
-    setSelectedKinds((current) =>
-      current.includes(kind)
-        ? current.filter((active) => active !== kind)
-        : [...current, kind],
-    );
-  };
+  const {
+    isHistoryLoading: isHistoryLoadingDelayed,
+    isHistoryReady,
+    isHistoryFailed,
+    emptyMessage,
+  } = useHistoryStates({
+    isLoading: isHistoryLoading,
+    isError: isHistoryError,
+    hasSelection,
+    eventsCount: events.length,
+    visibleEventsCount: visibleEvents.length,
+  });
 
-  const onSelectAllKinds = () => setSelectedKinds([]);
-
-  const isEmpty =
-    !isHistoryLoading &&
-    !isHistoryError &&
-    selected !== null &&
-    events.length === 0;
-  const isEmptyFiltered =
-    !isHistoryLoading &&
-    !isHistoryError &&
-    selected !== null &&
-    events.length > 0 &&
-    visibleEvents.length === 0;
-  const emptyMessage =
-    isHistoryLoading || isHistoryError
-      ? null
-      : selected === null
-        ? 'Select an identity to see its history.'
-        : isEmpty
-          ? 'No events recorded for this identity yet.'
-          : isEmptyFiltered
-            ? 'No events match the filters.'
-            : null;
+  const headingMeta = getHeadingMeta({
+    kind: selected?.kind ?? null,
+    visibleEventsCount: visibleEvents.length,
+  });
 
   return {
-    isHistoryLoading,
-    isHistoryError,
+    isHistoryLoading: isHistoryLoadingDelayed,
+    isHistoryReady,
+    isHistoryFailed,
     historyErrorMessage,
     headingLabel: selected?.label ?? null,
-    headingMeta:
-      selected === null
-        ? null
-        : `${visibleEvents.length} ${pluralize(visibleEvents.length, 'event')} · ${selected.kind === ANALYTICS_USER_KIND.USER ? 'signed-in user' : 'anonymous visitor'}`,
+    headingMeta,
     emptyMessage,
-    isAllEventsActive: selectedKinds.length === 0,
+    isAllEventsActive,
     kindChips,
     onToggleKind,
     onSelectAllKinds,

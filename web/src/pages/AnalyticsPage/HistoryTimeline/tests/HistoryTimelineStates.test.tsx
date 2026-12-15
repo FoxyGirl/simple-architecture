@@ -1,20 +1,38 @@
-import { cleanup, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { act, cleanup, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { store } from '~/store';
 import { setAnalyticsEvents, setAnalyticsSelection } from '~/store/analytics';
 
+import { FLASH_GUARD_DELAY_MS } from '../constants';
 import { seedHistory, setup } from './helpers';
 
+const advance = async (ms: number) => {
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(ms);
+  });
+};
+
 // The Timeline states are driven by the props the page presenter prepares and
-// by the applied selection of the Entity.
+// by the applied selection of the Entity. The loading and empty states sit
+// behind the flash guard, so their suites drive the fake timers.
 describe('HistoryTimeline states', () => {
-  beforeEach(() => seedHistory());
+  beforeEach(() => {
+    vi.useFakeTimers();
+    seedHistory();
+  });
 
-  afterEach(cleanup);
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+  });
 
-  it('renders the loading state', () => {
+  it('renders the loading state only after the flash-guard window', async () => {
     setup({ isHistoryLoading: true });
+
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+
+    await advance(FLASH_GUARD_DELAY_MS);
 
     expect(screen.getByRole('status')).toBeVisible();
   });
@@ -25,9 +43,13 @@ describe('HistoryTimeline states', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('offline');
   });
 
-  it('renders the empty state for a selected identity without events', () => {
+  it('renders the empty state for an eventless identity after the guard', async () => {
     store.dispatch(setAnalyticsEvents([]));
     setup();
+
+    expect(screen.queryByText(/No events/)).not.toBeInTheDocument();
+
+    await advance(FLASH_GUARD_DELAY_MS);
 
     expect(screen.getByText(/No events/)).toBeVisible();
   });

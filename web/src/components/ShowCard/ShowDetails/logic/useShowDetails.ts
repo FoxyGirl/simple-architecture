@@ -1,15 +1,18 @@
 import { useState } from 'react';
 
-import { trackShowDetailsOpen, trackShowExternalLinkClick } from '~/analytics';
+import {
+  trackShowDetailsOpen,
+  trackShowExternalLinkClick,
+} from '~/libs/analytics';
 import { useFeatureFlag } from '~/libs/featureFlags';
 
 import { formatCountry } from '~/utils/show-format/formatCountry';
 import { formatSummary } from '~/utils/show-format/formatSummary';
 
 import type { ShowDetailsProps, WebChannelDetails } from '../types';
+import { getDetailsSummary } from './utils/getDetailsSummary';
 
 const NO_DATA = '—';
-const NO_SUMMARY = 'No summary available.';
 
 type UseShowDetailsParams = Pick<
   ShowDetailsProps,
@@ -58,13 +61,16 @@ export const useShowDetails = ({
       preparedWebChannel.site,
     );
   };
+  const detailsSummary = getDetailsSummary({
+    isDetailsOpen,
+    summary: formattedSummary,
+  });
 
   return {
     isEnabled,
     isDetailsOpen,
     isWebChannelOpen,
-    detailsSummary:
-      isDetailsOpen && !formattedSummary ? NO_SUMMARY : formattedSummary,
+    detailsSummary,
     hasWebChannel: Boolean(webChannel),
     webChannel: preparedWebChannel,
     openDetails,

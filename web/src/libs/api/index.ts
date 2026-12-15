@@ -1,3 +1,4 @@
+export { sendBeaconJson } from './core/beacon';
 export { configureApi, resetApi } from './core/configure';
 export { ApiError, toErrorMessage } from './core/errors';
 export { requestJson } from './core/request';

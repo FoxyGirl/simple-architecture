@@ -78,3 +78,5 @@ export const Pagination = memo((props: PaginationProps) => {
     </nav>
   );
 });
+
+Pagination.displayName = 'Pagination';

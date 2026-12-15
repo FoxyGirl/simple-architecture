@@ -6,14 +6,9 @@ import {
   setAnalyticsEventsStatus,
 } from '~/store/analytics';
 import type { AnalyticsEvent } from '~/types/analytics';
+import { isAbortError } from '~/utils/isAbortError';
 
 import type { AnalyticsLoadResult } from './types';
-
-const isAbortError = (error: unknown): boolean =>
-  typeof error === 'object' &&
-  error !== null &&
-  'name' in error &&
-  error.name === 'AbortError';
 
 /** The read operation of this Task: one identity's ascending history. */
 const requestHistory = (

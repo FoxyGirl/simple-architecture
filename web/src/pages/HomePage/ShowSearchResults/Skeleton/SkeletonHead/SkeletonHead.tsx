@@ -12,3 +12,5 @@ export const SkeletonHead = memo(() => (
     <div className={styles.echoBar} />
   </div>
 ));
+
+SkeletonHead.displayName = 'SkeletonHead';

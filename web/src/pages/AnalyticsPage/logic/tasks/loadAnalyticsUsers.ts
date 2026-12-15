@@ -3,14 +3,9 @@ import { STATUS } from '~/constants';
 import { store } from '~/store';
 import { setAnalyticsUsers, setAnalyticsUsersStatus } from '~/store/analytics';
 import type { AnalyticsUserSummary } from '~/types/analytics';
+import { isAbortError } from '~/utils/isAbortError';
 
 import type { AnalyticsLoadResult } from './types';
-
-const isAbortError = (error: unknown): boolean =>
-  typeof error === 'object' &&
-  error !== null &&
-  'name' in error &&
-  error.name === 'AbortError';
 
 /** The read operation of this Task: the viewer's identity list. */
 const requestUsers = (signal: AbortSignal): Promise<AnalyticsUserSummary[]> =>

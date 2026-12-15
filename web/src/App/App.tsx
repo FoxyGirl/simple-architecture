@@ -7,6 +7,7 @@ import {
   HOME_PATH,
   LOGIN_PATH,
 } from '~/constants';
+import { firstMatching } from '~/utils/firstMatching';
 import type { SignInRedirectState } from '~/utils/resolveSignInReturnPath';
 
 import { AdminPage } from '../pages/AdminPage';
@@ -20,6 +21,14 @@ import { ServerMessageListener } from './ServerMessageListener';
 import { Toaster } from './Toaster';
 
 import styles from './App.module.css';
+
+const adminRedirectState = {
+  from: ADMIN_PATH,
+} satisfies SignInRedirectState;
+
+const analyticsRedirectState = {
+  from: ANALYTICS_PATH,
+} satisfies SignInRedirectState;
 
 export const App = () => {
   const {
@@ -38,55 +47,53 @@ export const App = () => {
           <Route path={HOME_PATH} element={<HomePage />} />
           <Route
             path={LOGIN_PATH}
-            element={
-              isAuthenticated ? (
-                <Navigate to={signInReturnPath} replace />
-              ) : isSessionReady ? (
-                <SignInPage />
-              ) : null
-            }
+            element={firstMatching([
+              [
+                isAuthenticated,
+                () => <Navigate to={signInReturnPath} replace />,
+              ],
+              [isSessionReady, () => <SignInPage />],
+            ])}
           />
           <Route
             path={FAVORITES_PATH}
-            element={
-              isAuthenticated ? (
-                <FavoritesPage />
-              ) : isSessionReady ? (
-                <Navigate to={HOME_PATH} replace />
-              ) : null
-            }
+            element={firstMatching([
+              [isAuthenticated, () => <FavoritesPage />],
+              [isSessionReady, () => <Navigate to={HOME_PATH} replace />],
+            ])}
           />
           <Route
             path={ADMIN_PATH}
-            element={
-              isAuthenticated ? (
-                <AdminPage />
-              ) : isSessionReady ? (
-                <Navigate
-                  to={LOGIN_PATH}
-                  state={{ from: ADMIN_PATH } satisfies SignInRedirectState}
-                  replace
-                />
-              ) : null
-            }
+            element={firstMatching([
+              [isAuthenticated, () => <AdminPage />],
+              [
+                isSessionReady,
+                () => (
+                  <Navigate
+                    to={LOGIN_PATH}
+                    state={adminRedirectState}
+                    replace
+                  />
+                ),
+              ],
+            ])}
           />
           <Route
             path={ANALYTICS_PATH}
-            element={
-              isAuthenticated ? (
-                isAnalyticsViewer ? (
-                  <AnalyticsPage />
-                ) : (
-                  <Navigate to={HOME_PATH} replace />
-                )
-              ) : isSessionReady ? (
-                <Navigate
-                  to={LOGIN_PATH}
-                  state={{ from: ANALYTICS_PATH } satisfies SignInRedirectState}
-                  replace
-                />
-              ) : null
-            }
+            element={firstMatching([
+              [isAuthenticated && isAnalyticsViewer, () => <AnalyticsPage />],
+              [isAuthenticated, () => <Navigate to={HOME_PATH} replace />],
+              [
+                isSessionReady,
+                () => (
+                  <Navigate
+                    to={LOGIN_PATH}
+                    state={analyticsRedirectState}
+                    replace
+                  />
+                ),
+              ],
+            ])}
           />
         </Routes>
       </main>

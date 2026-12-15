@@ -17,8 +17,12 @@ import { pluralize } from '~/utils/pluralize';
 
 import { RESULTS_PER_PAGE } from '../constants';
 
-import { applyFavoritesPage, initialGetFavorites } from './tasks';
+import { applyFavoritesPage } from './tasks/applyFavoritesPage';
+import { initialGetFavorites } from './tasks/initialGetFavorites';
 import { useSoftRemoval } from './useSoftRemoval';
+import { getIsFavoritesListEmpty } from './utils/getIsFavoritesListEmpty';
+import { getIsFavoritesVisible } from './utils/getIsFavoritesVisible';
+import { getIsPaginationVisible } from './utils/getIsPaginationVisible';
 
 export const useFavoritesPage = () => {
   const navigate = useNavigate();
@@ -88,9 +92,13 @@ export const useFavoritesPage = () => {
       ? 'Shows you mark with the heart button live here.'
       : `${favoritesCount} ${pluralize(favoritesCount, 'show')} saved to your list.`;
 
-  const isEmptyFavoritesList = !isLoading && shows?.length === 0;
-  const isPaginationVisible = shows !== null && shows.length > 0;
-  const isFavoritesVisible = shows !== null && !isLoading;
+  const favoritesListState = {
+    isLoading,
+    showsCount: shows?.length ?? null,
+  };
+  const isEmptyFavoritesList = getIsFavoritesListEmpty(favoritesListState);
+  const isPaginationVisible = getIsPaginationVisible(favoritesListState);
+  const isFavoritesVisible = getIsFavoritesVisible(favoritesListState);
 
   return {
     shows: shows || [],

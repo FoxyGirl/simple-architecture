@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 
-import { trackPageView } from '~/analytics';
+import { trackPageView } from '~/libs/analytics';
 
 /**
  * The page-view tracking aspect of the App presenter: every route change

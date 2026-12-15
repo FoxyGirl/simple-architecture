@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 
-import { trackAnalyticsUserSelect } from '~/analytics';
+import { trackAnalyticsUserSelect } from '~/libs/analytics';
 import { STATUS } from '~/constants';
 import {
   selectAnalyticsEventsStatus,
@@ -9,7 +9,9 @@ import {
   selectAnalyticsSelectedUserId,
 } from '~/store/analytics';
 
-import { loadAnalyticsUsers, loadUserHistory, setAnalyticsUser } from './tasks';
+import { loadAnalyticsUsers } from './tasks/loadAnalyticsUsers';
+import { loadUserHistory } from './tasks/loadUserHistory';
+import { setAnalyticsUser } from './tasks/setAnalyticsUser';
 
 /**
  * The AnalyticsPage presenter: loads the identity list once on mount and owns

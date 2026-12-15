@@ -11,3 +11,5 @@ export const SkeletonFilter = memo(() => (
     ))}
   </div>
 ));
+
+SkeletonFilter.displayName = 'SkeletonFilter';

@@ -11,6 +11,16 @@
 ## 2. Component Memoization (React Compiler Disabled)
 
 - Wrap eligible React components with `React.memo` by default.
+- Set a static `displayName` equal to the component name on every
+  `React.memo`-wrapped component, right after its declaration, so React
+  DevTools and stack traces show the real name:
+
+  ```tsx
+  export const HomePage = memo(() => { ... });
+
+  HomePage.displayName = 'HomePage';
+  ```
+
 - Apply memoization to reusable and nested components whenever it can prevent unnecessary re-renders.
 - Ensure that props passed to memoized components are referentially stable whenever possible.
 - Do not use custom comparison functions unless there is a specific, justified reason.

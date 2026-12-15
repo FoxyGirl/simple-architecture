@@ -1,4 +1,5 @@
 import type {
+  AnalyticsBeaconTransport,
   AnalyticsConfig,
   AnalyticsEvent,
   AnalyticsTransport,
@@ -6,40 +7,42 @@ import type {
 import { configureAnalytics, resetAnalytics } from '../configure';
 import { stopFlushTimer } from '../flush';
 
-/** The ingest URL the harness configuration produces. */
-export const HARNESS_URL = 'https://analytics.test/api/analytics/events';
+/** The ingest path the harness configuration composes. */
+export const HARNESS_PATH = '/api/analytics/events';
 
-export type HarnessSend = { url: string; events: AnalyticsEvent[] };
-
-export type HarnessBeacon = { url: string; data: unknown };
+export type HarnessSend = { path: string; events: AnalyticsEvent[] };
 
 export type AnalyticsHarness = {
   sends: HarnessSend[];
-  beacons: HarnessBeacon[];
+  beacons: HarnessSend[];
   transport: AnalyticsTransport;
+  beaconTransport: AnalyticsBeaconTransport;
   failSends: (mode: 'reject' | 'throw', error?: Error) => void;
+  failBeacons: () => void;
   clearFailures: () => void;
   setup: (overrides?: Partial<AnalyticsConfig>) => void;
   teardown: () => void;
   dispatchPagehide: () => void;
-  removeSendBeacon: () => void;
 };
 
 /**
- * Harness: a recording fake transport, a `sendBeacon` stub, failure modes and
- * a `pagehide` dispatcher; `setup` resets the lib seams, `teardown` restores.
+ * Harness: recording fakes for both transport seams — the async batch
+ * transport and the sync pagehide beacon transport — plus failure modes and
+ * a `pagehide` dispatcher; `setup` resets the lib seams and injects the
+ * fakes through `configureAnalytics`, `teardown` restores. No browser API is
+ * patched: the core never touches `fetch` or `navigator` (the app wires the
+ * real transports to the api lib at boot).
  */
 export const createAnalyticsHarness = (): AnalyticsHarness => {
   const sends: HarnessSend[] = [];
-  const beacons: HarnessBeacon[] = [];
+  const beacons: HarnessSend[] = [];
 
   let failureMode: 'reject' | 'throw' | null = null;
   let failureError = new Error('analytics transport failed');
-  let beaconDescriptor: PropertyDescriptor | undefined;
-  let beaconInstalled = false;
+  let beaconRefused = false;
 
-  const transport: AnalyticsTransport = (url, events) => {
-    sends.push({ url, events: [...events] });
+  const transport: AnalyticsTransport = (path, events) => {
+    sends.push({ path, events: [...events] });
 
     if (failureMode === 'throw') throw failureError;
     if (failureMode === 'reject') return Promise.reject(failureError);
@@ -47,41 +50,23 @@ export const createAnalyticsHarness = (): AnalyticsHarness => {
     return Promise.resolve();
   };
 
-  const sendBeacon = (url: string, data?: unknown): boolean => {
-    beacons.push({ url, data });
-    return true;
-  };
+  const beaconTransport: AnalyticsBeaconTransport = (path, events) => {
+    beacons.push({ path, events: [...events] });
 
-  const installSendBeacon = (): void => {
-    if (beaconInstalled) return;
-
-    beaconDescriptor = Object.getOwnPropertyDescriptor(navigator, 'sendBeacon');
-    Object.defineProperty(navigator, 'sendBeacon', {
-      value: sendBeacon,
-      configurable: true,
-      writable: true,
-    });
-    beaconInstalled = true;
-  };
-
-  const restoreSendBeacon = (): void => {
-    if (!beaconInstalled) return;
-
-    if (beaconDescriptor) {
-      Object.defineProperty(navigator, 'sendBeacon', beaconDescriptor);
-    } else {
-      delete (navigator as { sendBeacon?: unknown }).sendBeacon;
-    }
-    beaconInstalled = false;
+    return !beaconRefused;
   };
 
   return {
     sends,
     beacons,
     transport,
+    beaconTransport,
     failSends: (mode, error) => {
       failureMode = mode;
       failureError = error ?? new Error('analytics transport failed');
+    },
+    failBeacons: () => {
+      beaconRefused = true;
     },
     clearFailures: () => {
       failureMode = null;
@@ -89,10 +74,9 @@ export const createAnalyticsHarness = (): AnalyticsHarness => {
     setup: (overrides) => {
       resetAnalytics();
       stopFlushTimer();
-      installSendBeacon();
       configureAnalytics({
-        baseUrl: 'https://analytics.test',
-        endpoint: '/api/analytics/events',
+        beaconTransport,
+        endpoint: HARNESS_PATH,
         flushIntervalMs: 5000,
         flushThreshold: 3,
         maxQueueSize: 5,
@@ -103,17 +87,13 @@ export const createAnalyticsHarness = (): AnalyticsHarness => {
     teardown: () => {
       stopFlushTimer();
       resetAnalytics();
-      restoreSendBeacon();
       sends.length = 0;
       beacons.length = 0;
       failureMode = null;
+      beaconRefused = false;
     },
     dispatchPagehide: () => {
       window.dispatchEvent(new Event('pagehide'));
-    },
-    removeSendBeacon: () => {
-      // An own `undefined` hides the native prototype method (happy-dom).
-      (navigator as { sendBeacon?: unknown }).sendBeacon = undefined;
     },
   };
 };

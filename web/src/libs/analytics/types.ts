@@ -13,33 +13,76 @@ export type AnalyticsEvent = {
 };
 
 /**
- * The minimal contract the flush path needs from a network transport — the
- * injectable test seam: suite fakes record batches without touching the
- * network, while the default transport POSTs `{ events }` as JSON. Thrown
+ * The minimal contract the flush path needs from a batch transport — the
+ * injectable seam the app wires to its HTTP layer at boot (the api lib's
+ * `requestJson`): `path` is the configured ingest endpoint, and the
+ * transport owns the base URL, the wire format and the send itself. Thrown
  * and rejected errors alike are swallowed by the flush path: a failed batch
- * is dropped, never retried, and never surfaces to consumers.
+ * is dropped, never retried, and never surfaces to consumers. The default
+ * is an inert no-op — events queue but never leave until the app injects
+ * the real sender.
  */
 export type AnalyticsTransport = (
-  url: string,
+  path: string,
   events: AnalyticsEvent[],
 ) => Promise<void>;
 
 /**
+ * The synchronous `pagehide` transport — the injectable seam the app wires
+ * to the api lib's beacon sender (`sendBeaconJson`), which survives the
+ * document teardown. Returns whether the browser accepted the batch for
+ * delivery; on `false` (refused or unavailable) the pagehide path falls
+ * back to the regular {@link AnalyticsTransport} with the same drained
+ * batch as a best effort. The default returns `false` — the beacon stays
+ * inert until the app injects the real sender.
+ */
+export type AnalyticsBeaconTransport = (
+  path: string,
+  events: AnalyticsEvent[],
+) => boolean;
+
+/**
  * The resolved library configuration. The defaults are inert and
- * app-agnostic: the empty `endpoint` disables every send path (events
- * queue but never leave), the empty `baseUrl` keeps the ingest URL
- * same-origin relative, and the app composes the real values once at boot
- * through `configureAnalytics` — the lib itself never reads
- * `import.meta.env`. `flushThreshold` and `flushIntervalMs` drive the
- * batching; `maxQueueSize` bounds the queue (the oldest events are evicted
- * on overflow) and defaults to the server's per-batch limit so one full
- * drain is always an acceptable batch.
+ * app-agnostic: the empty `endpoint` keeps every send path disabled (events
+ * queue but never leave) until the app composes the real value once at boot
+ * through `configureAnalytics` — an explicitly empty endpoint is rejected,
+ * so the empty default only ever means "not composed yet". Both transports
+ * arrive through the same seam: the app builds them on the api lib (which
+ * owns the base URL and every network detail), so the lib itself never
+ * touches `fetch` or `navigator` and never reads `import.meta.env`.
+ *
+ * `flushThreshold` and `flushIntervalMs` drive the batching; `maxQueueSize`
+ * bounds the queue and doubles as the overflow-flush trigger (see the field
+ * docs). All three MUST be integers >= 1 (`configureAnalytics` throws
+ * otherwise); a `flushThreshold` above `maxQueueSize` is allowed and simply
+ * lets the overflow flush do the work.
  */
 export type AnalyticsConfig = {
-  baseUrl: string;
+  /** The sync `pagehide` beacon sender; the default verdict `false` is inert. */
+  beaconTransport: AnalyticsBeaconTransport;
+  /** The ingest path handed to both transports; empty only in the pre-boot default (never configurable). */
   endpoint: string;
+  /** The interval-flush cadence in milliseconds; an integer >= 1. */
   flushIntervalMs: number;
+  /** The batch size that triggers an immediate flush; an integer >= 1. */
   flushThreshold: number;
+  /**
+   * The injected attribution reader: returns the signed-in session email or
+   * `null` while the visitor is anonymous. The app composes it at boot from
+   * its own store (`() => selectSessionEmail(store.getState())`), so the lib
+   * never imports the store or Redux. Defaults to `() => null` — every event
+   * stays anonymous until the app injects a real reader.
+   */
+  getSessionEmail: () => string | null;
+  /**
+   * The queue bound and the overflow-flush trigger; an integer >= 1 that
+   * defaults to the server's per-batch limit so one full drain is always an
+   * acceptable batch. A full queue is flushed before the next event is
+   * appended, and while the endpoint is empty (nothing is deliverable) the
+   * incoming event is dropped instead — the queue never grows past the bound
+   * and no queued event is ever evicted.
+   */
   maxQueueSize: number;
+  /** The async batch sender; the default no-op is inert. */
   transport: AnalyticsTransport;
 };

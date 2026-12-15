@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { ArrowLeft, Heart, HeartOff } from 'lucide-react';
 
 import { useFavoritesPage } from './logic/useFavoritesPage';
@@ -10,7 +11,7 @@ import { RESULTS_PER_PAGE } from './constants';
 
 import styles from './FavoritesPage.module.css';
 
-export const FavoritesPage = () => {
+export const FavoritesPage = memo(() => {
   const {
     shows,
     page,
@@ -83,4 +84,6 @@ export const FavoritesPage = () => {
       )}
     </section>
   );
-};
+});
+
+FavoritesPage.displayName = 'FavoritesPage';

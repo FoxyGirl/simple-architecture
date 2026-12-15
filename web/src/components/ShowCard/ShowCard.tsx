@@ -86,3 +86,5 @@ export const ShowCard = memo((props: ShowCardProps) => {
     </article>
   );
 });
+
+ShowCard.displayName = 'ShowCard';

@@ -3,14 +3,9 @@ import { STATUS } from '~/constants';
 import { store } from '~/store';
 import { setShowsError, setShowsResult } from '~/store/shows';
 import type { SearchPage } from '~/types/show';
+import { isAbortError } from '~/utils/isAbortError';
 
 import type { SearchRequest, ShowsFetchResult } from '../../types';
-
-const isAbortError = (error: unknown): boolean =>
-  typeof error === 'object' &&
-  error !== null &&
-  'name' in error &&
-  error.name === 'AbortError';
 
 /**
  * The search HTTP operation of this Task: the backend owns the TVmaze

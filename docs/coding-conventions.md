@@ -55,9 +55,10 @@ compiler options live in `tsconfig.app.json` (the app) and `tsconfig.node.json`
 
 - `src/libs/api/` owns all server communication — a public `index.ts` barrel
   over a framework-agnostic `core/` (`configure.ts`, `errors.ts`,
-  `request.ts`, `stream.ts`, `sseMessageSource.ts`: URL building, JSON
-  parsing, error normalization, the ref-counted push-message stream and its
-  SSE transport). Its public shapes live in the library's `types.ts`.
+  `request.ts`, `beacon.ts`, `stream.ts`, `sseMessageSource.ts`: URL
+  building, JSON parsing, error normalization, the fire-and-forget beacon
+  send, the ref-counted push-message stream and its SSE transport). Its
+  public shapes live in the library's `types.ts`.
 - The library is app-agnostic and MUST NOT read `import.meta.env`: the app
   composes the base URL, the messages path and the event types once at boot
   in `main.tsx` through a single `configureApi` call. With the default empty
@@ -80,6 +81,20 @@ compiler options live in `tsconfig.app.json` (the app) and `tsconfig.node.json`
 
 - `erasableSyntaxOnly` is on: MUST NOT use `enum` or `namespace`. Use a plain
   object with `as const` and derive the union type from it.
+- MUST wrap a conditional body that performs work in braces — never
+  `if (condition) call();` on one line. The explicit block keeps the body
+  visible and survives the second statement that tends to appear later:
+
+  ```ts
+  if (getQueueSize() >= maxQueueSize) {
+    flushAnalytics();
+  }
+  ```
+
+  An early-exit guard MAY stay on one line (`if (event === null) return;`) —
+  it ends the flow instead of performing work. The rule applies to new and
+  modified code; existing one-liners are not swept.
+
 - MUST narrow `unknown` values explicitly — a caught error is `unknown`:
 
   ```ts
@@ -260,6 +275,9 @@ and ESLint flat config. Notable ESLint rules:
   dependencies.
 - `react-refresh/only-export-components` warns if a component file exports
   non-component values (constants are allowed).
+- `no-nested-ternary` is an error — pick a value through the `firstMatching`
+  helper (`~/utils/firstMatching`) instead of chaining ternaries:
+  `firstMatching([[isError, () => 'Try again'], [isLoading, () => 'Loading']])`.
 - `max-lines` warns when a code file grows past 120 lines — split it into
   smaller modules. Every line counts, blank lines and comments included. It
   measures code files only (`.js`, `.jsx`, `.ts`, `.tsx`); Markdown, JSON, CSS

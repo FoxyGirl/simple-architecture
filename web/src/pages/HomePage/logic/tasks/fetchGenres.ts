@@ -3,14 +3,9 @@ import { STATUS } from '~/constants';
 import { store } from '~/store';
 import { setShowsGenres, setShowsGenresError } from '~/store/shows';
 import type { GenresResponse } from '~/types/show';
+import { isAbortError } from '~/utils/isAbortError';
 
 import type { GenresFetchResult } from '../../types';
-
-const isAbortError = (error: unknown): boolean =>
-  typeof error === 'object' &&
-  error !== null &&
-  'name' in error &&
-  error.name === 'AbortError';
 
 /**
  * The newest run's controller — task-owned in-flight coordination, kept

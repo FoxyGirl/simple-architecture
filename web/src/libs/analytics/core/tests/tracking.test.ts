@@ -4,7 +4,7 @@ import { flushAnalytics } from '../flush';
 import { getQueueSize } from '../queue';
 import { trackEvent } from '../trackEvent';
 
-import { HARNESS_URL, createAnalyticsHarness } from './analyticsHarness';
+import { HARNESS_PATH, createAnalyticsHarness } from './analyticsHarness';
 
 describe('analytics tracking and batching', () => {
   const harness = createAnalyticsHarness();
@@ -12,14 +12,6 @@ describe('analytics tracking and batching', () => {
   afterEach(() => {
     vi.useRealTimers();
     harness.teardown();
-  });
-
-  it('is inert without configuration: nothing sends, nothing throws', () => {
-    expect(() => trackEvent('page_view', { path: '/home' })).not.toThrow();
-    expect(() => flushAnalytics()).not.toThrow();
-
-    expect(harness.sends).toEqual([]);
-    expect(harness.beacons).toEqual([]);
   });
 
   it('flushes the whole queue as one batch on the threshold', () => {
@@ -33,7 +25,7 @@ describe('analytics tracking and batching', () => {
     trackEvent('show_details_open', { showId: 42 });
 
     expect(harness.sends).toHaveLength(1);
-    expect(harness.sends[0]?.url).toBe(HARNESS_URL);
+    expect(harness.sends[0]?.path).toBe(HARNESS_PATH);
     expect(harness.sends[0]?.events).toEqual([
       { name: 'page_view', payload: { path: '/' }, anonymousId: 'visitor-1' },
       { name: 'search_submit', payload: { query: 'breaking bad' } },
@@ -82,17 +74,24 @@ describe('analytics tracking and batching', () => {
     expect(harness.sends).toHaveLength(1);
   });
 
-  it('evicts the oldest events when the queue overflows', () => {
+  it('flushes the full queue and starts a fresh one at the limit', () => {
     harness.setup({ flushThreshold: 100, maxQueueSize: 3 });
 
     for (const name of ['a', 'b', 'c', 'd', 'e']) trackEvent(name);
 
-    expect(getQueueSize()).toBe(3);
+    // The full batch left at the limit; the newest events start a new queue
+    // instead of evicting the oldest ones.
+    expect(harness.sends).toHaveLength(1);
+    expect(harness.sends[0]?.events.map((event) => event.name)).toEqual([
+      'a',
+      'b',
+      'c',
+    ]);
+    expect(getQueueSize()).toBe(2);
 
     flushAnalytics();
 
-    expect(harness.sends[0]?.events.map((event) => event.name)).toEqual([
-      'c',
+    expect(harness.sends[1]?.events.map((event) => event.name)).toEqual([
       'd',
       'e',
     ]);

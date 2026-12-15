@@ -7,11 +7,11 @@ import { Provider } from 'react-redux';
 import { BrowserRouter } from 'react-router-dom';
 import './index.css';
 import { App } from './App';
-import { trackAppBoot } from './analytics';
 import { SERVER_MESSAGE_TYPE } from './constants';
-import { configureAnalytics } from './libs/analytics';
-import { configureApi } from './libs/api';
+import { configureAnalytics, trackAppBoot } from './libs/analytics';
+import { configureApi, requestJson, sendBeaconJson } from './libs/api';
 import { store } from './store';
+import { selectSessionEmail } from './store/session';
 
 scan({ enabled: import.meta.env.DEV });
 
@@ -23,11 +23,19 @@ configureApi({
   eventTypes: [SERVER_MESSAGE_TYPE.FLAGS],
 });
 
-// Compose the analytics transport once at boot (the same seam pattern):
-// the lib queues and batches events for the public ingest endpoint.
+// Compose the analytics seams once at boot (the same seam pattern): the lib
+// queues and batches events for the public ingest endpoint but never
+// touches the network — both senders are built on the api lib, which owns
+// the base URL (`requestJson` for the batched flushes, `sendBeaconJson` for
+// the pagehide beacon) — and the injected reader stamps attribution at
+// track time without the lib knowing the store.
 configureAnalytics({
-  baseUrl: import.meta.env.VITE_API_URL ?? '',
+  beaconTransport: (path, events) => sendBeaconJson(path, { events }),
   endpoint: '/api/analytics/events',
+  getSessionEmail: () => selectSessionEmail(store.getState()),
+  transport: async (path, events) => {
+    await requestJson(path, { method: 'POST', body: { events } });
+  },
 });
 
 // The first tracked event: the app started (attributed at track time, so

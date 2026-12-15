@@ -58,6 +58,7 @@ export default defineConfig([
     rules: {
       'no-unused-vars': unusedVars,
       'max-lines': ['warn', { max: 120 }],
+      'no-nested-ternary': 'error',
     },
   },
   {
@@ -90,6 +91,7 @@ export default defineConfig([
     rules: {
       '@typescript-eslint/no-unused-vars': unusedVars,
       'max-lines': ['warn', { max: 120 }],
+      'no-nested-ternary': 'error',
       'react/jsx-uses-vars': 'error',
       'react/jsx-no-undef': 'error',
       'react/jsx-key': 'warn',

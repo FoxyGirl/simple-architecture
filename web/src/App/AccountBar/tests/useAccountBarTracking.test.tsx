@@ -2,7 +2,7 @@ import { act, cleanup, renderHook } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import * as analytics from '~/analytics';
+import * as analytics from '~/libs/analytics';
 import { ApiError, requestJson } from '~/libs/api';
 import { notify } from '~/notification';
 import { store } from '~/store';
@@ -26,7 +26,7 @@ vi.mock('react-router-dom', async (importOriginal) => {
     useNavigate: () => vi.fn(),
   };
 });
-vi.mock('~/analytics', async (importOriginal) =>
+vi.mock('~/libs/analytics', async (importOriginal) =>
   (await import('~/test/analytics-mock')).analyticsSpiesFactory(importOriginal),
 );
 

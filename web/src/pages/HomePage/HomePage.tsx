@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Sparkles } from 'lucide-react';
 
 import { useHomePage } from './logic/useHomePage';
@@ -8,7 +9,7 @@ import { FavoritesCountButton } from './FavoritesCountButton';
 
 import styles from './HomePage.module.css';
 
-export const HomePage = () => {
+export const HomePage = memo(() => {
   const { status, query, inputRef, retry, onQueryChange, clearQuery } =
     useHomePage();
 
@@ -43,4 +44,6 @@ export const HomePage = () => {
       <ShowSearchResults status={status} onRetry={retry} onClear={clearQuery} />
     </>
   );
-};
+});
+
+HomePage.displayName = 'HomePage';

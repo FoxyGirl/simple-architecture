@@ -5,9 +5,12 @@ import { STATUS } from '~/constants';
 
 import { selectSessionEmail } from '~/store/session';
 
-import { isAdminEmail } from '../utils';
+import { isFailed } from '~/utils/request-state/isFailed';
+import { isReady } from '~/utils/request-state/isReady';
 
-import { fetchFeatureFlags } from './tasks';
+import { isAdminEmail } from '../utils/isAdminEmail';
+
+import { fetchFeatureFlags } from './tasks/fetchFeatureFlags';
 
 /**
  * The AdminPage presenter: loads the flags once, prepares the Entity's rows
@@ -40,9 +43,12 @@ export const useAdminPage = () => {
     })();
   }, []);
 
+  const isError = errorMessage !== null;
+
   return {
     isLoading,
-    isError: errorMessage !== null,
+    isReady: isReady({ isLoading, isError }),
+    isFailed: isFailed({ isLoading, isError }),
     errorMessage,
     isAdmin,
   };

@@ -23,26 +23,26 @@ the existing design tokens.
 
 **Tasks:**
 
-- [ ] Read the pen.dev skill docs (`read_skill`: `pen-schema.md`,
+- [x] Read the pen.dev skill docs (`read_skill`: `pen-schema.md`,
       `execute.md`, `design-system.md`, `code-website.md`).
-- [ ] Add reusable component frames: Buy Ticket button (card badge variant),
+- [x] Add reusable component frames: Buy Ticket button (card badge variant),
       hall card, showtime chip, seat (available / occupied / selected),
       ticket card, wizard step indicator.
-- [ ] Add the four wizard step screens (Hall, Showtime, Seat map, Summary
+- [x] Add the four wizard step screens (Hall, Showtime, Seat map, Summary
       with Confirm) sharing the step-indicator component.
-- [ ] Add the My Tickets screen in filled and empty states, and the show
+- [x] Add the My Tickets screen in filled and empty states, and the show
       card state with the Buy Ticket button (grid and row variants).
-- [ ] Use existing canvas variables only; if a new token is unavoidable,
+- [x] Use existing canvas variables only; if a new token is unavoidable,
       add it identically to the canvas `Design System` frame and
       `web/src/styles/tokens.css`.
-- [ ] Keep the document root clean (components on top, screens below) and
+- [x] Keep the document root clean (components on top, screens below) and
       save the canvas.
 
 **Tests:**
 
-- [ ] Read the canvas back through the MCP tools and verify every new frame
+- [x] Read the canvas back through the MCP tools and verify every new frame
       exists with resolved styles (no missing variable references).
-- [ ] `git status` shows no `web/src/styles/tokens.css` diff unless a new
+- [x] `git status` shows no `web/src/styles/tokens.css` diff unless a new
       token was recorded in both places.
 
 **When ready:** All new screens and components are visible on
@@ -50,7 +50,7 @@ the existing design tokens.
 
 **Acceptance Criteria:**
 
-- [ ] PRD canvas criterion met: frames for all new screens exist on the
+- [x] PRD canvas criterion met: frames for all new screens exist on the
       pen.dev design canvas and use existing design tokens.
 
 ### Phase 2: Backend — Flag Seed, Catalog Endpoints, Ticket Routes

@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 
 import { STATUS } from '~/constants';
 import type { Show } from '~/types/show';
-import { notify } from '~/notification';
+import { notify } from '~/features/notification';
 
 import { toggleShowFavorite } from '../tasks/toggleShowFavorite';
 

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/libs/api';
 import { configureAnalytics, resetAnalytics } from '~/libs/analytics';
-import { notify } from '~/notification';
+import { notify } from '~/features/notification';
 import { store } from '~/store';
 import { clearSession, selectSessionEmail, setSession } from '~/store/session';
 import { stubApi } from '~/test/api-mock';
@@ -15,7 +15,7 @@ vi.mock('~/libs/api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~/libs/api')>();
   return { ...actual, requestJson: vi.fn() };
 });
-vi.mock('~/notification', () => ({
+vi.mock('~/features/notification', () => ({
   notify: { success: vi.fn(), info: vi.fn(), error: vi.fn() },
 }));
 vi.mock('react-router-dom', async (importOriginal) => {

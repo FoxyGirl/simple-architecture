@@ -11,7 +11,7 @@ import {
   selectFavoritesTotalCount,
 } from '~/store/favorites';
 
-import { notify } from '~/notification';
+import { notify } from '~/features/notification';
 import { toFavoritesParams } from '~/utils/favorites-state/toFavoritesParams';
 import { pluralize } from '~/utils/pluralize';
 

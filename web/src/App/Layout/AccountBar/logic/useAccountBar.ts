@@ -2,7 +2,7 @@ import { useSelector } from 'react-redux';
 
 import { STATUS } from '~/constants';
 import { trackSignOut } from '~/libs/analytics';
-import { notify } from '~/notification';
+import { notify } from '~/features/notification';
 import { selectSessionEmail } from '~/store/session';
 import { isAnalyticsViewerEmail } from '~/utils/isAnalyticsViewerEmail';
 

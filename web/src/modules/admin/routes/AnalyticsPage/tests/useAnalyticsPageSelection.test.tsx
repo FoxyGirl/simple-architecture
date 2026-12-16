@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as analytics from '~/libs/analytics';
 import { ANALYTICS_USER_KIND } from '~/constants';
 import { ApiError, requestJson } from '~/libs/api';
-import { notify } from '~/notification';
+import { notify } from '~/features/notification';
 import { store } from '~/store';
 import {
   selectAnalyticsEvents,
@@ -27,7 +27,7 @@ vi.mock('~/libs/analytics', async (importOriginal) => {
   return factory(importOriginal);
 });
 
-vi.mock('~/notification', () => ({
+vi.mock('~/features/notification', () => ({
   notify: {
     success: vi.fn(),
     error: vi.fn(),

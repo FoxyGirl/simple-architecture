@@ -277,7 +277,8 @@ logic itself:
   (`isSessionReady`, `isAuthenticated`, `isAnalyticsViewer`,
   `signInReturnPath`) the guards branch on; `usePageViewTracking` and the
   boot `tasks/` (`restoreSession`) live in its `logic/`.
-- `Toaster` (the sonner outlet) and `ServerMessageListener` stay direct
+- `Toaster` (the sonner outlet, owned by the notification feature in
+  `features/notification/`) and `ServerMessageListener` stay direct
   children of `App`, outside the `Layout`.
 
 ## Domain modules (`web/src/modules/`) — optional grouping level
@@ -302,7 +303,7 @@ no Presenter, no barrel and no `logic/` folder.
   module's kind-named folders, never at the app root.
 - A module MUST be self-contained in the import graph: module code MAY
   import the app-level shared layer (`ui-kit/`, `store/`, `utils/`,
-  `types/`, `libs/`, `notification/`, and app-root `tasks/` when a Task is
+  `types/`, `libs/`, `features/`, and app-root `tasks/` when a Task is
   shared by several modules) and its own files, but MUST NOT import another
   module. Code needed by two modules is promoted to the app-level shared
   layer — a lateral module-to-module import is forbidden; conversely,

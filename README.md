@@ -172,15 +172,12 @@ The repository is an npm-workspaces monorepo with a shared tooling root:
 ```
 web/            # frontend workspace: the Vite + React app
   src/
-    App/        # composition root: Layout (AccountBar), Routes (guards), Toaster, ServerMessageListener
-    components/ # shared components (ShowCard, Pagination, SkeletonCards, ...)
-    hooks/      # shared hooks (useFavoriteToggle, ...)
+    App/        # composition root: Layout (AccountBar), Routes (guards), ServerMessageListener
+    features/   # cross-cutting features (notification: notify API + Toaster outlet)
     libs/       # app-agnostic libs (api, analytics, featureFlags, keyboardManager, breakpointManager)
-    notification/ # sonner-based notify API
-    routes/     # route screens: HomePage, FavoritesPage, SignInPage, AdminPage, AnalyticsPage
+    modules/    # domain modules: shows, auth, admin (routes/, components/, hooks/, tasks/)
     store/      # Redux store + slices (shows, favorites, session, featureFlags, analytics)
     styles/     # design tokens (tokens.css)
-    tasks/      # shared Tasks (toggleShowFavorite, syncFavoritesSummary)
     ui-kit/     # presentational primitives
     utils/
   scripts/      # CSS Module type declaration generator

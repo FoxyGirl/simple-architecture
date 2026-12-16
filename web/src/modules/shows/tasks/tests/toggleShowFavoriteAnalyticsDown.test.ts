@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { STATUS } from '~/constants';
 import { requestJson } from '~/libs/api';
 import { configureAnalytics, resetAnalytics } from '~/libs/analytics';
-import { notify } from '~/notification';
+import { notify } from '~/features/notification';
 import { store } from '~/store';
 import { setFavoritesIds } from '~/store/favorites';
 import { stubApi } from '~/test/api-mock';
@@ -16,7 +16,7 @@ vi.mock('~/libs/api', async (importOriginal) => {
 
   return { ...actual, requestJson: vi.fn() };
 });
-vi.mock('~/notification', () => ({
+vi.mock('~/features/notification', () => ({
   notify: { success: vi.fn(), info: vi.fn(), error: vi.fn() },
 }));
 

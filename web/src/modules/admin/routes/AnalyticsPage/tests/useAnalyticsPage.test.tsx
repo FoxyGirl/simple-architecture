@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ANALYTICS_USER_KIND } from '~/constants';
 import { ApiError, requestJson } from '~/libs/api';
-import { notify } from '~/notification';
+import { notify } from '~/features/notification';
 import { store } from '~/store';
 import { selectAnalyticsUsers } from '~/store/analytics';
 import { clearSession } from '~/store/session';
@@ -18,7 +18,7 @@ vi.mock('~/libs/api', async (importOriginal) => {
   return { ...actual, requestJson: vi.fn() };
 });
 
-vi.mock('~/notification', () => ({
+vi.mock('~/features/notification', () => ({
   notify: {
     success: vi.fn(),
     error: vi.fn(),

@@ -2,7 +2,7 @@ import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiError, requestJson } from '~/libs/api';
-import { notify } from '~/notification';
+import { notify } from '~/features/notification';
 import { apiCalls } from '~/test/api-mock';
 import { stubAdminApi } from '~/test/admin-api-mock';
 
@@ -12,7 +12,7 @@ vi.mock('~/libs/api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~/libs/api')>();
   return { ...actual, requestJson: vi.fn() };
 });
-vi.mock('~/notification', () => ({
+vi.mock('~/features/notification', () => ({
   notify: { success: vi.fn(), info: vi.fn(), error: vi.fn() },
 }));
 

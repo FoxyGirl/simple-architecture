@@ -9,7 +9,7 @@ import { configureAnalytics, trackAppBoot } from '~/libs/analytics';
 import { configureApi, requestJson, sendBeaconJson } from '~/libs/api';
 
 import { ServerMessageListener } from './ServerMessageListener';
-import { Toaster } from './Toaster';
+import { Toaster } from '~/features/notification';
 import { Layout } from './Layout';
 import { Routes } from './Routes';
 

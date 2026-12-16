@@ -2,7 +2,7 @@ import type { Mock } from 'vitest';
 import { expect, vi } from 'vitest';
 
 import { ANALYTICS_USER_KIND } from '~/constants';
-import { notify } from '~/notification';
+import { notify } from '~/features/notification';
 import { toCall, type ApiCall } from '~/test/api-call';
 import type { AnalyticsEvent, AnalyticsUserSummary } from '~/types/analytics';
 
@@ -101,7 +101,7 @@ const TOAST_METHODS = [
   'loading',
 ] as const;
 
-/** Clears every toast spy of a mocked `~/notification` barrel. */
+/** Clears every toast spy of a mocked `~/features/notification` barrel. */
 export const clearToasts = (): void => {
   for (const name of TOAST_METHODS) vi.mocked(notify[name]).mockClear();
 };

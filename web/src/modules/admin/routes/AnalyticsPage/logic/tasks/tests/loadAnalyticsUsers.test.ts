@@ -26,7 +26,7 @@ vi.mock('~/libs/api', async (importOriginal) => {
   return { ...actual, requestJson: vi.fn() };
 });
 
-vi.mock('~/notification', () => ({
+vi.mock('~/features/notification', () => ({
   notify: {
     success: vi.fn(),
     error: vi.fn(),

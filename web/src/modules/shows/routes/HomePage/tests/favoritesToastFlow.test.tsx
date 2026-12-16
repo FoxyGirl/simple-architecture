@@ -2,7 +2,7 @@ import { cleanup, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/libs/api';
-import { notify } from '~/notification';
+import { notify } from '~/features/notification';
 import { store } from '~/store';
 import { setFavoritesIds } from '~/store/favorites';
 import { stubApi } from '~/test/api-mock';
@@ -24,7 +24,7 @@ vi.mock('~/libs/api', async (importOriginal) => {
 // The notification boundary: the suite asserts the presenter calls the
 // library-independent notify API — Sonner itself never renders here, and
 // its auto-dismiss behavior is asserted in the E2E spec instead.
-vi.mock('~/notification', () => ({
+vi.mock('~/features/notification', () => ({
   notify: { success: vi.fn(), info: vi.fn(), error: vi.fn() },
 }));
 

@@ -37,7 +37,7 @@ Stack:
 | State     | Redux Toolkit + react-redux (store and Entity in `web/src/store/`; the store is the single source of truth)                                                                 |
 | Icons     | lucide-react                                                                                                                                                                |
 | Classes   | clsx                                                                                                                                                                        |
-| Toasts    | sonner — `notify` API in `web/src/notification/`, outlet in `App/Toaster`                                                                                                   |
+| Toasts    | sonner — `notify` API in `web/src/features/notification/`, outlet in `features/notification/components/Toaster`                                                             |
 | API       | Express backend (`server/`): TVmaze search + favorites + analytics; browser calls `/api` only                                                                               |
 | Analytics | `web/src/libs/analytics` write-only transport (queue/batching) + project adapter (catalog, visitor id, attribution); `/analytics` viewer page for emails containing `admin` |
 | Backend   | Express 5 (`server/`, TypeScript ESM run with tsx, port 3001)                                                                                                               |

@@ -118,31 +118,31 @@ on, with no UI yet.
 
 **Tasks:**
 
-- [ ] Add the wire types (`Cinema`, `Showtime`, `SeatMap`/`Seat`, `Ticket`)
+- [x] Add the wire types (`Cinema`, `Showtime`, `SeatMap`/`Seat`, `Ticket`)
       to `web/src/types.ts` and the app paths to `web/src/constants.ts`
       (`TICKETS_PATH = '/tickets'`, `BUY_TICKET_PATH = '/buy-ticket'`).
-- [ ] Create `web/src/store/ticketPurchase/`: the purchase draft (show
+- [x] Create `web/src/store/ticketPurchase/`: the purchase draft (show
       snapshot, `hallId`, `showtimeId`, `seat`) plus the catalog cache
       (cinemas, per-hall seat map, last error message), with selectors.
-- [ ] Create `web/src/store/tickets/`: the signed-in user's ticket list and
+- [x] Create `web/src/store/tickets/`: the signed-in user's ticket list and
       last error message, with selectors.
-- [ ] Add the catalog/purchase Tasks in `web/src/modules/tickets/tasks/`:
+- [x] Add the catalog/purchase Tasks in `web/src/modules/tickets/tasks/`:
       `fetchCinemas`, `fetchHallSeats`, `purchaseTicket`, `fetchMyTickets` —
       each composes its endpoint request through `libs/api` `requestJson`,
       dispatches into the Entity and returns a discriminated
       `{ status: 'success' | 'error', ... }` outcome.
-- [ ] Add the draft Tasks: `startTicketPurchase(show)`, `selectPurchaseHall`,
+- [x] Add the draft Tasks: `startTicketPurchase(show)`, `selectPurchaseHall`,
       `selectPurchaseShowtime`, `selectPurchaseSeat`, `resetPurchaseDraft`
       (plain dispatch wrappers — presenters never dispatch directly).
-- [ ] Register both slices in `web/src/store/store.ts`.
+- [x] Register both slices in `web/src/store/store.ts`.
 
 **Tests:**
 
-- [ ] Task suites with the shared request boundary (`requestJson`) stubbed:
+- [x] Task suites with the shared request boundary (`requestJson`) stubbed:
       `fetchCinemas` and `fetchHallSeats` success/error dispatch and outcome;
       `purchaseTicket` stores the backend-owned ticket and normalizes errors
       via `toErrorMessage`; `fetchMyTickets` stores the list verbatim.
-- [ ] Draft slice suite: each selection Task writes exactly its field;
+- [x] Draft slice suite: each selection Task writes exactly its field;
       `resetPurchaseDraft` clears the draft but not the catalog cache.
 
 **When ready:** `npm run test:all -w web`, `npm run typecheck` pass; the store
@@ -150,9 +150,9 @@ holds both new entities and every Task runs without React or a live server.
 
 **Acceptance Criteria:**
 
-- [ ] The purchase draft lives in Redux and survives unmount/remount (the
+- [x] The purchase draft lives in Redux and survives unmount/remount (the
       store is the single source of truth for the wizard).
-- [ ] Tasks follow the discriminated-outcome contract and never throw across
+- [x] Tasks follow the discriminated-outcome contract and never throw across
       the Task boundary.
 
 ### Phase 4: Buy Ticket Button + Wizard Entry (Hall and Showtime Steps)

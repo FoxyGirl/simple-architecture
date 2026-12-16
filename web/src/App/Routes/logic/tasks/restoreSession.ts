@@ -3,6 +3,8 @@ import { STATUS } from '~/constants';
 import { store } from '~/store';
 import { clearSession, setSession } from '~/store/session';
 import { clearFavorites } from '~/store/favorites';
+import { clearTicketPurchase } from '~/store/ticketPurchase';
+import { clearTickets } from '~/store/tickets';
 import type { AuthSession } from '~/types/auth';
 
 import type { RestoreSessionResult } from './types';
@@ -15,9 +17,9 @@ const fetchSession = (): Promise<AuthSession> =>
  * The boot-restore Task: asks the backend who the current session cookie
  * belongs to and mirrors the answer into the session Entity. A 401 (signed
  * out) and any network failure both end in the signed-out state, and the
- * favorites mirror of a previous user is reset too. It takes no arguments,
- * never reads the store and only mutates it through `store.dispatch`; the
- * outcome is returned and never thrown.
+ * favorites and ticket mirrors of a previous user are reset too. It takes no
+ * arguments, never reads the store and only mutates it through
+ * `store.dispatch`; the outcome is returned and never thrown.
  */
 export const restoreSession = async (): Promise<RestoreSessionResult> => {
   try {
@@ -29,6 +31,8 @@ export const restoreSession = async (): Promise<RestoreSessionResult> => {
   } catch (error) {
     store.dispatch(clearSession());
     store.dispatch(clearFavorites());
+    store.dispatch(clearTickets());
+    store.dispatch(clearTicketPurchase());
 
     return { status: STATUS.ERROR, message: toErrorMessage(error) };
   }

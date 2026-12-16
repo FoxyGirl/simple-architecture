@@ -14,13 +14,15 @@ const result: SearchPage = {
 
 // Plain store smoke — no React involved.
 describe('store', () => {
-  it('is created with the shows, favorites, session, feature-flags and analytics entities only', () => {
+  it('is created with the shows, favorites, session, feature-flags, analytics, ticket-purchase and tickets entities only', () => {
     expect(Object.keys(store.getState()).sort()).toEqual([
       'analytics',
       'favorites',
       'featureFlags',
       'session',
       'shows',
+      'ticketPurchase',
+      'tickets',
     ]);
     expect(store.getState().shows).toEqual({
       selection: { search: '', genre: 'All genres', page: 1 },
@@ -38,6 +40,14 @@ describe('store', () => {
       usersStatus: 'idle',
       eventsStatus: 'idle',
     });
+    expect(store.getState().ticketPurchase).toEqual({
+      draft: { show: null, hallId: null, showtimeId: null, seat: null },
+      cinemas: null,
+      cinemasError: null,
+      seatMaps: {},
+      seatMapError: null,
+    });
+    expect(store.getState().tickets).toEqual({ tickets: null, error: null });
   });
 
   it('round-trips a search result through dispatch and the selectors', () => {

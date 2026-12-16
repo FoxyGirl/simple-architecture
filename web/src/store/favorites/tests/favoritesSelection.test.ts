@@ -7,6 +7,8 @@ import { analyticsReducer } from '../../analytics';
 import { featureFlagsReducer } from '../../featureFlags';
 import { showsReducer } from '../../shows';
 import { sessionReducer } from '../../session';
+import { ticketPurchaseReducer } from '../../ticketPurchase';
+import { ticketsReducer } from '../../tickets';
 import {
   clearFavorites,
   favoritesReducer,
@@ -26,6 +28,8 @@ const createTestStore = () =>
       shows: showsReducer,
       session: sessionReducer,
       analytics: analyticsReducer,
+      ticketPurchase: ticketPurchaseReducer,
+      tickets: ticketsReducer,
     },
   });
 

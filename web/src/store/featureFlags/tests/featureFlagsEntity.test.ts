@@ -5,6 +5,8 @@ import { analyticsReducer } from '../../analytics';
 import { favoritesReducer } from '../../favorites';
 import { sessionReducer } from '../../session';
 import { showsReducer } from '../../shows';
+import { ticketPurchaseReducer } from '../../ticketPurchase';
+import { ticketsReducer } from '../../tickets';
 import { featureFlagsReducer, selectFeatureFlags, setFeatureFlags } from '..';
 
 // A store owning the feature-flags entity: the Entity is independent of any
@@ -19,6 +21,8 @@ const createTestStore = () =>
       session: sessionReducer,
       shows: showsReducer,
       analytics: analyticsReducer,
+      ticketPurchase: ticketPurchaseReducer,
+      tickets: ticketsReducer,
     },
   });
 

@@ -8,6 +8,8 @@ import { favoritesReducer } from '../../favorites';
 import { featureFlagsReducer } from '../../featureFlags';
 import { sessionReducer } from '../../session';
 import { showsReducer } from '../../shows';
+import { ticketPurchaseReducer } from '../../ticketPurchase';
+import { ticketsReducer } from '../../tickets';
 
 // Shared fixtures for the analytics entity suites.
 
@@ -49,5 +51,7 @@ export const createTestStore = () =>
       session: sessionReducer,
       featureFlags: featureFlagsReducer,
       analytics: analyticsReducer,
+      ticketPurchase: ticketPurchaseReducer,
+      tickets: ticketsReducer,
     },
   });

@@ -13,6 +13,13 @@ export const FAVORITES_PATH = '/favorites';
  * guard reads it. */
 export const LOGIN_PATH = '/login';
 
+/** The My Tickets route path: the signed-in user's upcoming visits. */
+export const TICKETS_PATH = '/tickets';
+
+/** The ticket-purchase wizard base path: the step routes nest under it as
+ * `/buy-ticket/:showId/hall|time|seat|summary`. */
+export const BUY_TICKET_PATH = '/buy-ticket';
+
 /** The AdminPage route path: feature-flag management. Signed-in users can
  * read and toggle flags; the page adds the admin-only write controls. */
 export const ADMIN_PATH = '/admin-panel';

@@ -3,6 +3,8 @@ import { STATUS } from '~/constants';
 import { store } from '~/store';
 import { clearSession } from '~/store/session';
 import { clearFavorites } from '~/store/favorites';
+import { clearTicketPurchase } from '~/store/ticketPurchase';
+import { clearTickets } from '~/store/tickets';
 import type { AuthSession } from '~/types/auth';
 
 import type { LogoutResult } from './types';
@@ -15,9 +17,10 @@ const endSession = (): Promise<AuthSession> =>
 
 /**
  * The logout Task: ends the backend session, which also clears the browser's
- * session cookie. Only a success clears the session Entity and the favorites
- * mirror — a failed logout must not pretend the user signed out. It only
- * mutates the store through `store.dispatch` and returns the outcome.
+ * session cookie. Only a success clears the session Entity, the favorites
+ * mirror and the ticket data — a failed logout must not pretend the user
+ * signed out. It only mutates the store through `store.dispatch` and returns
+ * the outcome.
  */
 export const logout = async (): Promise<LogoutResult> => {
   try {
@@ -25,6 +28,8 @@ export const logout = async (): Promise<LogoutResult> => {
 
     store.dispatch(clearSession());
     store.dispatch(clearFavorites());
+    store.dispatch(clearTickets());
+    store.dispatch(clearTicketPurchase());
 
     return { status: STATUS.SUCCESS };
   } catch (error) {

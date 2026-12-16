@@ -1,17 +1,15 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { Provider } from 'react-redux';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { store } from '~/store';
 import { clearSession, setSession } from '~/store/session';
 
 import { useFlagListPanel } from '../logic/useFlagListPanel';
 
-// The presenter reads the flags Entity and the session email through
-// useSelector and derives isAdmin from VITE_ADMIN_EMAIL — the value comes
-// from web/.env, which Vitest loads, so the test signs in with that email
-// instead of stubbing the environment.
-const adminEmail = import.meta.env.VITE_ADMIN_EMAIL ?? '';
+// The presenter derives isAdmin from VITE_ADMIN_EMAIL, so the suite stubs the
+// variable with its own test address instead of depending on web/.env.
+const ADMIN_EMAIL = 'admin@example.test';
 
 const wrapper = ({ children }: { children: React.ReactNode }) => (
   <Provider store={store}>{children}</Provider>
@@ -21,13 +19,17 @@ const renderPanel = () => renderHook(() => useFlagListPanel(), { wrapper });
 
 describe('useFlagListPanel', () => {
   beforeEach(() => {
+    vi.stubEnv('VITE_ADMIN_EMAIL', ADMIN_EMAIL);
     store.dispatch(clearSession());
   });
 
-  afterEach(cleanup);
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllEnvs();
+  });
 
   it('opens the confirmation for the requested flag and closes it on cancel', () => {
-    store.dispatch(setSession({ email: adminEmail }));
+    store.dispatch(setSession({ email: ADMIN_EMAIL }));
 
     const { result } = renderPanel();
 

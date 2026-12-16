@@ -1,5 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
+import { ADMIN_EMAIL } from './e2e/admin-email.js';
+
 export default defineConfig({
   testDir: 'e2e',
   // The E2E suite runs against Vite's dev server, whose on-demand transforms
@@ -26,12 +28,21 @@ export default defineConfig({
     },
     {
       command: 'npm run server',
-      env: { TVMAZE_BASE_URL: 'http://localhost:3002' },
+      // Playwright's env overrides both the process environment and the
+      // backend's optional `.env` file, so the admin spec runs with a
+      // dedicated test identity instead of the local configuration.
+      env: {
+        TVMAZE_BASE_URL: 'http://localhost:3002',
+        ADMIN_EMAILS: ADMIN_EMAIL,
+      },
       port: 3001,
       reuseExistingServer: false,
     },
     {
       command: 'npm run dev',
+      // `process.env` beats the Vite `.env` file, so the UI admin check sees
+      // the same test identity as the backend.
+      env: { VITE_ADMIN_EMAIL: ADMIN_EMAIL },
       url: 'http://localhost:5173',
       reuseExistingServer: false,
     },

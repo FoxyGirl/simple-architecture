@@ -25,7 +25,7 @@ vi.mock('~/features/notification', () => ({
 const api = vi.mocked(requestJson);
 
 const FLAGS = { isNeonCardsEnabled: true, isShowDetailsEnabled: false };
-const ADMIN_EMAIL = '!23admin@example.com';
+const ADMIN_EMAIL = 'admin@example.test';
 const DIALOG_NAME = 'Delete isNeonCardsEnabled';
 
 const openDialog = async () => {

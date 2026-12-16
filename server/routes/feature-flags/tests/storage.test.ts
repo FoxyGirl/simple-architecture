@@ -14,12 +14,13 @@ import {
 const SEEDED = {
   isNeonCardsEnabled: true,
   isShowDetailsEnabled: true,
+  isBuyTicketEnabled: true,
 };
 
 describe('feature-flags storage', () => {
   beforeEach(resetFeatureFlags);
 
-  it('holds exactly the two seeded flags, both true, on a fresh store', () => {
+  it('holds exactly the seeded flags, all true, on a fresh store', () => {
     expect(featureFlags).toEqual(SEEDED);
   });
 

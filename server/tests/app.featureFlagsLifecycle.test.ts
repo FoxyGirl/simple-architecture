@@ -14,6 +14,7 @@ const ADMIN = 'admin@example.com';
 const SEEDED = {
   isNeonCardsEnabled: true,
   isShowDetailsEnabled: true,
+  isBuyTicketEnabled: true,
 };
 
 describe('feature-flag lifecycle across clients', () => {
@@ -45,7 +46,10 @@ describe('feature-flag lifecycle across clients', () => {
 
     expect(seededPatch.status).toBe(200);
     expect(seededRemove.status).toBe(200);
-    expect(featureFlags).toEqual({ isShowDetailsEnabled: false });
+    expect(featureFlags).toEqual({
+      isShowDetailsEnabled: false,
+      isBuyTicketEnabled: true,
+    });
   });
 
   it('publishes every admin mutation to anonymous reads', async () => {

@@ -11,6 +11,7 @@ import type { FeatureFlags } from './types';
 const SEEDED_FLAGS: FeatureFlags = {
   isNeonCardsEnabled: true,
   isShowDetailsEnabled: true,
+  isBuyTicketEnabled: true,
 };
 
 export const featureFlags: FeatureFlags = { ...SEEDED_FLAGS };

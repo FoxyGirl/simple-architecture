@@ -62,51 +62,51 @@ per session email; the Buy Ticket flag ships seeded.
 
 **Tasks:**
 
-- [ ] Seed `isBuyTicketEnabled: true` in `SEEDED_FLAGS`
+- [x] Seed `isBuyTicketEnabled: true` in `SEEDED_FLAGS`
       (`server/routes/feature-flags/storage.ts`) and update the server
       feature-flag suites whose whole-object assertions change.
-- [ ] Create `server/routes/tickets/catalog.ts` + `types.ts`: hardcoded halls
+- [x] Create `server/routes/tickets/catalog.ts` + `types.ts`: hardcoded halls
       with future-dated showtimes and a per-hall seat map with some seats
       hardcoded occupied (recorded decision: no availability computation).
-- [ ] Create `server/routes/tickets/storage.ts`: `ticketsByEmail` in-memory
+- [x] Create `server/routes/tickets/storage.ts`: `ticketsByEmail` in-memory
       store (the `favoritesByEmail` pattern) with helpers to add a ticket
       (uuid `id`, `purchasedAt`) and list one email's tickets sorted by
       showtime, plus a `resetTickets` test seam.
-- [ ] Create the catalog router: public `GET /api/cinemas` (halls with
+- [x] Create the catalog router: public `GET /api/cinemas` (halls with
       showtimes) and `GET /api/cinemas/:hallId/seats` (404 `{ error }` for an
       unknown hall).
-- [ ] Create the tickets router: `POST /api/tickets` behind `requireSession`
+- [x] Create the tickets router: `POST /api/tickets` behind `requireSession`
       (401 without a session; 400 `{ error }` unless the body carries a valid
       show snapshot, known `hallId`/`showtimeId` from the catalog and a
       `{ row, number }` seat — shape validation only, no seat-conflict check)
       answering the created ticket; `GET /api/tickets` behind `requireSession`
       answering only the session email's tickets.
-- [ ] Mount both routers in `server/app.ts` and export them from
+- [x] Mount both routers in `server/app.ts` and export them from
       `server/routes/index.ts`.
 
 **Tests:**
 
-- [ ] `server/routes/tickets/tests/` unit suite for the storage helpers
+- [x] `server/routes/tickets/tests/` unit suite for the storage helpers
       (add/list order, per-email isolation, reset).
-- [ ] `server/tests/app.tickets.test.ts` (supertest): 401 on POST/GET without
+- [x] `server/tests/app.tickets.test.ts` (supertest): 401 on POST/GET without
       a session cookie; 400 on an invalid body; successful create answers the
       stored ticket; one email never sees another email's tickets.
-- [ ] Catalog suite: `GET /api/cinemas` shape (halls with showtimes),
+- [x] Catalog suite: `GET /api/cinemas` shape (halls with showtimes),
       `GET /api/cinemas/:hallId/seats` returns occupied flags, unknown hall
       answers 404.
-- [ ] The existing feature-flag suites stay green with the new seeded flag.
+- [x] The existing feature-flag suites stay green with the new seeded flag.
 
 **When ready:** `npm run test:all -w server` passes; a signed-in request can
 create and list tickets; the flag list contains `isBuyTicketEnabled`.
 
 **Acceptance Criteria:**
 
-- [ ] Ticket create/list endpoints return `401 { error }` without a valid
+- [x] Ticket create/list endpoints return `401 { error }` without a valid
       session cookie.
-- [ ] The list endpoint returns only tickets belonging to the session email.
-- [ ] The catalog endpoints serve hardcoded halls, showtimes and a seat map
+- [x] The list endpoint returns only tickets belonging to the session email.
+- [x] The catalog endpoints serve hardcoded halls, showtimes and a seat map
       with occupied seats; unknown hall answers 404.
-- [ ] `isBuyTicketEnabled` is seeded `true` and toggleable through the
+- [x] `isBuyTicketEnabled` is seeded `true` and toggleable through the
       existing flag routes/SSE without new infrastructure.
 
 ### Phase 3: Frontend Data Layer — Store Slices, Tasks, Contracts

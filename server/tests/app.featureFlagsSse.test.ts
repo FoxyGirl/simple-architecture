@@ -16,6 +16,7 @@ const ADMIN = 'admin@example.com';
 const SEEDED = {
   isNeonCardsEnabled: true,
   isShowDetailsEnabled: true,
+  isBuyTicketEnabled: true,
 };
 
 describe('GET /api/feature-flags/events', () => {

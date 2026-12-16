@@ -12,6 +12,7 @@ import {
 const SEEDED = {
   isNeonCardsEnabled: true,
   isShowDetailsEnabled: true,
+  isBuyTicketEnabled: true,
 };
 
 describe('feature-flags SSE stream', () => {

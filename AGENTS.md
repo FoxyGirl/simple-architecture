@@ -77,7 +77,7 @@ finishing a task. E2E is slow and browser-based: run `npm run test:e2e` only
 when the change touches browser flows or the user explicitly asks.
 
 In `web/` tests live in a `tests/` folder inside the component folder they
-cover (e.g. `web/src/routes/HomePage/tests/`, happy-dom + Testing Library); the
+cover (e.g. `web/src/modules/shows/routes/HomePage/tests/`, happy-dom + Testing Library); the
 backend follows the same rule — app-level suites live in `server/tests/`
 (supertest against the exported Express app) and each backend folder keeps the
 suite for its own code in `<folder>/tests/` (e.g.

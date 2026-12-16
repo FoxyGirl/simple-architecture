@@ -13,11 +13,11 @@ import { firstMatching } from '~/utils/firstMatching';
 
 import { useRoutes } from './logic/useRoutes';
 
-import { AdminPage } from '~/routes/AdminPage';
-import { AnalyticsPage } from '~/routes/AnalyticsPage';
-import { FavoritesPage } from '~/routes/FavoritesPage';
-import { HomePage } from '~/routes/HomePage';
-import { SignInPage } from '~/routes/SignInPage';
+import { AdminPage } from '~/modules/admin/routes/AdminPage';
+import { AnalyticsPage } from '~/modules/admin/routes/AnalyticsPage';
+import { FavoritesPage } from '~/modules/shows/routes/FavoritesPage';
+import { HomePage } from '~/modules/shows/routes/HomePage';
+import { SignInPage } from '~/modules/auth/routes/SignInPage';
 
 const adminRedirectState = {
   from: ADMIN_PATH,

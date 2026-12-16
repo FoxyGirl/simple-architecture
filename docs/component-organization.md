@@ -178,10 +178,11 @@ barrel file. The barrel is the public surface of the directory.
 
 ### Grouping levels (non-component directories)
 
-A directory that only groups components — for example `src/routes/` — is not a
-component itself: it has no View, no Presenter and no barrel, so it MUST NOT
-contain a `logic/` folder. The code shared below such a level is published
-through flat, kind-named folders directly in that directory:
+A directory that only groups components — for example
+`src/modules/<module>/` or its `routes/` level — is not a component itself:
+it has no View, no Presenter and no barrel, so it MUST NOT contain a
+`logic/` folder. The code shared below such a level is published through
+flat, kind-named folders directly in that directory:
 
 - `components/` — application components reused by several descendants;
 - `hooks/` — Presenter-level hooks reused by several descendants;
@@ -196,6 +197,36 @@ of the nearest common ancestor level: a component ancestor keeps Tasks in
 shared helpers in the nearest `utils/` folder. A Task MUST exist in exactly one
 place — a copy left behind in an owning component is a duplicate and MUST be
 removed.
+
+### Module grouping (optional, for large monoliths)
+
+When the app outgrows a single flat `routes/` + `components/` root, screens
+and their reusable code MAY be grouped into domain modules under
+`src/modules/<module>/` (e.g. `shows`, `auth`, `admin`). A module is a
+grouping level, not a component: it has no View, no Presenter, no barrel and
+no `logic/` folder, and it is built from the same kind-named folders:
+
+- `routes/` — the module's screens, each one a component directory named
+  after the route it serves;
+- `components/` — components reused by several screens of the module;
+- `hooks/` — Presenter-level hooks reused by several descendants;
+- `tasks/` — Tasks reused by several descendants of the module;
+- `utils/`, `constants.ts` — helpers and constants shared inside the module,
+  imported directly from their files.
+
+Ownership rules:
+
+- The nearest-common-ancestor rule is evaluated inside the module first:
+  code shared by two screens of one module belongs to the module's kind-named
+  folder, not to the app root.
+- A module MUST NOT import another module. Code needed by two modules is
+  promoted to the app-level shared layer (`src/ui-kit/`, `src/tasks/`,
+  `src/utils/`, …); conversely, app-root code used by a single module SHOULD
+  move into it.
+- Components reused across modules follow the existing scope rule: they move
+  to `src/ui-kit/` only when they are presentational and project-wide.
+- The route table (`App/Routes/`) is the only place outside a module that
+  imports module barrels.
 
 ## Backend (`server/`) organization
 

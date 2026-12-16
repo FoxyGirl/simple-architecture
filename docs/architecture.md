@@ -280,24 +280,42 @@ logic itself:
 - `Toaster` (the sonner outlet) and `ServerMessageListener` stay direct
   children of `App`, outside the `Layout`.
 
-## The routed screens (`web/src/routes/`)
+## Domain modules (`web/src/modules/`) — optional grouping level
 
-Every screen the route table renders lives in its own component directory
-under `web/src/routes/`, named after the route it serves (`HomePage`,
-`FavoritesPage`, `SignInPage`, `AdminPage`, `AnalyticsPage`).
+> This layer is OPTIONAL. A small app may keep its screens directly in
+> `web/src/routes/`; introduce `modules/` when the flat grouping level
+> outgrows readability. It is the grouping of choice for large monolith
+> frontends: it slices the app vertically by domain without changing any
+> View/Presenter/Task rule.
 
+A module is a domain-named vertical slice of the app (`shows`, `auth`,
+`admin`). Like every grouping level, it is not a component: it has no View,
+no Presenter, no barrel and no `logic/` folder.
+
+- A module publishes itself through kind-named folders:
+  `modules/<module>/routes/` (its screens), `modules/<module>/components/`
+  (components reused by several screens of the module),
+  `modules/<module>/hooks/` (Presenter-level hooks reused inside the
+  module), `modules/<module>/tasks/` (Tasks reused inside the module).
+- The nearest-common-ancestor rules apply with the module as the ancestor:
+  code and shared constants used by two screens of one module live in the
+  module's kind-named folders, never at the app root.
+- A module MUST be self-contained in the import graph: module code MAY
+  import the app-level shared layer (`ui-kit/`, `store/`, `utils/`,
+  `types/`, `libs/`, `notification/`, and app-root `tasks/` when a Task is
+  shared by several modules) and its own files, but MUST NOT import another
+  module. Code needed by two modules is promoted to the app-level shared
+  layer — a lateral module-to-module import is forbidden; conversely,
+  app-root code used by a single module moves into it.
+- `App/Routes/` is the routing layer — the route table and its guards — and
+  the only consumer of module screens: it imports the screen Views as
+  `~/modules/<module>/routes/<Page>` and mounts them under their URLs. A
+  module MUST NOT own the route table, and the routing layer MUST NOT
+  render screen markup itself.
 - A screen follows the component rules like any other component: its View is
   published through the directory's `index.ts`, its Presenter lives in
   `logic/`, and its exclusive Tasks and helpers stay inside it (see
   [Component Organization](component-organization.md)).
-- `routes/` is a grouping level, not a component: it has no View, Presenter
-  or barrel. Code shared by several screens is published through the flat,
-  kind-named folders directly in `routes/`, and shared constants live in
-  `routes/constants.ts`.
-- `App/Routes/` is the routing layer — the route table and its guards. It
-  imports the screen Views from `web/src/routes/` and mounts them under their
-  URLs; a screen MUST NOT own the route table, and the routing layer MUST NOT
-  render screen markup itself.
 
 ## The analytics lib (`web/src/libs/analytics/`)
 

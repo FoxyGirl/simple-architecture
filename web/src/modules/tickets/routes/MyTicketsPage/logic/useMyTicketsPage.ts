@@ -27,6 +27,9 @@ export const useMyTicketsPage = () => {
   const tickets = useSelector(selectMyTickets);
   const ticketsError = useSelector(selectMyTicketsError);
   const [isLoading, setIsLoading] = useState(tickets === null);
+  // The clock is snapshotted once per page visit, outside re-renders, so the
+  // upcoming/past classification stays stable while the page is open.
+  const [visitNow] = useState(() => Date.now());
   const hasFetched = useRef(false);
 
   const canBuyTicket = useFeatureFlag(FEATURE_FLAG.BUY_TICKET);
@@ -50,7 +53,10 @@ export const useMyTicketsPage = () => {
     setIsLoading(false);
   };
 
-  const ticketCards = useMemo(() => buildTicketCards(tickets ?? []), [tickets]);
+  const ticketCards = useMemo(
+    () => buildTicketCards(tickets ?? [], visitNow),
+    [tickets, visitNow],
+  );
 
   const hasRequestError = ticketsError !== null;
   const isError = isFailed({ isLoading, isError: hasRequestError });

@@ -73,6 +73,7 @@ describe('useMyTicketsPage', () => {
         seatLabel: 'Row C · Seat 7',
         code: '#TKT-8F3A2',
         purchasedLabel: 'Purchased Dec 17, 2026',
+        isPast: false,
       },
     ]);
     expect(result.current.subhead).toContain('ada@test.dev');

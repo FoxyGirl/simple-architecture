@@ -14,20 +14,20 @@
 
 **Tasks:**
 
-- [ ] Create `web/src/modules/tickets/routes/MyTicketsPage/logic/utils/getIsPastVisit.ts`: pure `getIsPastVisit({ startsAt, now })` → `new Date(startsAt).getTime() < now` (strict less-than; an injected `now` keeps it deterministic); declare its params type in the folder's `logic/utils/types.ts` per `rules/derived-state.md` (single object parameter, one utility per file).
-- [ ] `logic/utils/buildTicketCards.ts`: signature becomes `buildTicketCards(tickets, now)`; every model is stamped with `isPast` via `getIsPastVisit`; add `isPast: boolean` to `TicketCardModel` in `MyTicketsPage/types.ts`. All existing model fields stay byte-identical.
+- [x] Create `web/src/modules/tickets/routes/MyTicketsPage/logic/utils/getIsPastVisit.ts`: pure `getIsPastVisit({ startsAt, now })` → `new Date(startsAt).getTime() < now` (strict less-than; an injected `now` keeps it deterministic); declare its params type in the folder's `logic/utils/types.ts` per `rules/derived-state.md` (single object parameter, one utility per file).
+- [x] `logic/utils/buildTicketCards.ts`: signature becomes `buildTicketCards(tickets, now)`; every model is stamped with `isPast` via `getIsPastVisit`; add `isPast: boolean` to `TicketCardModel` in `MyTicketsPage/types.ts`. All existing model fields stay byte-identical. (The presenter call site now passes a per-visit clock snapshot `visitNow` — a lazy `useState(() => Date.now())` — because the repo's `react-hooks/purity` rule forbids `Date.now()` inside the render/memo path.)
 
 **Tests:**
 
-- [ ] New `logic/utils/tests/getIsPastVisit.test.ts` (red → green), 3 cases: future `startsAt` → `false`; past `startsAt` → `true`; `startsAt` exactly equal to `now` → `false`.
-- [ ] Extend `logic/utils/tests/buildTicketCards.test.ts`: pass an explicit `now`; assert `isPast: false` for the fixture ticket and `isPast: true` for a ticket with a past `startsAt` (extend `tests/fixtures.ts` with an optional `startsAt` override); existing seat-label cases keep passing.
+- [x] New `logic/utils/tests/getIsPastVisit.test.ts` (red → green), 3 cases: future `startsAt` → `false`; past `startsAt` → `true`; `startsAt` exactly equal to `now` → `false`.
+- [x] Extend `logic/utils/tests/buildTicketCards.test.ts`: pass an explicit `now`; assert `isPast: false` for the fixture ticket and `isPast: true` for a ticket with a past `startsAt` (extend `tests/fixtures.ts` with an optional `startsAt` override; its default is now real-clock-relative so upcoming assertions never flip); existing seat-label cases keep passing. The `useMyTicketsPage` exact-shape assertion gained `isPast: false` in the same pass to keep the suite green.
 
 **When ready:** `npm run test:unit -w web` and `npm run typecheck` green; the My Tickets page looks and behaves exactly as before (the flag is produced but not yet consumed).
 
 **Acceptance Criteria:**
 
-- [ ] `getIsPastVisit` implements strict less-than against an injected clock and lives in `MyTicketsPage/logic/utils/` with a single object parameter.
-- [ ] Every `TicketCardModel` carries `isPast`; all previously prepared fields are unchanged.
+- [x] `getIsPastVisit` implements strict less-than against an injected clock and lives in `MyTicketsPage/logic/utils/` with a single object parameter.
+- [x] Every `TicketCardModel` carries `isPast`; all previously prepared fields are unchanged.
 
 ### Phase 2: Split the My Tickets list into upcoming and past sections
 
@@ -37,7 +37,7 @@
 
 **Tasks:**
 
-- [ ] `logic/useMyTicketsPage.ts`: prepare cards with `buildTicketCards(tickets ?? [], Date.now())` inside the existing memo; derive `upcomingCards` (`!isPast`, server order) and `pastCards` (`isPast`, reversed to most-recent-first) plus the single-comparison flags `hasUpcoming` / `hasPast`; keep `hasTickets`, `isEmpty`, loading and error semantics untouched; expose the new lists and flags.
+- [ ] `logic/useMyTicketsPage.ts`: partition the cards already prepared against the per-visit clock snapshot (`visitNow`, established in Phase 1): derive `upcomingCards` (`!isPast`, server order) and `pastCards` (`isPast`, reversed to most-recent-first) plus the single-comparison flags `hasUpcoming` / `hasPast`; keep `hasTickets`, `isEmpty`, loading and error semantics untouched; expose the new lists and flags.
 - [ ] `MyTicketsPage.tsx`: the upcoming list renders `upcomingCards`; a muted one-line note (e.g. "No upcoming visits left — your past visits are below.") renders when `hasTickets && !hasUpcoming`; a "Past visits" section (section heading + card list) renders when `hasPast`; empty/loading/error branches unchanged.
 - [ ] `MyTicketsPage.module.css`: add `.pastSection` (top spacing), `.sectionTitle` (muted section heading) and `.sectionNote` (muted note line) from existing tokens only; regenerate the `.module.css.d.ts` (`npm run css-types`).
 

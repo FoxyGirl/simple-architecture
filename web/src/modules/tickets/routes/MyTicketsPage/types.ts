@@ -8,4 +8,6 @@ export type TicketCardModel = {
   seatLabel: string;
   code: string;
   purchasedLabel: string;
+  /** Whether the showtime has already happened against the preparation clock. */
+  isPast: boolean;
 };

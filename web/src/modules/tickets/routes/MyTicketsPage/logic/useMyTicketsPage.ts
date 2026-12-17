@@ -40,7 +40,7 @@ export const useMyTicketsPage = () => {
 
   useEffect(() => {
     if (!canBuyTicket) {
-      navigate(HOME_PATH);
+      navigate(HOME_PATH, { replace: true });
     }
   }, [canBuyTicket, navigate]);
 

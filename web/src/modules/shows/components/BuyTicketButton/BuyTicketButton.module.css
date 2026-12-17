@@ -12,13 +12,14 @@
   transition:
     color var(--duration-fast) var(--ease-out),
     border-color var(--duration-fast) var(--ease-out),
-    background-color var(--duration-fast) var(--ease-out);
+    transform var(--duration-fast) var(--ease-out);
 }
 
 .button:hover {
   border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--text-primary);
+  border-width: 0;
+  color: var(--accent);
+  transform: scale(1.06);
 }
 
 .button:focus-visible {

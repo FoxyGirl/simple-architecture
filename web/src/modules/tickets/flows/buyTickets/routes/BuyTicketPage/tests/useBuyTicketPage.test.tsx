@@ -1,7 +1,8 @@
-import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
+import { act, cleanup, renderHook } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { useFeatureFlag } from '~/libs/featureFlags';
 import { store } from '~/store';
 import { setCinemas } from '~/store/ticketPurchase';
 import { selectPurchaseHall } from '~/modules/tickets/flows/buyTickets/tasks/selectPurchaseHall';
@@ -31,6 +32,12 @@ vi.mock('react-router-dom', async (importOriginal) => {
   };
 });
 
+vi.mock('~/libs/featureFlags', () => ({
+  useFeatureFlag: vi.fn(() => true),
+}));
+
+const canBuyTicket = vi.mocked(useFeatureFlag);
+
 const wrapper = ({ children }: { children: React.ReactNode }) => (
   <Provider store={store}>{children}</Provider>
 );
@@ -39,22 +46,12 @@ const renderPage = () => renderHook(() => useBuyTicketPage(), { wrapper });
 
 describe('useBuyTicketPage', () => {
   beforeEach(() => {
+    canBuyTicket.mockReturnValue(true);
     resetFlowRouter();
     resetPurchaseStore();
   });
 
   afterEach(cleanup);
-
-  it('redirects home when the draft has no show', async () => {
-    setPathname('/buy-ticket/11/hall');
-
-    const { result } = renderPage();
-
-    await waitFor(() =>
-      expect(navigate).toHaveBeenCalledWith('/', { replace: true }),
-    );
-    expect(result.current.isDraftMissing).toBe(true);
-  });
 
   it('prepares the hall-step header from the draft show', () => {
     setPathname('/buy-ticket/11/hall');

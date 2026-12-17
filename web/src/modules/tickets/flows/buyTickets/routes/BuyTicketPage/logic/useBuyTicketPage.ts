@@ -2,7 +2,8 @@ import { useCallback, useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-import { HOME_PATH, type BuyTicketStep } from '~/constants';
+import { useFeatureFlag } from '~/libs/featureFlags';
+import { HOME_PATH, type BuyTicketStep, FEATURE_FLAG } from '~/constants';
 import {
   selectPurchaseHall,
   selectPurchaseHallId,
@@ -28,6 +29,9 @@ import { resolveFlowStep } from './utils/resolveFlowStep';
 export const useBuyTicketPage = () => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+
+  const canBuyTicket = useFeatureFlag(FEATURE_FLAG.BUY_TICKET);
+
   const show = useSelector(selectPurchaseShow);
   const hall = useSelector(selectPurchaseHall);
   const showtime = useSelector(selectPurchaseShowtime);
@@ -38,10 +42,10 @@ export const useBuyTicketPage = () => {
   const isDraftMissing = show === null;
 
   useEffect(() => {
-    if (isDraftMissing) {
+    if (isDraftMissing || !canBuyTicket) {
       navigate(HOME_PATH, { replace: true });
     }
-  }, [isDraftMissing, navigate]);
+  }, [canBuyTicket, isDraftMissing, navigate]);
 
   const step = resolveFlowStep(pathname);
   const { overline, title, subhead } = getFlowStepMeta({

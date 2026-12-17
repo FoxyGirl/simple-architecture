@@ -13,7 +13,7 @@ import { usePageViewTracking } from './usePageViewTracking';
  * The Routes presenter: it restores the session once on boot, exposes the
  * prepared flags the routes guard on and resolves the path a signed-in
  * visitor leaves the Sign In route for — the guarded route stored in the
- * location state, or the bare Home. The purchase wizard's guard also needs
+ * location state, or the bare Home. The purchase flow's guard also needs
  * the exact step path it is leaving, so it is exposed as the draft's return
  * path through sign-in. The restore's in-flight status is local operation
  * state, never Entity data; `isSessionReady` tells the routes when the

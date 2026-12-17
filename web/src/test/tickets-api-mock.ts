@@ -1,6 +1,6 @@
 import type { Mock } from 'vitest';
 
-import type { PurchaseRequest } from '~/modules/tickets/tasks/purchaseTicket';
+import type { PurchaseRequest } from '~/modules/tickets/flows/buyTickets/tasks/purchaseTicket';
 
 import { toCall } from './api-call';
 

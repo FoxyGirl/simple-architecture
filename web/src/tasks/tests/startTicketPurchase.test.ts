@@ -10,9 +10,9 @@ import {
 } from '~/store/ticketPurchase';
 import type { Show } from '~/types/show';
 
-import { selectPurchaseHall } from '~/modules/tickets/tasks/selectPurchaseHall';
-import { selectPurchaseSeat as selectSeat } from '~/modules/tickets/tasks/selectPurchaseSeat';
-import { selectPurchaseShowtime } from '~/modules/tickets/tasks/selectPurchaseShowtime';
+import { selectPurchaseHall } from '~/modules/tickets/flows/buyTickets/tasks/selectPurchaseHall';
+import { selectPurchaseSeat as selectSeat } from '~/modules/tickets/flows/buyTickets/tasks/selectPurchaseSeat';
+import { selectPurchaseShowtime } from '~/modules/tickets/flows/buyTickets/tasks/selectPurchaseShowtime';
 
 import { startTicketPurchase } from '../startTicketPurchase';
 

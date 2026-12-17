@@ -228,6 +228,35 @@ Ownership rules:
 - The route table (`App/Routes/`) is the only place outside a module that
   imports module barrels.
 
+### Flows (multi-screen scenarios)
+
+A module MAY group a multi-screen scenario — a purchase flow, an onboarding
+sequence — under `src/modules/<module>/flows/<flowName>/`. A flow is a
+grouping level like a module: it has no View, no Presenter, no barrel and no
+`logic/` folder, and it is built from the same kind-named folders:
+
+- `routes/` — the flow's screens, each one a component directory named after
+  the route it serves;
+- `components/` — components reused by several flow screens;
+- `hooks/` — Presenter-level hooks reused by several flow screens;
+- `tasks/` — Tasks reused by several flow screens;
+- `utils/`, `constants.ts` — helpers and constants shared inside the flow,
+  imported directly from their files.
+
+Ownership rules:
+
+- Screens that exist only inside a multi-screen scenario live in
+  `flows/<flowName>/routes/`; standalone screens stay in the module's
+  `routes/`.
+- The nearest-common-ancestor rule is evaluated inside the flow first: code
+  used by two flow screens belongs to the flow's kind-named folder, not to
+  the module. Code shared between the flow and module-level screens stays at
+  the module level.
+- A flow follows the module boundary rule: it MUST NOT import another flow,
+  and the module's screens MUST NOT import the flow's production code.
+- The route table (`App/Routes/`) imports the flow screen barrels directly,
+  next to the module's own screen barrels.
+
 ## Backend (`server/`) organization
 
 The Express workspace mirrors the same ownership rules: every folder publishes

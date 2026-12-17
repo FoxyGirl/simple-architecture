@@ -11,7 +11,10 @@ import { stubTicketsApi } from '~/test/tickets-api-mock';
 
 import { useMyTicketsPage } from '../logic/useMyTicketsPage';
 
-import { navigate, resetWizardRouter } from '../../../tests/wizardHarness';
+import {
+  navigate,
+  resetFlowRouter,
+} from '~/modules/tickets/flows/buyTickets/tests/flowHarness';
 
 import { ticket } from './fixtures';
 
@@ -37,7 +40,7 @@ const renderPage = () => renderHook(() => useMyTicketsPage(), { wrapper });
 
 describe('useMyTicketsPage', () => {
   beforeEach(() => {
-    resetWizardRouter();
+    resetFlowRouter();
     api.mockReset();
     store.dispatch(clearTickets());
     store.dispatch(clearSession());

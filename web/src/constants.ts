@@ -16,14 +16,14 @@ export const LOGIN_PATH = '/login';
 /** The My Tickets route path: the signed-in user's upcoming visits. */
 export const TICKETS_PATH = '/tickets';
 
-/** The ticket-purchase wizard base path: the step routes nest under it as
+/** The ticket-purchase flow base path: the step routes nest under it as
  * `/buy-ticket/:showId/hall|showtime|seat|summary`. */
 export const BUY_TICKET_PATH = '/buy-ticket';
 
 /**
- * The ticket-purchase wizard's step segments, in wizard order. The values are
+ * The ticket-purchase flow's step segments, in flow order. The values are
  * the route segments nested under `BUY_TICKET_PATH`; the shared path builder
- * and the wizard's step indicator both derive from them.
+ * and the flow's step indicator both derive from them.
  */
 export const BUY_TICKET_STEP = {
   HALL: 'hall',
@@ -32,7 +32,7 @@ export const BUY_TICKET_STEP = {
   SUMMARY: 'summary',
 } as const;
 
-/** The union of the wizard steps, derived from the constant. */
+/** The union of the purchase-flow steps, derived from the constant. */
 export type BuyTicketStep =
   (typeof BUY_TICKET_STEP)[keyof typeof BUY_TICKET_STEP];
 

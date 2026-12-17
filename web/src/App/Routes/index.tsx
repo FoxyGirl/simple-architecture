@@ -21,12 +21,12 @@ import { AnalyticsPage } from '~/modules/admin/routes/AnalyticsPage';
 import { FavoritesPage } from '~/modules/shows/routes/FavoritesPage';
 import { HomePage } from '~/modules/shows/routes/HomePage';
 import { SignInPage } from '~/modules/auth/routes/SignInPage';
-import { BuyTicketPage } from '~/modules/tickets/routes/BuyTicketPage';
-import { HallStep } from '~/modules/tickets/routes/HallStep';
+import { BuyTicketPage } from '~/modules/tickets/flows/buyTickets/routes/BuyTicketPage';
+import { HallStep } from '~/modules/tickets/flows/buyTickets/routes/HallStep';
+import { SeatStep } from '~/modules/tickets/flows/buyTickets/routes/SeatStep';
+import { ShowtimeStep } from '~/modules/tickets/flows/buyTickets/routes/ShowtimeStep';
+import { SummaryStep } from '~/modules/tickets/flows/buyTickets/routes/SummaryStep';
 import { MyTicketsPage } from '~/modules/tickets/routes/MyTicketsPage';
-import { SeatStep } from '~/modules/tickets/routes/SeatStep';
-import { ShowtimeStep } from '~/modules/tickets/routes/ShowtimeStep';
-import { SummaryStep } from '~/modules/tickets/routes/SummaryStep';
 
 const redirectState = (from: string): SignInRedirectState => ({ from });
 

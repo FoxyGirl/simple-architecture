@@ -14,24 +14,24 @@
 
 **Tasks:**
 
-- [ ] Move the flow screens (`BuyTicketPage`, `HallStep`, `ShowtimeStep`, `SeatStep`, `SummaryStep` with their `logic/`, `tests/`, styles and barrels) from `web/src/modules/tickets/routes/` into `web/src/modules/tickets/flows/buyTickets/routes/`; `MyTicketsPage` stays in `modules/tickets/routes/`.
-- [ ] Move flow-owned code into `flows/buyTickets/`: `tasks/` (`selectPurchaseHall`, `selectPurchaseShowtime`, `selectPurchaseSeat`, `resetPurchaseDraft`, `fetchCinemas`, `fetchHallSeats`, `purchaseTicket`, `types.ts`, `tests/`), `hooks/useCinemas` (+ tests), `constants.ts`, `utils/` (`getPurchaseStepGuardPath`, `getHallRedirectPath` + tests), `tests/wizardHarness.ts`; `tasks/fetchMyTickets` stays at module level (owned by `MyTicketsPage`).
-- [ ] Rename identifiers and files: `WIZARD_STEPS`→`FLOW_STEPS`, `WIZARD_STEP_LABEL`→`FLOW_STEP_LABEL`, `WIZARD_STEP_TITLE`→`FLOW_STEP_TITLE`, `resolveWizardStep.ts`→`resolveFlowStep.ts`, `getWizardStepMeta.ts`→`getFlowStepMeta.ts` (incl. `WizardStepMeta*` types), `wizardHarness.ts`→`flowHarness.ts`; replace "wizard" with "flow" in comments/JSDoc of all touched files.
-- [ ] Update all import paths: moved files' internal imports, `web/src/App/Routes/index.tsx` (step + shell imports now from `~/modules/tickets/flows/buyTickets/routes/...`), and any app-level references.
-- [ ] Add the `flows/<flowName>/routes/` convention for multi-screen scenarios to the "Module grouping" section of `docs/component-organization.md`.
+- [x] Move the flow screens (`BuyTicketPage`, `HallStep`, `ShowtimeStep`, `SeatStep`, `SummaryStep` with their `logic/`, `tests/`, styles and barrels) from `web/src/modules/tickets/routes/` into `web/src/modules/tickets/flows/buyTickets/routes/`; `MyTicketsPage` stays in `modules/tickets/routes/`.
+- [x] Move flow-owned code into `flows/buyTickets/`: `tasks/` (`selectPurchaseHall`, `selectPurchaseShowtime`, `selectPurchaseSeat`, `resetPurchaseDraft`, `fetchCinemas`, `fetchHallSeats`, `purchaseTicket`, `types.ts`, `tests/`), `hooks/useCinemas` (+ tests), `constants.ts`, `utils/` (`getPurchaseStepGuardPath`, `getHallRedirectPath` + tests), `tests/wizardHarness.ts`; `tasks/fetchMyTickets` stays at module level (owned by `MyTicketsPage`).
+- [x] Rename identifiers and files: `WIZARD_STEPS`→`FLOW_STEPS`, `WIZARD_STEP_LABEL`→`FLOW_STEP_LABEL`, `WIZARD_STEP_TITLE`→`FLOW_STEP_TITLE`, `resolveWizardStep.ts`→`resolveFlowStep.ts`, `getWizardStepMeta.ts`→`getFlowStepMeta.ts` (incl. `WizardStepMeta*` types), `wizardHarness.ts`→`flowHarness.ts`; replace "wizard" with "flow" in comments/JSDoc of all touched files.
+- [x] Update all import paths: moved files' internal imports, `web/src/App/Routes/index.tsx` (step + shell imports now from `~/modules/tickets/flows/buyTickets/routes/...`), and any app-level references.
+- [x] Add the `flows/<flowName>/routes/` convention for multi-screen scenarios to the "Module grouping" section of `docs/component-organization.md`.
 
 **Tests:**
 
-- [ ] Update import paths in all moved suites (`flowHarness` consumers, `useBuyTicketPage.test`, step presenter tests, tasks tests, guard util tests).
-- [ ] `npm run test:unit`, `npm run typecheck`, `npm run lint` green; targeted `npx playwright test e2e/buy-ticket.spec.js` green without spec changes (URLs and texts unchanged).
+- [x] Update import paths in all moved suites (`flowHarness` consumers, `useBuyTicketPage.test`, step presenter tests, tasks tests, guard util tests).
+- [x] `npm run test:unit`, `npm run typecheck`, `npm run lint` green; targeted `npx playwright test e2e/buy-ticket.spec.js` green without spec changes (URLs and texts unchanged).
 
 **When ready:** Flow screens resolve from `flows/buyTickets/routes/`; case-insensitive search for "wizard" returns no hits in the `tickets` module and its app-level references; the purchase flow works at the same URLs; docs describe the `flows/` convention.
 
 **Acceptance Criteria:**
 
-- [ ] All purchase-flow screens live in `web/src/modules/tickets/flows/buyTickets/routes/`; `MyTicketsPage` remains in `web/src/modules/tickets/routes/`; routes `/buy-ticket/:showId/hall|showtime|seat|summary` work as before.
-- [ ] `docs/component-organization.md` contains the `flows/<flowName>/routes/` rule.
-- [ ] Constants and utilities are named `FLOW_STEPS`, `FLOW_STEP_LABEL`, `FLOW_STEP_TITLE`, `resolveFlowStep`, `getFlowStepMeta`, `flowHarness`; "wizard" does not appear in the modified files.
+- [x] All purchase-flow screens live in `web/src/modules/tickets/flows/buyTickets/routes/`; `MyTicketsPage` remains in `web/src/modules/tickets/routes/`; routes `/buy-ticket/:showId/hall|showtime|seat|summary` work as before.
+- [x] `docs/component-organization.md` contains the `flows/<flowName>/routes/` rule.
+- [x] Constants and utilities are named `FLOW_STEPS`, `FLOW_STEP_LABEL`, `FLOW_STEP_TITLE`, `resolveFlowStep`, `getFlowStepMeta`, `flowHarness`; "wizard" does not appear in the modified files.
 
 ### Phase 2: Backend multi-seat ticket contract
 

@@ -22,7 +22,7 @@ const EMPTY_STATE: TicketPurchaseState = {
 
 const ticketPurchaseSlice = createSlice({
   name: 'ticketPurchase',
-  // The store is the single source of truth of the wizard draft: it survives
+  // The store is the single source of truth of the flow draft: it survives
   // the navigation between the step routes, and nothing hydrates it from the
   // URL.
   initialState: EMPTY_STATE,
@@ -71,7 +71,7 @@ const ticketPurchaseSlice = createSlice({
     // Logout and a failed boot restore reset the Entity, so no draft or
     // cached catalog of a previous user survives a user switch. Sign-in keeps
     // a guest-started draft on purpose: the Buy Ticket flow starts it before
-    // the `/login` detour and resumes the same wizard after sign-in.
+    // the `/login` detour and resumes the same flow after sign-in.
     clearTicketPurchase: () => ({
       ...EMPTY_STATE,
       draft: { ...EMPTY_DRAFT },

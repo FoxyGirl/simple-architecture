@@ -52,6 +52,7 @@ export const ShowCard = memo((props: ShowCardProps) => {
             {canBuyTicket && (
               <BuyTicketButton
                 showName={props.show.name}
+                variant="icon"
                 onBuyTicket={() => props.onBuyTicket?.(props.show)}
               />
             )}

@@ -43,12 +43,27 @@
   line-height: 1.55;
 }
 
+/* Floor matching the seat step's map height so the Back/Next footer sits at
+   roughly the same place on every step; taller steps (Summary) still grow
+   past it. */
+.stepBody {
+  min-height: 384px;
+}
+
 .footer {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: space-between;
   gap: var(--space-sm);
   margin-top: var(--space-lg);
   padding-top: var(--space-md);
   border-top: 1px solid var(--border);
+}
+
+.footer button:only-child {
+  margin-left: auto;
+}
+
+.backButton {
+  border-radius: var(--radius-btn);
 }

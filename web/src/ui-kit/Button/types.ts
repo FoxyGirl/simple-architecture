@@ -16,5 +16,6 @@ export type ButtonProps = {
   type?: 'button' | 'submit';
   variant?: ButtonVariant;
   disabled?: boolean;
+  className?: string;
   onClick?: () => void;
 };

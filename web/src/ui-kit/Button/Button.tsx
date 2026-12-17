@@ -17,11 +17,12 @@ export const Button = memo(
     type = 'button',
     variant = 'secondary',
     disabled = false,
+    className = '',
     onClick,
   }: ButtonProps) => (
     <button
       type={type}
-      className={clsx(styles.button, styles[variant])}
+      className={clsx(styles.button, styles[variant], className)}
       disabled={disabled}
       onClick={onClick}
     >

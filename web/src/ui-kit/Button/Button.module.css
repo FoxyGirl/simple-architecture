@@ -46,7 +46,6 @@
 
 /* Main call to action: the Sign In page's form submit. */
 .primary {
-  margin-top: var(--space-xs);
   padding: 11px 14px;
   border: 1px solid var(--accent-border);
   border-radius: var(--radius-btn);

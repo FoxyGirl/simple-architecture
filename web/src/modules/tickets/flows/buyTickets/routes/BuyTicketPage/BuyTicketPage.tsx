@@ -41,10 +41,14 @@ export const BuyTicketPage = memo(() => {
 
       <StepIndicator currentStep={step} onSelectStep={onSelectStep} />
 
-      <Outlet />
+      <div className={styles.stepBody}>
+        <Outlet />
+      </div>
 
       <footer className={styles.footer}>
-        {backPath !== null && <Button label="Back" onClick={onBack} />}
+        {backPath !== null && (
+          <Button className={styles.backButton} label="Back" onClick={onBack} />
+        )}
 
         {nextPath !== null && (
           <Button

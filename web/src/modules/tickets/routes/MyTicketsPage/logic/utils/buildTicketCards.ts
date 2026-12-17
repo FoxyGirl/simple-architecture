@@ -1,4 +1,4 @@
-import type { Ticket } from '~/types/tickets';
+import type { SeatRef, Ticket } from '~/types/tickets';
 
 import type { TicketCardModel } from '../../types';
 
@@ -8,6 +8,9 @@ const formatPurchasedDate = (iso: string): string =>
     day: 'numeric',
     year: 'numeric',
   });
+
+const formatSeat = (seat: SeatRef): string =>
+  `Row ${seat.row} · Seat ${seat.number}`;
 
 /**
  * Narrows the backend-owned tickets to the fields the card renders. The
@@ -21,7 +24,7 @@ export const buildTicketCards = (tickets: Ticket[]): TicketCardModel[] =>
     posterUrl: ticket.show.image?.medium ?? null,
     hallName: ticket.hallName,
     showtimeLabel: ticket.showtimeLabel,
-    seatLabel: `Row ${ticket.seat.row} · Seat ${ticket.seat.number}`,
+    seatLabel: ticket.seats.map(formatSeat).join(', '),
     code: `#TKT-${ticket.id.replaceAll('-', '').slice(0, 5).toUpperCase()}`,
     purchasedLabel: `Purchased ${formatPurchasedDate(ticket.purchasedAt)}`,
   }));

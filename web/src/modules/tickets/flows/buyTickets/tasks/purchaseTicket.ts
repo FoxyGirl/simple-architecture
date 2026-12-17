@@ -14,7 +14,7 @@ export type PurchaseRequest = {
   show: Show;
   hallId: string;
   showtimeId: string;
-  seat: SeatRef;
+  seats: SeatRef[];
 };
 
 const requestPurchase = (input: PurchaseRequest): Promise<Ticket> =>

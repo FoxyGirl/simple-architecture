@@ -80,21 +80,22 @@ export const trackFlagDelete = (flagName: string): void =>
 export const trackAnalyticsUserSelect = (userId: string): void =>
   track(ANALYTICS_EVENT.ANALYTICS_USER_SELECT, { userId });
 
-/** The ticket a completed purchase produced: the screening and seat snapshot
+/** The ticket a completed purchase produced: the screening and seats snapshot
  * the viewer describes. */
 type TrackedTicket = {
   show: TrackedShow;
   hallName: string;
   showtimeLabel: string;
-  seat: { row: string; number: number };
+  seats: { row: string; number: number }[];
 };
 
-/** A purchase was confirmed; carries the show, screening and seat. */
+/** A purchase was confirmed; carries the show, screening and every seat. */
 export const trackTicketPurchased = (ticket: TrackedTicket): void =>
   track(ANALYTICS_EVENT.TICKET_PURCHASED, {
     showId: ticket.show.id,
     showName: ticket.show.name,
     hallName: ticket.hallName,
     showtimeLabel: ticket.showtimeLabel,
-    seat: `${ticket.seat.row}${ticket.seat.number}`,
+    seats: ticket.seats.map((seat) => `${seat.row}${seat.number}`).join(', '),
+    ticketCount: ticket.seats.length,
   });

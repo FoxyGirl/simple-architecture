@@ -39,6 +39,6 @@ export const ticket = (id = 't-1'): Ticket => ({
   showtimeId: 'hall-1-st-2',
   startsAt: '2026-12-19T18:30:00.000Z',
   showtimeLabel: 'Sat, Dec 19 · 18:30',
-  seat: { row: 'C', number: 7 },
+  seats: [{ row: 'C', number: 7 }],
   purchasedAt: '2026-12-17T10:00:00.000Z',
 });

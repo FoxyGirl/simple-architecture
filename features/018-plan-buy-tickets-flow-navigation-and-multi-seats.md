@@ -65,22 +65,22 @@
 
 **Tasks:**
 
-- [ ] `web/src/types/tickets.ts`: `Ticket.seat` → `Ticket.seats: SeatRef[]`.
-- [ ] `flows/buyTickets/tasks/purchaseTicket.ts`: `PurchaseRequest.seat` → `seats: SeatRef[]`; `useSummaryStep` passes `seats: [seat]` (single-seat draft at this stage).
-- [ ] `MyTicketsPage/logic/utils/buildTicketCards.ts`: build the seat label from `ticket.seats` (all seats joined, one seat renders exactly as today: `Row C · Seat 5`); adjust `TicketCard` model/types only if needed.
-- [ ] `web/src/libs/analytics/adapters/track.ts`: `TrackedTicket.seats: { row; number }[]`; the `ticket_purchased` payload carries the joined seat list and the ticket count instead of a single `seat`.
+- [x] `web/src/types/tickets.ts`: `Ticket.seat` → `Ticket.seats: SeatRef[]`.
+- [x] `flows/buyTickets/tasks/purchaseTicket.ts`: `PurchaseRequest.seat` → `seats: SeatRef[]`; `useSummaryStep` passes `seats: [seat]` (single-seat draft at this stage).
+- [x] `MyTicketsPage/logic/utils/buildTicketCards.ts`: build the seat label from `ticket.seats` (all seats joined, one seat renders exactly as today: `Row C · Seat 5`); adjust `TicketCard` model/types only if needed.
+- [x] `web/src/libs/analytics/adapters/track.ts`: `TrackedTicket.seats: { row; number }[]`; the `ticket_purchased` payload carries the joined seat list and the ticket count instead of a single `seat`.
 
 **Tests:**
 
-- [ ] Update `purchaseTasks.test.ts` (request body carries `seats`), `buildTicketCards` assertions in the My Tickets suite, and `web/src/libs/analytics/adapters/tests/helpers.test.ts` for the new payload.
-- [ ] `npm run test:unit`, `npm run typecheck` green; targeted E2E `e2e/buy-ticket.spec.js` green without spec changes (single-seat display texts unchanged).
+- [x] Update `purchaseTasks.test.ts` (request body carries `seats`), `buildTicketCards` assertions in the My Tickets suite, and `web/src/libs/analytics/adapters/tests/helpers.test.ts` for the new payload.
+- [x] `npm run test:unit`, `npm run typecheck` green; targeted E2E `e2e/buy-ticket.spec.js` green without spec changes (single-seat display texts unchanged).
 
 **When ready:** A full purchase (one seat) completes through the new backend contract; My Tickets and analytics render the new payload.
 
 **Acceptance Criteria:**
 
-- [ ] The purchase request sends `seats: SeatRef[]` and the created ticket renders in My Tickets with the same visible texts as before for a single seat.
-- [ ] The `ticket_purchased` event payload reflects the seats array and count; the viewer timeline still shows the purchase.
+- [x] The purchase request sends `seats: SeatRef[]` and the created ticket renders in My Tickets with the same visible texts as before for a single seat.
+- [x] The `ticket_purchased` event payload reflects the seats array and count; the viewer timeline still shows the purchase.
 
 ### Phase 4: Manual navigation — Back/Next footer, no auto-advance
 

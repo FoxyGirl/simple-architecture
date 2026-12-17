@@ -31,7 +31,7 @@ const purchase = {
   show: show(11),
   hallId: 'hall-1',
   showtimeId: 'hall-1-st-2',
-  seat: { row: 'C', number: 7 },
+  seats: [{ row: 'C', number: 7 }],
 };
 
 describe('purchase tasks', () => {

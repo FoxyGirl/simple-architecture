@@ -7,7 +7,7 @@ import styles from './TicketCard.module.css';
 
 /**
  * One purchased ticket: the show poster and title, the confirmed marker, the
- * hall, showtime and seat, plus the ticket code and purchase date. Every
+ * hall, showtime and seats, plus the ticket code and purchase date. Every
  * value arrives prepared from the page presenter.
  */
 export const TicketCard = memo(

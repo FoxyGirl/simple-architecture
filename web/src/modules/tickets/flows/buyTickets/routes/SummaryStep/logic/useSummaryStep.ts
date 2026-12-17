@@ -83,7 +83,7 @@ export const useSummaryStep = () => {
       show,
       hallId: hall.id,
       showtimeId: showtime.id,
-      seat,
+      seats: [seat],
     });
 
     if (result.status === STATUS.ERROR) {

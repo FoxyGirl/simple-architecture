@@ -62,7 +62,14 @@ export const describeEvent = (
     return `Selected "${text(payload, 'userId')}" in Analytics`;
   }
   if (name === ANALYTICS_EVENT.TICKET_PURCHASED) {
-    return `Bought a ticket for ${text(payload, 'showName')} — ${text(payload, 'hallName')}, ${text(payload, 'showtimeLabel')}, seat ${text(payload, 'seat')}`;
+    const seats = text(payload, 'seats') || text(payload, 'seat');
+    const count = text(payload, 'ticketCount');
+    const seatLabel =
+      count === '' || count === '1'
+        ? `seat ${seats}`
+        : `seats ${seats} (${count} tickets)`;
+
+    return `Bought a ticket for ${text(payload, 'showName')} — ${text(payload, 'hallName')}, ${text(payload, 'showtimeLabel')}, ${seatLabel}`;
   }
 
   return name;

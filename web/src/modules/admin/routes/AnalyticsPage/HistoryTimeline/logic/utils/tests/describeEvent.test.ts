@@ -6,8 +6,7 @@ import { EVENT_KIND } from '../../../constants';
 import { describeEvent } from '../describeEvent';
 import { eventKind } from '../eventKind';
 
-// The Timeline renders human-readable descriptions derived from the catalog
-// name and the stamped payload (PRD 015); unknown names render as-is.
+// Timeline descriptions derive from the catalog name and stamped payload.
 describe('describeEvent', () => {
   it('describes navigation and boot events', () => {
     expect(describeEvent(ANALYTICS_EVENT.APP_BOOT, {})).toBe(
@@ -78,6 +77,17 @@ describe('describeEvent', () => {
       }),
     ).toBe(
       'Bought a ticket for Space Tour — Hall 2 · Orion, Sun, Dec 20 · 12:30, seat C5',
+    );
+    expect(
+      describeEvent(ANALYTICS_EVENT.TICKET_PURCHASED, {
+        showName: 'Space Tour',
+        hallName: 'Hall 2 · Orion',
+        showtimeLabel: 'Sun, Dec 20 · 12:30',
+        seats: 'C5, C6',
+        ticketCount: 2,
+      }),
+    ).toBe(
+      'Bought a ticket for Space Tour — Hall 2 · Orion, Sun, Dec 20 · 12:30, seats C5, C6 (2 tickets)',
     );
   });
 

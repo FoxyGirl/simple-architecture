@@ -32,13 +32,14 @@ const TICKET = {
   show: SHOW,
   hallName: 'Hall 1 · Nova',
   showtimeLabel: 'Sat, Dec 19 · 18:30',
-  seat: { row: 'C', number: 7 },
+  seats: [
+    { row: 'C', number: 7 },
+    { row: 'C', number: 8 },
+  ],
 };
 
-// The helper suites drive the real lib through its configuration seam with
-// a fake transport — no request leaves the suite, and the injected session
-// reader is signed in so attribution adds no `anonymousId` noise to the
-// asserted contract.
+// Drive the real lib through its configuration seam with a fake transport
+// and a signed-in session reader; no request leaves the suite.
 describe('analytics typed helpers', () => {
   let sent: AnalyticsEvent[][];
 
@@ -111,7 +112,8 @@ describe('analytics typed helpers', () => {
         showName: 'Show One',
         hallName: 'Hall 1 · Nova',
         showtimeLabel: 'Sat, Dec 19 · 18:30',
-        seat: 'C7',
+        seats: 'C7, C8',
+        ticketCount: 2,
       },
     ]);
   });

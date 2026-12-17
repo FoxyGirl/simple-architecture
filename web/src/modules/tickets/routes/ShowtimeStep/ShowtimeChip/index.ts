@@ -1,0 +1,1 @@
+export { ShowtimeChip } from './ShowtimeChip';

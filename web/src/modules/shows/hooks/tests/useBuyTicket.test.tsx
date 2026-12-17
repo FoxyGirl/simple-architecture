@@ -1,0 +1,58 @@
+import { act, renderHook } from '@testing-library/react';
+import { Provider } from 'react-redux';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { store } from '~/store';
+import { clearSession, setSession } from '~/store/session';
+import {
+  clearTicketPurchase,
+  selectPurchaseShow,
+} from '~/store/ticketPurchase';
+import type { Show } from '~/types/show';
+
+import { useBuyTicket } from '../useBuyTicket';
+
+import { navigate, resetBuyTicketRouter } from './buyTicketHarness';
+
+vi.mock('react-router-dom', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('react-router-dom')>();
+
+  return { ...actual, useNavigate: () => navigate };
+});
+
+const show = (id: number): Show =>
+  ({ id, name: `Show ${id}`, genres: ['Drama'] }) as Show;
+
+const wrapper = ({ children }: { children: React.ReactNode }) => (
+  <Provider store={store}>{children}</Provider>
+);
+
+const renderBuyTicket = () => renderHook(() => useBuyTicket(), { wrapper });
+
+describe('useBuyTicket', () => {
+  beforeEach(() => {
+    resetBuyTicketRouter();
+    store.dispatch(clearSession());
+    store.dispatch(clearTicketPurchase());
+  });
+
+  it('starts the draft and opens the hall step when signed in', () => {
+    store.dispatch(setSession({ email: 'ada@example.com' }));
+
+    const { result } = renderBuyTicket();
+    act(() => result.current(show(11)));
+
+    expect(selectPurchaseShow(store.getState())).toEqual(show(11));
+    expect(navigate).toHaveBeenCalledWith('/buy-ticket/11/hall');
+  });
+
+  it('starts the draft and books the wizard return path through sign-in', () => {
+    const { result } = renderBuyTicket();
+    act(() => result.current(show(11)));
+
+    expect(selectPurchaseShow(store.getState())).toEqual(show(11));
+    expect(navigate).toHaveBeenCalledWith('/login', {
+      state: { from: '/buy-ticket/11/hall' },
+    });
+  });
+});

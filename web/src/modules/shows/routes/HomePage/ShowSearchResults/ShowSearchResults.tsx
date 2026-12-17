@@ -1,6 +1,8 @@
 import { memo } from 'react';
 import { Eraser, RotateCcw, SearchX, TriangleAlert } from 'lucide-react';
 
+import type { Show } from '~/types/show';
+
 import type { SearchStatus } from '../types';
 
 import { useShowSearchResults } from './logic/useShowSearchResults';
@@ -14,10 +16,11 @@ type ShowSearchResultsProps = {
   status: SearchStatus;
   onRetry: () => void;
   onClear: () => void;
+  onBuyTicket: (show: Show) => void;
 };
 
 export const ShowSearchResults = memo(
-  ({ status, onRetry, onClear }: ShowSearchResultsProps) => {
+  ({ status, onRetry, onClear, onBuyTicket }: ShowSearchResultsProps) => {
     const {
       hasDataFrame,
       isLoading,
@@ -67,7 +70,7 @@ export const ShowSearchResults = memo(
           />
         )}
 
-        {hasDataFrame && <ResultsFrame />}
+        {hasDataFrame && <ResultsFrame onBuyTicket={onBuyTicket} />}
       </section>
     );
   },

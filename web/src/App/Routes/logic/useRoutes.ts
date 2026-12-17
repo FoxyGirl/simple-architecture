@@ -13,9 +13,11 @@ import { usePageViewTracking } from './usePageViewTracking';
  * The Routes presenter: it restores the session once on boot, exposes the
  * prepared flags the routes guard on and resolves the path a signed-in
  * visitor leaves the Sign In route for — the guarded route stored in the
- * location state, or the bare Home. The restore's in-flight status is local
- * operation state, never Entity data; `isSessionReady` tells the routes when
- * the answer has landed, `isAuthenticated` is the prepared session flag.
+ * location state, or the bare Home. The purchase wizard's guard also needs
+ * the exact step path it is leaving, so it is exposed as the draft's return
+ * path through sign-in. The restore's in-flight status is local operation
+ * state, never Entity data; `isSessionReady` tells the routes when the
+ * answer has landed, `isAuthenticated` is the prepared session flag.
  * Signing in or out keeps the same prepared flags — the session Entity is
  * the single source. The StrictMode double-mount restores only once.
  */
@@ -43,5 +45,6 @@ export const useRoutes = () => {
     isAuthenticated,
     isAnalyticsViewer,
     signInReturnPath,
+    buyTicketReturnPath: location.pathname,
   };
 };

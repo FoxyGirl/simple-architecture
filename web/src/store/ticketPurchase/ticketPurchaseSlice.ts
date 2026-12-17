@@ -68,9 +68,10 @@ const ticketPurchaseSlice = createSlice({
     setSeatMapError(state, action: PayloadAction<string | null>) {
       state.seatMapError = action.payload;
     },
-    // The auth Tasks reset the Entity on sign-in, logout and a failed boot
-    // restore, so no draft or cached catalog of a previous user survives a
-    // user switch.
+    // Logout and a failed boot restore reset the Entity, so no draft or
+    // cached catalog of a previous user survives a user switch. Sign-in keeps
+    // a guest-started draft on purpose: the Buy Ticket flow starts it before
+    // the `/login` detour and resumes the same wizard after sign-in.
     clearTicketPurchase: () => ({
       ...EMPTY_STATE,
       draft: { ...EMPTY_DRAFT },

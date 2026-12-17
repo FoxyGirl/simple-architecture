@@ -3,6 +3,8 @@ import { Navigate, Route, Routes as RoutesWrapper } from 'react-router-dom';
 import {
   ADMIN_PATH,
   ANALYTICS_PATH,
+  BUY_TICKET_PATH,
+  BUY_TICKET_STEP,
   FAVORITES_PATH,
   HOME_PATH,
   LOGIN_PATH,
@@ -18,6 +20,9 @@ import { AnalyticsPage } from '~/modules/admin/routes/AnalyticsPage';
 import { FavoritesPage } from '~/modules/shows/routes/FavoritesPage';
 import { HomePage } from '~/modules/shows/routes/HomePage';
 import { SignInPage } from '~/modules/auth/routes/SignInPage';
+import { BuyTicketPage } from '~/modules/tickets/routes/BuyTicketPage';
+import { HallStep } from '~/modules/tickets/routes/HallStep';
+import { ShowtimeStep } from '~/modules/tickets/routes/ShowtimeStep';
 
 const adminRedirectState = {
   from: ADMIN_PATH,
@@ -33,7 +38,12 @@ export const Routes = () => {
     isAuthenticated,
     isAnalyticsViewer,
     signInReturnPath,
+    buyTicketReturnPath,
   } = useRoutes();
+
+  const buyTicketRedirectState = {
+    from: buyTicketReturnPath,
+  } satisfies SignInRedirectState;
 
   return (
     <RoutesWrapper>
@@ -52,6 +62,26 @@ export const Routes = () => {
           [isSessionReady, () => <Navigate to={HOME_PATH} replace />],
         ])}
       />
+      <Route
+        path={`${BUY_TICKET_PATH}/:showId`}
+        element={firstMatching([
+          [isAuthenticated, () => <BuyTicketPage />],
+          [
+            isSessionReady,
+            () => (
+              <Navigate
+                to={LOGIN_PATH}
+                state={buyTicketRedirectState}
+                replace
+              />
+            ),
+          ],
+        ])}
+      >
+        <Route index element={<Navigate to={BUY_TICKET_STEP.HALL} replace />} />
+        <Route path={BUY_TICKET_STEP.HALL} element={<HallStep />} />
+        <Route path={BUY_TICKET_STEP.SHOWTIME} element={<ShowtimeStep />} />
+      </Route>
       <Route
         path={ADMIN_PATH}
         element={firstMatching([

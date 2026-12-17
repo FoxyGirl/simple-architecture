@@ -6,6 +6,7 @@ import { formatNetwork } from '~/utils/show-format/formatNetwork';
 import { formatRating } from '~/utils/show-format/formatRating';
 import { formatYear } from '~/utils/show-format/formatYear';
 
+import { BuyTicketButton } from '../BuyTicketButton';
 import { FavoriteButton } from '../FavoriteButton';
 import { ShowStatusBadge } from '../ShowStatusBadge';
 
@@ -18,7 +19,7 @@ import { useShowCard } from './logic/useShowCard';
 import styles from './ShowCard.module.css';
 
 export const ShowCard = memo((props: ShowCardProps) => {
-  const { neonCard, neonTitle } = useShowCard();
+  const { neonCard, neonTitle, canBuyTicket } = useShowCard();
 
   return (
     <article
@@ -48,6 +49,13 @@ export const ShowCard = memo((props: ShowCardProps) => {
           </span>
 
           <span className={styles.badgesRight}>
+            {canBuyTicket && (
+              <BuyTicketButton
+                showName={props.show.name}
+                onBuyTicket={() => props.onBuyTicket?.(props.show)}
+              />
+            )}
+
             <span className={styles.ratingBadge}>
               <Star className={styles.star} size={13} aria-hidden="true" />
               {formatRating(props.show.rating?.average)}

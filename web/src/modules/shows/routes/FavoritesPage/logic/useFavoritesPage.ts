@@ -10,8 +10,8 @@ import {
   selectFavoritesPage,
   selectFavoritesTotalCount,
 } from '~/store/favorites';
-
 import { notify } from '~/features/notification';
+import { useBuyTicket } from '~/modules/shows/hooks/useBuyTicket';
 import { toFavoritesParams } from '~/utils/favorites-state/toFavoritesParams';
 import { pluralize } from '~/utils/pluralize';
 
@@ -26,6 +26,7 @@ import { getIsPaginationVisible } from './utils/getIsPaginationVisible';
 
 export const useFavoritesPage = () => {
   const navigate = useNavigate();
+  const onBuyTicket = useBuyTicket();
 
   const shows = useSelector(selectFavoriteShows);
   const favoritesCount = useSelector(selectFavoritesCount);
@@ -112,6 +113,7 @@ export const useFavoritesPage = () => {
     isFavorite,
     isRemoved,
     toggleFavorite,
+    onBuyTicket,
     selectPage,
     goToHome,
   };

@@ -164,44 +164,53 @@ any show card and complete the hall and showtime steps at their own URLs.
 
 **Tasks:**
 
-- [ ] Create `web/src/modules/shows/components/BuyTicketButton/` (the
+- [x] Create `web/src/modules/shows/components/BuyTicketButton/` (the
       `FavoriteButton` pattern: View + CSS Module + barrel) and render it in
       `ShowCard` and `ShowRowCard`; `useShowCard`/`useShowRowCard` read
       `useFeatureFlag('isBuyTicketEnabled')` and expose the prepared flag —
       the View only branches on it.
-- [ ] Thread an `onBuyTicket` prop through `ShowList`; the `HomePage` and
-      `FavoritesPage` presenters implement it: run `startTicketPurchase(show)`
-      and navigate to `/buy-ticket/:showId/hall` when authenticated, or to
-      `/login` with `state.from` set to that wizard path (the
-      `SignInRedirectState` pattern) when signed out.
-- [ ] Create `web/src/modules/tickets/routes/BuyTicketPage/`: the wizard shell
-      (show name header + step indicator + `<Outlet />`); its presenter guards
-      a missing draft show with a `Navigate` home, and the index route
-      redirects to `hall`.
-- [ ] Create `HallStep` and `ShowtimeStep` screens: presenters load the
+- [x] Thread an `onBuyTicket` prop through `ShowList` (and the Home page's
+      `ShowSearchResults` / `ResultsFrame` between the page and the list);
+      the `HomePage` and `FavoritesPage` presenters implement it through the
+      shared `useBuyTicket` hook: run `startTicketPurchase(show)` (promoted to
+      the app-level `web/src/tasks/` because the shows and tickets modules
+      must not import each other) and navigate to `/buy-ticket/:showId/hall`
+      when authenticated, or to `/login` with `state.from` set to that wizard
+      path (the `SignInRedirectState` pattern) when signed out.
+- [x] Create `web/src/modules/tickets/routes/BuyTicketPage/`: the wizard shell
+      (step header with the show name + step indicator + `<Outlet />`); its
+      presenter guards a missing draft show by navigating home, and the index
+      route redirects to `hall`.
+- [x] Create `HallStep` and `ShowtimeStep` screens: presenters load the
       catalog through `fetchCinemas` on mount (store cache first), expose
       prepared lists/loading/error flags, and on selection run the selection
       Task and navigate to the next step; `ShowtimeStep` without a selected
       hall redirects back to `hall`.
-- [ ] Mount the nested routes in `web/src/App/Routes/index.tsx` behind the
+- [x] Mount the nested routes in `web/src/App/Routes/index.tsx` behind the
       `isAuthenticated` guard (`firstMatching`, redirect to `/login` with the
       wizard return path), importing only the screen barrels.
-- [ ] Write `e2e/buy-ticket.spec.js` first (red): flag on -> Buy Ticket
+- [x] Write `e2e/buy-ticket.spec.js` first (red): flag on -> Buy Ticket
       visible on cards; click while signed out -> `/login` -> after sign-in
       lands on the hall step; select hall -> showtime step URL lists that
       hall's showtimes; select showtime -> advances.
 
 **Tests:**
 
-- [ ] Flag-gating suite for both card variants through
+- [x] Flag-gating suite for both card variants through
       `useFeatureFlagHarness`: button rendered when `isBuyTicketEnabled` is
       true, absent when false.
-- [ ] Page presenter suite: `onBuyTicket` dispatches the draft start and
+- [x] Page presenter suite: `onBuyTicket` dispatches the draft start and
       picks the wizard vs login-redirect destination by session state.
-- [ ] Step presenter suites: selection advances the route; the showtime step
+- [x] Step presenter suites: selection advances the route; the showtime step
       without a hall redirects; a missing draft redirects home.
-- [ ] `npx playwright test e2e/buy-ticket.spec.js` green (stub backend not
+- [x] `npx playwright test e2e/buy-ticket.spec.js` green (stub backend not
       involved — tickets never call TVmaze).
+
+> Recorded decisions: the sign-in Task keeps a guest-started purchase draft
+> (logout and a failed boot restore still reset it), so the `/login` detour
+> can resume the wizard; the shell/step guards navigate from their presenters
+> (Views never call `Navigate`); the showtime step ends at the `/seat` URL —
+> its screen arrives in Phase 6.
 
 **When ready:** From Home or Favorites a user reaches
 `/buy-ticket/:showId/hall`, picks a hall and a showtime, each step visible in
@@ -209,13 +218,13 @@ the URL; signed-out users are returned to the wizard after sign-in.
 
 **Acceptance Criteria:**
 
-- [ ] With `isBuyTicketEnabled` true every show card (grid and row) displays
+- [x] With `isBuyTicketEnabled` true every show card (grid and row) displays
       the button; with the flag false no card displays it.
-- [ ] Clicking Buy Ticket while signed out redirects to `/login`, and after
+- [x] Clicking Buy Ticket while signed out redirects to `/login`, and after
       sign-in the user lands on the purchase flow for the chosen show.
-- [ ] The hall step lists halls from the catalog endpoint; the showtime step
+- [x] The hall step lists halls from the catalog endpoint; the showtime step
       lists only the selected hall's showtimes.
-- [ ] Opening the showtime step without a selected hall redirects to the
+- [x] Opening the showtime step without a selected hall redirects to the
       earliest incomplete step; a missing draft show redirects home.
 
 ### Phase 5: My Tickets Page + Account Bar Link

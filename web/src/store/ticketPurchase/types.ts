@@ -19,8 +19,10 @@ export type TicketPurchaseDraft = {
  * purchases; the client mirrors what it fetched and holds no authoritative
  * data. Loading flags and the decision whether an error message becomes a
  * panel or a toast stay with the Presenters. `clearTicketPurchase` restores
- * this empty state on sign-in, logout and a failed boot restore, so neither
- * a draft nor a cached catalog of a previous user survives a user switch.
+ * this empty state on logout and a failed boot restore, so neither a draft
+ * nor a cached catalog of a previous user survives a user switch; sign-in
+ * keeps the guest-started draft so the `/login` detour can resume the
+ * purchase wizard.
  */
 export type TicketPurchaseState = {
   draft: TicketPurchaseDraft;

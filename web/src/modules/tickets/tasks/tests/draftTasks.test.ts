@@ -10,13 +10,13 @@ import {
   selectPurchaseShowtimeId,
   setCinemas,
 } from '~/store/ticketPurchase';
+import { startTicketPurchase } from '~/tasks/startTicketPurchase';
 import { stubTicketsApi } from '~/test/tickets-api-mock';
 
 import { resetPurchaseDraft } from '../resetPurchaseDraft';
 import { selectPurchaseHall } from '../selectPurchaseHall';
 import { selectPurchaseSeat as selectSeat } from '../selectPurchaseSeat';
 import { selectPurchaseShowtime } from '../selectPurchaseShowtime';
-import { startTicketPurchase } from '../startTicketPurchase';
 
 import { cinema, show } from './fixtures';
 
@@ -38,22 +38,6 @@ describe('purchase draft tasks', () => {
   beforeEach(() => {
     api.mockReset();
     store.dispatch(clearTicketPurchase());
-  });
-
-  it('startTicketPurchase stores the show and drops a previous draft', () => {
-    startTicketPurchase(show(11));
-    selectPurchaseHall('hall-1');
-    selectPurchaseShowtime('hall-1-st-2');
-    selectSeat({ row: 'C', number: 7 });
-
-    startTicketPurchase(show(12));
-
-    expect(draftOf()).toEqual({
-      show: show(12),
-      hallId: null,
-      showtimeId: null,
-      seat: null,
-    });
   });
 
   it('selectPurchaseHall keeps the show and drops the later steps', () => {

@@ -9,6 +9,7 @@ export type ShowCardProps = {
   show: Show;
   isFavorite: boolean;
   onToggleFavorite: (show: Show) => void;
+  onBuyTicket?: (show: Show) => void;
   isRemoved?: boolean;
   isPending?: boolean;
   canFavorite?: boolean;

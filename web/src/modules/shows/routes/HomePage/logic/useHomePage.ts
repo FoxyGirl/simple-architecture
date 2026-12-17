@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 
 import { HOME_PATH, STATUS } from '~/constants';
+import { useBuyTicket } from '~/modules/shows/hooks/useBuyTicket';
 import {
   selectGenresError,
   selectShowsError,
@@ -19,6 +20,7 @@ import { useShowsRequest } from './useShowsRequest';
 export const useHomePage = () => {
   const selection = useSelector(selectSearchState);
   const { search } = selection;
+  const onBuyTicket = useBuyTicket();
 
   // URL reflection of the current page state: while the component is mounted,
   // any change to the selection updates the query string.
@@ -111,5 +113,6 @@ export const useHomePage = () => {
     onQueryChange,
     clearQuery,
     retry,
+    onBuyTicket,
   };
 };

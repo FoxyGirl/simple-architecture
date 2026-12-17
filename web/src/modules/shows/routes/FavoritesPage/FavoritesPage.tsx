@@ -24,6 +24,7 @@ export const FavoritesPage = memo(() => {
     isFavorite,
     isRemoved,
     toggleFavorite,
+    onBuyTicket,
     selectPage,
     goToHome,
   } = useFavoritesPage();
@@ -72,6 +73,7 @@ export const FavoritesPage = memo(() => {
             isFavorite={isFavorite}
             isRemoved={isRemoved}
             onToggleFavorite={toggleFavorite}
+            onBuyTicket={onBuyTicket}
           />
         )}
       </div>

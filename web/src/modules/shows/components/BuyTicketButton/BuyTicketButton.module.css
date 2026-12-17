@@ -1,0 +1,62 @@
+.button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-pill);
+  background: var(--scrim);
+  color: var(--accent-hover);
+  cursor: pointer;
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
+}
+
+.button:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text-primary);
+}
+
+.button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.badge {
+  padding: 7px 12px;
+}
+
+/* The grid card is narrower than the canvas card between the desktop
+   breakpoint and the full 1248px content width: collapse the label so the
+   poster badge row keeps the status and rating badges inside the card. */
+@media (max-width: 1249px) {
+  .badge {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+  }
+
+  .badge .label {
+    display: none;
+  }
+}
+
+.icon {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+}
+
+.label {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: var(--weight-semibold);
+}
+
+.ticketIcon {
+  display: block;
+}

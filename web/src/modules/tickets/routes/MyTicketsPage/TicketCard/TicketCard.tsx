@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import clsx from 'clsx';
 import { Armchair, Clock, MapPin } from 'lucide-react';
 
 import type { TicketCardModel } from '../types';
@@ -6,9 +7,10 @@ import type { TicketCardModel } from '../types';
 import styles from './TicketCard.module.css';
 
 /**
- * One purchased ticket: the show poster and title, the confirmed marker, the
- * hall, showtime and seats, plus the ticket code and purchase date. Every
- * value arrives prepared from the page presenter.
+ * One purchased ticket: the show poster and title, the status badge (green
+ * "Confirmed" or grey "Past visit"), the hall, showtime and seats, plus the
+ * ticket code and purchase date. Past visits render muted. Every value
+ * arrives prepared from the page presenter.
  */
 export const TicketCard = memo(
   ({
@@ -19,8 +21,9 @@ export const TicketCard = memo(
     seatLabel,
     code,
     purchasedLabel,
+    isPast,
   }: TicketCardModel) => (
-    <article className={styles.card}>
+    <article className={clsx(styles.card, { [styles.cardPast]: isPast })}>
       <div className={styles.poster}>
         {posterUrl !== null ? (
           <img
@@ -38,9 +41,9 @@ export const TicketCard = memo(
         <div className={styles.titleRow}>
           <h2 className={styles.title}>{showName}</h2>
 
-          <span className={styles.confirmed}>
-            <span className={styles.confirmedDot} aria-hidden="true" />
-            Confirmed
+          <span className={clsx(styles.badge, { [styles.badgePast]: isPast })}>
+            <span className={styles.badgeDot} aria-hidden="true" />
+            {isPast ? 'Past visit' : 'Confirmed'}
           </span>
         </div>
 

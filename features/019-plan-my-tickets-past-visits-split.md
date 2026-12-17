@@ -63,23 +63,23 @@
 
 **Tasks:**
 
-- [ ] `TicketCard/TicketCard.tsx`: consume `isPast` — badge label switches between "Confirmed" and "Past visit" and the badge/card take modifier classes via `clsx`; no other markup changes.
-- [ ] `TicketCard/TicketCard.module.css`: rename `.confirmed` / `.confirmedDot` to `.badge` / `.badgeDot` driven by a `--badge-dot` custom property (default `var(--running)`, mirroring the `ShowStatusBadge` pattern); add `.badgePast` (dot `var(--ended)`, label `var(--text-muted)`) and a `.cardPast` muted modifier (reduced emphasis, hover glow removed); regenerate the `.module.css.d.ts`.
-- [ ] Update `design/ScreenScout-design.pen` through the pen.dev MCP tools: the past card state (grey "Past visit" badge, muted card) and the "Past visits" section on the My Tickets screen; reuse existing tokens only (`--ended`, `--text-muted`), so `web/src/styles/tokens.css` stays untouched.
-- [ ] Final verification: `npm run test:unit`, `npm run typecheck`, `npm run lint`, `npx prettier --check` on the touched files, and the targeted `npx playwright test e2e/buy-ticket.spec.js`.
+- [x] `TicketCard/TicketCard.tsx`: consume `isPast` — badge label switches between "Confirmed" and "Past visit" and the badge/card take modifier classes via `clsx`; no other markup changes.
+- [x] `TicketCard/TicketCard.module.css`: rename `.confirmed` / `.confirmedDot` to `.badge` / `.badgeDot` driven by a `--badge-dot` custom property (default `var(--running)`, mirroring the `ShowStatusBadge` pattern); add `.badgePast` (dot `var(--ended)`, label `var(--text-muted)`) and a `.cardPast` muted modifier (reduced emphasis, hover glow removed); regenerate the `.module.css.d.ts`.
+- [x] Update `design/ScreenScout-design.pen` through the pen.dev MCP tools: the past card state (grey "Past visit" badge, muted card) and the "Past visits" section on the My Tickets screen; reuse existing tokens only (`--ended`, `--text-muted`), so `web/src/styles/tokens.css` stays untouched.
+- [x] Final verification: `npm run test:unit`, `npm run typecheck`, `npm run lint`, `npx prettier --check` on the touched files, and the targeted `npx playwright test e2e/buy-ticket.spec.js`.
 
 **Tests:**
 
-- [ ] No new unit suites (the phase is visual state; AGENTS rules forbid tests for trivial markup) — regression coverage comes from the Phase 1–2 suites plus the updated `useMyTicketsPage` shape assertions.
-- [ ] Targeted `npx playwright test e2e/buy-ticket.spec.js` green with the new badge markup; visual cross-check of the implemented past card and section against the updated canvas frame.
+- [x] No new unit suites (the phase is visual state; AGENTS rules forbid tests for trivial markup) — regression coverage comes from the Phase 1–2 suites plus the updated `useMyTicketsPage` shape assertions.
+- [x] Targeted `npx playwright test e2e/buy-ticket.spec.js` green with the new badge markup; visual cross-check of the implemented past card and section against the updated canvas frame (screenshots of the My Tickets screen and the past card detail).
 
 **When ready:** Past cards render muted with the grey "Past visit" badge; upcoming cards are pixel-identical to today; the canvas My Tickets screen documents both states; every repository check passes.
 
 **Acceptance Criteria:**
 
-- [ ] Past ticket cards show the grey "Past visit" badge (grey dot, muted label) and a muted card without hover glow; upcoming cards keep the green "Confirmed" badge and current styling.
-- [ ] `design/ScreenScout-design.pen` contains the past card state and the "Past visits" section; no new CSS tokens were added.
-- [ ] `npm run typecheck`, `npm run lint`, `npm run test:unit` and the targeted E2E spec pass without errors.
+- [x] Past ticket cards show the grey "Past visit" badge (grey dot, muted label) and a muted card without hover glow; upcoming cards keep the green "Confirmed" badge and current styling.
+- [x] `design/ScreenScout-design.pen` contains the past card state and the "Past visits" section; no new CSS tokens were added.
+- [x] `npm run typecheck`, `npm run lint`, `npm run test:unit` and the targeted E2E spec pass without errors.
 
 ## Verification Notes
 

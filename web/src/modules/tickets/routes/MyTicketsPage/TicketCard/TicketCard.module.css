@@ -18,6 +18,16 @@
   box-shadow: var(--glow-accent-soft);
 }
 
+/* The past visit card reads muted: reduced emphasis and no hover glow. */
+.cardPast {
+  opacity: 0.65;
+}
+
+.cardPast:hover {
+  border-color: var(--border);
+  box-shadow: var(--shadow-card);
+}
+
 .poster {
   flex: none;
   overflow: hidden;
@@ -68,7 +78,15 @@
   line-height: var(--leading-tight);
 }
 
-.confirmed {
+/*
+ * The status badge carries its dot colour through --badge-dot, mirroring the
+ * ShowStatusBadge pattern: the default is the green "Confirmed" tone, while
+ * the past modifier switches the dot to the grey status colour and mutes the
+ * label.
+ */
+.badge {
+  --badge-dot: var(--running);
+
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -81,12 +99,18 @@
   font-weight: var(--weight-medium);
 }
 
-.confirmedDot {
+.badgePast {
+  --badge-dot: var(--ended);
+
+  color: var(--text-muted);
+}
+
+.badgeDot {
   flex: none;
   width: 6px;
   height: 6px;
   border-radius: var(--radius-pill);
-  background: var(--running);
+  background: var(--badge-dot);
 }
 
 .metaRow {

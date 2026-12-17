@@ -22547,6 +22547,54 @@
                       }
                     }
                   ]
+                },
+                {
+                  "type": "frame",
+                  "id": "m7qHb",
+                  "name": "PastSection",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 16,
+                  "padding": [
+                    16,
+                    0,
+                    0,
+                    0
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "fOYii",
+                      "name": "SectionTitle",
+                      "fill": "$text-muted",
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "700",
+                      "letterSpacing": 1.6,
+                      "content": "PAST VISITS"
+                    },
+                    {
+                      "id": "GXftm",
+                      "type": "ref",
+                      "ref": "PJezo",
+                      "name": "Ticket Past",
+                      "opacity": 0.65,
+                      "descendants": {
+                        "s8wqj": {
+                          "fill": "$ended",
+                          "name": "PastDot"
+                        },
+                        "r3EUQ": {
+                          "content": "Past visit",
+                          "fill": "$text-muted",
+                          "name": "PastLabel"
+                        },
+                        "OyyNQ": {
+                          "content": "Mon, Dec 15 · 20:00"
+                        }
+                      }
+                    }
+                  ]
                 }
               ]
             }

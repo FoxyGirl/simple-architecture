@@ -8,15 +8,19 @@ import styles from './MyTicketsPage.module.css';
 
 /**
  * The My Tickets page: the signed-in user's upcoming visits as ticket cards,
- * the empty state for a fresh account and the retryable failure panel. The
- * presenter owns the fetch and every prepared flag; the View only composes
- * them.
+ * a muted note when every visit already happened, the past visits section
+ * below it, the empty state for a fresh account and the retryable failure
+ * panel. The presenter owns the fetch and every prepared flag; the View only
+ * composes them.
  */
 export const MyTicketsPage = memo(() => {
   const {
     subhead,
-    ticketCards,
+    upcomingCards,
+    pastCards,
     hasTickets,
+    hasUpcoming,
+    hasPast,
     isLoading,
     isError,
     isEmpty,
@@ -75,12 +79,30 @@ export const MyTicketsPage = memo(() => {
         </div>
       )}
 
-      {hasTickets && (
+      {hasUpcoming && (
         <div className={styles.tickets}>
-          {ticketCards.map((ticket) => (
+          {upcomingCards.map((ticket) => (
             <TicketCard key={ticket.id} {...ticket} />
           ))}
         </div>
+      )}
+
+      {hasTickets && !hasUpcoming && (
+        <p className={styles.sectionNote}>
+          No upcoming visits left — your past visits are below.
+        </p>
+      )}
+
+      {hasPast && (
+        <section className={styles.pastSection}>
+          <h2 className={styles.sectionTitle}>Past visits</h2>
+
+          <div className={styles.tickets}>
+            {pastCards.map((ticket) => (
+              <TicketCard key={ticket.id} {...ticket} />
+            ))}
+          </div>
+        </section>
       )}
     </section>
   );

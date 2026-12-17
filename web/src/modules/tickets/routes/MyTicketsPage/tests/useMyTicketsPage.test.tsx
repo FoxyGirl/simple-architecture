@@ -63,7 +63,9 @@ describe('useMyTicketsPage', () => {
     ]);
     expect(result.current.hasTickets).toBe(true);
     expect(result.current.isEmpty).toBe(false);
-    expect(result.current.ticketCards).toEqual([
+    expect(result.current.hasUpcoming).toBe(true);
+    expect(result.current.hasPast).toBe(false);
+    expect(result.current.upcomingCards).toEqual([
       {
         id: '8f3a2c1b-0000-4000-8000-000000000000',
         showName: 'Show 11',

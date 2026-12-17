@@ -12,7 +12,10 @@ declare const classes: {
   readonly head: 'head';
   readonly overline: 'overline';
   readonly page: 'page';
+  readonly pastSection: 'pastSection';
   readonly retry: 'retry';
+  readonly sectionNote: 'sectionNote';
+  readonly sectionTitle: 'sectionTitle';
   readonly status: 'status';
   readonly subhead: 'subhead';
   readonly tickets: 'tickets';

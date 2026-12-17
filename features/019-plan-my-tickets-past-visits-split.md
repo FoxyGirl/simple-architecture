@@ -37,23 +37,23 @@
 
 **Tasks:**
 
-- [ ] `logic/useMyTicketsPage.ts`: partition the cards already prepared against the per-visit clock snapshot (`visitNow`, established in Phase 1): derive `upcomingCards` (`!isPast`, server order) and `pastCards` (`isPast`, reversed to most-recent-first) plus the single-comparison flags `hasUpcoming` / `hasPast`; keep `hasTickets`, `isEmpty`, loading and error semantics untouched; expose the new lists and flags.
-- [ ] `MyTicketsPage.tsx`: the upcoming list renders `upcomingCards`; a muted one-line note (e.g. "No upcoming visits left — your past visits are below.") renders when `hasTickets && !hasUpcoming`; a "Past visits" section (section heading + card list) renders when `hasPast`; empty/loading/error branches unchanged.
-- [ ] `MyTicketsPage.module.css`: add `.pastSection` (top spacing), `.sectionTitle` (muted section heading) and `.sectionNote` (muted note line) from existing tokens only; regenerate the `.module.css.d.ts` (`npm run css-types`).
+- [x] `logic/useMyTicketsPage.ts`: partition the cards already prepared against the per-visit clock snapshot (`visitNow`, established in Phase 1): derive `upcomingCards` (`!isPast`, server order) and `pastCards` (`isPast`, reversed to most-recent-first) plus the single-comparison flags `hasUpcoming` / `hasPast`; keep `hasTickets`, `isEmpty`, loading and error semantics untouched; expose the new lists and flags.
+- [x] `MyTicketsPage.tsx`: the upcoming list renders `upcomingCards`; a muted one-line note (e.g. "No upcoming visits left — your past visits are below.") renders when `hasTickets && !hasUpcoming`; a "Past visits" section (section heading + card list) renders when `hasPast`; empty/loading/error branches unchanged.
+- [x] `MyTicketsPage.module.css`: add `.pastSection` (top spacing), `.sectionTitle` (muted section heading) and `.sectionNote` (muted note line) from existing tokens only; regenerate the `.module.css.d.ts` (`npm run css-types`).
 
 **Tests:**
 
-- [ ] Extend `tests/useMyTicketsPage.test.tsx`: mixed list (one future + one past ticket via the fixture `startsAt` override) partitions into `upcomingCards` / `pastCards` with the past entry most-recent-first; past-only list → `hasUpcoming === false`, `hasPast === true`; future-only list → `hasPast === false`; existing cases updated for the new presenter shape.
-- [ ] `npm run test:unit` and `npm run typecheck` green; targeted `npx playwright test e2e/buy-ticket.spec.js` green as regression (purchased showtimes are future-dated, so the card stays in the upcoming list; the spec asserts no badge text).
+- [x] Extend `tests/useMyTicketsPage.test.tsx`: mixed list (one future + one past ticket via the fixture `startsAt` override) partitions into `upcomingCards` / `pastCards` with the past entry most-recent-first; past-only list → `hasUpcoming === false`, `hasPast === true`; future-only list → `hasPast === false`; existing cases updated for the new presenter shape. (The two partition cases live in a colocated `tests/useMyTicketsPageSplit.test.tsx` — the main suite already sits at the `max-lines` limit; same precedent as `useSummaryStep` / `useSummaryStepFailure`.)
+- [x] `npm run test:unit` and `npm run typecheck` green; targeted `npx playwright test e2e/buy-ticket.spec.js` green as regression (purchased showtimes are future-dated, so the card stays in the upcoming list; the spec asserts no badge text).
 
 **When ready:** Opening My Tickets with mixed purchases shows two sections in the correct orders; the past-only case shows the note plus the past section; the zero-ticket, loading and error states are unchanged.
 
 **Acceptance Criteria:**
 
-- [ ] Upcoming tickets render in the upcoming list soonest-first; past tickets render only under a "Past visits" heading, most recent first.
-- [ ] The muted note renders only when tickets exist but none are upcoming; the existing empty state still renders for zero tickets.
-- [ ] Loading and error panels behave exactly as before.
-- [ ] The backend is untouched: `GET /api/tickets` and `POST /api/tickets` contracts and ordering remain as-is (the split is pure presenter work).
+- [x] Upcoming tickets render in the upcoming list soonest-first; past tickets render only under a "Past visits" heading, most recent first.
+- [x] The muted note renders only when tickets exist but none are upcoming; the existing empty state still renders for zero tickets.
+- [x] Loading and error panels behave exactly as before.
+- [x] The backend is untouched: `GET /api/tickets` and `POST /api/tickets` contracts and ordering remain as-is (the split is pure presenter work).
 
 ### Phase 3: Past card visual state, design canvas sync and final verification
 

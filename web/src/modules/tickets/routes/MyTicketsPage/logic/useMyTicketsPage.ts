@@ -16,10 +16,12 @@ import { getIsEmptyTickets } from './utils/getIsEmptyTickets';
 /**
  * The My Tickets presenter: runs the list Task on mount, reads the
  * backend-owned tickets from the Entity and prepares the card models, the
- * request flags and the empty state the View renders. A cached list renders
- * while the refresh is in flight; a failure exposes the Task's message as an
- * error panel with a retry. The page is route-guarded, so the stored email
- * is only used for the subhead copy.
+ * request flags and the empty state the View renders. The prepared cards are
+ * split into upcoming visits and past visits (most recent first) against a
+ * per-visit clock snapshot. A cached list renders while the refresh is in
+ * flight; a failure exposes the Task's message as an error panel with a
+ * retry. The page is route-guarded, so the stored email is only used for the
+ * subhead copy.
  */
 export const useMyTicketsPage = () => {
   const navigate = useNavigate();
@@ -58,6 +60,17 @@ export const useMyTicketsPage = () => {
     [tickets, visitNow],
   );
 
+  // The split keeps the server order (soonest first) for upcoming visits and
+  // reverses the past ones, so the history reads most recent first.
+  const upcomingCards = useMemo(
+    () => ticketCards.filter((card) => !card.isPast),
+    [ticketCards],
+  );
+  const pastCards = useMemo(
+    () => ticketCards.filter((card) => card.isPast).reverse(),
+    [ticketCards],
+  );
+
   const hasRequestError = ticketsError !== null;
   const isError = isFailed({ isLoading, isError: hasRequestError });
   const isEmpty = getIsEmptyTickets({
@@ -65,11 +78,16 @@ export const useMyTicketsPage = () => {
     isError: hasRequestError,
     ticketsCount: ticketCards.length,
   });
+  const hasUpcoming = upcomingCards.length > 0;
+  const hasPast = pastCards.length > 0;
 
   return {
     subhead: `Tickets purchased with ${email ?? 'your account'} — only your own purchases, kept across sign-ins.`,
-    ticketCards,
+    upcomingCards,
+    pastCards,
     hasTickets: ticketCards.length > 0,
+    hasUpcoming,
+    hasPast,
     isLoading,
     isError,
     isEmpty,

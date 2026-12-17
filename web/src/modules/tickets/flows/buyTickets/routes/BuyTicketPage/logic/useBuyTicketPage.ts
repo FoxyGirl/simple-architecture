@@ -6,7 +6,7 @@ import { HOME_PATH } from '~/constants';
 import {
   selectPurchaseHall,
   selectPurchaseHallId,
-  selectPurchaseSeat,
+  selectPurchaseSeats,
   selectPurchaseShow,
   selectPurchaseShowtime,
   selectPurchaseShowtimeId,
@@ -32,7 +32,7 @@ export const useBuyTicketPage = () => {
   const showtime = useSelector(selectPurchaseShowtime);
   const hallId = useSelector(selectPurchaseHallId);
   const showtimeId = useSelector(selectPurchaseShowtimeId);
-  const seat = useSelector(selectPurchaseSeat);
+  const seats = useSelector(selectPurchaseSeats);
 
   const isDraftMissing = show === null;
 
@@ -48,6 +48,7 @@ export const useBuyTicketPage = () => {
     show,
     hall,
     showtime,
+    selectedSeats: seats,
   });
 
   const showId = show?.id ?? null;
@@ -55,7 +56,7 @@ export const useBuyTicketPage = () => {
   const nextPath = getAdjacentFlowStepPath({ showId, step, offset: 1 });
   const hasHall = hallId !== null;
   const hasShowtime = showtimeId !== null;
-  const hasSeat = seat !== null;
+  const hasSeat = seats.length > 0;
   const canGoNext = getCanGoNext({
     step,
     hasHall,

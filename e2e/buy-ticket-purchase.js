@@ -32,9 +32,9 @@ export const startPurchaseWhileSignedOut = async (page, email) => {
   ).toBeVisible();
 };
 
-// Hall 2 has a known occupied seat (A2) and an available one (C5); the walk
-// proves both, that Next drives every transition, and that a Back round-trip
-// keeps the draft.
+// Hall 2 has a known occupied seat (A2) and two available ones (C5, C6);
+// the walk proves all of them, that Next drives every transition, and that a
+// Back round-trip keeps both seats.
 export const completePurchase = async (page) => {
   await expect(nextButton(page)).toBeDisabled();
   await expect(backButton(page)).toHaveCount(0);
@@ -58,7 +58,18 @@ export const completePurchase = async (page) => {
     page.getByRole('button', { name: 'Seat A2 (occupied)' }),
   ).toBeDisabled();
   await expect(nextButton(page)).toBeDisabled();
+  await expect(
+    page.getByText('0 seats selected', { exact: true }),
+  ).toBeVisible();
+
   await page.getByRole('button', { name: 'Seat C5' }).click();
+  await expect(
+    page.getByText('1 seat selected', { exact: true }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Seat C6' }).click();
+  await expect(
+    page.getByText('2 seats selected', { exact: true }),
+  ).toBeVisible();
   await expect(page).toHaveURL(/\/buy-ticket\/\d+\/seat$/);
   await expect(nextButton(page)).toBeEnabled();
 
@@ -69,10 +80,15 @@ export const completePurchase = async (page) => {
   ).toHaveAttribute('aria-pressed', 'true');
   await nextButton(page).click();
   await expect(page).toHaveURL(/\/buy-ticket\/\d+\/seat$/);
-  await expect(page.getByRole('button', { name: 'Seat C5' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
+  await expect(
+    page.getByText('2 seats selected', { exact: true }),
+  ).toBeVisible();
+  for (const seat of ['Seat C5', 'Seat C6']) {
+    await expect(page.getByRole('button', { name: seat })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  }
   await nextButton(page).click();
 
   await expect(page).toHaveURL(/\/buy-ticket\/\d+\/summary$/);
@@ -80,7 +96,10 @@ export const completePurchase = async (page) => {
 
   await expect(summary.getByText('Hall 2 · Orion')).toBeVisible();
   await expect(summary.getByText('Sun, Dec 20 · 12:30')).toBeVisible();
-  await expect(summary.getByText('Row C · Seat 5')).toBeVisible();
+  await expect(
+    summary.getByText('Row C · Seat 5, Row C · Seat 6'),
+  ).toBeVisible();
+  await expect(summary.getByText('2 tickets')).toBeVisible();
 
   await page.getByRole('button', { name: 'Confirm purchase' }).click();
   await expect(page).toHaveURL(/\/tickets$/);
@@ -90,18 +109,5 @@ export const expectTicketListed = async (page) => {
   await expect(page.getByRole('heading', { name: 'Space Tour' })).toBeVisible();
   await expect(page.getByText('Hall 2 · Orion')).toBeVisible();
   await expect(page.getByText('Sun, Dec 20 · 12:30')).toBeVisible();
-  await expect(page.getByText('Row C · Seat 5')).toBeVisible();
-};
-
-export const reloginAndExpectTicket = async (page, email) => {
-  await page.getByRole('link', { name: 'ScreenScout' }).click();
-  await expect(page).toHaveURL(/\/\?q=space$/);
-  await auth.logoutButton(page).click();
-  await expect(auth.signInButton(page)).toBeVisible();
-
-  await auth.signIn(page, email);
-  await expect(auth.accountEmail(page, email)).toBeVisible();
-  await page.getByRole('link', { name: 'My Tickets' }).click();
-  await expect(page).toHaveURL(/\/tickets$/);
-  await expectTicketListed(page);
+  await expect(page.getByText('Row C · Seat 5, Row C · Seat 6')).toBeVisible();
 };

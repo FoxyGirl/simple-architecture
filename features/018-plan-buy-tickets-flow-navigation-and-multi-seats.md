@@ -117,27 +117,27 @@
 
 **Tasks:**
 
-- [ ] Update E2E first (red): `completePurchase` selects two available seats, asserts the counter, the Summary seat list + ticket count, and the two-seat card in My Tickets.
-- [ ] `web/src/store/ticketPurchase`: draft `seat: SeatRef | null` → `seats: SeatRef[]` (`types.ts`, `EMPTY_DRAFT`); `applyPurchaseSeat` → `togglePurchaseSeat` (append / remove by address, selection order preserved, no limit); `applyPurchaseHall`/`applyPurchaseShowtime` reset `seats: []`; selectors: `selectPurchaseSeat` → `selectPurchaseSeats`.
-- [ ] Flow task `selectPurchaseSeat` → `togglePurchaseSeat` dispatching the new action.
-- [ ] `SeatStep`: `onSelectSeat` toggles via the task; `buildSeatRows(seats, selected: SeatRef[])` marks every selected seat; legend "Your seat" → "Your seats"; the step renders the selected-seat counter (also wired through the shell subhead via `getFlowStepMeta`); shell `canGoNext` for Seat becomes `seats.length > 0`.
-- [ ] `SummaryStep`: `useSummaryStep` reads `selectPurchaseSeats` and sends the whole array; `getHasPurchaseSummary.hasSeat` → `hasSeats` (`length > 0`); `buildSummaryView` renders a "Seats" row listing every selected seat and a "Tickets" row with the count.
-- [ ] `buildTicketCards`: seat label lists all seats of the ticket (e.g. `Row C · Seat 5, Row C · Seat 6`).
+- [x] Update E2E first (red): `completePurchase` selects two available seats, asserts the counter, the Summary seat list + ticket count, and the two-seat card in My Tickets.
+- [x] `web/src/store/ticketPurchase`: draft `seat: SeatRef | null` → `seats: SeatRef[]` (`types.ts`, `EMPTY_DRAFT`); `applyPurchaseSeat` → `togglePurchaseSeat` (append / remove by address, selection order preserved, no limit); `applyPurchaseHall`/`applyPurchaseShowtime` reset `seats: []`; selectors: `selectPurchaseSeat` → `selectPurchaseSeats`.
+- [x] Flow task `selectPurchaseSeat` → `togglePurchaseSeat` dispatching the new action.
+- [x] `SeatStep`: `onSelectSeat` toggles via the task; `buildSeatRows(seats, selected: SeatRef[])` marks every selected seat; legend "Your seat" → "Your seats"; the step renders the selected-seat counter (also wired through the shell subhead via `getFlowStepMeta`); shell `canGoNext` for Seat becomes `seats.length > 0`.
+- [x] `SummaryStep`: `useSummaryStep` reads `selectPurchaseSeats` and sends the whole array; `getHasPurchaseSummary.hasSeat` → `hasSeats` (`length > 0`); `buildSummaryView` renders a "Seats" row listing every selected seat and a "Tickets" row with the count.
+- [x] `buildTicketCards`: seat label lists all seats of the ticket (e.g. `Row C · Seat 5, Row C · Seat 6`).
 
 **Tests:**
 
-- [ ] `draftTasks.test.ts`: toggle adds, second toggle removes, hall/showtime change clears the list.
-- [ ] `useSeatStepSelection.test.tsx`: multi-select toggling; occupied seats never reach the task.
-- [ ] Update `buildSeatRows` / `buildSummaryView` / `getHasPurchaseSummary` / My Tickets card assertions; targeted E2E passes with two seats.
+- [x] `draftTasks.test.ts`: toggle adds, second toggle removes, hall/showtime change clears the list.
+- [x] `useSeatStepSelection.test.tsx`: multi-select toggling; occupied seats never reach the task.
+- [x] Update `buildSeatRows` / `buildSummaryView` / `getHasPurchaseSummary` / My Tickets card assertions; targeted E2E passes with two seats.
 
 **When ready:** A purchase with any number of seats completes; Summary, My Tickets and the analytics event show all of them.
 
 **Acceptance Criteria:**
 
-- [ ] Any number of available seats can be selected with no limit; clicking a selected seat deselects it; selected seats are visually distinct; the step shows a selected-seat counter.
-- [ ] Occupied seats still cannot be selected.
-- [ ] Summary with a complete draft shows all selected seats and the ticket count; Confirm purchase is unavailable while no seat is selected.
-- [ ] After confirmation the user lands on My Tickets with one ticket listing all purchased seats; the `ticket_purchased` event reflects the multi-seat purchase.
+- [x] Any number of available seats can be selected with no limit; clicking a selected seat deselects it; selected seats are visually distinct; the step shows a selected-seat counter.
+- [x] Occupied seats still cannot be selected.
+- [x] Summary with a complete draft shows all selected seats and the ticket count; Confirm purchase is unavailable while no seat is selected.
+- [x] After confirmation the user lands on My Tickets with one ticket listing all purchased seats; the `ticket_purchased` event reflects the multi-seat purchase.
 
 ### Phase 6: Free step navigation, guard removal and empty states
 

@@ -5,7 +5,10 @@ import { requestJson } from '~/libs/api';
 import { trackTicketPurchased } from '~/libs/analytics';
 import { notify } from '~/features/notification';
 import { store } from '~/store';
-import { selectPurchaseSeat, selectPurchaseShow } from '~/store/ticketPurchase';
+import {
+  selectPurchaseSeats,
+  selectPurchaseShow,
+} from '~/store/ticketPurchase';
 import { clearTickets, selectMyTickets } from '~/store/tickets';
 import { apiCalls } from '~/test/api-mock';
 import { stubTicketsApi } from '~/test/tickets-api-mock';
@@ -60,21 +63,26 @@ describe('useSummaryStep confirmation', () => {
   it('confirms the draft, stores the ticket and opens My Tickets', async () => {
     const created = ticket();
     stubTicketsApi(api, { createTicket: () => created });
-    prepareDraft();
+    prepareDraft({
+      seats: [
+        { row: 'C', number: 7 },
+        { row: 'C', number: 8 },
+      ],
+    });
 
     const { result, unmount } = renderStep();
 
-    expect(result.current.summaryRows.map(({ label }) => label)).toEqual([
-      'Show',
-      'Hall',
-      'Showtime',
-      'Seat',
+    expect(result.current.summaryRows).toEqual([
+      { id: 'show', label: 'Show', value: expect.any(String) },
+      { id: 'hall', label: 'Hall', value: 'Hall 1 · Nova' },
+      { id: 'showtime', label: 'Showtime', value: 'Sat, Dec 19 · 18:30' },
+      {
+        id: 'seats',
+        label: 'Seats',
+        value: 'Row C · Seat 7, Row C · Seat 8',
+      },
+      { id: 'tickets', label: 'Tickets', value: '2 tickets' },
     ]);
-    expect(result.current.summaryRows[1]).toEqual({
-      id: 'hall',
-      label: 'Hall',
-      value: 'Hall 1 · Nova',
-    });
 
     await act(async () => {
       await result.current.onConfirm();
@@ -88,7 +96,10 @@ describe('useSummaryStep confirmation', () => {
           show: show(11),
           hallId: 'hall-1',
           showtimeId: 'hall-1-st-2',
-          seats: [{ row: 'C', number: 7 }],
+          seats: [
+            { row: 'C', number: 7 },
+            { row: 'C', number: 8 },
+          ],
         },
       }),
     ]);
@@ -100,6 +111,6 @@ describe('useSummaryStep confirmation', () => {
     unmount();
 
     expect(selectPurchaseShow(store.getState())).toBeNull();
-    expect(selectPurchaseSeat(store.getState())).toBeNull();
+    expect(selectPurchaseSeats(store.getState())).toEqual([]);
   });
 });

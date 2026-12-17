@@ -4,11 +4,11 @@ import { useNavigate } from 'react-router-dom';
 
 import { BUY_TICKET_STEP } from '~/constants';
 import { fetchHallSeats } from '~/modules/tickets/flows/buyTickets/tasks/fetchHallSeats';
-import { selectPurchaseSeat } from '~/modules/tickets/flows/buyTickets/tasks/selectPurchaseSeat';
+import { togglePurchaseSeat } from '~/modules/tickets/flows/buyTickets/tasks/togglePurchaseSeat';
 import { getPurchaseStepGuardPath } from '~/modules/tickets/flows/buyTickets/utils/getPurchaseStepGuardPath';
 import {
   selectPurchaseHall,
-  selectPurchaseSeat as selectDraftSeat,
+  selectPurchaseSeats,
   selectPurchaseShow,
   selectPurchaseShowtime,
   selectSeatMap,
@@ -23,7 +23,7 @@ import { buildSeatRows } from './utils/buildSeatRows';
 /**
  * The seat-step presenter: a cold hall map is fetched on mount (the cached
  * map renders first), the flattened seats become per-row prepared models,
- * and selecting an available seat records it — the shell's footer opens the
+ * and an available seat toggles in the draft — the shell's footer opens the
  * summary. A step opened without the hall or showtime redirects to the
  * earliest incomplete step; occupied seats never reach the selection Task.
  */
@@ -32,7 +32,7 @@ export const useSeatStep = () => {
   const show = useSelector(selectPurchaseShow);
   const hall = useSelector(selectPurchaseHall);
   const showtime = useSelector(selectPurchaseShowtime);
-  const selectedSeat = useSelector(selectDraftSeat);
+  const selectedSeats = useSelector(selectPurchaseSeats);
   const seats = useSelector((state: RootState) =>
     hall === null ? null : selectSeatMap(state, hall.id),
   );
@@ -46,7 +46,7 @@ export const useSeatStep = () => {
     targetStep: BUY_TICKET_STEP.SEAT,
     hasHall: hall !== null,
     hasShowtime: showtime !== null,
-    hasSeat: selectedSeat !== null,
+    hasSeat: selectedSeats.length > 0,
   });
 
   useEffect(() => {
@@ -78,15 +78,17 @@ export const useSeatStep = () => {
 
       if (cell === undefined || cell.occupied) return;
 
-      selectPurchaseSeat({ row: cell.row, number: cell.number });
+      togglePurchaseSeat({ row: cell.row, number: cell.number });
     },
     [seats],
   );
 
   const seatRows = useMemo(
-    () => buildSeatRows(seats ?? [], selectedSeat),
-    [seats, selectedSeat],
+    () => buildSeatRows(seats ?? [], selectedSeats),
+    [seats, selectedSeats],
   );
+  const selectedCount = selectedSeats.length;
+  const selectionLabel = `${selectedCount} seat${selectedCount === 1 ? '' : 's'} selected`;
   const isError = seatMapError !== null;
 
   return {
@@ -96,6 +98,7 @@ export const useSeatStep = () => {
     isError,
     isReady: isReady({ isLoading, isError }),
     errorMessage: seatMapError,
+    selectionLabel,
     onSelectSeat,
     onRetry,
   };

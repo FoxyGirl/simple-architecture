@@ -3,7 +3,7 @@ export type PurchaseSummaryState = {
   hasShow: boolean;
   hasHall: boolean;
   hasShowtime: boolean;
-  hasSeat: boolean;
+  hasSeats: boolean;
 };
 
 /** Whether the draft carries every selection the summary and its confirm
@@ -12,6 +12,6 @@ export const getHasPurchaseSummary = ({
   hasShow,
   hasHall,
   hasShowtime,
-  hasSeat,
+  hasSeats,
 }: PurchaseSummaryState): boolean =>
-  hasShow && hasHall && hasShowtime && hasSeat;
+  hasShow && hasHall && hasShowtime && hasSeats;

@@ -38,6 +38,13 @@
   letter-spacing: 3px;
 }
 
+.counter {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: var(--weight-medium);
+}
+
 .rows {
   display: flex;
   flex-direction: column;

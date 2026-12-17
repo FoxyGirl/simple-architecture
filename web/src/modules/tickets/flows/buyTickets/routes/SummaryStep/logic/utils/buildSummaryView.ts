@@ -9,7 +9,7 @@ type SummaryViewParams = {
   show: Show | null;
   hall: Cinema | null;
   showtime: Showtime | null;
-  seat: SeatRef | null;
+  seats: SeatRef[];
 };
 
 /** The prepared show card and confirmation rows of the summary step. */
@@ -18,16 +18,22 @@ export type SummaryView = {
   summaryRows: SummaryRowModel[];
 };
 
+const formatSeat = (seat: SeatRef): string =>
+  `Row ${seat.row} · Seat ${seat.number}`;
+
+const getTicketsLabel = (count: number): string =>
+  `${count} ticket${count === 1 ? '' : 's'}`;
+
 /**
  * Narrows the purchase draft to what the summary View renders: the show
- * snapshot and the four labelled selections. The rows stay empty until the
- * draft is complete; the step guard owns the redirect in that state.
+ * snapshot, the screening and the full seat list. The rows stay empty until
+ * the draft is complete; the step guard owns the redirect in that state.
  */
 export const buildSummaryView = ({
   show,
   hall,
   showtime,
-  seat,
+  seats,
 }: SummaryViewParams): SummaryView => {
   if (show === null) {
     return { showCard: null, summaryRows: [] };
@@ -40,7 +46,7 @@ export const buildSummaryView = ({
     genres: show.genres.join(' · '),
   };
 
-  if (hall === null || showtime === null || seat === null) {
+  if (hall === null || showtime === null || seats.length === 0) {
     return { showCard, summaryRows: [] };
   }
 
@@ -55,9 +61,14 @@ export const buildSummaryView = ({
       { id: 'hall', label: 'Hall', value: hall.name },
       { id: 'showtime', label: 'Showtime', value: showtime.label },
       {
-        id: 'seat',
-        label: 'Seat',
-        value: `Row ${seat.row} · Seat ${seat.number}`,
+        id: 'seats',
+        label: 'Seats',
+        value: seats.map(formatSeat).join(', '),
+      },
+      {
+        id: 'tickets',
+        label: 'Tickets',
+        value: getTicketsLabel(seats.length),
       },
     ],
   };

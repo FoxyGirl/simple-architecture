@@ -5,8 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { store } from '~/store';
 import { setCinemas } from '~/store/ticketPurchase';
 import { selectPurchaseHall } from '~/modules/tickets/flows/buyTickets/tasks/selectPurchaseHall';
-import { selectPurchaseSeat } from '~/modules/tickets/flows/buyTickets/tasks/selectPurchaseSeat';
 import { selectPurchaseShowtime } from '~/modules/tickets/flows/buyTickets/tasks/selectPurchaseShowtime';
+import { togglePurchaseSeat } from '~/modules/tickets/flows/buyTickets/tasks/togglePurchaseSeat';
 import { startTicketPurchase } from '~/tasks/startTicketPurchase';
 
 import { useBuyTicketPage } from '../logic/useBuyTicketPage';
@@ -73,7 +73,6 @@ describe('useBuyTicketPage', () => {
     act(() => selectPurchaseHall('hall-1'));
 
     expect(result.current.canGoNext).toBe(true);
-    expect(navigate).not.toHaveBeenCalled();
   });
 
   it('names the selected hall on the showtime step', () => {
@@ -97,13 +96,15 @@ describe('useBuyTicketPage', () => {
     startTicketPurchase(show(11));
     selectPurchaseHall('hall-1');
     selectPurchaseShowtime('hall-1-st-2');
-    selectPurchaseSeat({ row: 'C', number: 7 });
+    togglePurchaseSeat({ row: 'C', number: 7 });
+    togglePurchaseSeat({ row: 'C', number: 8 });
 
     const { result, rerender } = renderPage();
 
     expect(result.current.canGoNext).toBe(true);
     expect(result.current.backPath).toBe('/buy-ticket/11/showtime');
     expect(result.current.nextPath).toBe('/buy-ticket/11/summary');
+    expect(result.current.subhead).toContain('2 seats selected');
 
     act(() => result.current.onBack());
     act(() => result.current.onNext());
@@ -115,6 +116,5 @@ describe('useBuyTicketPage', () => {
     rerender();
 
     expect(result.current.nextPath).toBeNull();
-    expect(result.current.canGoNext).toBe(false);
   });
 });

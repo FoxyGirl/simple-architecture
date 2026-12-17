@@ -5,9 +5,10 @@ import { Provider } from 'react-redux';
 import { store } from '~/store';
 import { setCinemas } from '~/store/ticketPurchase';
 import { selectPurchaseHall } from '~/modules/tickets/flows/buyTickets/tasks/selectPurchaseHall';
-import { selectPurchaseSeat } from '~/modules/tickets/flows/buyTickets/tasks/selectPurchaseSeat';
 import { selectPurchaseShowtime } from '~/modules/tickets/flows/buyTickets/tasks/selectPurchaseShowtime';
+import { togglePurchaseSeat } from '~/modules/tickets/flows/buyTickets/tasks/togglePurchaseSeat';
 import { startTicketPurchase } from '~/tasks/startTicketPurchase';
+import type { SeatRef } from '~/types/tickets';
 
 import { useSummaryStep } from '../logic/useSummaryStep';
 
@@ -19,13 +20,21 @@ const wrapper = ({ children }: { children: ReactNode }) => (
 
 export const renderStep = () => renderHook(() => useSummaryStep(), { wrapper });
 
-export const prepareDraft = ({ withSeat = true } = {}) => {
+type PrepareDraftParams = {
+  withSeat?: boolean;
+  seats?: SeatRef[];
+};
+
+export const prepareDraft = ({
+  withSeat = true,
+  seats = [{ row: 'C', number: 7 }],
+}: PrepareDraftParams = {}) => {
   store.dispatch(setCinemas([cinema('hall-1', 'Hall 1 · Nova')]));
   startTicketPurchase(show(11));
   selectPurchaseHall('hall-1');
   selectPurchaseShowtime('hall-1-st-2');
 
   if (withSeat) {
-    selectPurchaseSeat({ row: 'C', number: 7 });
+    for (const seat of seats) togglePurchaseSeat(seat);
   }
 };

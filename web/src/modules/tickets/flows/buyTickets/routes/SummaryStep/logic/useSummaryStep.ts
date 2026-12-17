@@ -10,7 +10,7 @@ import { resetPurchaseDraft } from '~/modules/tickets/flows/buyTickets/tasks/res
 import { getPurchaseStepGuardPath } from '~/modules/tickets/flows/buyTickets/utils/getPurchaseStepGuardPath';
 import {
   selectPurchaseHall,
-  selectPurchaseSeat,
+  selectPurchaseSeats,
   selectPurchaseShow,
   selectPurchaseShowtime,
 } from '~/store/ticketPurchase';
@@ -30,7 +30,7 @@ export const useSummaryStep = () => {
   const show = useSelector(selectPurchaseShow);
   const hall = useSelector(selectPurchaseHall);
   const showtime = useSelector(selectPurchaseShowtime);
-  const seat = useSelector(selectPurchaseSeat);
+  const seats = useSelector(selectPurchaseSeats);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const hasCompleted = useRef(false);
@@ -53,14 +53,14 @@ export const useSummaryStep = () => {
     hasShow: show !== null,
     hasHall: hall !== null,
     hasShowtime: showtime !== null,
-    hasSeat: seat !== null,
+    hasSeats: seats.length > 0,
   });
   const redirectPath = getPurchaseStepGuardPath({
     showId,
     targetStep: BUY_TICKET_STEP.SUMMARY,
     hasHall: hall !== null,
     hasShowtime: showtime !== null,
-    hasSeat: seat !== null,
+    hasSeat: seats.length > 0,
   });
 
   useEffect(() => {
@@ -74,7 +74,7 @@ export const useSummaryStep = () => {
     if (show === null) return;
     if (hall === null) return;
     if (showtime === null) return;
-    if (seat === null) return;
+    if (seats.length === 0) return;
 
     setIsSubmitting(true);
     setErrorMessage(null);
@@ -83,7 +83,7 @@ export const useSummaryStep = () => {
       show,
       hallId: hall.id,
       showtimeId: showtime.id,
-      seats: [seat],
+      seats,
     });
 
     if (result.status === STATUS.ERROR) {
@@ -100,8 +100,8 @@ export const useSummaryStep = () => {
   };
 
   const { showCard, summaryRows } = useMemo(
-    () => buildSummaryView({ show, hall, showtime, seat }),
-    [hall, seat, show, showtime],
+    () => buildSummaryView({ show, hall, showtime, seats }),
+    [hall, seats, show, showtime],
   );
 
   return {

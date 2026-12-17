@@ -15,9 +15,9 @@ export const selectPurchaseHallId = (state: RootState): string | null =>
 export const selectPurchaseShowtimeId = (state: RootState): string | null =>
   state.ticketPurchase.draft.showtimeId;
 
-/** The seat chosen in the draft, if any. */
-export const selectPurchaseSeat = (state: RootState): SeatRef | null =>
-  state.ticketPurchase.draft.seat;
+/** The seats chosen in the draft, in selection order. */
+export const selectPurchaseSeats = (state: RootState): SeatRef[] =>
+  state.ticketPurchase.draft.seats;
 
 /** The fetched hall list, or null before the first successful fetch. */
 export const selectCinemas = (state: RootState): Cinema[] | null =>

@@ -6,13 +6,14 @@ import {
 import { formatNetwork } from '~/utils/show-format/formatNetwork';
 import { formatYear } from '~/utils/show-format/formatYear';
 import type { Show } from '~/types/show';
-import type { Cinema, Showtime } from '~/types/tickets';
+import type { Cinema, SeatRef, Showtime } from '~/types/tickets';
 
 type FlowStepMetaParams = {
   step: BuyTicketStep;
   show: Show | null;
   hall: Cinema | null;
   showtime: Showtime | null;
+  selectedSeats: SeatRef[];
 };
 
 /** The header the flow shell renders for the mounted step. */
@@ -32,10 +33,12 @@ const SUBHEAD_BUILDERS: Record<
     `${show.name} · ${formatYear(show)} · ${formatNetwork(show)} — pick one of the available halls to see its showtimes.`,
   [BUY_TICKET_STEP.SHOWTIME]: ({ show, hall }) =>
     `${show.name} · ${hall?.name ?? 'the selected hall'} — choose when you want to watch.`,
-  [BUY_TICKET_STEP.SEAT]: ({ show, hall, showtime }) => {
+  [BUY_TICKET_STEP.SEAT]: ({ show, hall, showtime, selectedSeats }) => {
     const showtimeLabel = showtime === null ? '' : ` · ${showtime.label}`;
+    const count = selectedSeats.length;
+    const seatLabel = `${count} seat${count === 1 ? '' : 's'} selected`;
 
-    return `${show.name} · ${hall?.name ?? 'the selected hall'}${showtimeLabel} — darkened seats are already taken.`;
+    return `${show.name} · ${hall?.name ?? 'the selected hall'}${showtimeLabel} — ${seatLabel}. Darkened seats are already taken.`;
   },
   [BUY_TICKET_STEP.SUMMARY]: () =>
     'Check the details below — confirming saves the ticket to your account.',

@@ -5,7 +5,7 @@ import { store } from '~/store';
 import {
   clearTicketPurchase,
   selectPurchaseHallId,
-  selectPurchaseSeat,
+  selectPurchaseSeats,
   selectPurchaseShow,
   selectPurchaseShowtimeId,
   setCinemas,
@@ -15,8 +15,8 @@ import { stubTicketsApi } from '~/test/tickets-api-mock';
 
 import { resetPurchaseDraft } from '../resetPurchaseDraft';
 import { selectPurchaseHall } from '../selectPurchaseHall';
-import { selectPurchaseSeat as selectSeat } from '../selectPurchaseSeat';
 import { selectPurchaseShowtime } from '../selectPurchaseShowtime';
+import { togglePurchaseSeat as toggleSeat } from '../togglePurchaseSeat';
 
 import { cinema, show } from './fixtures';
 
@@ -31,7 +31,7 @@ const draftOf = () => ({
   show: selectPurchaseShow(store.getState()),
   hallId: selectPurchaseHallId(store.getState()),
   showtimeId: selectPurchaseShowtimeId(store.getState()),
-  seat: selectPurchaseSeat(store.getState()),
+  seats: selectPurchaseSeats(store.getState()),
 });
 
 describe('purchase draft tasks', () => {
@@ -43,7 +43,7 @@ describe('purchase draft tasks', () => {
   it('selectPurchaseHall keeps the show and drops the later steps', () => {
     startTicketPurchase(show(11));
     selectPurchaseShowtime('hall-1-st-2');
-    selectSeat({ row: 'C', number: 7 });
+    toggleSeat({ row: 'C', number: 7 });
 
     selectPurchaseHall('hall-2');
 
@@ -51,14 +51,30 @@ describe('purchase draft tasks', () => {
       show: show(11),
       hallId: 'hall-2',
       showtimeId: null,
-      seat: null,
+      seats: [],
     });
   });
 
-  it('selectPurchaseShowtime keeps hall and show but drops the seat', () => {
+  it('toggles seats in selection order until the hall changes', () => {
     startTicketPurchase(show(11));
     selectPurchaseHall('hall-1');
-    selectSeat({ row: 'C', number: 7 });
+    toggleSeat({ row: 'C', number: 7 });
+    toggleSeat({ row: 'C', number: 8 });
+
+    expect(draftOf().seats).toEqual([
+      { row: 'C', number: 7 },
+      { row: 'C', number: 8 },
+    ]);
+
+    toggleSeat({ row: 'C', number: 7 });
+
+    expect(draftOf().seats).toEqual([{ row: 'C', number: 8 }]);
+  });
+
+  it('selectPurchaseShowtime keeps hall and show but drops the seats', () => {
+    startTicketPurchase(show(11));
+    selectPurchaseHall('hall-1');
+    toggleSeat({ row: 'C', number: 7 });
 
     selectPurchaseShowtime('hall-1-st-1');
 
@@ -66,7 +82,7 @@ describe('purchase draft tasks', () => {
       show: show(11),
       hallId: 'hall-1',
       showtimeId: 'hall-1-st-1',
-      seat: null,
+      seats: [],
     });
   });
 
@@ -82,7 +98,7 @@ describe('purchase draft tasks', () => {
       show: null,
       hallId: null,
       showtimeId: null,
-      seat: null,
+      seats: [],
     });
     expect(store.getState().ticketPurchase.cinemas).toEqual([cinema()]);
   });
@@ -97,7 +113,7 @@ describe('purchase draft tasks', () => {
       show: null,
       hallId: null,
       showtimeId: null,
-      seat: null,
+      seats: [],
     });
     expect(store.getState().ticketPurchase.cinemas).toBeNull();
   });

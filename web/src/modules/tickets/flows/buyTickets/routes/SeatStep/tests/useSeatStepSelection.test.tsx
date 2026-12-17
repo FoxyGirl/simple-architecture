@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { store } from '~/store';
 import {
-  selectPurchaseSeat,
+  selectPurchaseSeats,
   setCinemas,
   setSeatMap,
 } from '~/store/ticketPurchase';
@@ -40,18 +40,32 @@ describe('useSeatStep selection', () => {
 
   afterEach(cleanup);
 
-  it('stores an available seat without leaving the step', () => {
+  it('toggles seats in selection order without leaving the step', () => {
     store.dispatch(setSeatMap({ hallId: 'hall-1', seats: seats() }));
     prepareDraft();
 
     const { result } = renderStep();
 
     act(() => result.current.onSelectSeat({ row: 'C', number: 5 }));
+    act(() => result.current.onSelectSeat({ row: 'A', number: 1 }));
 
-    expect(selectPurchaseSeat(store.getState())).toEqual({
-      row: 'C',
-      number: 5,
-    });
+    expect(selectPurchaseSeats(store.getState())).toEqual([
+      { row: 'C', number: 5 },
+      { row: 'A', number: 1 },
+    ]);
+    expect(result.current.selectionLabel).toBe('2 seats selected');
+    expect(
+      result.current.seatRows
+        .flatMap((row) => row.seats.filter((seat) => seat.isSelected))
+        .map((seat) => seat.id),
+    ).toEqual(['A1', 'C5']);
+
+    act(() => result.current.onSelectSeat({ row: 'C', number: 5 }));
+
+    expect(selectPurchaseSeats(store.getState())).toEqual([
+      { row: 'A', number: 1 },
+    ]);
+    expect(result.current.selectionLabel).toBe('1 seat selected');
     expect(navigate).not.toHaveBeenCalled();
   });
 
@@ -63,7 +77,8 @@ describe('useSeatStep selection', () => {
 
     act(() => result.current.onSelectSeat({ row: 'A', number: 2 }));
 
-    expect(selectPurchaseSeat(store.getState())).toBeNull();
+    expect(selectPurchaseSeats(store.getState())).toEqual([]);
+    expect(result.current.selectionLabel).toBe('0 seats selected');
     expect(navigate).not.toHaveBeenCalled();
   });
 

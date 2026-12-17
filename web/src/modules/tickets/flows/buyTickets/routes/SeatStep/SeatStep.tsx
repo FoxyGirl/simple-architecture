@@ -8,9 +8,9 @@ import styles from './SeatStep.module.css';
 
 /**
  * The seat step: the hall's screen and seat map, with the available,
- * occupied and selected states, plus the legend. A seat selection is stored
- * for the shell's Next; the presenter owns the prerequisite redirects and the
- * cold-map fetch.
+ * occupied and selected states, the selected-seat counter and the legend.
+ * Seats toggle in the draft for the shell's Next; the presenter owns the
+ * prerequisite redirects and the cold-map fetch.
  */
 export const SeatStep = memo(() => {
   const {
@@ -20,6 +20,7 @@ export const SeatStep = memo(() => {
     isError,
     isReady,
     errorMessage,
+    selectionLabel,
     onSelectSeat,
     onRetry,
   } = useSeatStep();
@@ -47,6 +48,10 @@ export const SeatStep = memo(() => {
             <span className={styles.screenBar} aria-hidden="true" />
             <span className={styles.screenLabel}>SCREEN</span>
           </div>
+
+          <p className={styles.counter} role="status">
+            {selectionLabel}
+          </p>
 
           <div className={styles.rows}>
             {seatRows.map((row) => (
@@ -88,7 +93,7 @@ export const SeatStep = memo(() => {
                 className={clsx(styles.legendSeat, styles.legendSelected)}
                 aria-hidden="true"
               />
-              Your seat
+              Your seats
             </span>
           </div>
         </div>

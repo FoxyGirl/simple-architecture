@@ -6,14 +6,14 @@ import {
   timelineEntry,
   waitForEvent,
 } from './analytics-helpers';
-import { buyTicketButton } from './buy-ticket-purchase';
+import * as auth from './auth-helpers';
+import { buyTicketButton, expectTicketListed } from './buy-ticket-purchase';
 import { card, searchInput } from './favorites-helpers';
 
 export {
   buyTicketButton,
   completePurchase,
   expectTicketListed,
-  reloginAndExpectTicket,
   startPurchaseWhileSignedOut,
 } from './buy-ticket-purchase';
 
@@ -54,4 +54,17 @@ export const expectLiveFlag = async (page, context) => {
 
   await expect(buyTicketButton(page, 'Space Tour')).toBeVisible();
   await adminPage.close();
+};
+
+export const reloginAndExpectTicket = async (page, email) => {
+  await page.getByRole('link', { name: 'ScreenScout' }).click();
+  await expect(page).toHaveURL(/\/\?q=space$/);
+  await auth.logoutButton(page).click();
+  await expect(auth.signInButton(page)).toBeVisible();
+
+  await auth.signIn(page, email);
+  await expect(auth.accountEmail(page, email)).toBeVisible();
+  await page.getByRole('link', { name: 'My Tickets' }).click();
+  await expect(page).toHaveURL(/\/tickets$/);
+  await expectTicketListed(page);
 };

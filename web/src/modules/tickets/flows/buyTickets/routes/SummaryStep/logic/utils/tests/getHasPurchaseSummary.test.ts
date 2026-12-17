@@ -6,7 +6,7 @@ const complete = {
   hasShow: true,
   hasHall: true,
   hasShowtime: true,
-  hasSeat: true,
+  hasSeats: true,
 };
 
 describe('getHasPurchaseSummary', () => {
@@ -15,7 +15,7 @@ describe('getHasPurchaseSummary', () => {
   });
 
   it('reports an incomplete draft', () => {
-    expect(getHasPurchaseSummary({ ...complete, hasSeat: false })).toBe(false);
+    expect(getHasPurchaseSummary({ ...complete, hasSeats: false })).toBe(false);
     expect(getHasPurchaseSummary({ ...complete, hasShow: false })).toBe(false);
   });
 });

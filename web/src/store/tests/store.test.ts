@@ -41,7 +41,7 @@ describe('store', () => {
       eventsStatus: 'idle',
     });
     expect(store.getState().ticketPurchase).toEqual({
-      draft: { show: null, hallId: null, showtimeId: null, seat: null },
+      draft: { show: null, hallId: null, showtimeId: null, seats: [] },
       cinemas: null,
       cinemasError: null,
       seatMaps: {},

@@ -1,6 +1,5 @@
 export {
   applyPurchaseHall,
-  applyPurchaseSeat,
   applyPurchaseShowtime,
   beginTicketPurchase,
   clearTicketPurchase,
@@ -10,13 +9,14 @@ export {
   setSeatMap,
   setSeatMapError,
   ticketPurchaseReducer,
+  togglePurchaseSeat,
 } from './ticketPurchaseSlice';
 export {
   selectCinemas,
   selectCinemasError,
   selectPurchaseHall,
   selectPurchaseHallId,
-  selectPurchaseSeat,
+  selectPurchaseSeats,
   selectPurchaseShow,
   selectPurchaseShowtime,
   selectPurchaseShowtimeId,

@@ -8,9 +8,10 @@ import { useSummaryStep } from './logic/useSummaryStep';
 import styles from './SummaryStep.module.css';
 
 /**
- * The summary step: the show snapshot, the four labelled selections and the
- * confirm action. The presenter owns the purchase Task and its outcomes; the
- * View renders the prepared rows and the submitting/error state.
+ * The summary step: the show snapshot, the labelled selections with the full
+ * seat list and ticket count, and the confirm action. The presenter owns the
+ * purchase Task and its outcomes; the View renders the prepared rows and the
+ * submitting/error state.
  */
 export const SummaryStep = memo(() => {
   const {

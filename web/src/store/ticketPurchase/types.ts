@@ -2,14 +2,14 @@ import type { Show } from '~/types/show';
 import type { Cinema, SeatCell, SeatRef } from '~/types/tickets';
 
 /** The in-progress purchase: the show snapshot plus the selections made so
- * far, in flow order. Every later selection nulls the steps after it, so
- * the draft never carries a showtime without a hall or a seat without a
+ * far, in flow order. Every later selection clears the steps after it, so
+ * the draft never carries a showtime without a hall or seats without a
  * showtime. */
 export type TicketPurchaseDraft = {
   show: Show | null;
   hallId: string | null;
   showtimeId: string | null;
-  seat: SeatRef | null;
+  seats: SeatRef[];
 };
 
 /**

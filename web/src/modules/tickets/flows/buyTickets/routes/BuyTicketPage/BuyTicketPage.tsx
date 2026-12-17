@@ -1,18 +1,32 @@
 import { memo } from 'react';
 import { Outlet } from 'react-router-dom';
 
+import { Button } from '~/ui-kit/Button';
+
 import { useBuyTicketPage } from './logic/useBuyTicketPage';
 import { StepIndicator } from './StepIndicator';
 
 import styles from './BuyTicketPage.module.css';
 
 /**
- * The purchase flow shell: the step header, the step rail and the routed
- * step body. A missing draft returns home through the presenter; a missing
- * show renders nothing for the frame before the redirect lands.
+ * The purchase flow shell: the step header, the step rail, the routed step
+ * body and the Back/Next footer. A missing draft returns home through the
+ * presenter; a missing show renders nothing for the frame before the redirect
+ * lands.
  */
 export const BuyTicketPage = memo(() => {
-  const { isDraftMissing, step, overline, title, subhead } = useBuyTicketPage();
+  const {
+    isDraftMissing,
+    step,
+    overline,
+    title,
+    subhead,
+    backPath,
+    nextPath,
+    canGoNext,
+    onBack,
+    onNext,
+  } = useBuyTicketPage();
 
   if (isDraftMissing) return null;
 
@@ -27,6 +41,19 @@ export const BuyTicketPage = memo(() => {
       <StepIndicator currentStep={step} />
 
       <Outlet />
+
+      <footer className={styles.footer}>
+        {backPath !== null && <Button label="Back" onClick={onBack} />}
+
+        {nextPath !== null && (
+          <Button
+            label="Next"
+            variant="primary"
+            disabled={!canGoNext}
+            onClick={onNext}
+          />
+        )}
+      </footer>
     </section>
   );
 });

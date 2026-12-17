@@ -15,7 +15,6 @@ import {
   selectSeatMapError,
 } from '~/store/ticketPurchase';
 import type { RootState } from '~/store/types';
-import { getBuyTicketStepPath } from '~/utils/buy-ticket-state/getBuyTicketStepPath';
 import { isReady } from '~/utils/request-state/isReady';
 import type { SeatRef } from '~/types/tickets';
 
@@ -24,9 +23,9 @@ import { buildSeatRows } from './utils/buildSeatRows';
 /**
  * The seat-step presenter: a cold hall map is fetched on mount (the cached
  * map renders first), the flattened seats become per-row prepared models,
- * and selecting an available seat stores it and opens the summary. A step
- * opened without the hall or showtime redirects to the earliest incomplete
- * step; occupied seats never reach the selection Task.
+ * and selecting an available seat records it — the shell's footer opens the
+ * summary. A step opened without the hall or showtime redirects to the
+ * earliest incomplete step; occupied seats never reach the selection Task.
  */
 export const useSeatStep = () => {
   const navigate = useNavigate();
@@ -80,12 +79,8 @@ export const useSeatStep = () => {
       if (cell === undefined || cell.occupied) return;
 
       selectPurchaseSeat({ row: cell.row, number: cell.number });
-
-      if (showId === null) return;
-
-      navigate(getBuyTicketStepPath(showId, BUY_TICKET_STEP.SUMMARY));
     },
-    [navigate, seats, showId],
+    [seats],
   );
 
   const seatRows = useMemo(

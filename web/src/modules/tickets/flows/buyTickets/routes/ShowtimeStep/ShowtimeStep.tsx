@@ -7,8 +7,8 @@ import styles from './ShowtimeStep.module.css';
 
 /**
  * The showtime step: only the chosen hall's screenings as selectable chips.
- * Selecting one stores it and opens the seat step; the step guard in the
- * presenter returns a visitor without a hall to the hall step.
+ * Selecting one stores it; the shell's footer opens the seat step. The step
+ * guard in the presenter returns a visitor without a hall to the hall step.
  */
 export const ShowtimeStep = memo(() => {
   const {

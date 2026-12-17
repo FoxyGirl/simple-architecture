@@ -1,23 +1,28 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import { HOME_PATH } from '~/constants';
 import {
   selectPurchaseHall,
+  selectPurchaseHallId,
+  selectPurchaseSeat,
   selectPurchaseShow,
   selectPurchaseShowtime,
+  selectPurchaseShowtimeId,
 } from '~/store/ticketPurchase';
 
+import { getAdjacentFlowStepPath } from './utils/getAdjacentFlowStepPath';
+import { getCanGoNext } from './utils/getCanGoNext';
 import { getFlowStepMeta } from './utils/getFlowStepMeta';
 import { resolveFlowStep } from './utils/resolveFlowStep';
 
 /**
  * The flow shell presenter: guards the draft show (a directly opened or
  * reloaded flow has no draft and returns home), resolves the mounted step
- * from the route and prepares the header meta. The purchase draft itself
- * lives in the store, so the shell survives the navigation between the step
- * routes.
+ * from the route, prepares the header meta and the Back/Next navigation.
+ * The purchase draft itself lives in the store, so the shell survives the
+ * navigation between the step routes.
  */
 export const useBuyTicketPage = () => {
   const navigate = useNavigate();
@@ -25,6 +30,9 @@ export const useBuyTicketPage = () => {
   const show = useSelector(selectPurchaseShow);
   const hall = useSelector(selectPurchaseHall);
   const showtime = useSelector(selectPurchaseShowtime);
+  const hallId = useSelector(selectPurchaseHallId);
+  const showtimeId = useSelector(selectPurchaseShowtimeId);
+  const seat = useSelector(selectPurchaseSeat);
 
   const isDraftMissing = show === null;
 
@@ -42,5 +50,41 @@ export const useBuyTicketPage = () => {
     showtime,
   });
 
-  return { isDraftMissing, step, overline, title, subhead };
+  const showId = show?.id ?? null;
+  const backPath = getAdjacentFlowStepPath({ showId, step, offset: -1 });
+  const nextPath = getAdjacentFlowStepPath({ showId, step, offset: 1 });
+  const hasHall = hallId !== null;
+  const hasShowtime = showtimeId !== null;
+  const hasSeat = seat !== null;
+  const canGoNext = getCanGoNext({
+    step,
+    hasHall,
+    hasShowtime,
+    hasSeat,
+  });
+
+  const onBack = useCallback(() => {
+    if (backPath === null) return;
+
+    navigate(backPath);
+  }, [backPath, navigate]);
+
+  const onNext = useCallback(() => {
+    if (nextPath === null || !canGoNext) return;
+
+    navigate(nextPath);
+  }, [canGoNext, navigate, nextPath]);
+
+  return {
+    isDraftMissing,
+    step,
+    overline,
+    title,
+    subhead,
+    backPath,
+    nextPath,
+    canGoNext,
+    onBack,
+    onNext,
+  };
 };

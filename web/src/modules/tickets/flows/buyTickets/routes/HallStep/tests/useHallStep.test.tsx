@@ -66,7 +66,7 @@ describe('useHallStep', () => {
     ]);
   });
 
-  it('stores the hall and advances to the showtime step', () => {
+  it('stores the hall without leaving the step', () => {
     store.dispatch(setCinemas([cinema('hall-1', 'Hall 1 · Nova')]));
     startTicketPurchase(show(11));
 
@@ -75,6 +75,6 @@ describe('useHallStep', () => {
     act(() => result.current.onSelectHall('hall-1'));
 
     expect(selectPurchaseHallId(store.getState())).toBe('hall-1');
-    expect(navigate).toHaveBeenCalledWith('/buy-ticket/11/showtime');
+    expect(navigate).not.toHaveBeenCalled();
   });
 });

@@ -1,10 +1,12 @@
-import { cleanup, renderHook, waitFor } from '@testing-library/react';
+import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { store } from '~/store';
 import { setCinemas } from '~/store/ticketPurchase';
 import { selectPurchaseHall } from '~/modules/tickets/flows/buyTickets/tasks/selectPurchaseHall';
+import { selectPurchaseSeat } from '~/modules/tickets/flows/buyTickets/tasks/selectPurchaseSeat';
+import { selectPurchaseShowtime } from '~/modules/tickets/flows/buyTickets/tasks/selectPurchaseShowtime';
 import { startTicketPurchase } from '~/tasks/startTicketPurchase';
 
 import { useBuyTicketPage } from '../logic/useBuyTicketPage';
@@ -64,6 +66,13 @@ describe('useBuyTicketPage', () => {
     expect(result.current.overline).toBe('BUY TICKET · STEP 1 OF 4');
     expect(result.current.title).toBe('Choose a hall');
     expect(result.current.subhead).toContain('Show 11');
+    expect(result.current.backPath).toBeNull();
+    expect(result.current.nextPath).toBe('/buy-ticket/11/showtime');
+    expect(result.current.canGoNext).toBe(false);
+
+    act(() => selectPurchaseHall('hall-1'));
+
+    expect(result.current.canGoNext).toBe(true);
     expect(navigate).not.toHaveBeenCalled();
   });
 
@@ -77,6 +86,35 @@ describe('useBuyTicketPage', () => {
 
     expect(result.current.title).toBe('Pick a showtime');
     expect(result.current.subhead).toContain('Hall 1 · Nova');
+    expect(result.current.backPath).toBe('/buy-ticket/11/hall');
+    expect(result.current.nextPath).toBe('/buy-ticket/11/seat');
+    expect(result.current.canGoNext).toBe(false);
     expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('navigates Back and Next and stops at the summary', () => {
+    setPathname('/buy-ticket/11/seat');
+    startTicketPurchase(show(11));
+    selectPurchaseHall('hall-1');
+    selectPurchaseShowtime('hall-1-st-2');
+    selectPurchaseSeat({ row: 'C', number: 7 });
+
+    const { result, rerender } = renderPage();
+
+    expect(result.current.canGoNext).toBe(true);
+    expect(result.current.backPath).toBe('/buy-ticket/11/showtime');
+    expect(result.current.nextPath).toBe('/buy-ticket/11/summary');
+
+    act(() => result.current.onBack());
+    act(() => result.current.onNext());
+
+    expect(navigate).toHaveBeenCalledWith('/buy-ticket/11/showtime');
+    expect(navigate).toHaveBeenCalledWith('/buy-ticket/11/summary');
+
+    setPathname('/buy-ticket/11/summary');
+    rerender();
+
+    expect(result.current.nextPath).toBeNull();
+    expect(result.current.canGoNext).toBe(false);
   });
 });

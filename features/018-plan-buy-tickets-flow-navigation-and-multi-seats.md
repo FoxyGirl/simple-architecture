@@ -90,24 +90,24 @@
 
 **Tasks:**
 
-- [ ] Update `e2e/buy-ticket-helpers.js` first (red): `completePurchase` clicks **Next** after each selection and asserts one **Back** round-trip preserving the draft.
-- [ ] `useBuyTicketPage`: derive `backPath` (previous step in `FLOW_STEPS`, `null` on Hall), `nextPath`, `canGoNext` (Hall → `hallId !== null`, Showtime → `showtimeId !== null`, Seat → a seat is selected) and expose `onBack`/`onNext` navigating via `getBuyTicketStepPath`; the missing-draft show guard stays.
-- [ ] `BuyTicketPage` View: render the footer under `<Outlet/>` with `~/ui-kit/Button` — Back hidden on the first step, Next disabled unless `canGoNext`, no Next on Summary (its own Confirm purchase button remains); footer styles in `BuyTicketPage.module.css` (+ regenerated `.d.ts`).
-- [ ] Remove the auto-`navigate` from `useHallStep.onSelectHall`, `useShowtimeStep.onSelectShowtime` and `useSeatStep.onSelectSeat` — selections only dispatch their tasks.
+- [x] Update `e2e/buy-ticket-helpers.js` first (red): `completePurchase` clicks **Next** after each selection and asserts one **Back** round-trip preserving the draft.
+- [x] `useBuyTicketPage`: derive `backPath` (previous step in `FLOW_STEPS`, `null` on Hall), `nextPath`, `canGoNext` (Hall → `hallId !== null`, Showtime → `showtimeId !== null`, Seat → a seat is selected) and expose `onBack`/`onNext` navigating via `getBuyTicketStepPath`; the missing-draft show guard stays.
+- [x] `BuyTicketPage` View: render the footer under `<Outlet/>` with `~/ui-kit/Button` — Back hidden on the first step, Next disabled unless `canGoNext`, no Next on Summary (its own Confirm purchase button remains); footer styles in `BuyTicketPage.module.css` (+ regenerated `.d.ts`).
+- [x] Remove the auto-`navigate` from `useHallStep.onSelectHall`, `useShowtimeStep.onSelectShowtime` and `useSeatStep.onSelectSeat` — selections only dispatch their tasks.
 
 **Tests:**
 
-- [ ] `useBuyTicketPage.test.tsx`: `canGoNext` per step state; `backPath === null` on Hall; Back/Next navigate to the adjacent `FLOW_STEPS` routes.
-- [ ] Update `useHallStep`, `useShowtimeStep`, `useSeatStep` suites: selecting records the choice and does not navigate.
-- [ ] Targeted E2E passes with the Next-driven walkthrough and the Back round-trip.
+- [x] `useBuyTicketPage.test.tsx`: `canGoNext` per step state; `backPath === null` on Hall; Back/Next navigate to the adjacent `FLOW_STEPS` routes.
+- [x] Update `useHallStep`, `useShowtimeStep`, `useSeatStep` suites: selecting records the choice and does not navigate.
+- [x] Targeted E2E passes with the Next-driven walkthrough and the Back round-trip.
 
 **When ready:** The flow is completable only through Back/Next (and Summary's Confirm); going Back and forward again preserves all selections.
 
 **Acceptance Criteria:**
 
-- [ ] Selecting a hall, showtime or seat does not trigger an automatic transition.
-- [ ] Every step except Summary shows the Back/Next footer; Hall has no Back; Next is disabled until the current step's selection is complete; Summary has no Next and offers Confirm purchase.
-- [ ] Back navigates to the previous step in `FLOW_STEPS` order preserving all draft selections.
+- [x] Selecting a hall, showtime or seat does not trigger an automatic transition.
+- [x] Every step except Summary shows the Back/Next footer; Hall has no Back; Next is disabled until the current step's selection is complete; Summary has no Next and offers Confirm purchase.
+- [x] Back navigates to the previous step in `FLOW_STEPS` order preserving all draft selections.
 
 ### Phase 5: Multi-seat selection (any number of tickets)
 

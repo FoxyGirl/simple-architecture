@@ -50,7 +50,7 @@ describe('useShowtimeStep', () => {
     );
   });
 
-  it('lists only the selected hall showtimes and advances to the seat step', () => {
+  it('lists only the selected hall showtimes and stores the showtime', () => {
     store.dispatch(
       setCinemas([
         cinema('hall-1', 'Hall 1 · Nova'),
@@ -71,6 +71,6 @@ describe('useShowtimeStep', () => {
     act(() => result.current.onSelectShowtime('hall-1-st-2'));
 
     expect(selectPurchaseShowtimeId(store.getState())).toBe('hall-1-st-2');
-    expect(navigate).toHaveBeenCalledWith('/buy-ticket/11/seat');
+    expect(navigate).not.toHaveBeenCalled();
   });
 });

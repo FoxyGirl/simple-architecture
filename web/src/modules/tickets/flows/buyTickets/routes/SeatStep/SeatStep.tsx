@@ -8,8 +8,8 @@ import styles from './SeatStep.module.css';
 
 /**
  * The seat step: the hall's screen and seat map, with the available,
- * occupied and selected states, plus the legend. A seat selection advances
- * to the summary; the presenter owns the prerequisite redirects and the
+ * occupied and selected states, plus the legend. A seat selection is stored
+ * for the shell's Next; the presenter owns the prerequisite redirects and the
  * cold-map fetch.
  */
 export const SeatStep = memo(() => {

@@ -7,8 +7,8 @@ import styles from './HallStep.module.css';
 
 /**
  * The hall step: the catalog halls as selectable cards. Selecting one stores
- * the hall and opens the showtime step; the stored selection marks the card
- * when the visitor comes back to this step.
+ * the hall; the shell's footer opens the showtime step. The stored selection
+ * marks the card when the visitor comes back to this step.
  */
 export const HallStep = memo(() => {
   const {

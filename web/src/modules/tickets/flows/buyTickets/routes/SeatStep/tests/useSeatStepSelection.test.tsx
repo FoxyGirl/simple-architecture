@@ -40,7 +40,7 @@ describe('useSeatStep selection', () => {
 
   afterEach(cleanup);
 
-  it('stores an available seat and advances to the summary', () => {
+  it('stores an available seat without leaving the step', () => {
     store.dispatch(setSeatMap({ hallId: 'hall-1', seats: seats() }));
     prepareDraft();
 
@@ -52,7 +52,7 @@ describe('useSeatStep selection', () => {
       row: 'C',
       number: 5,
     });
-    expect(navigate).toHaveBeenCalledWith('/buy-ticket/11/summary');
+    expect(navigate).not.toHaveBeenCalled();
   });
 
   it('ignores an occupied seat', () => {

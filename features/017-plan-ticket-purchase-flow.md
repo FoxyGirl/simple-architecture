@@ -280,22 +280,22 @@ PRD flow proven by one E2E test.
 
 **Tasks:**
 
-- [ ] Create `SeatStep`: presenter runs `fetchHallSeats(hallId)` on mount,
+- [x] Create `SeatStep`: presenter runs `fetchHallSeats(hallId)` on mount,
       exposes the prepared seat map (available / occupied / selected);
       selecting an available seat runs `selectPurchaseSeat` and navigates to
       `summary`; missing hall or showtime redirects to the earliest
       incomplete step.
-- [ ] Create `SummaryStep`: reads the complete draft through selectors
+- [x] Create `SummaryStep`: reads the complete draft through selectors
       (show, hall, showtime, seat); Confirm runs `purchaseTicket`, and on
       success fires a sonner `notify` confirmation, tracks the purchase, runs
       `resetPurchaseDraft` and navigates to `/tickets`; on error exposes the
       message for a toast (the Presenter decides the feedback).
-- [ ] Analytics: add `TICKET_PURCHASED: 'ticket_purchased'` to
+- [x] Analytics: add `TICKET_PURCHASED: 'ticket_purchased'` to
       `libs/analytics/adapters/events.ts`, a typed `trackTicketPurchased`
       helper (attribution stamped at track time), and a `describeEvent`
       template in the viewer so the event renders human-readable; kind stays
       the existing `unknown` fallback — no new filter kind this iteration.
-- [ ] Extend `e2e/buy-ticket.spec.js` first (red) into the single combined
+- [x] Extend `e2e/buy-ticket.spec.js` first (red) into the single combined
       flow: sign-in -> Buy Ticket -> hall -> showtime -> seat (occupied seat
       unselectable) -> summary shows all four selections -> confirm -> lands
       on `/tickets` with the purchase -> sign out -> sign in with the same
@@ -304,14 +304,14 @@ PRD flow proven by one E2E test.
 
 **Tests:**
 
-- [ ] SeatStep suite: occupied seats are not selectable; selection advances;
+- [x] SeatStep suite: occupied seats are not selectable; selection advances;
       prerequisite redirects.
-- [ ] SummaryStep suite: confirm success path (purchase stored, draft reset,
+- [x] SummaryStep suite: confirm success path (purchase stored, draft reset,
       navigate `/tickets`, toast) and error path (message exposed, draft
       kept); `trackTicketPurchased` records `ticket_purchased` (catalog
       literal rule enforced by the existing catalog suite).
-- [ ] `describeEvent` suite updated for the new event name.
-- [ ] `npx playwright test e2e/buy-ticket.spec.js` green end-to-end;
+- [x] `describeEvent` suite updated for the new event name.
+- [x] `npx playwright test e2e/buy-ticket.spec.js` green end-to-end;
       `npm run test:all`, `npm run typecheck`, `npm run lint` pass.
 
 **When ready:** A user can complete a purchase from a show card to a persisted
@@ -320,19 +320,25 @@ the `/analytics` viewer.
 
 **Acceptance Criteria:**
 
-- [ ] The wizard consists of four distinct routes (hall, showtime, seat,
+- [x] The wizard consists of four distinct routes (hall, showtime, seat,
       summary) under a per-show base path; each step is directly addressable.
-- [ ] The seat step renders the hall's seat map with occupied seats visually
+- [x] The seat step renders the hall's seat map with occupied seats visually
       distinct and unselectable.
-- [ ] Opening any wizard step whose prerequisite selection is missing
+- [x] Opening any wizard step whose prerequisite selection is missing
       redirects to the earliest incomplete step.
-- [ ] The summary step displays show, hall, showtime and seat; confirming
+- [x] The summary step displays show, hall, showtime and seat; confirming
       creates the purchase and navigates to My Tickets.
-- [ ] After sign-out and sign-in with the same email (no server restart),
+- [x] After sign-out and sign-in with the same email (no server restart),
       previously purchased tickets are listed on My Tickets.
-- [ ] Toggling the flag in the admin panel removes the button on open pages
+- [x] Toggling the flag in the admin panel removes the button on open pages
       without a reload.
-- [ ] A completed purchase produces a `ticket_purchased` event visible in the
+- [x] A completed purchase produces a `ticket_purchased` event visible in the
       `/analytics` viewer.
-- [ ] One E2E spec covers sign-in -> buy -> My Tickets -> re-login
+- [x] One E2E spec covers sign-in -> buy -> My Tickets -> re-login
       persistence.
+
+> Recorded decision: the summary drops the draft on the unmount caused by the
+> success navigation (a ref-guarded effect cleanup), not immediately before
+> it. Resetting while the wizard frame is still mounted lets the shell's
+> missing-draft guard race the route change and redirect home. The unit suite
+> asserts the reset after the success unmount.

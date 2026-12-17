@@ -19,6 +19,7 @@ export {
   trackSignIn,
   trackSignInError,
   trackSignOut,
+  trackTicketPurchased,
 } from './adapters/track';
 export { configureAnalytics, resetAnalytics } from './core/configure';
 export { flushAnalytics } from './core/flush';

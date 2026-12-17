@@ -24,9 +24,15 @@ import { SignInPage } from '~/modules/auth/routes/SignInPage';
 import { BuyTicketPage } from '~/modules/tickets/routes/BuyTicketPage';
 import { HallStep } from '~/modules/tickets/routes/HallStep';
 import { MyTicketsPage } from '~/modules/tickets/routes/MyTicketsPage';
+import { SeatStep } from '~/modules/tickets/routes/SeatStep';
 import { ShowtimeStep } from '~/modules/tickets/routes/ShowtimeStep';
+import { SummaryStep } from '~/modules/tickets/routes/SummaryStep';
 
 const redirectState = (from: string): SignInRedirectState => ({ from });
+
+const signInRedirect = (state: SignInRedirectState) => (
+  <Navigate to={LOGIN_PATH} state={state} replace />
+);
 
 const adminRedirectState = redirectState(ADMIN_PATH);
 const analyticsRedirectState = redirectState(ANALYTICS_PATH);
@@ -70,32 +76,20 @@ export const Routes = () => {
         path={`${BUY_TICKET_PATH}/:showId`}
         element={firstMatching([
           [isAuthenticated, () => <BuyTicketPage />],
-          [
-            isSessionReady,
-            () => (
-              <Navigate
-                to={LOGIN_PATH}
-                state={buyTicketRedirectState}
-                replace
-              />
-            ),
-          ],
+          [isSessionReady, () => signInRedirect(buyTicketRedirectState)],
         ])}
       >
         <Route index element={<Navigate to={BUY_TICKET_STEP.HALL} replace />} />
         <Route path={BUY_TICKET_STEP.HALL} element={<HallStep />} />
         <Route path={BUY_TICKET_STEP.SHOWTIME} element={<ShowtimeStep />} />
+        <Route path={BUY_TICKET_STEP.SEAT} element={<SeatStep />} />
+        <Route path={BUY_TICKET_STEP.SUMMARY} element={<SummaryStep />} />
       </Route>
       <Route
         path={ADMIN_PATH}
         element={firstMatching([
           [isAuthenticated, () => <AdminPage />],
-          [
-            isSessionReady,
-            () => (
-              <Navigate to={LOGIN_PATH} state={adminRedirectState} replace />
-            ),
-          ],
+          [isSessionReady, () => signInRedirect(adminRedirectState)],
         ])}
       />
       <Route
@@ -103,16 +97,7 @@ export const Routes = () => {
         element={firstMatching([
           [isAuthenticated && isAnalyticsViewer, () => <AnalyticsPage />],
           [isAuthenticated, () => <Navigate to={HOME_PATH} replace />],
-          [
-            isSessionReady,
-            () => (
-              <Navigate
-                to={LOGIN_PATH}
-                state={analyticsRedirectState}
-                replace
-              />
-            ),
-          ],
+          [isSessionReady, () => signInRedirect(analyticsRedirectState)],
         ])}
       />
     </RoutesWrapper>

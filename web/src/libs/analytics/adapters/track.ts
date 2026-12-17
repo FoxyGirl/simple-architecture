@@ -1,9 +1,5 @@
-import { getAnalyticsConfig } from '../core/configure';
-import { trackEvent } from '../core/trackEvent';
-
 import { ANALYTICS_EVENT } from './events';
-import type { AnalyticsEventName } from './events';
-import { getVisitorId } from './visitorId';
+import { track } from './trackCore';
 
 /** The show fields the events carry: the id and the human-readable name. */
 type TrackedShow = { id: number; name: string };
@@ -12,37 +8,6 @@ const showPayload = (show: TrackedShow): Record<string, unknown> => ({
   showId: show.id,
   showName: show.name,
 });
-
-/**
- * Reads the injected session-email getter — the composition seam: the app
- * passes `() => selectSessionEmail(store.getState())` to
- * `configureAnalytics` at boot, so the lib never imports the store or
- * Redux. A throwing getter is treated as signed out.
- */
-const readSessionEmail = (): string | null => {
-  try {
-    return getAnalyticsConfig().getSessionEmail();
-  } catch {
-    return null;
-  }
-};
-
-/**
- * The attribution-aware track core (PRD 015): stamps attribution at track
- * time — signed-in events carry no `anonymousId`, signed-out events carry
- * the localStorage visitor id. Stamping at track time (not at flush time)
- * keeps events queued before sign-in anonymous. Every helper below
- * delegates here with a catalog name only; the write-only `core/` transport
- * owns queueing and delivery.
- */
-const track = (
-  name: AnalyticsEventName,
-  payload: Record<string, unknown> = {},
-): void => {
-  const email = readSessionEmail();
-
-  trackEvent(name, payload, email === null ? getVisitorId() : undefined);
-};
 
 /** The app started; fires once from `main.tsx`. */
 export const trackAppBoot = (): void => track(ANALYTICS_EVENT.APP_BOOT);
@@ -114,3 +79,22 @@ export const trackFlagDelete = (flagName: string): void =>
 /** A user or visitor entry was selected on the analytics page. */
 export const trackAnalyticsUserSelect = (userId: string): void =>
   track(ANALYTICS_EVENT.ANALYTICS_USER_SELECT, { userId });
+
+/** The ticket a completed purchase produced: the screening and seat snapshot
+ * the viewer describes. */
+type TrackedTicket = {
+  show: TrackedShow;
+  hallName: string;
+  showtimeLabel: string;
+  seat: { row: string; number: number };
+};
+
+/** A purchase was confirmed; carries the show, screening and seat. */
+export const trackTicketPurchased = (ticket: TrackedTicket): void =>
+  track(ANALYTICS_EVENT.TICKET_PURCHASED, {
+    showId: ticket.show.id,
+    showName: ticket.show.name,
+    hallName: ticket.hallName,
+    showtimeLabel: ticket.showtimeLabel,
+    seat: `${ticket.seat.row}${ticket.seat.number}`,
+  });

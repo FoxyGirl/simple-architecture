@@ -61,6 +61,9 @@ export const describeEvent = (
   if (name === ANALYTICS_EVENT.ANALYTICS_USER_SELECT) {
     return `Selected "${text(payload, 'userId')}" in Analytics`;
   }
+  if (name === ANALYTICS_EVENT.TICKET_PURCHASED) {
+    return `Bought a ticket for ${text(payload, 'showName')} — ${text(payload, 'hallName')}, ${text(payload, 'showtimeLabel')}, seat ${text(payload, 'seat')}`;
+  }
 
   return name;
 };

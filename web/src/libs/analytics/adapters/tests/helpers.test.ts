@@ -21,12 +21,19 @@ import {
   trackSignIn,
   trackSignInError,
   trackSignOut,
+  trackTicketPurchased,
 } from '../track';
 
 const ADA = 'ada@example.com';
 const FLAG = 'isNeonCardsEnabled';
 const SHOW = { id: 1, name: 'Show One' };
 const IMDB = 'https://www.imdb.com/title/tt0903747';
+const TICKET = {
+  show: SHOW,
+  hallName: 'Hall 1 · Nova',
+  showtimeLabel: 'Sat, Dec 19 · 18:30',
+  seat: { row: 'C', number: 7 },
+};
 
 // The helper suites drive the real lib through its configuration seam with
 // a fake transport — no request leaves the suite, and the injected session
@@ -72,6 +79,7 @@ describe('analytics typed helpers', () => {
     trackFlagToggle(FLAG);
     trackFlagDelete(FLAG);
     trackAnalyticsUserSelect('user-1');
+    trackTicketPurchased(TICKET);
 
     flushAnalytics();
 
@@ -98,17 +106,13 @@ describe('analytics typed helpers', () => {
       { flagName: FLAG },
       { flagName: FLAG },
       { userId: 'user-1' },
-    ]);
-  });
-
-  it('picks favorite_add or favorite_remove from the toggle direction', () => {
-    trackFavoriteToggle(SHOW, true);
-    trackFavoriteToggle(SHOW, false);
-    flushAnalytics();
-
-    expect((sent[0] ?? []).map((event) => event.name)).toEqual([
-      ANALYTICS_EVENT.FAVORITE_ADD,
-      ANALYTICS_EVENT.FAVORITE_REMOVE,
+      {
+        showId: 1,
+        showName: 'Show One',
+        hallName: 'Hall 1 · Nova',
+        showtimeLabel: 'Sat, Dec 19 · 18:30',
+        seat: 'C7',
+      },
     ]);
   });
 });

@@ -23,6 +23,7 @@ export const ANALYTICS_EVENT = {
   FLAG_TOGGLE: 'flag_toggle',
   FLAG_DELETE: 'flag_delete',
   ANALYTICS_USER_SELECT: 'analytics_user_select',
+  TICKET_PURCHASED: 'ticket_purchased',
 } as const;
 
 /** The union of every catalog event name, derived from the constant. */

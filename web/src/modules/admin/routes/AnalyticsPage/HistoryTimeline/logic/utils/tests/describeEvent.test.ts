@@ -69,6 +69,16 @@ describe('describeEvent', () => {
         userId: 'user@test.dev',
       }),
     ).toBe('Selected "user@test.dev" in Analytics');
+    expect(
+      describeEvent(ANALYTICS_EVENT.TICKET_PURCHASED, {
+        showName: 'Space Tour',
+        hallName: 'Hall 2 · Orion',
+        showtimeLabel: 'Sun, Dec 20 · 12:30',
+        seat: 'C5',
+      }),
+    ).toBe(
+      'Bought a ticket for Space Tour — Hall 2 · Orion, Sun, Dec 20 · 12:30, seat C5',
+    );
   });
 
   it('shows an unknown event name as-is', () => {
@@ -86,6 +96,12 @@ describe('eventKind', () => {
     expect(eventKind(ANALYTICS_EVENT.FAVORITE_ADD)).toBe(EVENT_KIND.FAVORITES);
     expect(eventKind(ANALYTICS_EVENT.SIGN_OUT)).toBe(EVENT_KIND.ACCOUNT);
     expect(eventKind(ANALYTICS_EVENT.FLAG_CREATE)).toBe(EVENT_KIND.FLAGS);
+  });
+
+  it('keeps the new ticket event on the unknown kind', () => {
+    expect(eventKind(ANALYTICS_EVENT.TICKET_PURCHASED)).toBe(
+      EVENT_KIND.UNKNOWN,
+    );
   });
 
   it('falls back to the unknown kind for foreign names', () => {

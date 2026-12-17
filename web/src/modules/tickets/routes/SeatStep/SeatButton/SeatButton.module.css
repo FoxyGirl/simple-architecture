@@ -1,0 +1,43 @@
+.seat {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-2);
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.seat:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.seat:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.occupied {
+  border-color: transparent;
+  background: var(--bg-deep);
+  cursor: not-allowed;
+}
+
+.selected,
+.selected:hover:not(:disabled) {
+  border-color: var(--accent-border);
+  background: var(--accent);
+}
+
+@media (max-width: 640px) {
+  .seat {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+  }
+}

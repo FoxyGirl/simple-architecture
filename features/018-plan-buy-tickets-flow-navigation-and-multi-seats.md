@@ -147,24 +147,24 @@
 
 **Tasks:**
 
-- [ ] Update E2E first (red): jump from Hall directly to Summary through the indicator, see the empty state, walk the steps freely, then complete the purchase.
-- [ ] `StepIndicator`/`useStepIndicator`: items become buttons with an `onSelectStep(step)` from the shell (navigates via `getBuyTicketStepPath`); the current step renders as a non-clickable highlighted label; done/upcoming styling preserved.
-- [ ] Delete `flows/buyTickets/utils/getPurchaseStepGuardPath.ts` and `getHallRedirectPath.ts` with their tests; remove the redirect effects from `useShowtimeStep`, `useSeatStep` and `useSummaryStep`.
-- [ ] Add empty states: Showtime without a hall ("Choose a hall first"), Seat without hall/showtime, Summary with an incomplete draft ("Complete the previous steps") replacing the current `return null`; the shell's missing-draft show → home redirect stays.
+- [x] Update E2E first (red): jump from Hall directly to Summary through the indicator, see the empty state, walk the steps freely, then complete the purchase.
+- [x] `StepIndicator`/`useStepIndicator`: items become buttons with an `onSelectStep(step)` from the shell (navigates via `getBuyTicketStepPath`); the current step renders as a non-clickable highlighted label; done/upcoming styling preserved.
+- [x] Delete `flows/buyTickets/utils/getPurchaseStepGuardPath.ts` and `getHallRedirectPath.ts` with their tests; remove the redirect effects from `useShowtimeStep`, `useSeatStep` and `useSummaryStep`.
+- [x] Add empty states: Showtime without a hall ("Choose a hall first"), Seat without hall/showtime, Summary with an incomplete draft ("Complete the previous steps") replacing the current `return null`; the shell's missing-draft show → home redirect stays.
 
 **Tests:**
 
-- [ ] Update `useShowtimeStep`, `useSeatStep`, `useSummaryStep` suites: no redirect on missing prerequisites; the empty-state flags drive the View.
-- [ ] Delete the guard util suites; targeted E2E passes with the free-jump walkthrough.
-- [ ] Final verification: `npm run test:unit`, `npm run typecheck`, `npm run lint` green; `npx playwright test e2e/buy-ticket.spec.js` green.
+- [x] Update `useShowtimeStep`, `useSeatStep`, `useSummaryStep` suites: no redirect on missing prerequisites; the empty-state flags drive the View.
+- [x] Delete the guard util suites; targeted E2E passes with the free-jump walkthrough.
+- [x] Final verification: `npm run test:unit`, `npm run typecheck`, `npm run lint` green; `npx playwright test e2e/buy-ticket.spec.js` green.
 
 **When ready:** No step forces a redirect anymore (except the missing-draft home guard); every step is directly reachable through the indicator and shows a meaningful empty state when its prerequisites are missing.
 
 **Acceptance Criteria:**
 
-- [ ] The `StepIndicator` navigates to any of the four steps at any moment, including Summary, regardless of draft completeness; the current step is visually highlighted.
-- [ ] Showtime without a hall, Seat without hall/showtime and Summary with an incomplete draft show an empty state instead of redirecting; the shell's redirect home when the draft show is missing is preserved.
-- [ ] `npm run typecheck`, `npm run lint` and `npm run test:unit` pass; the updated E2E spec covers ≥2 seats, Back/Next transitions, a free jump through the indicator, confirmation and the multi-seat ticket card.
+- [x] The `StepIndicator` navigates to any of the four steps at any moment, including Summary, regardless of draft completeness; the current step is visually highlighted.
+- [x] Showtime without a hall, Seat without hall/showtime and Summary with an incomplete draft show an empty state instead of redirecting; the shell's redirect home when the draft show is missing is preserved.
+- [x] `npm run typecheck`, `npm run lint` and `npm run test:unit` pass; the updated E2E spec covers ≥2 seats, Back/Next transitions, a free jump through the indicator, confirmation and the multi-seat ticket card.
 
 ## Verification Notes
 

@@ -26,6 +26,7 @@ export const BuyTicketPage = memo(() => {
     canGoNext,
     onBack,
     onNext,
+    onSelectStep,
   } = useBuyTicketPage();
 
   if (isDraftMissing) return null;
@@ -38,7 +39,7 @@ export const BuyTicketPage = memo(() => {
         <p className={styles.subhead}>{subhead}</p>
       </header>
 
-      <StepIndicator currentStep={step} />
+      <StepIndicator currentStep={step} onSelectStep={onSelectStep} />
 
       <Outlet />
 

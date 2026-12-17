@@ -1,15 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
 
-import { BUY_TICKET_STEP } from '~/constants';
 import { fetchHallSeats } from '~/modules/tickets/flows/buyTickets/tasks/fetchHallSeats';
 import { togglePurchaseSeat } from '~/modules/tickets/flows/buyTickets/tasks/togglePurchaseSeat';
-import { getPurchaseStepGuardPath } from '~/modules/tickets/flows/buyTickets/utils/getPurchaseStepGuardPath';
 import {
   selectPurchaseHall,
   selectPurchaseSeats,
-  selectPurchaseShow,
   selectPurchaseShowtime,
   selectSeatMap,
   selectSeatMapError,
@@ -19,17 +15,16 @@ import { isReady } from '~/utils/request-state/isReady';
 import type { SeatRef } from '~/types/tickets';
 
 import { buildSeatRows } from './utils/buildSeatRows';
+import { getIsSeatStepEmpty } from './utils/getIsSeatStepEmpty';
 
 /**
  * The seat-step presenter: a cold hall map is fetched on mount (the cached
  * map renders first), the flattened seats become per-row prepared models,
  * and an available seat toggles in the draft — the shell's footer opens the
- * summary. A step opened without the hall or showtime redirects to the
- * earliest incomplete step; occupied seats never reach the selection Task.
+ * summary. Without the hall or showtime the step shows an empty state;
+ * occupied seats never reach the selection Task.
  */
 export const useSeatStep = () => {
-  const navigate = useNavigate();
-  const show = useSelector(selectPurchaseShow);
   const hall = useSelector(selectPurchaseHall);
   const showtime = useSelector(selectPurchaseShowtime);
   const selectedSeats = useSelector(selectPurchaseSeats);
@@ -40,20 +35,9 @@ export const useSeatStep = () => {
   const [isLoading, setIsLoading] = useState(seats === null);
   const hasFetched = useRef(false);
 
-  const showId = show?.id ?? null;
-  const redirectPath = getPurchaseStepGuardPath({
-    showId,
-    targetStep: BUY_TICKET_STEP.SEAT,
-    hasHall: hall !== null,
-    hasShowtime: showtime !== null,
-    hasSeat: selectedSeats.length > 0,
-  });
-
-  useEffect(() => {
-    if (redirectPath !== null) {
-      navigate(redirectPath, { replace: true });
-    }
-  }, [redirectPath, navigate]);
+  const hasHall = hall !== null;
+  const hasShowtime = showtime !== null;
+  const isEmpty = getIsSeatStepEmpty({ hasHall, hasShowtime });
 
   useEffect(() => {
     if (hall === null || seats !== null || hasFetched.current) return;
@@ -98,6 +82,7 @@ export const useSeatStep = () => {
     isError,
     isReady: isReady({ isLoading, isError }),
     errorMessage: seatMapError,
+    isEmpty,
     selectionLabel,
     onSelectSeat,
     onRetry,

@@ -2,7 +2,7 @@ import { useCallback, useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-import { HOME_PATH } from '~/constants';
+import { HOME_PATH, type BuyTicketStep } from '~/constants';
 import {
   selectPurchaseHall,
   selectPurchaseHallId,
@@ -11,6 +11,7 @@ import {
   selectPurchaseShowtime,
   selectPurchaseShowtimeId,
 } from '~/store/ticketPurchase';
+import { getBuyTicketStepPath } from '~/utils/buy-ticket-state/getBuyTicketStepPath';
 
 import { getAdjacentFlowStepPath } from './utils/getAdjacentFlowStepPath';
 import { getCanGoNext } from './utils/getCanGoNext';
@@ -76,6 +77,15 @@ export const useBuyTicketPage = () => {
     navigate(nextPath);
   }, [canGoNext, navigate, nextPath]);
 
+  const onSelectStep = useCallback(
+    (targetStep: BuyTicketStep) => {
+      if (showId === null) return;
+
+      navigate(getBuyTicketStepPath(showId, targetStep));
+    },
+    [navigate, showId],
+  );
+
   return {
     isDraftMissing,
     step,
@@ -87,5 +97,6 @@ export const useBuyTicketPage = () => {
     canGoNext,
     onBack,
     onNext,
+    onSelectStep,
   };
 };

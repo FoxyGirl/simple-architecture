@@ -14,8 +14,27 @@ export {
   buyTicketButton,
   completePurchase,
   expectTicketListed,
-  startPurchaseWhileSignedOut,
 } from './buy-ticket-purchase';
+
+// The signed-out entry: search a show, start the purchase, sign in through
+// the /login detour and land on the hall step for the chosen show.
+export const startPurchaseWhileSignedOut = async (page, email) => {
+  await page.goto('/');
+  await searchInput(page).fill('space');
+  await expect(card(page, 'Space Tour')).toBeVisible();
+  await expect(buyTicketButton(page, 'Space Tour')).toBeVisible();
+  await buyTicketButton(page, 'Space Tour').click();
+
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(auth.signInHeading(page)).toBeVisible();
+  await auth.emailInput(page).fill(email);
+  await auth.submitButton(page).click();
+
+  await expect(page).toHaveURL(/\/buy-ticket\/\d+\/hall$/);
+  await expect(
+    page.getByRole('heading', { name: 'Choose a hall' }),
+  ).toBeVisible();
+};
 
 const flagCheckbox = (page) =>
   page.getByRole('checkbox', { name: 'isBuyTicketEnabled', exact: true });

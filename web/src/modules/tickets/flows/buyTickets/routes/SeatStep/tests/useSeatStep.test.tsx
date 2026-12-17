@@ -43,6 +43,7 @@ describe('useSeatStep seat map', () => {
 
     const { result } = renderStep();
 
+    expect(result.current.isEmpty).toBe(false);
     expect(result.current.isLoading).toBe(false);
     expect(result.current.seatRows).toEqual([
       {

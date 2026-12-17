@@ -2,12 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 
-import { BUY_TICKET_STEP, STATUS, TICKETS_PATH } from '~/constants';
+import { STATUS, TICKETS_PATH } from '~/constants';
 import { notify } from '~/features/notification';
 import { trackTicketPurchased } from '~/libs/analytics';
 import { purchaseTicket } from '~/modules/tickets/flows/buyTickets/tasks/purchaseTicket';
 import { resetPurchaseDraft } from '~/modules/tickets/flows/buyTickets/tasks/resetPurchaseDraft';
-import { getPurchaseStepGuardPath } from '~/modules/tickets/flows/buyTickets/utils/getPurchaseStepGuardPath';
 import {
   selectPurchaseHall,
   selectPurchaseSeats,
@@ -19,10 +18,11 @@ import { buildSummaryView } from './utils/buildSummaryView';
 import { getHasPurchaseSummary } from './utils/getHasPurchaseSummary';
 
 /**
- * The summary-step presenter: reads the complete draft, prepares the show
- * card and the labelled rows, and confirms the purchase through the Task.
- * Success reports the toast, tracks the purchase, drops the draft and opens
- * My Tickets; a failure keeps the draft and exposes the backend message for
+ * The summary-step presenter: reads the draft, prepares the show card and
+ * the labelled rows and confirms the purchase through the Task. An
+ * incomplete draft renders an empty state instead of a redirect. Success
+ * reports the toast, tracks the purchase, drops the draft and opens My
+ * Tickets; a failure keeps the draft and exposes the backend message for
  * the View, so the visitor can retry without reselecting.
  */
 export const useSummaryStep = () => {
@@ -48,26 +48,12 @@ export const useSummaryStep = () => {
     [],
   );
 
-  const showId = show?.id ?? null;
   const hasSummary = getHasPurchaseSummary({
     hasShow: show !== null,
     hasHall: hall !== null,
     hasShowtime: showtime !== null,
     hasSeats: seats.length > 0,
   });
-  const redirectPath = getPurchaseStepGuardPath({
-    showId,
-    targetStep: BUY_TICKET_STEP.SUMMARY,
-    hasHall: hall !== null,
-    hasShowtime: showtime !== null,
-    hasSeat: seats.length > 0,
-  });
-
-  useEffect(() => {
-    if (redirectPath !== null) {
-      navigate(redirectPath, { replace: true });
-    }
-  }, [redirectPath, navigate]);
 
   const onConfirm = async () => {
     if (isSubmitting) return;

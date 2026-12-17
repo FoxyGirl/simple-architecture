@@ -1,8 +1,5 @@
 import { expect } from '@playwright/test';
 
-import * as auth from './auth-helpers';
-import { card, searchInput } from './favorites-helpers';
-
 export const buyTicketButton = (page, showName) =>
   page.getByRole('button', { name: `Buy ticket for ${showName}` });
 
@@ -12,32 +9,29 @@ const nextButton = (page) =>
 const backButton = (page) =>
   page.getByRole('button', { name: 'Back', exact: true });
 
-// The signed-out entry: search a show, start the purchase, sign in through
-// the /login detour and land on the hall step for the chosen show.
-export const startPurchaseWhileSignedOut = async (page, email) => {
-  await page.goto('/');
-  await searchInput(page).fill('space');
-  await expect(card(page, 'Space Tour')).toBeVisible();
-  await expect(buyTicketButton(page, 'Space Tour')).toBeVisible();
-  await buyTicketButton(page, 'Space Tour').click();
-
-  await expect(page).toHaveURL(/\/login$/);
-  await expect(auth.signInHeading(page)).toBeVisible();
-  await auth.emailInput(page).fill(email);
-  await auth.submitButton(page).click();
-
-  await expect(page).toHaveURL(/\/buy-ticket\/\d+\/hall$/);
-  await expect(
-    page.getByRole('heading', { name: 'Choose a hall' }),
-  ).toBeVisible();
+const goToStep = async (page, label) => {
+  await page.getByRole('button', { name: `Go to ${label}` }).click();
 };
 
 // Hall 2 has a known occupied seat (A2) and two available ones (C5, C6);
-// the walk proves all of them, that Next drives every transition, and that a
-// Back round-trip keeps both seats.
+// the walk proves all of them, that the step indicator and Next drive the
+// flow freely, and that a Back round-trip keeps both seats.
 export const completePurchase = async (page) => {
   await expect(nextButton(page)).toBeDisabled();
   await expect(backButton(page)).toHaveCount(0);
+
+  // Free navigation: every step is reachable before its prerequisites.
+  await goToStep(page, 'Showtime');
+  await expect(
+    page.getByText('Choose a hall first to pick a showtime.'),
+  ).toBeVisible();
+  await goToStep(page, 'Summary');
+  await expect(
+    page.getByText(
+      'Complete the previous steps to review and confirm your purchase.',
+    ),
+  ).toBeVisible();
+  await goToStep(page, 'Hall');
 
   await page.getByRole('button', { name: 'Choose Hall 2 · Orion' }).click();
   await expect(page).toHaveURL(/\/buy-ticket\/\d+\/hall$/);
@@ -46,6 +40,11 @@ export const completePurchase = async (page) => {
 
   await expect(page).toHaveURL(/\/buy-ticket\/\d+\/showtime$/);
   await expect(nextButton(page)).toBeDisabled();
+  await goToStep(page, 'Seat');
+  await expect(
+    page.getByText('Choose a hall and showtime first to pick your seats.'),
+  ).toBeVisible();
+  await goToStep(page, 'Showtime');
   await page
     .getByRole('button', { name: 'Choose showtime Sun, Dec 20 · 12:30' })
     .click();

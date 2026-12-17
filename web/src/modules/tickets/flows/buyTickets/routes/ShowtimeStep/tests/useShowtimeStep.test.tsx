@@ -1,4 +1,4 @@
-import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
+import { act, cleanup, renderHook } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -37,17 +37,14 @@ describe('useShowtimeStep', () => {
 
   afterEach(cleanup);
 
-  it('redirects to the hall step when no hall is selected', async () => {
+  it('reports the empty state without a hall and does not redirect', () => {
     store.dispatch(setCinemas([cinema('hall-1', 'Hall 1 · Nova')]));
     startTicketPurchase(show(11));
 
-    renderStep();
+    const { result } = renderStep();
 
-    await waitFor(() =>
-      expect(navigate).toHaveBeenCalledWith('/buy-ticket/11/hall', {
-        replace: true,
-      }),
-    );
+    expect(result.current.isEmpty).toBe(true);
+    expect(navigate).not.toHaveBeenCalled();
   });
 
   it('lists only the selected hall showtimes and stores the showtime', () => {
@@ -66,6 +63,7 @@ describe('useShowtimeStep', () => {
       'hall-1-st-1',
       'hall-1-st-2',
     ]);
+    expect(result.current.isEmpty).toBe(false);
     expect(navigate).not.toHaveBeenCalled();
 
     act(() => result.current.onSelectShowtime('hall-1-st-2'));

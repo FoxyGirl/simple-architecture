@@ -1,4 +1,4 @@
-import { act, cleanup, waitFor } from '@testing-library/react';
+import { act, cleanup } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiError, requestJson } from '~/libs/api';
@@ -76,16 +76,12 @@ describe('useSummaryStep failure and guard', () => {
     ]);
   });
 
-  it('sends a summary without a seat back to the seat step', async () => {
+  it('shows the empty state for an incomplete draft without redirecting', () => {
     prepareDraft({ withSeat: false });
 
     const { result } = renderStep();
 
-    await waitFor(() =>
-      expect(navigate).toHaveBeenCalledWith('/buy-ticket/11/seat', {
-        replace: true,
-      }),
-    );
     expect(result.current.hasSummary).toBe(false);
+    expect(navigate).not.toHaveBeenCalled();
   });
 });

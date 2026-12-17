@@ -9,9 +9,10 @@ import styles from './SummaryStep.module.css';
 
 /**
  * The summary step: the show snapshot, the labelled selections with the full
- * seat list and ticket count, and the confirm action. The presenter owns the
- * purchase Task and its outcomes; the View renders the prepared rows and the
- * submitting/error state.
+ * seat list and ticket count, and the confirm action. An incomplete draft
+ * shows an empty state instead of the confirmation panel. The presenter owns
+ * the purchase Task and its outcomes; the View renders the prepared rows and
+ * the submitting/error state.
  */
 export const SummaryStep = memo(() => {
   const {
@@ -23,7 +24,15 @@ export const SummaryStep = memo(() => {
     onConfirm,
   } = useSummaryStep();
 
-  if (!hasSummary) return null;
+  if (!hasSummary) {
+    return (
+      <section className={styles.step}>
+        <p className={styles.empty}>
+          Complete the previous steps to review and confirm your purchase.
+        </p>
+      </section>
+    );
+  }
 
   return (
     <section className={styles.step}>

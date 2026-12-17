@@ -1,13 +1,10 @@
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useSelector } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
 
 import { useCinemas } from '~/modules/tickets/flows/buyTickets/hooks/useCinemas';
 import { selectPurchaseShowtime } from '~/modules/tickets/flows/buyTickets/tasks/selectPurchaseShowtime';
-import { getHallRedirectPath } from '~/modules/tickets/flows/buyTickets/utils/getHallRedirectPath';
 import {
   selectPurchaseHall,
-  selectPurchaseShow,
   selectPurchaseShowtimeId,
 } from '~/store/ticketPurchase';
 import { isReady } from '~/utils/request-state/isReady';
@@ -17,29 +14,16 @@ import { splitShowtimeLabel } from './utils/splitShowtimeLabel';
 
 /**
  * The showtime-step presenter: the catalog (cache first) resolves the chosen
- * hall, whose showtimes become the chip list. A step opened without a hall
- * redirects to the earliest incomplete step; selecting a showtime only
- * records it — the shell's footer opens the seat step. The draft show keeps
- * the redirect home with the shell.
+ * hall, whose showtimes become the chip list. Without a hall the step offers
+ * an empty state instead of a redirect; selecting a showtime only records it
+ * — the shell's footer opens the seat step.
  */
 export const useShowtimeStep = () => {
-  const navigate = useNavigate();
-  const show = useSelector(selectPurchaseShow);
   const hall = useSelector(selectPurchaseHall);
   const selectedShowtimeId = useSelector(selectPurchaseShowtimeId);
   const { isLoading, isError, errorMessage, retry } = useCinemas();
 
-  const showId = show?.id ?? null;
-  const hallRedirectPath = getHallRedirectPath({
-    showId,
-    hasHall: hall !== null,
-  });
-
-  useEffect(() => {
-    if (hallRedirectPath !== null) {
-      navigate(hallRedirectPath, { replace: true });
-    }
-  }, [hallRedirectPath, navigate]);
+  const isEmpty = hall === null;
 
   const onSelectShowtime = useCallback((showtimeId: string) => {
     selectPurchaseShowtime(showtimeId);
@@ -62,6 +46,7 @@ export const useShowtimeStep = () => {
     isError,
     isReady: isReady({ isLoading, isError }),
     errorMessage,
+    isEmpty,
     onSelectShowtime,
     onRetry: retry,
   };

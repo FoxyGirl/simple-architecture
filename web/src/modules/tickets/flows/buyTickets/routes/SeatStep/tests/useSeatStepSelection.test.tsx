@@ -1,17 +1,11 @@
-import { act, cleanup, waitFor } from '@testing-library/react';
+import { act, cleanup } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { store } from '~/store';
-import {
-  selectPurchaseSeats,
-  setCinemas,
-  setSeatMap,
-} from '~/store/ticketPurchase';
-import { selectPurchaseHall } from '~/modules/tickets/flows/buyTickets/tasks/selectPurchaseHall';
+import { selectPurchaseSeats, setSeatMap } from '~/store/ticketPurchase';
 import { startTicketPurchase } from '~/tasks/startTicketPurchase';
 
 import {
-  cinema,
   navigate,
   resetPurchaseStore,
   resetFlowRouter,
@@ -46,6 +40,7 @@ describe('useSeatStep selection', () => {
 
     const { result } = renderStep();
 
+    expect(result.current.isEmpty).toBe(false);
     act(() => result.current.onSelectSeat({ row: 'C', number: 5 }));
     act(() => result.current.onSelectSeat({ row: 'A', number: 1 }));
 
@@ -82,27 +77,12 @@ describe('useSeatStep selection', () => {
     expect(navigate).not.toHaveBeenCalled();
   });
 
-  it('redirects to the earliest incomplete step', async () => {
+  it('reports the empty state without a hall or showtime', () => {
     startTicketPurchase(show(11));
 
-    const first = renderStep();
+    const { result } = renderStep();
 
-    await waitFor(() =>
-      expect(navigate).toHaveBeenCalledWith('/buy-ticket/11/hall', {
-        replace: true,
-      }),
-    );
-    first.unmount();
-    navigate.mockClear();
-
-    store.dispatch(setCinemas([cinema('hall-1', 'Hall 1 · Nova')]));
-    selectPurchaseHall('hall-1');
-    renderStep();
-
-    await waitFor(() =>
-      expect(navigate).toHaveBeenCalledWith('/buy-ticket/11/showtime', {
-        replace: true,
-      }),
-    );
+    expect(result.current.isEmpty).toBe(true);
+    expect(navigate).not.toHaveBeenCalled();
   });
 });

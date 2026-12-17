@@ -9,8 +9,8 @@ import styles from './SeatStep.module.css';
 /**
  * The seat step: the hall's screen and seat map, with the available,
  * occupied and selected states, the selected-seat counter and the legend.
- * Seats toggle in the draft for the shell's Next; the presenter owns the
- * prerequisite redirects and the cold-map fetch.
+ * Without the hall or showtime it shows an empty state; seats toggle in the
+ * draft for the shell's Next. The presenter owns the cold-map fetch.
  */
 export const SeatStep = memo(() => {
   const {
@@ -20,10 +20,21 @@ export const SeatStep = memo(() => {
     isError,
     isReady,
     errorMessage,
+    isEmpty,
     selectionLabel,
     onSelectSeat,
     onRetry,
   } = useSeatStep();
+
+  if (isEmpty) {
+    return (
+      <section className={styles.step}>
+        <p className={styles.empty}>
+          Choose a hall and showtime first to pick your seats.
+        </p>
+      </section>
+    );
+  }
 
   return (
     <section className={styles.step}>

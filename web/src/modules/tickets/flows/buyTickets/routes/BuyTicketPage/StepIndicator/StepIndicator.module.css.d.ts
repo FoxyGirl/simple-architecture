@@ -2,6 +2,7 @@
 declare const classes: {
   readonly connector: 'connector';
   readonly connectorDone: 'connectorDone';
+  readonly current: 'current';
   readonly dot: 'dot';
   readonly dotCurrent: 'dotCurrent';
   readonly dotDone: 'dotDone';
@@ -9,6 +10,7 @@ declare const classes: {
   readonly label: 'label';
   readonly labelCurrent: 'labelCurrent';
   readonly labelDone: 'labelDone';
+  readonly link: 'link';
   readonly number: 'number';
   readonly steps: 'steps';
 };

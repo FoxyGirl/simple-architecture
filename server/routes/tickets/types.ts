@@ -43,7 +43,7 @@ export type SeatMap = {
   seats: SeatCell[];
 };
 
-/** A stored purchase: the show snapshot plus the chosen screening and seat. */
+/** A stored purchase: the show snapshot plus the chosen screening and seats. */
 export type Ticket = {
   id: string;
   show: Show;
@@ -52,7 +52,7 @@ export type Ticket = {
   showtimeId: string;
   startsAt: string;
   showtimeLabel: string;
-  seat: SeatRef;
+  seats: SeatRef[];
   purchasedAt: string;
 };
 

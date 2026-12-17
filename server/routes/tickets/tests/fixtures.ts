@@ -23,7 +23,7 @@ export const ticket = (
   showtimeId: 'hall-1-st-2',
   startsAt,
   showtimeLabel: 'Sat, Dec 20 · 18:30',
-  seat: { row: 'C', number: 7 },
+  seats: [{ row: 'C', number: 7 }],
   purchasedAt,
 });
 

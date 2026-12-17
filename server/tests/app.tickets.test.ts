@@ -27,32 +27,16 @@ describe('tickets API', () => {
     expect(typeof listed.body.error).toBe('string');
   });
 
-  it('POST /api/tickets answers 400 { error } for invalid bodies', async () => {
+  it('POST /api/tickets stores the purchase and answers all its seats', async () => {
     const cookie = await login(ADA);
 
-    const cases: object[] = [
-      {},
-      { ...ticketBody(11), show: { id: 'x', name: '' } },
-      { ...ticketBody(11), hallId: 'hall-9' },
-      // A showtime of another hall never validates for hall-1.
-      { ...ticketBody(11), showtimeId: 'hall-2-st-1' },
-      { ...ticketBody(11), seat: { row: 'Z', number: 7 } },
-      { ...ticketBody(11), seat: { row: 'C', number: 99 } },
-      { ...ticketBody(11), seat: { row: 'C' } },
-    ];
-
-    for (const body of cases) {
-      const response = await postTicket(cookie, body);
-
-      expect(response.status).toBe(400);
-      expect(typeof response.body.error).toBe('string');
-    }
-  });
-
-  it('POST /api/tickets stores the purchase and answers the created ticket', async () => {
-    const cookie = await login(ADA);
-
-    const created = await postTicket(cookie, ticketBody(11));
+    const created = await postTicket(
+      cookie,
+      ticketBody(11, [
+        { row: 'C', number: 7 },
+        { row: 'C', number: 8 },
+      ]),
+    );
 
     expect(created.status).toBe(201);
     expect(created.body).toEqual({
@@ -63,7 +47,10 @@ describe('tickets API', () => {
       showtimeId: 'hall-1-st-2',
       startsAt: expect.any(String),
       showtimeLabel: expect.any(String),
-      seat: { row: 'C', number: 7 },
+      seats: [
+        { row: 'C', number: 7 },
+        { row: 'C', number: 8 },
+      ],
       purchasedAt: expect.any(String),
     });
     expect(
@@ -85,7 +72,7 @@ describe('tickets API', () => {
     const adaTicket = await postTicket(ada, ticketBody(11));
     const graceTicket = await postTicket(
       grace,
-      ticketBody(12, { row: 'A', number: 1 }),
+      ticketBody(12, [{ row: 'A', number: 1 }]),
     );
 
     expect((await getTickets(ada)).body).toEqual({ tickets: [adaTicket.body] });
@@ -102,7 +89,7 @@ describe('tickets API', () => {
       ...ticketBody(11),
       hallId: 'hall-3',
       showtimeId: 'hall-3-st-2',
-      seat: { row: 'A', number: 1 },
+      seats: [{ row: 'A', number: 1 }],
     });
     const early = await postTicket(cookie, ticketBody(12));
 

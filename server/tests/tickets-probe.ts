@@ -48,12 +48,20 @@ export const getTicketsAnonymous = () =>
 /** A purchase body for the catalog's first hall and its second showtime. */
 export const ticketBody = (
   showId: number,
-  seat: unknown = { row: 'C', number: 7 },
+  seats: unknown = [{ row: 'C', number: 7 }],
 ) => ({
   show: show(showId),
   hallId: 'hall-1',
   showtimeId: 'hall-1-st-2',
-  seat,
+  seats,
+});
+
+/** The pre-018 single-seat body: the new contract must reject it. */
+export const legacySeatBody = (showId: number) => ({
+  show: show(showId),
+  hallId: 'hall-1',
+  showtimeId: 'hall-1-st-2',
+  seat: { row: 'C', number: 7 },
 });
 
 /** The restart stand-in: both in-memory stores lose everything. */

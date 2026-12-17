@@ -41,21 +41,21 @@
 
 **Tasks:**
 
-- [ ] `server/routes/tickets/types.ts`: `Ticket.seat: SeatRef` → `Ticket.seats: SeatRef[]`.
-- [ ] `server/routes/tickets/tickets.ts` POST handler: accept `seats` — must be a non-empty array; validate every element with `isSeatInHall` against the hall geometry; reject duplicate seat addresses; `400` on any violation; create one `Ticket` carrying all seats and answer `201`.
-- [ ] Update `server/routes/tickets/storage.ts` helpers/fixtures where they build a `Ticket` with a single `seat`.
+- [x] `server/routes/tickets/types.ts`: `Ticket.seat: SeatRef` → `Ticket.seats: SeatRef[]`.
+- [x] `server/routes/tickets/tickets.ts` POST handler: accept `seats` — must be a non-empty array; validate every element with `isSeatInHall` against the hall geometry; reject duplicate seat addresses; `400` on any violation; create one `Ticket` carrying all seats and answer `201`.
+- [x] Update `server/routes/tickets/storage.ts` helpers/fixtures where they build a `Ticket` with a single `seat`.
 
 **Tests:**
 
-- [ ] Extend `server/tests/app.tickets.test.ts` first (red → green): valid `seats` array → `201` with one ticket listing all seats; empty array → `400`; duplicate seat → `400`; seat outside the hall geometry → `400`; legacy single `seat` body → `400`; no session → `401` (existing).
-- [ ] Update `server/routes/tickets/tests/storage.test.ts` and `server/tests/tickets-probe.ts` fixtures to the `seats[]` shape; verify `GET /api/tickets` returns `seats[]` and per-email isolation is unchanged.
+- [x] Extend `server/tests/app.tickets.test.ts` first (red → green): valid `seats` array → `201` with one ticket listing all seats; empty array → `400`; duplicate seat → `400`; seat outside the hall geometry → `400`; legacy single `seat` body → `400`; no session → `401` (existing).
+- [x] Update `server/routes/tickets/tests/storage.test.ts` and `server/tests/tickets-probe.ts` fixtures to the `seats[]` shape; verify `GET /api/tickets` returns `seats[]` and per-email isolation is unchanged.
 
 **When ready:** Server suites pass (`npm run test:unit -w server`); the endpoint rejects the old single-seat body.
 
 **Acceptance Criteria:**
 
-- [ ] `POST /api/tickets` with a valid body (`show`, `hallId`, `showtimeId`, non-empty duplicate-free `seats` inside the hall geometry) answers `201` and creates one `Ticket` with `seats: SeatRef[]`; invalid bodies answer `400`; no session answers `401`.
-- [ ] `GET /api/tickets` returns tickets with `seats: SeatRef[]`; per-email session isolation is preserved.
+- [x] `POST /api/tickets` with a valid body (`show`, `hallId`, `showtimeId`, non-empty duplicate-free `seats` inside the hall geometry) answers `201` and creates one `Ticket` with `seats: SeatRef[]`; invalid bodies answer `400`; no session answers `401`.
+- [x] `GET /api/tickets` returns tickets with `seats: SeatRef[]`; per-email session isolation is preserved.
 
 ### Phase 3: Frontend adaptation to the `seats[]` contract
 

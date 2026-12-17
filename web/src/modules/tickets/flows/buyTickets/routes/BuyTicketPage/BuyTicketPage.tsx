@@ -24,6 +24,9 @@ export const BuyTicketPage = memo(() => {
     backPath,
     nextPath,
     canGoNext,
+    hasHall,
+    hasShowtime,
+    hasSeat,
     onBack,
     onNext,
     onSelectStep,
@@ -39,7 +42,13 @@ export const BuyTicketPage = memo(() => {
         <p className={styles.subhead}>{subhead}</p>
       </header>
 
-      <StepIndicator currentStep={step} onSelectStep={onSelectStep} />
+      <StepIndicator
+        currentStep={step}
+        hasHall={hasHall}
+        hasShowtime={hasShowtime}
+        hasSeat={hasSeat}
+        onSelectStep={onSelectStep}
+      />
 
       <div className={styles.stepBody}>
         <Outlet />

@@ -19796,6 +19796,14 @@
                       "name": "Steps",
                       "variant": {
                         "step": "hall"
+                      },
+                      "descendants": {
+                        "HFT9Q": {
+                          "opacity": 0.6
+                        },
+                        "H5xLmM": {
+                          "opacity": 0.6
+                        }
                       }
                     },
                     {
@@ -20213,6 +20221,11 @@
                       "name": "Steps",
                       "variant": {
                         "step": "showtime"
+                      },
+                      "descendants": {
+                        "jwdtm": {
+                          "opacity": 0.6
+                        }
                       }
                     },
                     {

@@ -67,3 +67,7 @@
 .backButton {
   border-radius: var(--radius-btn);
 }
+
+.footer .backButton:only-child {
+  margin-left: 0;
+}

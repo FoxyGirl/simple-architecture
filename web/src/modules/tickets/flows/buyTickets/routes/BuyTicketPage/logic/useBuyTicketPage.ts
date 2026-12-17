@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 
 import { useFeatureFlag } from '~/libs/featureFlags';
 import { HOME_PATH, type BuyTicketStep, FEATURE_FLAG } from '~/constants';
+import { FLOW_STEPS } from '~/modules/tickets/flows/buyTickets/constants';
 import {
   selectPurchaseHall,
   selectPurchaseHallId,
@@ -13,6 +14,8 @@ import {
   selectPurchaseShowtimeId,
 } from '~/store/ticketPurchase';
 import { getBuyTicketStepPath } from '~/utils/buy-ticket-state/getBuyTicketStepPath';
+
+import { getIsStepDisabled } from '../StepIndicator/logic/utils/getIsStepDisabled';
 
 import { getAdjacentFlowStepPath } from './utils/getAdjacentFlowStepPath';
 import { getCanGoNext } from './utils/getCanGoNext';
@@ -85,9 +88,16 @@ export const useBuyTicketPage = () => {
     (targetStep: BuyTicketStep) => {
       if (showId === null) return;
 
-      navigate(getBuyTicketStepPath(showId, targetStep));
+      const isTargetLocked = getIsStepDisabled({
+        stepIndex: FLOW_STEPS.indexOf(targetStep),
+        hasHall,
+        hasShowtime,
+        hasSeat,
+      });
+
+      if (!isTargetLocked) navigate(getBuyTicketStepPath(showId, targetStep));
     },
-    [navigate, showId],
+    [hasHall, hasSeat, hasShowtime, navigate, showId],
   );
 
   return {
@@ -99,6 +109,9 @@ export const useBuyTicketPage = () => {
     backPath,
     nextPath,
     canGoNext,
+    hasHall,
+    hasShowtime,
+    hasSeat,
     onBack,
     onNext,
     onSelectStep,

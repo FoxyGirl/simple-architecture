@@ -8,6 +8,7 @@ export type StepIndicatorItem = {
   numberLabel: string;
   isDone: boolean;
   isCurrent: boolean;
+  isDisabled: boolean;
   hasConnector: boolean;
   isConnectorDone: boolean;
 };

@@ -10,18 +10,34 @@ import styles from './StepIndicator.module.css';
 
 type StepIndicatorProps = {
   currentStep: BuyTicketStep;
+  hasHall: boolean;
+  hasShowtime: boolean;
+  hasSeat: boolean;
   onSelectStep: (step: BuyTicketStep) => void;
 };
 
 /**
  * The purchase flow's step rail: one item per step in flow order, the
  * completed steps checked, the current step accented and the upcoming steps
- * muted. Every other item is a navigation button, so any step is reachable
- * at any moment; the state of every item arrives prepared from the presenter.
+ * muted. Every other item is a navigation button; the steps after the first
+ * incomplete one are disabled, like the shell's Next button, so the flow
+ * cannot be skipped ahead. The state of every item arrives prepared from the
+ * presenter.
  */
 export const StepIndicator = memo(
-  ({ currentStep, onSelectStep }: StepIndicatorProps) => {
-    const items = useStepIndicator({ currentStep });
+  ({
+    currentStep,
+    hasHall,
+    hasShowtime,
+    hasSeat,
+    onSelectStep,
+  }: StepIndicatorProps) => {
+    const items = useStepIndicator({
+      currentStep,
+      hasHall,
+      hasShowtime,
+      hasSeat,
+    });
 
     return (
       <ol className={styles.steps} aria-label="Purchase steps">
@@ -72,6 +88,7 @@ export const StepIndicator = memo(
                   type="button"
                   className={styles.link}
                   aria-label={`Go to ${item.label}`}
+                  disabled={item.isDisabled}
                   onClick={() => onSelectStep(item.id)}
                 >
                   {marker}

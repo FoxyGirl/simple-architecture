@@ -6,6 +6,7 @@ import {
 } from '~/libs/analytics';
 import { useFeatureFlag } from '~/libs/featureFlags';
 
+import { FEATURE_FLAG } from '~/constants';
 import { formatCountry } from '~/utils/show-format/formatCountry';
 import { formatSummary } from '~/utils/show-format/formatSummary';
 
@@ -33,7 +34,7 @@ export const useShowDetails = ({
   summary,
   webChannel,
 }: UseShowDetailsParams) => {
-  const isEnabled = useFeatureFlag('isShowDetailsEnabled');
+  const isEnabled = useFeatureFlag(FEATURE_FLAG.SHOW_DETAILS);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const [isWebChannelOpen, setIsWebChannelOpen] = useState(false);
 

@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { FEATURE_FLAG } from '~/constants';
 import {
   resetFeatureFlagsHarness,
   setUpFeatureFlags,
@@ -29,7 +30,7 @@ describe('ShowCard Buy Ticket flag', () => {
 
   it('renders the button and reports the card show when the flag is on', () => {
     const flags = setUpFeatureFlags();
-    flags.emit({ isBuyTicketEnabled: true });
+    flags.emit({ [FEATURE_FLAG.BUY_TICKET]: true });
 
     const selected = show();
     const onBuyTicket = vi.fn();
@@ -52,7 +53,7 @@ describe('ShowCard Buy Ticket flag', () => {
 
   it('renders no button when the flag is off', () => {
     const flags = setUpFeatureFlags();
-    flags.emit({ isBuyTicketEnabled: false });
+    flags.emit({ [FEATURE_FLAG.BUY_TICKET]: false });
 
     renderCard(() => {});
 

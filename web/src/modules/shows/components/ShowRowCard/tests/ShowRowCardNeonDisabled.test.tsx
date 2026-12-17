@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { FEATURE_FLAG } from '~/constants';
 import {
   resetFeatureFlagsHarness,
   setUpFeatureFlags,
@@ -46,14 +47,14 @@ describe('ShowRowCard neon flag', () => {
     const flags = setUpFeatureFlags();
     renderCard();
 
-    flags.emit({ isNeonCardsEnabled: true });
+    flags.emit({ [FEATURE_FLAG.NEON_CARDS]: true });
 
     expect(screen.getByRole('article')).toHaveClass(neonStyles.neonRow);
     expect(screen.getByRole('heading', { name: 'Show One' })).toHaveClass(
       neonStyles.neonTitle,
     );
 
-    flags.emit({ isNeonCardsEnabled: false });
+    flags.emit({ [FEATURE_FLAG.NEON_CARDS]: false });
 
     expect(screen.getByRole('article')).not.toHaveClass(neonStyles.neonRow);
   });

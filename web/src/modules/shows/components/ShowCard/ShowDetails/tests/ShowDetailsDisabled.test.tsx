@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { FEATURE_FLAG } from '~/constants';
 import {
   resetFeatureFlagsHarness,
   setUpFeatureFlags,
@@ -44,7 +45,7 @@ describe('ShowDetails feature flag', () => {
     const flags = setUpFeatureFlags();
     renderDetails();
 
-    flags.emit({ isShowDetailsEnabled: true });
+    flags.emit({ [FEATURE_FLAG.SHOW_DETAILS]: true });
 
     expect(
       screen.getByRole('button', { name: 'View details for Show One' }),
@@ -55,8 +56,8 @@ describe('ShowDetails feature flag', () => {
     const flags = setUpFeatureFlags();
     renderDetails();
 
-    flags.emit({ isShowDetailsEnabled: true });
-    flags.emit({ isShowDetailsEnabled: false });
+    flags.emit({ [FEATURE_FLAG.SHOW_DETAILS]: true });
+    flags.emit({ [FEATURE_FLAG.SHOW_DETAILS]: false });
 
     expect(
       screen.queryByRole('button', { name: 'View details for Show One' }),

@@ -1,15 +1,22 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { useFeatureFlag } from '~/libs/featureFlags';
 import { store } from '~/store';
 import { clearSession, setSession } from '~/store/session';
 
 import { location, renderBar } from './accountBarHarness';
 
+vi.mock('~/libs/featureFlags', () => ({
+  useFeatureFlag: vi.fn(() => true),
+}));
+
 vi.mock('~/libs/api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~/libs/api')>();
   return { ...actual, requestJson: vi.fn() };
 });
+
+const canBuyTicket = vi.mocked(useFeatureFlag);
 
 const ticketsLink = () => screen.queryByRole('link', { name: 'My Tickets' });
 
@@ -17,6 +24,7 @@ const ticketsLink = () => screen.queryByRole('link', { name: 'My Tickets' });
 // never sees it, because the route itself is guarded as well.
 describe('AccountBar My Tickets link visibility', () => {
   beforeEach(() => {
+    canBuyTicket.mockReturnValue(true);
     store.dispatch(clearSession());
   });
 
@@ -39,5 +47,13 @@ describe('AccountBar My Tickets link visibility', () => {
 
     fireEvent.click(link as HTMLElement);
     expect(location()).toBe('/tickets');
+  });
+
+  it('hides the link from a signed-in account while the flag is off', () => {
+    canBuyTicket.mockReturnValue(false);
+    store.dispatch(setSession({ email: 'ada@test.dev' }));
+    renderBar();
+
+    expect(ticketsLink()).not.toBeInTheDocument();
   });
 });

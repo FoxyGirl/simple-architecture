@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 
-import { HOME_PATH } from '~/constants';
+import { useFeatureFlag } from '~/libs/featureFlags';
+
+import { FEATURE_FLAG, HOME_PATH } from '~/constants';
 import { fetchMyTickets } from '~/modules/tickets/tasks/fetchMyTickets';
 import { selectSessionEmail } from '~/store/session';
 import { selectMyTickets, selectMyTicketsError } from '~/store/tickets';
@@ -27,12 +29,20 @@ export const useMyTicketsPage = () => {
   const [isLoading, setIsLoading] = useState(tickets === null);
   const hasFetched = useRef(false);
 
+  const canBuyTicket = useFeatureFlag(FEATURE_FLAG.BUY_TICKET);
+
   useEffect(() => {
     if (hasFetched.current) return;
     hasFetched.current = true;
 
     void fetchMyTickets().then(() => setIsLoading(false));
   }, []);
+
+  useEffect(() => {
+    if (!canBuyTicket) {
+      navigate(HOME_PATH);
+    }
+  }, [canBuyTicket, navigate]);
 
   const onRetry = async () => {
     setIsLoading(true);

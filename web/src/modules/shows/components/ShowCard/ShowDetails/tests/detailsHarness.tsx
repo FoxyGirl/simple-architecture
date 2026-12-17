@@ -1,5 +1,6 @@
 import { render } from '@testing-library/react';
 
+import { FEATURE_FLAG } from '~/constants';
 import { setUpFeatureFlags } from '~/libs/featureFlags/adapters/tests/useFeatureFlagHarness';
 
 import type { Show } from '~/types/show';
@@ -24,7 +25,7 @@ export const renderDetails = (overrides?: Partial<Show>) => {
     />,
   );
 
-  flags.emit({ isShowDetailsEnabled: true });
+  flags.emit({ [FEATURE_FLAG.SHOW_DETAILS]: true });
 
   return view;
 };

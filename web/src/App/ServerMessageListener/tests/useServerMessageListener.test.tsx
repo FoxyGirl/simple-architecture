@@ -2,7 +2,7 @@ import { act, cleanup, render, screen } from '@testing-library/react';
 import { StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { SERVER_MESSAGE_TYPE } from '~/constants';
+import { FEATURE_FLAG, SERVER_MESSAGE_TYPE } from '~/constants';
 import { configureApi, resetApi } from '~/libs/api';
 import { useFeatureFlag } from '~/libs/featureFlags';
 import { resetFeatureFlagsHarness } from '~/libs/featureFlags/adapters/tests/useFeatureFlagHarness';
@@ -15,7 +15,7 @@ import {
 } from './serverMessageHarness';
 
 const FlagsProbe = () => {
-  const isNeonCardsEnabled = useFeatureFlag('isNeonCardsEnabled');
+  const isNeonCardsEnabled = useFeatureFlag(FEATURE_FLAG.NEON_CARDS);
 
   return <output data-testid="neon">{String(isNeonCardsEnabled)}</output>;
 };
@@ -70,7 +70,7 @@ describe('ServerMessageListener', () => {
     act(() => {
       harness.last().emit({
         type: SERVER_MESSAGE_TYPE.FLAGS,
-        data: JSON.stringify({ isNeonCardsEnabled: true }),
+        data: JSON.stringify({ [FEATURE_FLAG.NEON_CARDS]: true }),
       });
     });
 

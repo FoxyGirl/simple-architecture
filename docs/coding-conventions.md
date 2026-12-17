@@ -23,7 +23,10 @@ compiler options live in `tsconfig.app.json` (the app) and `tsconfig.node.json`
   };
   ```
 
-- Runtime constants stay in `constants.ts`. A union derived from a constant
+- Runtime constants stay in the `constants/` folder (`web/src/constants/`):
+  one file per meaning (`routes.ts`, `status.ts`, `featureFlags.ts`, …),
+  all re-exported through its `index.ts` barrel, so consumers keep
+  importing from `~/constants`. A union derived from a constant
   MUST be derived from the constant, never re-declared by hand:
 
   ```ts

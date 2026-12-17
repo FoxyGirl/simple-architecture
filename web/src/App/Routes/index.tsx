@@ -8,6 +8,7 @@ import {
   FAVORITES_PATH,
   HOME_PATH,
   LOGIN_PATH,
+  TICKETS_PATH,
 } from '~/constants';
 
 import type { SignInRedirectState } from '~/utils/resolveSignInReturnPath';
@@ -22,15 +23,13 @@ import { HomePage } from '~/modules/shows/routes/HomePage';
 import { SignInPage } from '~/modules/auth/routes/SignInPage';
 import { BuyTicketPage } from '~/modules/tickets/routes/BuyTicketPage';
 import { HallStep } from '~/modules/tickets/routes/HallStep';
+import { MyTicketsPage } from '~/modules/tickets/routes/MyTicketsPage';
 import { ShowtimeStep } from '~/modules/tickets/routes/ShowtimeStep';
 
-const adminRedirectState = {
-  from: ADMIN_PATH,
-} satisfies SignInRedirectState;
+const redirectState = (from: string): SignInRedirectState => ({ from });
 
-const analyticsRedirectState = {
-  from: ANALYTICS_PATH,
-} satisfies SignInRedirectState;
+const adminRedirectState = redirectState(ADMIN_PATH);
+const analyticsRedirectState = redirectState(ANALYTICS_PATH);
 
 export const Routes = () => {
   const {
@@ -41,9 +40,7 @@ export const Routes = () => {
     buyTicketReturnPath,
   } = useRoutes();
 
-  const buyTicketRedirectState = {
-    from: buyTicketReturnPath,
-  } satisfies SignInRedirectState;
+  const buyTicketRedirectState = redirectState(buyTicketReturnPath);
 
   return (
     <RoutesWrapper>
@@ -59,6 +56,13 @@ export const Routes = () => {
         path={FAVORITES_PATH}
         element={firstMatching([
           [isAuthenticated, () => <FavoritesPage />],
+          [isSessionReady, () => <Navigate to={HOME_PATH} replace />],
+        ])}
+      />
+      <Route
+        path={TICKETS_PATH}
+        element={firstMatching([
+          [isAuthenticated, () => <MyTicketsPage />],
           [isSessionReady, () => <Navigate to={HOME_PATH} replace />],
         ])}
       />

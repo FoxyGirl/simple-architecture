@@ -50,18 +50,18 @@
   min-width: 0;
 }
 
-.analyticsLink {
+.accountBarLink {
   color: var(--text-secondary);
   font-size: 12px;
   font-weight: var(--weight-medium);
   text-decoration: none;
 }
 
-.analyticsLink:hover {
+.accountBarLink:hover {
   color: var(--accent-hover);
 }
 
-.analyticsLink:focus-visible {
+.accountBarLink:focus-visible {
   border-radius: var(--radius-pill);
   outline: none;
   box-shadow: var(--focus-ring);

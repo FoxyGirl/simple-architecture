@@ -236,27 +236,27 @@ holds for their email, with an empty state; signed-out users are redirected.
 
 **Tasks:**
 
-- [ ] Create `web/src/modules/tickets/routes/MyTicketsPage/`: presenter runs
+- [x] Create `web/src/modules/tickets/routes/MyTicketsPage/`: presenter runs
       `fetchMyTickets` on mount and exposes prepared flags (`isLoading`,
       `isError`, `isEmpty`, tickets); View renders ticket cards (show, hall,
       showtime, seat) per the canvas design, CSS Module + regenerated `.d.ts`
       (`npm run css-types`).
-- [ ] Add the `/tickets` route to `web/src/App/Routes/index.tsx` with the
+- [x] Add the `/tickets` route to `web/src/App/Routes/index.tsx` with the
       `FavoritesPage` guard pattern (authenticated -> page, session ready ->
       redirect home).
-- [ ] Add a "My Tickets" `Link` to `AccountBar` for signed-in users (next to
+- [x] Add a "My Tickets" `Link` to `AccountBar` for signed-in users (next to
       the Analytics link; fixed in-app destination, so a declarative link is
       allowed).
-- [ ] Extend `e2e/buy-ticket.spec.js` (red): `/tickets` while signed out
+- [x] Extend `e2e/buy-ticket.spec.js` (red): `/tickets` while signed out
       redirects; while signed in with no purchases shows the empty state.
 
 **Tests:**
 
-- [ ] MyTicketsPage presenter suite: loading -> list, error outcome flag,
+- [x] MyTicketsPage presenter suite: loading -> list, error outcome flag,
       empty list flag (stubbed `requestJson`).
-- [ ] AccountBar suite: the My Tickets link renders for a signed-in account
+- [x] AccountBar suite: the My Tickets link renders for a signed-in account
       and not for a guest.
-- [ ] `npx playwright test e2e/buy-ticket.spec.js` green for the new
+- [x] `npx playwright test e2e/buy-ticket.spec.js` green for the new
       assertions.
 
 **When ready:** `/tickets` is reachable from the account bar, lists the
@@ -265,9 +265,9 @@ signed-out visitors.
 
 **Acceptance Criteria:**
 
-- [ ] My Tickets shows an empty state for a user with no purchases and is
+- [x] My Tickets shows an empty state for a user with no purchases and is
       unreachable (redirect) while signed out.
-- [ ] The page lists exactly the signed-in user's tickets (backend-owned
+- [x] The page lists exactly the signed-in user's tickets (backend-owned
       payload stored verbatim).
 
 ### Phase 6: Seat Step, Summary + Confirm, Analytics, Full-Flow E2E

@@ -1,6 +1,13 @@
 import { expect, test } from '@playwright/test';
 
-import { emailInput, signInHeading, submitButton } from './auth-helpers';
+import {
+  accountEmail,
+  emailInput,
+  signIn,
+  signInButton,
+  signInHeading,
+  submitButton,
+} from './auth-helpers';
 import { card, searchInput } from './favorites-helpers';
 
 // The ticket-purchase entry flow: a signed-out visitor starts a purchase
@@ -55,4 +62,32 @@ test('a signed-out user picks a hall and a showtime after signing in', async ({
     .click();
 
   await expect(page).toHaveURL(/\/buy-ticket\/\d+\/seat$/);
+});
+
+// The My Tickets page is part of the signed-in area: the route guard sends a
+// guest home, and a fresh account sees the empty state instead of a list.
+test('/tickets is guarded and shows the empty state for a fresh account', async ({
+  page,
+}) => {
+  const email = 'my-tickets-empty@example.com';
+
+  await page.goto('/tickets');
+
+  await expect(page).toHaveURL(/\/$/);
+  await expect(signInButton(page)).toBeVisible();
+
+  await signIn(page, email);
+  await expect(page).toHaveURL(/\/$/);
+  await expect(accountEmail(page, email)).toBeVisible();
+
+  await page.getByRole('link', { name: 'My Tickets' }).click();
+
+  await expect(page).toHaveURL(/\/tickets$/);
+  await expect(
+    page.getByRole('heading', { name: 'Upcoming visits' }),
+  ).toBeVisible();
+  await expect(page.getByText('No tickets yet.')).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Browse shows' }),
+  ).toBeVisible();
 });

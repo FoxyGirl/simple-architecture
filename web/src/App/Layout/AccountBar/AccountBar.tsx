@@ -1,7 +1,7 @@
 import { LogOut, Tv } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
-import { ANALYTICS_PATH, HOME_PATH } from '~/constants';
+import { ANALYTICS_PATH, HOME_PATH, TICKETS_PATH } from '~/constants';
 import { Button } from '~/ui-kit/Button';
 
 import { GuestAction } from './GuestAction';
@@ -22,8 +22,12 @@ export const AccountBar = () => {
 
         {account.kind === 'user' ? (
           <div className={styles.account}>
+            <Link className={styles.accountBarLink} to={TICKETS_PATH}>
+              My Tickets
+            </Link>
+
             {isAnalyticsViewer && (
-              <Link className={styles.analyticsLink} to={ANALYTICS_PATH}>
+              <Link className={styles.accountBarLink} to={ANALYTICS_PATH}>
                 Analytics
               </Link>
             )}

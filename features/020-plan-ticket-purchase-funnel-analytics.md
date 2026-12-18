@@ -45,24 +45,24 @@
 
 **Tasks:**
 
-- [ ] `server/routes/analytics/constants.ts`: `FUNNEL_STAGE` (`flow_start`, `hall_select`, `showtime_select`, `seat_select`, `summary_open`, `purchased`) and `FUNNEL_OUTCOME` (`purchased`, `error`, `abandoned`) as the wire vocabulary, with the unions in `types.ts`.
-- [ ] `server/routes/analytics/types.ts`: `TicketFunnel`, `FunnelStageCount`, `FunnelOutcomeCounts`, `FunnelStopReason`, `FunnelErrorReason` — the response contract, documented as the viewer's source.
-- [ ] `server/routes/analytics/funnel.ts`: `buildTicketFunnel(eventsByUserId)` — per identity in timestamp order, segment attempts on `ticket_flow_start`, advance a stage only when `payload.showId` matches the attempt (an event without `showId` advances the last open attempt for backward compatibility), count `seat_select` on the first event with `selected: true`, resolve the outcome as purchased > error > abandoned, close an attempt on the next `flow_start`, and aggregate stage/identity counters, `stoppedAt`, `errorReasons` and `signInDetours`.
-- [ ] `server/routes/analytics/analytics.ts`: mount `GET /analytics/funnel` behind `requireAnalyticsViewer` (no flag check), answering `buildTicketFunnel(eventsByUserId)`; extend the router JSDoc; keep every file within the 120-line limit.
+- [x] `server/routes/analytics/constants.ts`: `FUNNEL_STAGE` (`flow_start`, `hall_select`, `showtime_select`, `seat_select`, `summary_open`, `purchased`) and `FUNNEL_OUTCOME` (`purchased`, `error`, `abandoned`) as the wire vocabulary, with the unions in `types.ts`.
+- [x] `server/routes/analytics/types.ts`: `TicketFunnel`, `FunnelStageCount`, `FunnelOutcomeCounts`, `FunnelStopReason`, `FunnelErrorReason` — the response contract, documented as the viewer's source.
+- [x] `server/routes/analytics/funnel.ts`: `buildTicketFunnel(eventsByUserId)` — per identity in timestamp order, segment attempts on `ticket_flow_start`, advance a stage only when `payload.showId` matches the attempt (an event without `showId` advances the last open attempt for backward compatibility), count `seat_select` on the first event with `selected: true`, resolve the outcome as purchased > error > abandoned, close an attempt on the next `flow_start`, and aggregate stage/identity counters, `stoppedAt`, `errorReasons` and `signInDetours`. (Segmentation lives in `funnelAttempts.ts` and the ordered stage/event map in `funnelStages.ts` — `funnel.ts` exceeded the 120-line limit as one file; `stoppedAt` lists the last reached stage of every non-purchased attempt in funnel order and `errorReasons` counts one message per error outcome.)
+- [x] `server/routes/analytics/analytics.ts`: mount `GET /analytics/funnel` behind `requireAnalyticsViewer` (no flag check), answering `buildTicketFunnel(eventsByUserId)`; extend the router JSDoc; keep every file within the 120-line limit.
 
 **Tests:**
 
-- [ ] `server/routes/analytics/tests/funnel.test.ts`: a full pass reaches every stage; an attempt stopped at each stage lands in `stoppedAt`; two attempts of one identity count separately; an event of another `showId` does not advance the attempt; legacy events without `showId` advance the last open attempt; a deselection keeps `seat_select`; error reasons are grouped by message; a guest `flow_start` with `requiresSignIn` counts as a detour; events without a `flow_start` are ignored.
-- [ ] `server/tests/app.analyticsFunnel.test.ts` (supertest with `analytics-probe.ts`): 401 without a session, 403 for a signed-in non-viewer, 200 with the documented shape for a viewer email, zeros on an empty storage, and the same 200 while the buy-ticket flag is off.
+- [x] `server/routes/analytics/tests/funnel.test.ts`: a full pass reaches every stage; an attempt stopped at each stage lands in `stoppedAt`; two attempts of one identity count separately; an event of another `showId` does not advance the attempt; legacy events without `showId` advance the last open attempt; a deselection keeps `seat_select`; error reasons are grouped by message; a guest `flow_start` with `requiresSignIn` counts as a detour; events without a `flow_start` are ignored. (The segmentation cases live in the new `funnelSegmentation.test.ts` and the event factory in `funnelFixtures.ts` — both files stay within the 120-line limit.)
+- [x] `server/tests/app.analyticsFunnel.test.ts` (supertest with `analytics-probe.ts`): 401 without a session, 403 for a signed-in non-viewer, 200 with the documented shape for a viewer email, zeros on an empty storage, and the same 200 while the buy-ticket flag is off. (The empty-storage and flag-off cases share one suite case; the probe gained `getFunnel` / `getFunnelAnonymous`.)
 
 **When ready:** `npm run test:unit -w server` and `npm run typecheck` are green; a viewer session receives the aggregate from the seeded storage; the frontend is untouched.
 
 **Acceptance Criteria:**
 
-- [ ] The endpoint answers 200 to a viewer, 401 without a session, 403 to a non-viewer, and never depends on the buy-ticket flag.
-- [ ] Attempts are segmented per `ticket_flow_start` and advanced only by events of the same `showId` (legacy events without `showId` advance the last open attempt).
-- [ ] The response carries per-stage attempt and identity counts, `outcomes`, `stoppedAt`, `errorReasons`, `signInDetours` and `generatedAt`.
-- [ ] An empty storage answers zeros instead of an error.
+- [x] The endpoint answers 200 to a viewer, 401 without a session, 403 to a non-viewer, and never depends on the buy-ticket flag.
+- [x] Attempts are segmented per `ticket_flow_start` and advanced only by events of the same `showId` (legacy events without `showId` advance the last open attempt).
+- [x] The response carries per-stage attempt and identity counts, `outcomes`, `stoppedAt`, `errorReasons`, `signInDetours` and `generatedAt`.
+- [x] An empty storage answers zeros instead of an error.
 
 ### Phase 3: Funnel Entity region and load Task
 

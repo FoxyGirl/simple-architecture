@@ -5,7 +5,13 @@ import {
   requireAnalyticsViewer,
   resolveSessionEmail,
 } from '@server/auth';
-import { addEvent, getUserEvents, listUserSummaries } from './storage';
+import { buildTicketFunnel } from './funnel';
+import {
+  addEvent,
+  eventsByUserId,
+  getUserEvents,
+  listUserSummaries,
+} from './storage';
 import {
   isBatchWithinSizeLimit,
   isEventBatchBody,
@@ -24,6 +30,8 @@ import {
  * (signed-in user), else the entry is dropped. `GET /api/analytics/users`
  * and `GET /api/analytics/users/:id/events` serve the viewer data behind
  * `requireAnalyticsViewer` (session + the email-contains-`admin` rule).
+ * `GET /api/analytics/funnel` serves the ticket purchase funnel aggregate
+ * (PRD 020) behind the same guard, with no buy-ticket flag check.
  * Everything is served from the in-memory storage, never from TVmaze.
  */
 export const analyticsRouter = Router();
@@ -80,4 +88,10 @@ analyticsRouter.get('/analytics/users/:id/events', (req, res) => {
   if (requireAnalyticsViewer(req, res) === null) return;
 
   res.json(getUserEvents(decodeId(req.params.id ?? '')));
+});
+
+analyticsRouter.get('/analytics/funnel', (req, res) => {
+  if (requireAnalyticsViewer(req, res) === null) return;
+
+  res.json(buildTicketFunnel(eventsByUserId));
 });

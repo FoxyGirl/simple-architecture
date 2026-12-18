@@ -29,13 +29,19 @@ configureApi({
 // touches the network — both senders are built on the api lib, which owns
 // the base URL (`requestJson` for the batched flushes, `sendBeaconJson` for
 // the pagehide beacon) — and the injected reader stamps attribution at
-// track time without the lib knowing the store.
+// track time without the lib knowing the store. The transport carries
+// `keepalive` so it also survives the teardown when a refused pagehide
+// beacon falls back to it.
 configureAnalytics({
   beaconTransport: (path, events) => sendBeaconJson(path, { events }),
   endpoint: '/api/analytics/events',
   getSessionEmail: () => selectSessionEmail(store.getState()),
   transport: async (path, events) => {
-    await requestJson(path, { method: 'POST', body: { events } });
+    await requestJson(path, {
+      method: 'POST',
+      body: { events },
+      keepalive: true,
+    });
   },
 });
 

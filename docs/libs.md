@@ -105,7 +105,9 @@ The barrel at the lib root is the public surface of the library.
   both transports arrive through the configuration seam and the app wires
   them to the `api` lib at boot (`requestJson` for the batches,
   `sendBeaconJson` for `pagehide`); a refused or unavailable beacon falls
-  back to the regular transport with the same batch. Reaching the queue
+  back to the regular transport with the same batch, and the app composes
+  that transport with `keepalive` so the fallback survives the teardown as
+  well. Reaching the queue
   bound flushes the accumulated batch and starts a fresh queue, so an
   overflow costs an extra send instead of dropped events; while the
   transport is inert the bound drops the incoming event instead, and

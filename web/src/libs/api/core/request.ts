@@ -33,16 +33,23 @@ export const buildApiUrl = (
 
 // A defined body travels as JSON with the matching content type; an
 // absent body stays a plain (GET) request with no body property at all.
+// `keepalive` is copied onto the init only when requested: the option
+// exists for senders that must survive the document teardown.
 const buildRequestInit = ({
   method = 'GET',
   body,
   signal,
+  keepalive,
 }: RequestJsonOptions): RequestInit => {
   const init: RequestInit = {
     method,
     signal,
     credentials: 'include',
   };
+
+  if (keepalive === true) {
+    init.keepalive = true;
+  }
 
   if (body !== undefined) {
     init.body = JSON.stringify(body);

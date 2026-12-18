@@ -3,12 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../errors';
 import { requestJson } from '../request';
 
-const envelope = {
-  shows: [],
-  page: 1,
-  pageCount: 1,
-  totalCount: 0,
-};
+const envelope = { shows: [], page: 1, pageCount: 1, totalCount: 0 };
 
 const fetchResponse = (
   body: unknown,
@@ -85,20 +80,23 @@ describe('api requestJson', () => {
 
     expect(mockedFetch.mock.calls[0]?.[1]).toMatchObject({ method: 'GET' });
     expect(mockedFetch.mock.calls[0]?.[1]).not.toHaveProperty('body');
+    expect(mockedFetch.mock.calls[0]?.[1]).not.toHaveProperty('keepalive');
   });
 
-  it('sends the method, the JSON body and its content type for optioned calls', async () => {
+  it('sends the method, the JSON body, its content type and keepalive for optioned calls', async () => {
     mockedFetch.mockResolvedValue(fetchResponse(envelope));
 
     await requestJson('/api/favorites', {
       method: 'POST',
       body: { show: { id: 1 } },
+      keepalive: true,
     });
 
     expect(mockedFetch.mock.calls[0]?.[1]).toMatchObject({
       method: 'POST',
       body: '{"show":{"id":1}}',
       headers: { 'Content-Type': 'application/json' },
+      keepalive: true,
     });
   });
 

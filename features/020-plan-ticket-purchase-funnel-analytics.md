@@ -99,28 +99,28 @@
 
 **Tasks:**
 
-- [ ] `AnalyticsTicketsPage/logic/utils/buildFunnelRows.ts` (+ `types.ts`): pure stage rows — label, attempts, identities, conversion against the started attempts, drop-off from the previous stage, bar width — one object parameter per `rules/derived-state.md`.
-- [ ] `AnalyticsTicketsPage/logic/utils/getIsEmptyFunnel.ts` and `getHasFunnel.ts`: single-condition derived flags over the request state and the loaded aggregate.
-- [ ] `AnalyticsTicketsPage/logic/useAnalyticsTicketsPage.ts`: `useFeatureFlag(FEATURE_FLAG.BUY_TICKET)` with a `navigate(HOME_PATH, { replace: true })` effect when off (the `MyTicketsPage` pattern), `loadFunnel` once on mount behind a `hasFetched` ref, a local `funnelErrorMessage`, and the prepared loading/error flags through `~/utils/request-state`.
-- [ ] `AnalyticsTicketsPage/FunnelPanel/`: View + `logic/useFunnelPanel.ts` + CSS Module from existing tokens only (panel styling of `/analytics`), rendering the stage rows, the outcomes, the stopped-at list, the error reasons, the sign-in detour count and the loading / error / empty states.
-- [ ] `AnalyticsTicketsPage.tsx`, `index.ts`, `types.ts` and the page CSS Module: heading, a link back to `/analytics` and the panel; regenerate the CSS Module declarations (`npm run css-types`).
+- [x] `AnalyticsTicketsPage/logic/utils/buildFunnelRows.ts` (+ `types.ts`): pure stage rows — label, attempts, identities, conversion against the started attempts, drop-off from the previous stage, bar width — one object parameter per `rules/derived-state.md`. (Prepared labels carry the display text, so the View only renders them; missing stages render as zero rows in canonical order.)
+- [x] `AnalyticsTicketsPage/logic/utils/getIsEmptyFunnel.ts` and `getHasFunnel.ts`: single-condition derived flags over the request state and the loaded aggregate. (The pre-load `null` aggregate is neither empty nor has-data, so the first run never flashes the empty state.)
+- [x] `AnalyticsTicketsPage/logic/useAnalyticsTicketsPage.ts`: `useFeatureFlag(FEATURE_FLAG.BUY_TICKET)` with a `navigate(HOME_PATH, { replace: true })` effect when off (the `MyTicketsPage` pattern), `loadFunnel` once on mount behind a `hasFetched` ref, a local `funnelErrorMessage`, and the prepared loading/error flags through `~/utils/request-state`.
+- [x] `AnalyticsTicketsPage/FunnelPanel/`: View + `logic/useFunnelPanel.ts` + CSS Module from existing tokens only (panel styling of `/analytics`), rendering the stage rows, the outcomes, the stopped-at list, the error reasons, the sign-in detour count and the loading / error / empty states. (The side-list View lives in the private `FunnelPanel/FunnelList/` child with its own CSS Module — the single FunnelPanel View file exceeded the 120-line limit.)
+- [x] `AnalyticsTicketsPage.tsx`, `index.ts`, `types.ts` and the page CSS Module: heading, a link back to `/analytics` and the panel; regenerate the CSS Module declarations (`npm run css-types`). (The page types hold the prepared `FunnelRow` / `FunnelStatRow` models; the generated declarations are committed.)
 
 **Tests:**
 
-- [ ] `buildFunnelRows.test.ts`: conversion and drop-off for a full funnel, zeros for an empty aggregate, stable row order.
-- [ ] `getIsEmptyFunnel.test.ts`: empty while loading or failed, empty for a zero-attempt funnel, non-empty otherwise.
-- [ ] `useAnalyticsTicketsPage.test.tsx`: loads the funnel once on mount, exposes the backend message on failure, and redirects to Home while the flag is off (mock `~/libs/featureFlags` as `AccountBarTicketsLink.test.tsx` does).
-- [ ] One `FunnelPanel` states case (loading / empty / error) only where the panel prepares data itself; no tests for trivial markup.
+- [x] `buildFunnelRows.test.ts`: conversion and drop-off for a full funnel, zeros for an empty aggregate, stable row order.
+- [x] `getIsEmptyFunnel.test.ts`: empty while loading or failed, empty for a zero-attempt funnel, non-empty otherwise. (A sibling `getHasFunnel.test.ts` covers the complementary has-data flag.)
+- [x] `useAnalyticsTicketsPage.test.tsx`: loads the funnel once on mount, exposes the backend message on failure, and redirects to Home while the flag is off (mock `~/libs/featureFlags` as `AccountBarTicketsLink.test.tsx` does).
+- [x] One `FunnelPanel` states case (loading / empty / error) only where the panel prepares data itself; no tests for trivial markup. (One page integration case also proves the stubbed aggregate reaches the rendered stages, outcomes, error reasons and detour count.)
 
 **When ready:** With a stubbed funnel response the page renders the stages, outcomes and stop reasons; with the flag off it redirects to Home; `npm run test:unit -w web`, `npm run typecheck` and `npm run lint` are green.
 
 **Acceptance Criteria:**
 
-- [ ] The page shows per-stage attempts with conversion against the started attempts and the drop-off from the previous stage.
-- [ ] Outcomes, the stopped-at distribution, the purchase error reasons and the sign-in detour count are visible.
-- [ ] Loading, error and empty states render like the existing viewer panels, with the error message of the failed run.
-- [ ] An authenticated viewer is redirected to Home while `FEATURE_FLAG.BUY_TICKET` is off.
-- [ ] No new CSS tokens are introduced and `design/ScreenScout-design.pen` is untouched.
+- [x] The page shows per-stage attempts with conversion against the started attempts and the drop-off from the previous stage.
+- [x] Outcomes, the stopped-at distribution, the purchase error reasons and the sign-in detour count are visible.
+- [x] Loading, error and empty states render like the existing viewer panels, with the error message of the failed run.
+- [x] An authenticated viewer is redirected to Home while `FEATURE_FLAG.BUY_TICKET` is off.
+- [x] No new CSS tokens are introduced and `design/ScreenScout-design.pen` is untouched.
 
 ### Phase 5: Route, account bar link, docs and final verification
 

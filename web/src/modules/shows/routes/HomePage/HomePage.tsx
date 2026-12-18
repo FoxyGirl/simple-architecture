@@ -10,15 +10,8 @@ import { FavoritesCountButton } from './FavoritesCountButton';
 import styles from './HomePage.module.css';
 
 export const HomePage = memo(() => {
-  const {
-    status,
-    query,
-    inputRef,
-    retry,
-    onQueryChange,
-    clearQuery,
-    onBuyTicket,
-  } = useHomePage();
+  const { status, query, inputRef, retry, onQueryChange, clearQuery } =
+    useHomePage();
 
   return (
     <>
@@ -48,12 +41,7 @@ export const HomePage = memo(() => {
         <FavoritesCountButton />
       </section>
 
-      <ShowSearchResults
-        status={status}
-        onRetry={retry}
-        onClear={clearQuery}
-        onBuyTicket={onBuyTicket}
-      />
+      <ShowSearchResults status={status} onRetry={retry} onClear={clearQuery} />
     </>
   );
 });

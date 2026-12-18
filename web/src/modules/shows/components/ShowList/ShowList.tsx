@@ -32,7 +32,6 @@ export const ShowList = memo((props: ShowListProps) => {
             isRemoved={isRemoved(show.id)}
             isPending={isPending(show.id)}
             onToggleFavorite={toggleFavorite}
-            onBuyTicket={props.onBuyTicket}
           />
         ) : (
           <ShowRowCard
@@ -43,7 +42,6 @@ export const ShowList = memo((props: ShowListProps) => {
             isRemoved={isRemoved(show.id)}
             isPending={isPending(show.id)}
             onToggleFavorite={toggleFavorite}
-            onBuyTicket={props.onBuyTicket}
           />
         ),
       )}

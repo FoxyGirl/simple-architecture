@@ -9,6 +9,5 @@ export type ShowListProps = {
   shows: Show[];
   isFavorite?: (showId: number) => boolean;
   onToggleFavorite?: (show: Show) => void;
-  onBuyTicket?: (show: Show) => void;
   isRemoved?: (showId: number) => boolean;
 };

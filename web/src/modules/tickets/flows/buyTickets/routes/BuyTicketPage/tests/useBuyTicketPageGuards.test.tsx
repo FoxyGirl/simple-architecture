@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useFeatureFlag } from '~/libs/featureFlags';
 import { store } from '~/store';
-import { startTicketPurchase } from '~/tasks/startTicketPurchase';
+import { beginTicketPurchase } from '~/store/ticketPurchase';
 
 import { useBuyTicketPage } from '../logic/useBuyTicketPage';
 
@@ -62,7 +62,7 @@ describe('useBuyTicketPage guards', () => {
   it('redirects home when the buy-ticket flag is off', async () => {
     canBuyTicket.mockReturnValue(false);
     setPathname('/buy-ticket/11/hall');
-    startTicketPurchase(show(11));
+    store.dispatch(beginTicketPurchase(show(11)));
 
     const { result } = renderPage();
 

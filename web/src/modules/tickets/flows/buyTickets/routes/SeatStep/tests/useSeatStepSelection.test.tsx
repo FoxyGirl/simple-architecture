@@ -2,8 +2,11 @@ import { act, cleanup } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { store } from '~/store';
-import { selectPurchaseSeats, setSeatMap } from '~/store/ticketPurchase';
-import { startTicketPurchase } from '~/tasks/startTicketPurchase';
+import {
+  beginTicketPurchase,
+  selectPurchaseSeats,
+  setSeatMap,
+} from '~/store/ticketPurchase';
 
 import {
   navigate,
@@ -78,7 +81,7 @@ describe('useSeatStep selection', () => {
   });
 
   it('reports the empty state without a hall or showtime', () => {
-    startTicketPurchase(show(11));
+    store.dispatch(beginTicketPurchase(show(11)));
 
     const { result } = renderStep();
 

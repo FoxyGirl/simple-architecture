@@ -19,7 +19,6 @@ type ShowRowCardProps = {
   show: Show;
   isFavorite: boolean;
   onToggleFavorite: (show: Show) => void;
-  onBuyTicket?: (show: Show) => void;
   isRemoved?: boolean;
   isPending?: boolean;
   canFavorite?: boolean;
@@ -30,7 +29,6 @@ export const ShowRowCard = memo(
     show,
     isFavorite,
     onToggleFavorite,
-    onBuyTicket,
     isRemoved = false,
     isPending = false,
     canFavorite = true,
@@ -75,13 +73,7 @@ export const ShowRowCard = memo(
           </div>
         </div>
 
-        {canBuyTicket && (
-          <BuyTicketButton
-            showName={show.name}
-            variant="icon"
-            onBuyTicket={() => onBuyTicket?.(show)}
-          />
-        )}
+        {canBuyTicket && <BuyTicketButton show={show} variant="icon" />}
 
         {canFavorite && (
           <FavoriteButton

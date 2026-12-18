@@ -3,11 +3,10 @@ import { renderHook } from '@testing-library/react';
 import { Provider } from 'react-redux';
 
 import { store } from '~/store';
-import { setCinemas } from '~/store/ticketPurchase';
+import { beginTicketPurchase, setCinemas } from '~/store/ticketPurchase';
 import { selectPurchaseHall } from '~/modules/tickets/flows/buyTickets/tasks/selectPurchaseHall';
 import { selectPurchaseShowtime } from '~/modules/tickets/flows/buyTickets/tasks/selectPurchaseShowtime';
 import { togglePurchaseSeat } from '~/modules/tickets/flows/buyTickets/tasks/togglePurchaseSeat';
-import { startTicketPurchase } from '~/tasks/startTicketPurchase';
 import type { SeatRef } from '~/types/tickets';
 
 import { useSummaryStep } from '../logic/useSummaryStep';
@@ -30,7 +29,7 @@ export const prepareDraft = ({
   seats = [{ row: 'C', number: 7 }],
 }: PrepareDraftParams = {}) => {
   store.dispatch(setCinemas([cinema('hall-1', 'Hall 1 · Nova')]));
-  startTicketPurchase(show(11));
+  store.dispatch(beginTicketPurchase(show(11)));
   selectPurchaseHall('hall-1');
   selectPurchaseShowtime('hall-1-st-2');
 

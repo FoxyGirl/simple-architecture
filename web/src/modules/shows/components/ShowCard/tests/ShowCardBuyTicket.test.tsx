@@ -1,25 +1,26 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, render, screen } from '@testing-library/react';
+import { Provider } from 'react-redux';
+import { MemoryRouter } from 'react-router-dom';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { FEATURE_FLAG } from '~/constants';
 import {
   resetFeatureFlagsHarness,
   setUpFeatureFlags,
 } from '~/libs/featureFlags/adapters/tests/useFeatureFlagHarness';
-import type { Show } from '~/types/show';
+import { store } from '~/store';
 
 import { ShowCard } from '..';
 
 import { show } from './show';
 
-const renderCard = (onBuyTicket: (selected: Show) => void) =>
+const renderCard = () =>
   render(
-    <ShowCard
-      show={show()}
-      isFavorite
-      onToggleFavorite={() => {}}
-      onBuyTicket={onBuyTicket}
-    />,
+    <Provider store={store}>
+      <MemoryRouter>
+        <ShowCard show={show()} isFavorite onToggleFavorite={() => {}} />
+      </MemoryRouter>
+    </Provider>,
   );
 
 describe('ShowCard Buy Ticket flag', () => {
@@ -28,34 +29,22 @@ describe('ShowCard Buy Ticket flag', () => {
     resetFeatureFlagsHarness();
   });
 
-  it('renders the button and reports the card show when the flag is on', () => {
+  it('renders the button when the flag is on', () => {
     const flags = setUpFeatureFlags();
     flags.emit({ [FEATURE_FLAG.BUY_TICKET]: true });
 
-    const selected = show();
-    const onBuyTicket = vi.fn();
+    renderCard();
 
-    render(
-      <ShowCard
-        show={selected}
-        isFavorite
-        onToggleFavorite={() => {}}
-        onBuyTicket={onBuyTicket}
-      />,
-    );
-
-    fireEvent.click(
+    expect(
       screen.getByRole('button', { name: 'Buy ticket for Show One' }),
-    );
-
-    expect(onBuyTicket).toHaveBeenCalledWith(selected);
+    ).toBeInTheDocument();
   });
 
   it('renders no button when the flag is off', () => {
     const flags = setUpFeatureFlags();
     flags.emit({ [FEATURE_FLAG.BUY_TICKET]: false });
 
-    renderCard(() => {});
+    renderCard();
 
     expect(
       screen.queryByRole('button', { name: 'Buy ticket for Show One' }),

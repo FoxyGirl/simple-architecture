@@ -7,10 +7,10 @@ import { store } from '~/store';
 import { clearSession, selectSessionEmail } from '~/store/session';
 import { setFavoritesIds, selectFavoriteIds } from '~/store/favorites';
 import {
+  beginTicketPurchase,
   clearTicketPurchase,
   selectPurchaseShow,
 } from '~/store/ticketPurchase';
-import { startTicketPurchase } from '~/tasks/startTicketPurchase';
 import { apiCalls, stubApi } from '~/test/api-mock';
 import type { Show } from '~/types/show';
 
@@ -73,7 +73,7 @@ describe('signIn', () => {
 
   it('keeps the guest purchase draft so the sign-in detour resumes the wizard', async () => {
     stubApi(api, { login: () => ({ email: 'ada@example.com' }) });
-    startTicketPurchase(show(11));
+    store.dispatch(beginTicketPurchase(show(11)));
 
     await signIn('ada@example.com');
 

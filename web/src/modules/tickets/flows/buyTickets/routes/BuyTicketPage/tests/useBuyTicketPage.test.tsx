@@ -4,11 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useFeatureFlag } from '~/libs/featureFlags';
 import { store } from '~/store';
-import { setCinemas } from '~/store/ticketPurchase';
+import { beginTicketPurchase, setCinemas } from '~/store/ticketPurchase';
 import { selectPurchaseHall } from '~/modules/tickets/flows/buyTickets/tasks/selectPurchaseHall';
 import { selectPurchaseShowtime } from '~/modules/tickets/flows/buyTickets/tasks/selectPurchaseShowtime';
 import { togglePurchaseSeat } from '~/modules/tickets/flows/buyTickets/tasks/togglePurchaseSeat';
-import { startTicketPurchase } from '~/tasks/startTicketPurchase';
 
 import { useBuyTicketPage } from '../logic/useBuyTicketPage';
 
@@ -55,7 +54,7 @@ describe('useBuyTicketPage', () => {
 
   it('prepares the hall-step header from the draft show', () => {
     setPathname('/buy-ticket/11/hall');
-    startTicketPurchase(show(11));
+    store.dispatch(beginTicketPurchase(show(11)));
 
     const { result } = renderPage();
 
@@ -75,7 +74,7 @@ describe('useBuyTicketPage', () => {
   it('names the selected hall on the showtime step', () => {
     setPathname('/buy-ticket/11/showtime');
     store.dispatch(setCinemas([cinema('hall-1', 'Hall 1 · Nova')]));
-    startTicketPurchase(show(11));
+    store.dispatch(beginTicketPurchase(show(11)));
     selectPurchaseHall('hall-1');
 
     const { result } = renderPage();
@@ -90,7 +89,7 @@ describe('useBuyTicketPage', () => {
 
   it('navigates Back and Next and stops at the summary', () => {
     setPathname('/buy-ticket/11/seat');
-    startTicketPurchase(show(11));
+    store.dispatch(beginTicketPurchase(show(11)));
     selectPurchaseHall('hall-1');
     selectPurchaseShowtime('hall-1-st-2');
     togglePurchaseSeat({ row: 'C', number: 7 });

@@ -10,7 +10,7 @@ import {
 } from '~/store/ticketPurchase';
 import type { Show } from '~/types/show';
 
-import { useBuyTicket } from '../useBuyTicket';
+import { useBuyTicketButton } from '../logic/useBuyTicketButton';
 
 import { navigate, resetBuyTicketRouter } from './buyTicketHarness';
 
@@ -27,9 +27,10 @@ const wrapper = ({ children }: { children: React.ReactNode }) => (
   <Provider store={store}>{children}</Provider>
 );
 
-const renderBuyTicket = () => renderHook(() => useBuyTicket(), { wrapper });
+const renderBuyTicket = (selected: Show) =>
+  renderHook(() => useBuyTicketButton({ show: selected }), { wrapper });
 
-describe('useBuyTicket', () => {
+describe('useBuyTicketButton', () => {
   beforeEach(() => {
     resetBuyTicketRouter();
     store.dispatch(clearSession());
@@ -39,16 +40,16 @@ describe('useBuyTicket', () => {
   it('starts the draft and opens the hall step when signed in', () => {
     store.dispatch(setSession({ email: 'ada@example.com' }));
 
-    const { result } = renderBuyTicket();
-    act(() => result.current(show(11)));
+    const { result } = renderBuyTicket(show(11));
+    act(() => result.current.onBuyTicket());
 
     expect(selectPurchaseShow(store.getState())).toEqual(show(11));
     expect(navigate).toHaveBeenCalledWith('/buy-ticket/11/hall');
   });
 
   it('starts the draft and books the wizard return path through sign-in', () => {
-    const { result } = renderBuyTicket();
-    act(() => result.current(show(11)));
+    const { result } = renderBuyTicket(show(11));
+    act(() => result.current.onBuyTicket());
 
     expect(selectPurchaseShow(store.getState())).toEqual(show(11));
     expect(navigate).toHaveBeenCalledWith('/login', {

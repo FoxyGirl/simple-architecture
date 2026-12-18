@@ -2,17 +2,17 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { store } from '~/store';
 import {
+  applyPurchaseHall,
+  applyPurchaseShowtime,
+  beginTicketPurchase,
   clearTicketPurchase,
   selectPurchaseHallId,
   selectPurchaseSeats,
   selectPurchaseShow,
   selectPurchaseShowtimeId,
+  togglePurchaseSeat,
 } from '~/store/ticketPurchase';
 import type { Show } from '~/types/show';
-
-import { selectPurchaseHall } from '~/modules/tickets/flows/buyTickets/tasks/selectPurchaseHall';
-import { selectPurchaseShowtime } from '~/modules/tickets/flows/buyTickets/tasks/selectPurchaseShowtime';
-import { togglePurchaseSeat } from '~/modules/tickets/flows/buyTickets/tasks/togglePurchaseSeat';
 
 import { startTicketPurchase } from '../startTicketPurchase';
 
@@ -25,10 +25,10 @@ describe('startTicketPurchase', () => {
   });
 
   it('stores the show and drops a previous draft', () => {
-    startTicketPurchase(show(11));
-    selectPurchaseHall('hall-1');
-    selectPurchaseShowtime('hall-1-st-2');
-    togglePurchaseSeat({ row: 'C', number: 7 });
+    store.dispatch(beginTicketPurchase(show(11)));
+    store.dispatch(applyPurchaseHall('hall-1'));
+    store.dispatch(applyPurchaseShowtime('hall-1-st-2'));
+    store.dispatch(togglePurchaseSeat({ row: 'C', number: 7 }));
 
     startTicketPurchase(show(12));
 

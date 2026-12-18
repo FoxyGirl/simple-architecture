@@ -3,9 +3,12 @@ import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { store } from '~/store';
-import { selectPurchaseShowtimeId, setCinemas } from '~/store/ticketPurchase';
+import {
+  beginTicketPurchase,
+  selectPurchaseShowtimeId,
+  setCinemas,
+} from '~/store/ticketPurchase';
 import { selectPurchaseHall } from '~/modules/tickets/flows/buyTickets/tasks/selectPurchaseHall';
-import { startTicketPurchase } from '~/tasks/startTicketPurchase';
 
 import { useShowtimeStep } from '../logic/useShowtimeStep';
 
@@ -39,7 +42,7 @@ describe('useShowtimeStep', () => {
 
   it('reports the empty state without a hall and does not redirect', () => {
     store.dispatch(setCinemas([cinema('hall-1', 'Hall 1 · Nova')]));
-    startTicketPurchase(show(11));
+    store.dispatch(beginTicketPurchase(show(11)));
 
     const { result } = renderStep();
 
@@ -54,7 +57,7 @@ describe('useShowtimeStep', () => {
         cinema('hall-2', 'Hall 2 · Orion'),
       ]),
     );
-    startTicketPurchase(show(11));
+    store.dispatch(beginTicketPurchase(show(11)));
     selectPurchaseHall('hall-1');
 
     const { result } = renderStep();

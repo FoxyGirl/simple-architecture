@@ -3,7 +3,6 @@ import { memo } from 'react';
 import { Pagination } from '~/modules/shows/components/Pagination';
 import { ShowList } from '~/modules/shows/components/ShowList';
 import { SkeletonCards } from '~/modules/shows/components/SkeletonCards';
-import type { Show } from '~/types/show';
 
 import { RESULTS_PER_PAGE } from '../constants';
 import { GenreFilter } from '../GenreFilter';
@@ -18,11 +17,7 @@ import { useResultsFrame } from './logic/useResultsFrame';
  * the head, the chips (with the new genre already pressed) and the pagination
  * stay on the requested page, and only the cards are replaced by skeletons.
  */
-type ResultsFrameProps = {
-  onBuyTicket: (show: Show) => void;
-};
-
-export const ResultsFrame = memo(({ onBuyTicket }: ResultsFrameProps) => {
+export const ResultsFrame = memo(() => {
   const { shows, pageCount, page, isSelectionLoad, selectGenre, selectPage } =
     useResultsFrame();
 
@@ -35,7 +30,7 @@ export const ResultsFrame = memo(({ onBuyTicket }: ResultsFrameProps) => {
       {isSelectionLoad ? (
         <SkeletonCards count={RESULTS_PER_PAGE} />
       ) : (
-        <ShowList shows={shows} onBuyTicket={onBuyTicket} />
+        <ShowList shows={shows} />
       )}
 
       <Pagination page={page} pageCount={pageCount} onSelectPage={selectPage} />

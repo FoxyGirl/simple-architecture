@@ -3,10 +3,9 @@ import { renderHook } from '@testing-library/react';
 import { Provider } from 'react-redux';
 
 import { store } from '~/store';
-import { setCinemas } from '~/store/ticketPurchase';
+import { beginTicketPurchase, setCinemas } from '~/store/ticketPurchase';
 import { selectPurchaseHall } from '~/modules/tickets/flows/buyTickets/tasks/selectPurchaseHall';
 import { selectPurchaseShowtime } from '~/modules/tickets/flows/buyTickets/tasks/selectPurchaseShowtime';
-import { startTicketPurchase } from '~/tasks/startTicketPurchase';
 import type { SeatCell } from '~/types/tickets';
 
 import { useSeatStep } from '../logic/useSeatStep';
@@ -27,7 +26,7 @@ export const seats = (): SeatCell[] => [
 
 export const prepareDraft = ({ withShowtime = true } = {}) => {
   store.dispatch(setCinemas([cinema('hall-1', 'Hall 1 · Nova')]));
-  startTicketPurchase(show(11));
+  store.dispatch(beginTicketPurchase(show(11)));
   selectPurchaseHall('hall-1');
 
   if (withShowtime) {

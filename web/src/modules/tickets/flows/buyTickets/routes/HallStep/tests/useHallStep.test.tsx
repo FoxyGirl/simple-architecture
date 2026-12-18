@@ -3,8 +3,11 @@ import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { store } from '~/store';
-import { selectPurchaseHallId, setCinemas } from '~/store/ticketPurchase';
-import { startTicketPurchase } from '~/tasks/startTicketPurchase';
+import {
+  beginTicketPurchase,
+  selectPurchaseHallId,
+  setCinemas,
+} from '~/store/ticketPurchase';
 
 import { useHallStep } from '../logic/useHallStep';
 
@@ -43,7 +46,7 @@ describe('useHallStep', () => {
         cinema('hall-2', 'Hall 2 · Orion'),
       ]),
     );
-    startTicketPurchase(show(11));
+    store.dispatch(beginTicketPurchase(show(11)));
 
     const { result } = renderStep();
 
@@ -68,7 +71,7 @@ describe('useHallStep', () => {
 
   it('stores the hall without leaving the step', () => {
     store.dispatch(setCinemas([cinema('hall-1', 'Hall 1 · Nova')]));
-    startTicketPurchase(show(11));
+    store.dispatch(beginTicketPurchase(show(11)));
 
     const { result } = renderStep();
 

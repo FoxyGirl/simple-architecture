@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { requestJson } from '~/libs/api';
 import { store } from '~/store';
 import {
+  beginTicketPurchase,
   clearTicketPurchase,
   selectPurchaseHallId,
   selectPurchaseSeats,
@@ -10,7 +11,6 @@ import {
   selectPurchaseShowtimeId,
   setCinemas,
 } from '~/store/ticketPurchase';
-import { startTicketPurchase } from '~/tasks/startTicketPurchase';
 import { stubTicketsApi } from '~/test/tickets-api-mock';
 
 import { resetPurchaseDraft } from '../resetPurchaseDraft';
@@ -41,7 +41,7 @@ describe('purchase draft tasks', () => {
   });
 
   it('selectPurchaseHall keeps the show and drops the later steps', () => {
-    startTicketPurchase(show(11));
+    store.dispatch(beginTicketPurchase(show(11)));
     selectPurchaseShowtime('hall-1-st-2');
     toggleSeat({ row: 'C', number: 7 });
 
@@ -56,7 +56,7 @@ describe('purchase draft tasks', () => {
   });
 
   it('toggles seats in selection order until the hall changes', () => {
-    startTicketPurchase(show(11));
+    store.dispatch(beginTicketPurchase(show(11)));
     selectPurchaseHall('hall-1');
     toggleSeat({ row: 'C', number: 7 });
     toggleSeat({ row: 'C', number: 8 });
@@ -72,7 +72,7 @@ describe('purchase draft tasks', () => {
   });
 
   it('selectPurchaseShowtime keeps hall and show but drops the seats', () => {
-    startTicketPurchase(show(11));
+    store.dispatch(beginTicketPurchase(show(11)));
     selectPurchaseHall('hall-1');
     toggleSeat({ row: 'C', number: 7 });
 
@@ -89,7 +89,7 @@ describe('purchase draft tasks', () => {
   it('resetPurchaseDraft clears the draft but keeps the catalog cache', () => {
     stubTicketsApi(api, { cinemas: () => ({ cinemas: [cinema()] }) });
     store.dispatch(setCinemas([cinema()]));
-    startTicketPurchase(show(11));
+    store.dispatch(beginTicketPurchase(show(11)));
     selectPurchaseHall('hall-1');
 
     resetPurchaseDraft();
@@ -105,7 +105,7 @@ describe('purchase draft tasks', () => {
 
   it('clearTicketPurchase drops draft and catalog — the user-switch seam', () => {
     store.dispatch(setCinemas([cinema()]));
-    startTicketPurchase(show(11));
+    store.dispatch(beginTicketPurchase(show(11)));
 
     store.dispatch(clearTicketPurchase());
 

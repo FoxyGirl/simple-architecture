@@ -5,6 +5,7 @@ import { useFeatureFlag } from '~/libs/featureFlags';
 
 import {
   ANALYTICS_PATH,
+  ANALYTICS_TICKETS_PATH,
   FEATURE_FLAG,
   HOME_PATH,
   TICKETS_PATH,
@@ -39,6 +40,15 @@ export const AccountBar = () => {
             {isAnalyticsViewer && (
               <Link className={styles.accountBarLink} to={ANALYTICS_PATH}>
                 Analytics
+              </Link>
+            )}
+
+            {isAnalyticsViewer && canBuyTicket && (
+              <Link
+                className={styles.accountBarLink}
+                to={ANALYTICS_TICKETS_PATH}
+              >
+                Tickets Analytics
               </Link>
             )}
 

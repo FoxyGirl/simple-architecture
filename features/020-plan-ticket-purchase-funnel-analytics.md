@@ -130,26 +130,26 @@
 
 **Tasks:**
 
-- [ ] `web/src/constants/routes.ts`: `ANALYTICS_TICKETS_PATH = '/analytics/tickets'` with JSDoc (viewer email + buy-ticket flag), exported from the constants barrel.
-- [ ] `App/Routes/logic/useRoutes.ts`: prepare `analyticsTicketsRedirectState` next to the existing redirect states.
-- [ ] `App/Routes/index.tsx`: the route with the `firstMatching` guard matrix — authenticated viewer email -> `AnalyticsTicketsPage`, authenticated non-viewer -> Home, session ready -> sign-in redirect with the `/analytics/tickets` return path.
-- [ ] `App/Layout/AccountBar/AccountBar.tsx`: the "Tickets Analytics" link directly after the "Analytics" link, rendered only for `isAnalyticsViewer && canBuyTicket` (the flag is already read in the View through `useFeatureFlag`).
-- [ ] Docs: `AGENTS.md` (the `/api/analytics/funnel` endpoint and the `/analytics/tickets` page in the analytics description) and `docs/architecture.md` (the Routes guard list and the analytics lib/viewer section).
-- [ ] Final verification: `npm run css-types`, `npm run test:unit`, `npm run test:all`, `npm run typecheck`, `npm run lint`, `npx prettier --check` on the touched files, and the targeted `npx playwright test e2e/analytics.spec.js` plus `npx playwright test e2e/buy-ticket.spec.js`.
+- [x] `web/src/constants/routes.ts`: `ANALYTICS_TICKETS_PATH = '/analytics/tickets'` with JSDoc (viewer email + buy-ticket flag), exported from the constants barrel.
+- [x] `App/Routes/logic/useRoutes.ts`: prepare `analyticsTicketsRedirectState` next to the existing redirect states.
+- [x] `App/Routes/index.tsx`: the route with the `firstMatching` guard matrix — authenticated viewer email -> `AnalyticsTicketsPage`, authenticated non-viewer -> Home, session ready -> sign-in redirect with the `/analytics/tickets` return path.
+- [x] `App/Layout/AccountBar/AccountBar.tsx`: the "Tickets Analytics" link directly after the "Analytics" link, rendered only for `isAnalyticsViewer && canBuyTicket` (the flag is already read in the View through `useFeatureFlag`).
+- [x] Docs: `AGENTS.md` (the `/api/analytics/funnel` endpoint and the `/analytics/tickets` page in the analytics description) and `docs/architecture.md` (the Routes guard list and the analytics lib/viewer section).
+- [x] Final verification: `npm run css-types`, `npm run test:unit`, `npm run test:all`, `npm run typecheck`, `npm run lint`, `npx prettier --check` on the touched files, and the targeted `npx playwright test e2e/analytics.spec.js` plus `npx playwright test e2e/buy-ticket.spec.js`. (The analytics E2E helper's link/heading locators became `exact` so `Analytics` no longer also matches `Tickets Analytics`; both targeted specs pass.)
 
 **Tests:**
 
-- [ ] `App/Routes/tests/Routes.analyticsTicketsRoute.test.tsx` (mirroring `Routes.analyticsRoute.test.tsx` with `routesHarness`): a signed-out deep link goes to sign-in and returns to `/analytics/tickets`; a signed-in non-viewer lands on Home; a viewer email renders the page heading.
-- [ ] `App/Layout/AccountBar/tests/AccountBarTicketsAnalyticsLink.test.tsx` (mirroring `AccountBarTicketsLink.test.tsx` / `AccountBarAnalyticsLink.test.tsx`): the link is hidden for guests, hidden for a non-viewer email, hidden while the flag is off, and visible with the `/analytics/tickets` href for a viewer with the flag on.
+- [x] `App/Routes/tests/Routes.analyticsTicketsRoute.test.tsx` (mirroring `Routes.analyticsRoute.test.tsx` with `routesHarness`): a signed-out deep link goes to sign-in and returns to `/analytics/tickets`; a signed-in non-viewer lands on Home; a viewer email renders the page heading.
+- [x] `App/Layout/AccountBar/tests/AccountBarTicketsAnalyticsLink.test.tsx` (mirroring `AccountBarTicketsLink.test.tsx` / `AccountBarAnalyticsLink.test.tsx`): the link is hidden for guests, hidden for a non-viewer email, hidden while the flag is off, and visible with the `/analytics/tickets` href for a viewer with the flag on. (The visible case also proves the link sits immediately after `Analytics`.)
 
 **When ready:** A viewer with the flag on reaches the funnel from the account bar and by deep link, every guard redirects as specified, and all repository checks pass.
 
 **Acceptance Criteria:**
 
-- [ ] The "Tickets Analytics" link renders immediately after "Analytics" only for a viewer email with the buy-ticket flag on, and points at `/analytics/tickets`.
-- [ ] The route guard matrix matches `/analytics`: viewer -> page, authenticated non-viewer -> Home, signed-out -> sign-in with the return path.
-- [ ] `AGENTS.md` and `docs/architecture.md` document the new endpoint and page.
-- [ ] `npm run typecheck`, `npm run lint`, `npm run test:unit` and `npm run test:all` pass without errors, and the targeted E2E specs pass.
+- [x] The "Tickets Analytics" link renders immediately after "Analytics" only for a viewer email with the buy-ticket flag on, and points at `/analytics/tickets`.
+- [x] The route guard matrix matches `/analytics`: viewer -> page, authenticated non-viewer -> Home, signed-out -> sign-in with the return path.
+- [x] `AGENTS.md` and `docs/architecture.md` document the new endpoint and page.
+- [x] `npm run typecheck`, `npm run lint`, `npm run test:unit` and `npm run test:all` pass without errors, and the targeted E2E specs pass.
 
 ## Verification Notes
 

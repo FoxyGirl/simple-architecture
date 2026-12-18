@@ -36,3 +36,6 @@ export const adminHeading = () =>
 
 export const analyticsHeading = () =>
   screen.queryByRole('heading', { name: 'Analytics' });
+
+export const analyticsTicketsHeading = () =>
+  screen.queryByRole('heading', { name: 'Tickets Analytics' });

@@ -13,39 +13,42 @@ The repository is an npm-workspaces monorepo with two packages: `web/`
 filtering and pagination — the query-scoped `/api/search/genres` genre
 list, the favorites endpoints under `/api/favorites`: add, remove, count
 and a paginated list, plus the analytics endpoints under
-`/api/analytics`: the public batch ingest `POST /events` and the viewer
-reads `GET /users` and `GET /users/:id/events` behind the session +
-email-contains-`admin` guard — all served from plain in-memory storage
-and never from TVmaze). Shared tooling (ESLint, Prettier, husky) lives at
-the root; root scripts forward to the workspaces.
+`/api/analytics`: the public batch ingest `POST /events`, the viewer
+reads `GET /users` and `GET /users/:id/events`, and the aggregated ticket
+funnel `GET /funnel` behind the session + email-contains-`admin` guard —
+all served from plain in-memory storage and never from TVmaze). Shared
+tooling (ESLint, Prettier, husky) lives at the root; root scripts forward
+to the workspaces.
 
 Every meaningful user action is tracked into the backend analytics
 storage — the write-only `web/src/libs/analytics` transport and its
 project adapter (`adapters/`: event catalog, visitor id, attribution
-stamped at track time) — and is viewable on the `/analytics` page,
-visible only to signed-in emails containing `admin` (any case).
+stamped at track time) — and is viewable on the `/analytics` page and the
+`/analytics/tickets` ticket-funnel page, visible only to signed-in emails
+containing `admin` (any case); the funnel page also follows the
+buy-ticket flag.
 
 Stack:
 
-| Concern   | Choice                                                                                                                                                                      |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Build     | Vite 7                                                                                                                                                                      |
-| UI        | React 19                                                                                                                                                                    |
-| Compiler  | React Compiler (`babel-plugin-react-compiler`) — disabled (`reactCompilerEnabled = false` in `web/vite.config.ts`); manual memoization per `rules/react-memoization.md`     |
-| Language  | TypeScript 6 (`strict`, `noUncheckedIndexedAccess`)                                                                                                                         |
-| Routing   | React Router 7 (`react-router-dom`)                                                                                                                                         |
-| State     | Redux Toolkit + react-redux (store and Entity in `web/src/store/`; the store is the single source of truth)                                                                 |
-| Icons     | lucide-react                                                                                                                                                                |
-| Classes   | clsx                                                                                                                                                                        |
-| Toasts    | sonner — `notify` API in `web/src/features/notification/`, outlet in `features/notification/components/Toaster`                                                             |
-| API       | Express backend (`server/`): TVmaze search + favorites + analytics; browser calls `/api` only                                                                               |
-| Analytics | `web/src/libs/analytics` write-only transport (queue/batching) + project adapter (catalog, visitor id, attribution); `/analytics` viewer page for emails containing `admin` |
-| Backend   | Express 5 (`server/`, TypeScript ESM run with tsx, port 3001)                                                                                                               |
-| Tests     | Vitest (both workspaces), supertest, Playwright (E2E)                                                                                                                       |
-| Lint      | ESLint 9 (flat config) + typescript-eslint + `eslint-config-prettier`                                                                                                       |
-| Format    | Prettier 3                                                                                                                                                                  |
-| Hooks     | husky 9 + lint-staged 17 (pre-commit)                                                                                                                                       |
-| Design    | pen.dev canvas — `design/ScreenScout-design.pen`                                                                                                                            |
+| Concern   | Choice                                                                                                                                                                                                 |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Build     | Vite 7                                                                                                                                                                                                 |
+| UI        | React 19                                                                                                                                                                                               |
+| Compiler  | React Compiler (`babel-plugin-react-compiler`) — disabled (`reactCompilerEnabled = false` in `web/vite.config.ts`); manual memoization per `rules/react-memoization.md`                                |
+| Language  | TypeScript 6 (`strict`, `noUncheckedIndexedAccess`)                                                                                                                                                    |
+| Routing   | React Router 7 (`react-router-dom`)                                                                                                                                                                    |
+| State     | Redux Toolkit + react-redux (store and Entity in `web/src/store/`; the store is the single source of truth)                                                                                            |
+| Icons     | lucide-react                                                                                                                                                                                           |
+| Classes   | clsx                                                                                                                                                                                                   |
+| Toasts    | sonner — `notify` API in `web/src/features/notification/`, outlet in `features/notification/components/Toaster`                                                                                        |
+| API       | Express backend (`server/`): TVmaze search + favorites + analytics; browser calls `/api` only                                                                                                          |
+| Analytics | `web/src/libs/analytics` write-only transport (queue/batching) + project adapter (catalog, visitor id, attribution); `/analytics` viewer and `/analytics/tickets` funnel for emails containing `admin` |
+| Backend   | Express 5 (`server/`, TypeScript ESM run with tsx, port 3001)                                                                                                                                          |
+| Tests     | Vitest (both workspaces), supertest, Playwright (E2E)                                                                                                                                                  |
+| Lint      | ESLint 9 (flat config) + typescript-eslint + `eslint-config-prettier`                                                                                                                                  |
+| Format    | Prettier 3                                                                                                                                                                                             |
+| Hooks     | husky 9 + lint-staged 17 (pre-commit)                                                                                                                                                                  |
+| Design    | pen.dev canvas — `design/ScreenScout-design.pen`                                                                                                                                                       |
 
 Node 24 / npm 11. Vite 7 requires Node 20.19+ or 22.12+.
 

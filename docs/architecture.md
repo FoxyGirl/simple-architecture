@@ -272,12 +272,17 @@ logic itself:
 - `Layout/` is the static chrome around every route: the sticky
   `AccountBar` and the `<main>` content slot (`Layout.module.css`); it
   receives the routed content as `children`.
-- `Routes/` owns the route table and its guards. Its presenter `useRoutes`
-  restores the session once at boot and exposes the prepared flags
-  (`isSessionReady`, `isAuthenticated`, `isAnalyticsViewer`,
-  `signInReturnPath`) the guards branch on, plus the sign-in redirect states
-  that carry each guarded route's return path; `usePageViewTracking` and the
-  boot `tasks/` (`restoreSession`) live in its `logic/`.
+- `Routes/` owns the route table and its guards: Home, sign-in, favorites,
+  My Tickets, the purchase-flow steps, the admin page, the analytics viewer
+  and the tickets funnel. Its presenter `useRoutes` restores the session once
+  at boot and exposes the prepared flags (`isSessionReady`, `isAuthenticated`,
+  `isAnalyticsViewer`, `signInReturnPath`) the guards branch on, plus the
+  sign-in redirect states that carry each guarded route's return path;
+  `usePageViewTracking` and the boot `tasks/` (`restoreSession`) live in its
+  `logic/`. The two analytics routes share the viewer matrix — a viewer email
+  renders the page, an authenticated non-viewer lands on Home and a guest is
+  sent to sign-in with the route's return path — and the tickets funnel page
+  itself redirects Home while the buy-ticket flag is off.
 - `Toaster` (the sonner outlet, owned by the notification feature in
   `features/notification/`) and `ServerMessageListener` stay direct
   children of `App`, outside the `Layout`.
@@ -344,3 +349,9 @@ attribution rules and the typed helpers (see
   regular Task/Entity/Presenter flow; access is limited to signed-in emails
   containing `admin` (any case) — a client-side UX gate that the backend
   re-enforces as the source of truth.
+- The `/analytics/tickets` funnel page reads the backend aggregate served by
+  `GET /api/analytics/funnel` — per-stage attempts and identities, outcomes,
+  stop stages, purchase error reasons and sign-in detours — through the same
+  Task/Entity/Presenter flow and the same viewer guard. It additionally
+  follows the buy-ticket flag and redirects Home while the flag is off; the
+  aggregate endpoint itself does not depend on the flag.

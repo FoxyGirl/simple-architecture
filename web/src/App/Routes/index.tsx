@@ -6,6 +6,7 @@ import type { SignInRedirectState } from '~/utils/resolveSignInReturnPath';
 import {
   ADMIN_PATH,
   ANALYTICS_PATH,
+  ANALYTICS_TICKETS_PATH,
   BUY_TICKET_PATH,
   BUY_TICKET_STEP,
   FAVORITES_PATH,
@@ -16,6 +17,7 @@ import {
 
 import { AdminPage } from '~/modules/admin/routes/AdminPage';
 import { AnalyticsPage } from '~/modules/admin/routes/AnalyticsPage';
+import { AnalyticsTicketsPage } from '~/modules/admin/routes/AnalyticsTicketsPage';
 import { SignInPage } from '~/modules/auth/routes/SignInPage';
 import { FavoritesPage } from '~/modules/shows/routes/FavoritesPage';
 import { HomePage } from '~/modules/shows/routes/HomePage';
@@ -39,6 +41,7 @@ export const Routes = () => {
     signInReturnPath,
     adminRedirectState,
     analyticsRedirectState,
+    analyticsTicketsRedirectState,
     buyTicketRedirectState,
   } = useRoutes();
 
@@ -92,6 +95,17 @@ export const Routes = () => {
           [isAuthenticated && isAnalyticsViewer, () => <AnalyticsPage />],
           [isAuthenticated, () => <Navigate to={HOME_PATH} replace />],
           [isSessionReady, () => signInRedirect(analyticsRedirectState)],
+        ])}
+      />
+      <Route
+        path={ANALYTICS_TICKETS_PATH}
+        element={firstMatching([
+          [
+            isAuthenticated && isAnalyticsViewer,
+            () => <AnalyticsTicketsPage />,
+          ],
+          [isAuthenticated, () => <Navigate to={HOME_PATH} replace />],
+          [isSessionReady, () => signInRedirect(analyticsTicketsRedirectState)],
         ])}
       />
     </RoutesWrapper>

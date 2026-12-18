@@ -40,3 +40,8 @@ export const ADMIN_PATH = '/admin-panel';
  * email contains `admin` (any case) can open it; everyone else is guarded
  * out client-side and the backend answers them with 403. */
 export const ANALYTICS_PATH = '/analytics';
+
+/** The AnalyticsTicketsPage route path: the ticket purchase funnel. Viewing
+ * needs a signed-in email containing `admin` (any case) and the buy-ticket
+ * flag on; the page itself redirects Home while the flag is off. */
+export const ANALYTICS_TICKETS_PATH = '/analytics/tickets';

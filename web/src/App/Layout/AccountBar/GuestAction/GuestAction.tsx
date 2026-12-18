@@ -5,6 +5,7 @@ import { Button } from '~/ui-kit/Button';
 
 export const GuestAction = () => {
   const { isSignInPage, goToHome, goToSignIn } = useGuestAction();
+
   if (isSignInPage) {
     return (
       <Button

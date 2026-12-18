@@ -28,14 +28,9 @@ import { ShowtimeStep } from '~/modules/tickets/flows/buyTickets/routes/Showtime
 import { SummaryStep } from '~/modules/tickets/flows/buyTickets/routes/SummaryStep';
 import { MyTicketsPage } from '~/modules/tickets/routes/MyTicketsPage';
 
-const redirectState = (from: string): SignInRedirectState => ({ from });
-
 const signInRedirect = (state: SignInRedirectState) => (
   <Navigate to={LOGIN_PATH} state={state} replace />
 );
-
-const adminRedirectState = redirectState(ADMIN_PATH);
-const analyticsRedirectState = redirectState(ANALYTICS_PATH);
 
 export const Routes = () => {
   const {
@@ -43,10 +38,10 @@ export const Routes = () => {
     isAuthenticated,
     isAnalyticsViewer,
     signInReturnPath,
-    buyTicketReturnPath,
+    adminRedirectState,
+    analyticsRedirectState,
+    buyTicketRedirectState,
   } = useRoutes();
-
-  const buyTicketRedirectState = redirectState(buyTicketReturnPath);
 
   return (
     <RoutesWrapper>

@@ -275,7 +275,8 @@ logic itself:
 - `Routes/` owns the route table and its guards. Its presenter `useRoutes`
   restores the session once at boot and exposes the prepared flags
   (`isSessionReady`, `isAuthenticated`, `isAnalyticsViewer`,
-  `signInReturnPath`) the guards branch on; `usePageViewTracking` and the
+  `signInReturnPath`) the guards branch on, plus the sign-in redirect states
+  that carry each guarded route's return path; `usePageViewTracking` and the
   boot `tasks/` (`restoreSession`) live in its `logic/`.
 - `Toaster` (the sonner outlet, owned by the notification feature in
   `features/notification/`) and `ServerMessageListener` stay direct

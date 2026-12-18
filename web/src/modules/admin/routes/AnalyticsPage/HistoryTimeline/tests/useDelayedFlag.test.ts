@@ -2,6 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { FLASH_GUARD_DELAY_MS } from '../constants';
+
 import { useDelayedFlag } from '../logic/useDelayedFlag';
 
 type FlagParams = {

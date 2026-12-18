@@ -1,7 +1,6 @@
 import { memo } from 'react';
 
 import { Button } from '~/ui-kit/Button';
-
 import { useSignInPage } from './logic/useSignInPage';
 
 import styles from './SignInPage.module.css';

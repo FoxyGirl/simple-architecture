@@ -1,5 +1,5 @@
-import type { Cinema, SeatCell, Ticket } from '~/types/tickets';
 import type { Show } from '~/types/show';
+import type { Cinema, SeatCell, Ticket } from '~/types/tickets';
 
 export const show = (id: number): Show =>
   ({ id, name: `Show ${id}`, genres: ['Drama'] }) as Show;

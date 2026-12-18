@@ -1,5 +1,6 @@
-import type { STATUS } from '~/constants';
 import type { Cinema, SeatCell, Ticket } from '~/types/tickets';
+
+import type { STATUS } from '~/constants';
 
 /** The outcome of a `fetchCinemas` run: the hall list, or the message the
  * request layer reported. The Entity mirrors both. */

@@ -2,16 +2,17 @@ import { renderHook, act } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { STATUS } from '~/constants';
 import { store } from '~/store';
 import {
   setShowsError,
   setShowsGenresError,
   setShowsResult,
 } from '~/store/shows';
-import type { SearchPage, Show } from '~/types/show';
 
+import type { SearchPage, Show } from '~/types/show';
 import type { SearchStatus } from '../../types';
+
+import { STATUS } from '~/constants';
 
 import { useShowSearchResults } from '../logic/useShowSearchResults';
 

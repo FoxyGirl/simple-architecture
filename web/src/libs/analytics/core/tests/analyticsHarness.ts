@@ -4,6 +4,7 @@ import type {
   AnalyticsEvent,
   AnalyticsTransport,
 } from '../../types';
+
 import { configureAnalytics, resetAnalytics } from '../configure';
 import { stopFlushTimer } from '../flush';
 

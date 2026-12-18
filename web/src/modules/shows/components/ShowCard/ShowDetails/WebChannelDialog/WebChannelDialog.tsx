@@ -1,6 +1,6 @@
-import { Modal } from '~/ui-kit/Modal';
-
 import type { WebChannelDialogProps } from './types';
+
+import { Modal } from '~/ui-kit/Modal';
 
 import styles from './WebChannelDialog.module.css';
 

@@ -2,9 +2,10 @@ import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/libs/api';
-import { favoritesPageRequests } from '~/test/api-mock';
+
 import type { Show } from '~/types/show';
 
+import { favoritesPageRequests } from '~/test/api-mock';
 import {
   createFavoritesBackend,
   heading,

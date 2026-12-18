@@ -3,12 +3,12 @@ import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/libs/api';
+
 import { store } from '~/store';
 import { clearTicketPurchase, setCinemas } from '~/store/ticketPurchase';
+
 import { stubTicketsApi } from '~/test/tickets-api-mock';
-
 import { cinema } from '../../tests/flowHarness';
-
 import { useCinemas } from '../useCinemas';
 
 vi.mock('~/libs/api', async (importOriginal) => {

@@ -7,10 +7,11 @@ import {
   selectAnalyticsUsers,
 } from '~/store/analytics';
 
-import { useEventKindFilter } from './useEventKindFilter';
-import { useHistoryStates } from './useHistoryStates';
 import { buildDayGroups } from './utils/buildDayGroups';
 import { getHeadingMeta } from './utils/getHeadingMeta';
+
+import { useEventKindFilter } from './useEventKindFilter';
+import { useHistoryStates } from './useHistoryStates';
 
 export type HistoryTimelineParams = {
   isHistoryLoading: boolean;

@@ -1,13 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { ApiError, requestJson } from '~/libs/api';
+
+import { store } from '~/store';
+import { setFavoritesIds, selectFavoriteIds } from '~/store/favorites';
+import { clearSession, setSession, selectSessionEmail } from '~/store/session';
+
 import { STATUS } from '~/constants';
 
-import { ApiError, requestJson } from '~/libs/api';
-import { store } from '~/store';
-import { clearSession, setSession, selectSessionEmail } from '~/store/session';
-import { setFavoritesIds, selectFavoriteIds } from '~/store/favorites';
 import { apiCalls, stubApi } from '~/test/api-mock';
-
 import { logout } from '../logout';
 
 vi.mock('~/libs/api', async (importOriginal) => {

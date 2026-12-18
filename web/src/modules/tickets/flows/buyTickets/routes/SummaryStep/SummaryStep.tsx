@@ -1,8 +1,7 @@
-import { memo } from 'react';
 import { Check } from 'lucide-react';
+import { memo } from 'react';
 
 import { Button } from '~/ui-kit/Button';
-
 import { useSummaryStep } from './logic/useSummaryStep';
 
 import styles from './SummaryStep.module.css';

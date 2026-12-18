@@ -1,13 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { AnalyticsEvent } from '../../types';
+
 import { configureAnalytics, resetAnalytics } from '../../core/configure';
 import { flushAnalytics } from '../../core/flush';
-import type { AnalyticsEvent } from '../../types';
 import { ANALYTICS_EVENT } from '../events';
 import { trackFavoriteToggle } from '../track';
-
-const ADA = 'ada@example.com';
-const SHOW = { id: 1, name: 'Show One' };
+import { ADA, SHOW } from './fixtures';
 
 // The toggle helper chooses its catalog name from the direction; the
 // configuration seam keeps the run off the transport.

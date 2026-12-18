@@ -2,11 +2,11 @@ import { randomUUID } from 'node:crypto';
 
 import { Router, type Request, type Response } from 'express';
 
-import { requireSession } from '@server/auth';
+import type { Ticket } from './types';
 
+import { requireSession } from '@server/auth';
 import { findShowtime, getCinema } from './catalog';
 import { addTicket, getTickets } from './storage';
-import type { Ticket } from './types';
 import { isSeatListInHall, isShowSnapshot } from './validation';
 
 /**

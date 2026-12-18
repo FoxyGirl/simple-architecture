@@ -1,8 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { STATUS } from '~/constants';
-
 import { requestJson } from '~/libs/api';
+
 import { store } from '~/store';
 import {
   clearTicketPurchase,
@@ -11,12 +10,13 @@ import {
   selectSeatMap,
   selectSeatMapError,
 } from '~/store/ticketPurchase';
+
+import { STATUS } from '~/constants';
+
 import { apiCalls } from '~/test/api-mock';
 import { stubTicketsApi } from '~/test/tickets-api-mock';
-
 import { fetchCinemas } from '../fetchCinemas';
 import { fetchHallSeats } from '../fetchHallSeats';
-
 import { cinema, seats } from './fixtures';
 
 // The established boundary mock: the Tasks under test are plain functions,

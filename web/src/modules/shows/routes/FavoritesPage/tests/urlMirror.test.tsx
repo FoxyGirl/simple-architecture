@@ -2,6 +2,7 @@ import { fireEvent } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/libs/api';
+
 import { store } from '~/store';
 import { setFavoritesSelection } from '~/store/favorites';
 

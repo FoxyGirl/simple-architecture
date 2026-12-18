@@ -1,6 +1,6 @@
+import { Search, X } from 'lucide-react';
 import { memo } from 'react';
 import type { ChangeEvent, RefObject } from 'react';
-import { Search, X } from 'lucide-react';
 
 import styles from './ShowsSearchField.module.css';
 

@@ -1,10 +1,9 @@
 import { Eye } from 'lucide-react';
 
-import { useShowDetails } from './logic/useShowDetails';
-
 import type { ShowDetailsProps } from './types';
 
 import { DetailsDialog } from './DetailsDialog';
+import { useShowDetails } from './logic/useShowDetails';
 import { WebChannelDialog } from './WebChannelDialog';
 
 import styles from './ShowDetails.module.css';

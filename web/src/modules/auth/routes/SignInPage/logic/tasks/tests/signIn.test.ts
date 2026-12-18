@@ -1,19 +1,21 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { STATUS } from '~/constants';
-
 import { ApiError, requestJson } from '~/libs/api';
+
 import { store } from '~/store';
-import { clearSession, selectSessionEmail } from '~/store/session';
 import { setFavoritesIds, selectFavoriteIds } from '~/store/favorites';
+import { clearSession, selectSessionEmail } from '~/store/session';
 import {
   beginTicketPurchase,
   clearTicketPurchase,
   selectPurchaseShow,
 } from '~/store/ticketPurchase';
-import { apiCalls, stubApi } from '~/test/api-mock';
+
 import type { Show } from '~/types/show';
 
+import { STATUS } from '~/constants';
+
+import { apiCalls, stubApi } from '~/test/api-mock';
 import { signIn } from '../signIn';
 
 vi.mock('~/libs/api', async (importOriginal) => {

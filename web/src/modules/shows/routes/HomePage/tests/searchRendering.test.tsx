@@ -2,10 +2,11 @@ import { act, cleanup, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/libs/api';
+
 import { store } from '~/store';
 import { setShowsResult } from '~/store/shows';
-import { searchCalls, searchSelection, stubApi } from '~/test/api-mock';
 
+import { searchCalls, searchSelection, stubApi } from '~/test/api-mock';
 import {
   arrow,
   card,

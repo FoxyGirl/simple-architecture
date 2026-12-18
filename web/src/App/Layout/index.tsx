@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { AccountBar } from './AccountBar';
+
 import styles from './Layout.module.css';
 
 export const Layout = ({ children }: { children: ReactNode }) => {

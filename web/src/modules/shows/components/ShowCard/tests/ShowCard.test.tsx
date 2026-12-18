@@ -2,7 +2,6 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { ShowCard } from '..';
-
 import { show } from './show';
 
 import styles from '../ShowCard.module.css';

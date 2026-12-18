@@ -1,6 +1,5 @@
 import { useSelector } from 'react-redux';
 
-import { STATUS } from '~/constants';
 import {
   selectGenresError,
   selectShowsError,
@@ -10,6 +9,8 @@ import {
 import type { SearchStatus } from '../../types';
 import { getHasDataFrame } from './utils/getHasDataFrame';
 import { getIsEmptyResponse } from './utils/getIsEmptyResponse';
+
+import { STATUS } from '~/constants';
 
 type ShowSearchResultsDataParams = {
   status: SearchStatus;

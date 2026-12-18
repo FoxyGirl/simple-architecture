@@ -1,9 +1,9 @@
 import { Globe } from 'lucide-react';
 
+import type { DetailsDialogProps } from './types';
+
 import { Button } from '~/ui-kit/Button';
 import { Modal } from '~/ui-kit/Modal';
-
-import type { DetailsDialogProps } from './types';
 
 import styles from './DetailsDialog.module.css';
 

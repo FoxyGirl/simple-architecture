@@ -1,9 +1,11 @@
 import { requestJson, toErrorMessage } from '~/libs/api';
-import { STATUS } from '~/constants';
+
 import { store } from '~/store';
 import { setFeatureFlags, type FeatureFlags } from '~/store/featureFlags';
 
 import type { FeatureFlagsResult } from './types';
+
+import { STATUS } from '~/constants';
 
 /** The read operation of this Task: the public full flag list. */
 const fetchFlags = (): Promise<FeatureFlags> =>

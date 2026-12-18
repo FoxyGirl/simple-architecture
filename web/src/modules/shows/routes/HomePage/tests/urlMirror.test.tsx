@@ -2,8 +2,8 @@ import { cleanup } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/libs/api';
-import { stubApi } from '~/test/api-mock';
 
+import { stubApi } from '~/test/api-mock';
 import {
   arrow,
   chip,

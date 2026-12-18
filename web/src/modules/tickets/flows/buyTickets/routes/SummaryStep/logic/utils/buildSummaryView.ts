@@ -2,7 +2,6 @@ import type { Show } from '~/types/show';
 import type { Cinema, SeatRef, Showtime } from '~/types/tickets';
 import { formatNetwork } from '~/utils/show-format/formatNetwork';
 import { formatYear } from '~/utils/show-format/formatYear';
-
 import type { SummaryRowModel, SummaryShowModel } from '../../types';
 
 type SummaryViewParams = {

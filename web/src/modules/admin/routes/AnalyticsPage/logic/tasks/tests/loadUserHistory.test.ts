@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { STATUS } from '~/constants';
 import { requestJson } from '~/libs/api';
+
 import { store } from '~/store';
 import {
   selectAnalyticsEvents,
@@ -10,9 +10,12 @@ import {
   setAnalyticsEvents,
   setAnalyticsSelection,
 } from '~/store/analytics';
-import { apiCalls } from '~/test/api-mock';
+
 import type { AnalyticsEvent } from '~/types/analytics';
 
+import { STATUS } from '~/constants';
+
+import { apiCalls } from '~/test/api-mock';
 import { loadUserHistory } from '../loadUserHistory';
 import {
   clearToasts,

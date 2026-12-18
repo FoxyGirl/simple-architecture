@@ -1,16 +1,15 @@
-import { memo } from 'react';
 import clsx from 'clsx';
 import { ChevronRight, Star } from 'lucide-react';
+import { memo } from 'react';
 
 import type { Show } from '~/types/show';
-
 import { formatNetwork } from '~/utils/show-format/formatNetwork';
 import { formatRating } from '~/utils/show-format/formatRating';
 import { formatYear } from '~/utils/show-format/formatYear';
+
 import { BuyTicketButton } from '../BuyTicketButton';
 import { FavoriteButton } from '../FavoriteButton';
 import { ShowStatusBadge } from '../ShowStatusBadge';
-
 import { useShowRowCard } from './logic/useShowRowCard';
 
 import styles from './ShowRowCard.module.css';

@@ -1,8 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { STATUS } from '~/constants';
-
 import { requestJson } from '~/libs/api';
+
 import { store } from '~/store';
 import {
   selectGenres,
@@ -10,10 +9,11 @@ import {
   setShowsGenres,
   setShowsGenresError,
 } from '~/store/shows';
+
+import { STATUS } from '~/constants';
+
 import { lastGenresCall, stubApi } from '~/test/api-mock';
-
 import { abortGenresFetch, fetchGenres } from '../fetchGenres';
-
 import { GENRES_OK, SENTINEL_GENRES } from './helpers';
 
 vi.mock('~/libs/api', async (importOriginal) => {

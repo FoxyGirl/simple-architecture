@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 
-import { STATUS } from '~/constants';
 import { trackFlagCreate } from '~/libs/analytics';
-import { notify } from '~/features/notification';
 
 import { createFeatureFlag } from './tasks/createFeatureFlag';
+
 import { getCanSubmit } from './utils/getCanSubmit';
+
+import { STATUS } from '~/constants';
+
+import { notify } from '~/features/notification';
 
 /**
  * The CreateFlagPanel presenter: owns the draft, the validation and the

@@ -1,9 +1,11 @@
 import { requestJson, toErrorMessage } from '~/libs/api';
-import { STATUS } from '~/constants';
+
 import { store } from '~/store';
 import { setFeatureFlags, type FeatureFlags } from '~/store/featureFlags';
 
 import type { FeatureFlagsResult } from '~/modules/admin/routes/AdminPage/logic/tasks/types';
+
+import { STATUS } from '~/constants';
 
 /** The write operation of this Task: set one existing flag's value. */
 const setFlagValue = (name: string, value: boolean): Promise<FeatureFlags> =>

@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { ANALYTICS_EVENT } from '~/libs/analytics';
-import { ANALYTICS_USER_KIND } from '~/constants';
+
 import type { AnalyticsEvent } from '~/types/analytics';
 
+import { ANALYTICS_USER_KIND } from '~/constants';
 import { EVENT_KIND } from '../../../constants';
+
 import { filterEventsByKinds } from '../filterEventsByKinds';
 
 const event = (id: string, name: string): AnalyticsEvent => ({

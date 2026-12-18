@@ -1,14 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ALL_GENRES, STATUS } from '~/constants';
 import { requestJson } from '~/libs/api';
-import { abortShowsFetch } from '~/modules/shows/routes/HomePage/logic/tasks/fetchShowsPage';
+
 import { store } from '~/store';
 import { setShowsResult, setShowsSelection } from '~/store/shows';
+
+import { abortShowsFetch } from '~/modules/shows/routes/HomePage/logic/tasks/fetchShowsPage';
+
+import { ALL_GENRES, STATUS } from '~/constants';
+
 import { lastSearchCall, searchSelection, stubApi } from '~/test/api-mock';
-
 import { applyShowsGenre } from '../applyShowsGenre';
-
 import { PAGE_OK, SENTINEL } from './helpers';
 
 vi.mock('~/libs/api', async (importOriginal) => {

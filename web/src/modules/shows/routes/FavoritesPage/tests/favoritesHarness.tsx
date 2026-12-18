@@ -3,10 +3,11 @@ import { Provider } from 'react-redux';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { vi } from 'vitest';
 
-import type { Show } from '~/types/show';
 import { store } from '~/store';
-import { setSession } from '~/store/session';
 import { setFavoritesSelection, setFavoritesIds } from '~/store/favorites';
+import { setSession } from '~/store/session';
+
+import type { Show } from '~/types/show';
 
 import { FavoritesPage } from '..';
 import { LocationProbe } from '../../../../../test/location-probe';

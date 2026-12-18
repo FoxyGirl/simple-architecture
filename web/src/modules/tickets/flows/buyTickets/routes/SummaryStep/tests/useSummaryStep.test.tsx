@@ -1,26 +1,27 @@
 import { act, cleanup } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { requestJson } from '~/libs/api';
 import { trackTicketPurchased } from '~/libs/analytics';
-import { notify } from '~/features/notification';
+import { requestJson } from '~/libs/api';
+
 import { store } from '~/store';
 import {
   selectPurchaseSeats,
   selectPurchaseShow,
 } from '~/store/ticketPurchase';
 import { clearTickets, selectMyTickets } from '~/store/tickets';
+
+import { ticket } from '../../../tasks/tests/fixtures';
+
+import { notify } from '~/features/notification';
 import { apiCalls } from '~/test/api-mock';
 import { stubTicketsApi } from '~/test/tickets-api-mock';
-
 import {
   navigate,
   resetPurchaseStore,
   resetFlowRouter,
   show,
 } from '../../../tests/flowHarness';
-import { ticket } from '../../../tasks/tests/fixtures';
-
 import { prepareDraft, renderStep } from './summaryHarness';
 
 vi.mock('react-router-dom', async (importOriginal) => {

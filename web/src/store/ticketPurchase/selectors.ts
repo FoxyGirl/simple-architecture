@@ -1,6 +1,5 @@
 import type { Show } from '~/types/show';
 import type { Cinema, SeatCell, SeatRef, Showtime } from '~/types/tickets';
-
 import type { RootState } from '../types';
 
 /** The show the current purchase draft was started from. */

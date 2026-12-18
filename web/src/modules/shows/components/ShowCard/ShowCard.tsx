@@ -1,20 +1,17 @@
-import { memo } from 'react';
 import clsx from 'clsx';
 import { Star } from 'lucide-react';
+import { memo } from 'react';
 
 import { formatNetwork } from '~/utils/show-format/formatNetwork';
 import { formatRating } from '~/utils/show-format/formatRating';
 import { formatYear } from '~/utils/show-format/formatYear';
+import type { ShowCardProps } from './types';
 
 import { BuyTicketButton } from '../BuyTicketButton';
 import { FavoriteButton } from '../FavoriteButton';
 import { ShowStatusBadge } from '../ShowStatusBadge';
-
-import type { ShowCardProps } from './types';
-
-import { ShowDetails } from './ShowDetails';
-
 import { useShowCard } from './logic/useShowCard';
+import { ShowDetails } from './ShowDetails';
 
 import styles from './ShowCard.module.css';
 

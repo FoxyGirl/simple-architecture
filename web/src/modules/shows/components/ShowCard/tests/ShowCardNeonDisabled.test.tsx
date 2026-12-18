@@ -1,18 +1,17 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { FEATURE_FLAG } from '~/constants';
 import {
   resetFeatureFlagsHarness,
   setUpFeatureFlags,
 } from '~/libs/featureFlags/adapters/tests/useFeatureFlagHarness';
 
-import { ShowCard } from '..';
+import { FEATURE_FLAG } from '~/constants';
 
+import { ShowCard } from '..';
 import { show } from './show';
 
 import neonStyles from '../../NeonCardsStyles/NeonCardsStyles.module.css';
-
 import styles from '../ShowCard.module.css';
 
 const renderCard = () =>

@@ -2,13 +2,14 @@ import { act, cleanup, renderHook } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { requestJson } from '~/libs/api';
 import { configureAnalytics, resetAnalytics } from '~/libs/analytics';
-import { notify } from '~/features/notification';
+import { requestJson } from '~/libs/api';
+
 import { store } from '~/store';
 import { clearSession, selectSessionEmail, setSession } from '~/store/session';
-import { stubApi } from '~/test/api-mock';
 
+import { notify } from '~/features/notification';
+import { stubApi } from '~/test/api-mock';
 import { useAccountBar } from '../logic/useAccountBar';
 
 vi.mock('~/libs/api', async (importOriginal) => {

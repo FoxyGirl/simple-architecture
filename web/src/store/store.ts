@@ -1,8 +1,9 @@
 import { configureStore } from '@reduxjs/toolkit';
 
-import { FAVORITES_PATH } from '~/constants';
 import { fromFavoritesParams } from '~/utils/favorites-state/fromFavoritesParams';
 import { fromSearchParams } from '~/utils/search-state/fromSearchParams';
+
+import { FAVORITES_PATH } from '~/constants';
 
 import { analyticsReducer } from './analytics';
 import { favoritesReducer, setFavoritesSelection } from './favorites';

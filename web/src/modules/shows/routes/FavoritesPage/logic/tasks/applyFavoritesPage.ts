@@ -1,8 +1,9 @@
-import { STATUS } from '~/constants';
 import { store } from '~/store';
 import { setFavoritesSelection } from '~/store/favorites';
 
 import type { FavoritesListResult } from '../../types';
+
+import { STATUS } from '~/constants';
 
 import { fetchFavoritesPage } from './fetchFavoritesPage';
 

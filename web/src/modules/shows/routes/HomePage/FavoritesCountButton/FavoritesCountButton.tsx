@@ -1,5 +1,5 @@
-import { memo } from 'react';
 import { Heart } from 'lucide-react';
+import { memo } from 'react';
 
 import { pluralize } from '~/utils/pluralize';
 

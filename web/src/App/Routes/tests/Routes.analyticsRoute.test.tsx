@@ -2,10 +2,11 @@ import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiError, requestJson } from '~/libs/api';
+
 import { store } from '~/store';
 import { clearSession } from '~/store/session';
-import { stubAnalyticsApi } from '~/test/analytics-api-mock';
 
+import { stubAnalyticsApi } from '~/test/analytics-api-mock';
 import {
   analyticsHeading,
   homeHeading,

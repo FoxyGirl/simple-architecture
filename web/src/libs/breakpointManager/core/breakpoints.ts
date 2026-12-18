@@ -1,5 +1,7 @@
-import { DEFAULT_BREAKPOINTS } from './constants';
 import type { Breakpoints, WidthLabel } from '../types';
+
+import { DEFAULT_BREAKPOINTS } from './constants';
+
 import { hasSubscribers } from './matchMediaStore';
 
 let breakpoints: Breakpoints = { ...DEFAULT_BREAKPOINTS };

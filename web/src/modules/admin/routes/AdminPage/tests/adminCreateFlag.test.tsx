@@ -2,10 +2,10 @@ import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiError, requestJson } from '~/libs/api';
-import { notify } from '~/features/notification';
-import { apiCalls } from '~/test/api-mock';
-import { stubAdminApi } from '~/test/admin-api-mock';
 
+import { notify } from '~/features/notification';
+import { stubAdminApi } from '~/test/admin-api-mock';
+import { apiCalls } from '~/test/api-mock';
 import { renderAdminPage, resetAdminPage } from './adminPageHarness';
 
 vi.mock('~/libs/api', async (importOriginal) => {

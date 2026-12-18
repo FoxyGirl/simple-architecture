@@ -8,6 +8,7 @@ import {
   setShowsResult,
   setShowsSelection,
 } from '~/store/shows';
+
 import type { SearchPage, Show } from '~/types/show';
 import type { SearchState } from '~/utils/search-state/types';
 

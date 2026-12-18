@@ -1,5 +1,5 @@
-import { memo } from 'react';
 import { Ticket } from 'lucide-react';
+import { memo } from 'react';
 
 import { useMyTicketsPage } from './logic/useMyTicketsPage';
 import { TicketCard } from './TicketCard';

@@ -1,5 +1,6 @@
-import type { STATUS } from '~/constants';
 import type { SearchPage } from '~/types/show';
+
+import type { STATUS } from '~/constants';
 
 // The request shape belongs to the shared URL codec that produces it; it is
 // re-exported here for the page's own consumers (presenters and tasks).

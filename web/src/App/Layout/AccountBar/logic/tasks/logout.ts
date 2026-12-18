@@ -1,13 +1,15 @@
 import { requestJson, toErrorMessage } from '~/libs/api';
-import { STATUS } from '~/constants';
+
 import { store } from '~/store';
-import { clearSession } from '~/store/session';
 import { clearFavorites } from '~/store/favorites';
+import { clearSession } from '~/store/session';
 import { clearTicketPurchase } from '~/store/ticketPurchase';
 import { clearTickets } from '~/store/tickets';
-import type { AuthSession } from '~/types/auth';
 
+import type { AuthSession } from '~/types/auth';
 import type { LogoutResult } from './types';
+
+import { STATUS } from '~/constants';
 
 /** The write operation of this Task: end the session on the backend. */
 const endSession = (): Promise<AuthSession> =>

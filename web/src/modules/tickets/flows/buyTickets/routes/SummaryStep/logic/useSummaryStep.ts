@@ -2,11 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 
-import { STATUS, TICKETS_PATH } from '~/constants';
-import { notify } from '~/features/notification';
 import { trackTicketPurchased } from '~/libs/analytics';
-import { purchaseTicket } from '~/modules/tickets/flows/buyTickets/tasks/purchaseTicket';
-import { resetPurchaseDraft } from '~/modules/tickets/flows/buyTickets/tasks/resetPurchaseDraft';
+
 import {
   selectPurchaseHall,
   selectPurchaseSeats,
@@ -14,8 +11,15 @@ import {
   selectPurchaseShowtime,
 } from '~/store/ticketPurchase';
 
+import { purchaseTicket } from '~/modules/tickets/flows/buyTickets/tasks/purchaseTicket';
+import { resetPurchaseDraft } from '~/modules/tickets/flows/buyTickets/tasks/resetPurchaseDraft';
+
 import { buildSummaryView } from './utils/buildSummaryView';
 import { getHasPurchaseSummary } from './utils/getHasPurchaseSummary';
+
+import { STATUS, TICKETS_PATH } from '~/constants';
+
+import { notify } from '~/features/notification';
 
 /**
  * The summary-step presenter: reads the draft, prepares the show card and

@@ -1,10 +1,12 @@
 import { requestJson, toErrorMessage } from '~/libs/api';
-import { STATUS } from '~/constants';
+
 import { store } from '~/store';
 import { setCinemas, setCinemasError } from '~/store/ticketPurchase';
-import type { CinemasResponse } from '~/types/tickets';
 
+import type { CinemasResponse } from '~/types/tickets';
 import type { CinemasFetchResult } from './types';
+
+import { STATUS } from '~/constants';
 
 /** The catalog read of this Task: the backend owns the hardcoded halls, so
  * the request carries nothing. */

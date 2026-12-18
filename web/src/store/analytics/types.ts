@@ -1,5 +1,6 @@
-import type { STATUS } from '~/constants';
 import type { AnalyticsEvent, AnalyticsUserSummary } from '~/types/analytics';
+
+import type { STATUS } from '~/constants';
 
 /**
  * The load status of one analytics region, taken from the shared `STATUS`

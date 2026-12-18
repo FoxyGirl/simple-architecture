@@ -1,16 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 
-import { STATUS } from '~/constants';
-
 import { selectSessionEmail } from '~/store/session';
+
+import { fetchFeatureFlags } from './tasks/fetchFeatureFlags';
 
 import { isFailed } from '~/utils/request-state/isFailed';
 import { isReady } from '~/utils/request-state/isReady';
-
 import { isAdminEmail } from '../utils/isAdminEmail';
 
-import { fetchFeatureFlags } from './tasks/fetchFeatureFlags';
+import { STATUS } from '~/constants';
 
 /**
  * The AdminPage presenter: loads the flags once, prepares the Entity's rows

@@ -1,5 +1,6 @@
-import type { STATUS } from '~/constants';
 import type { FavoritesListPage, Show } from '~/types/show';
+
+import type { STATUS } from '~/constants';
 
 /**
  * The soft-removal view state: the removed show ids plus the shows array

@@ -1,7 +1,6 @@
-import type { Show } from '@server/types';
-
 import type { Ticket } from '../types';
 
+import type { Show } from '@server/types';
 import { ticketsByEmail } from '../storage';
 
 export const ADA = 'ada@example.com';

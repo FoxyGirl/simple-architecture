@@ -2,7 +2,7 @@ import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { ALL_EVENTS_LABEL } from '../constants';
-import styles from '../HistoryTimeline.module.css';
+
 import {
   CHIP_KIND_LABELS,
   chip,
@@ -11,6 +11,8 @@ import {
   seedHistory,
   setup,
 } from './helpers';
+
+import styles from '../HistoryTimeline.module.css';
 
 describe('HistoryTimeline kind filter chips', () => {
   beforeEach(() => seedHistory());

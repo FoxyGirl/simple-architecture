@@ -1,15 +1,16 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
-import { Provider } from 'react-redux';
 import type { ChangeEvent, FormEvent } from 'react';
+import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { requestJson } from '~/libs/api';
 import { configureAnalytics, resetAnalytics } from '~/libs/analytics';
-import { notify } from '~/features/notification';
+import { requestJson } from '~/libs/api';
+
 import { store } from '~/store';
 import { setFeatureFlags } from '~/store/featureFlags';
-import { stubAdminApi } from '~/test/admin-api-mock';
 
+import { notify } from '~/features/notification';
+import { stubAdminApi } from '~/test/admin-api-mock';
 import { useCreateFlagPanel } from '../CreateFlagPanel/logic/useCreateFlagPanel';
 import { useDeleteFlagDialog } from '../FlagListPanel/DeleteFlagDialog/logic/useDeleteFlagDialog';
 import { useFlagListPanel } from '../FlagListPanel/logic/useFlagListPanel';

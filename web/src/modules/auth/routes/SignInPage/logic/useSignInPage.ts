@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-import { STATUS } from '~/constants';
 import { trackSignIn, trackSignInError } from '~/libs/analytics';
-import { resolveSignInReturnPath } from '~/utils/resolveSignInReturnPath';
-
-import { isEmail } from './utils/isEmail';
 
 import { signIn } from './tasks/signIn';
+
+import { resolveSignInReturnPath } from '~/utils/resolveSignInReturnPath';
+import { isEmail } from './utils/isEmail';
+
+import { STATUS } from '~/constants';
 
 /**
  * The Sign In page presenter: it owns the email draft, the submitting flag

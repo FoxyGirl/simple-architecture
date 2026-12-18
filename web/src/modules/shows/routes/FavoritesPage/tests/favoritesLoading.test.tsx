@@ -2,9 +2,9 @@ import { act, fireEvent, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/libs/api';
+
 import type { FavoritesListPage } from '~/types/show';
 
-import skeletonStyles from '~/modules/shows/components/SkeletonCards/SkeletonCards.module.css';
 import {
   button,
   createFavoritesBackend,
@@ -12,6 +12,8 @@ import {
   resetFavorites,
 } from './favoritesHarness';
 import { stubFavoritesApi } from './stubFavoritesApi';
+
+import skeletonStyles from '~/modules/shows/components/SkeletonCards/SkeletonCards.module.css';
 
 vi.mock('~/libs/api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~/libs/api')>();

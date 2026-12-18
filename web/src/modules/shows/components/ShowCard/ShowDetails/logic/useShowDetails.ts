@@ -6,12 +6,12 @@ import {
 } from '~/libs/analytics';
 import { useFeatureFlag } from '~/libs/featureFlags';
 
-import { FEATURE_FLAG } from '~/constants';
 import { formatCountry } from '~/utils/show-format/formatCountry';
 import { formatSummary } from '~/utils/show-format/formatSummary';
-
 import type { ShowDetailsProps, WebChannelDetails } from '../types';
 import { getDetailsSummary } from './utils/getDetailsSummary';
+
+import { FEATURE_FLAG } from '~/constants';
 
 const NO_DATA = '—';
 

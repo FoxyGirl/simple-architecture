@@ -1,14 +1,14 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { FEATURE_FLAG } from '~/constants';
 import {
   resetFeatureFlagsHarness,
   setUpFeatureFlags,
 } from '~/libs/featureFlags/adapters/tests/useFeatureFlagHarness';
 
-import { ShowDetails } from '..';
+import { FEATURE_FLAG } from '~/constants';
 
+import { ShowDetails } from '..';
 import { show } from '../../tests/show';
 
 const renderDetails = () => {

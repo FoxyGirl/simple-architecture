@@ -2,11 +2,10 @@ import { memo } from 'react';
 
 import { useIsDesktop } from '~/libs/breakpointManager';
 
-import { ShowCard } from '../ShowCard';
-import { ShowRowCard } from '../ShowRowCard';
-
 import type { ShowListProps } from './types';
 
+import { ShowCard } from '../ShowCard';
+import { ShowRowCard } from '../ShowRowCard';
 import { useShowList } from './logic/useShowList';
 
 import styles from './ShowList.module.css';

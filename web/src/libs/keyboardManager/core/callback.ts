@@ -1,7 +1,7 @@
 import type { WrappedCallbackRef, Key, Queue } from '../types';
 
-import { allQueuesAreEmpty, getOrCreateQueue } from './queue';
 import { addEventListener, removeEventListener } from './event';
+import { allQueuesAreEmpty, getOrCreateQueue } from './queue';
 
 type RemoveCallbackParams = {
   queue: Queue;

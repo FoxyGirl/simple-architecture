@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { useFeatureFlag } from '~/libs/featureFlags';
+
 import { FEATURE_FLAG, HOME_PATH } from '~/constants';
 
 /**

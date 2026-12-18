@@ -2,16 +2,17 @@ import { fireEvent, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/libs/api';
+
 import { notify } from '~/features/notification';
 import { favoritesPageRequests } from '~/test/api-mock';
-
-import cardStyles from '~/modules/shows/components/ShowRowCard/ShowRowCard.module.css';
 import {
   createFavoritesBackend,
   mountFavorites,
   resetFavorites,
 } from './favoritesHarness';
 import { stubFavoritesApi } from './stubFavoritesApi';
+
+import cardStyles from '~/modules/shows/components/ShowRowCard/ShowRowCard.module.css';
 
 vi.mock('~/libs/api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~/libs/api')>();

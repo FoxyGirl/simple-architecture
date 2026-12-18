@@ -1,18 +1,20 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 
-import { HOME_PATH, STATUS } from '~/constants';
 import {
   selectGenresError,
   selectShowsError,
   selectSearchState,
 } from '~/store/shows';
-import { toSearchParams } from '~/utils/search-state/toSearchParams';
-import { withSearch } from '~/utils/search-state/withSearch';
-
-import type { SearchStatus } from '../types';
 
 import { initialGetShows } from './tasks/initialGetShows';
+
+import { toSearchParams } from '~/utils/search-state/toSearchParams';
+import { withSearch } from '~/utils/search-state/withSearch';
+import type { SearchStatus } from '../types';
+
+import { HOME_PATH, STATUS } from '~/constants';
+
 import { useSearchDraft } from './useSearchDraft';
 import { useShowsRequest } from './useShowsRequest';
 

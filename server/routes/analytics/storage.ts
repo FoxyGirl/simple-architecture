@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto';
 
-import { ANALYTICS_USER_KIND } from './constants';
 import type {
   AnalyticsEventEntry,
   AnalyticsUserSummary,
   StoredAnalyticsEvent,
 } from './types';
+
+import { ANALYTICS_USER_KIND } from './constants';
 
 // The in-memory analytics event store required by PRD 015 Step 1: a plain
 // object keyed by identity — the session email for signed-in users, the

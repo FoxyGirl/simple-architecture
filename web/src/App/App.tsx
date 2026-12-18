@@ -1,17 +1,18 @@
+import { Provider } from 'react-redux';
 import { BrowserRouter } from 'react-router-dom';
 
-import { Provider } from 'react-redux';
-
-import { store } from '~/store';
-import { selectSessionEmail } from '~/store/session';
-import { SERVER_MESSAGE_TYPE } from '~/constants';
 import { configureAnalytics, trackAppBoot } from '~/libs/analytics';
 import { configureApi, requestJson, sendBeaconJson } from '~/libs/api';
 
-import { ServerMessageListener } from './ServerMessageListener';
+import { store } from '~/store';
+import { selectSessionEmail } from '~/store/session';
+
+import { SERVER_MESSAGE_TYPE } from '~/constants';
+
 import { Toaster } from '~/features/notification';
 import { Layout } from './Layout';
 import { Routes } from './Routes';
+import { ServerMessageListener } from './ServerMessageListener';
 
 import './App.css';
 

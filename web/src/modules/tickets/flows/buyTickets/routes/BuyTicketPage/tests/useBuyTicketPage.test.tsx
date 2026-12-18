@@ -3,13 +3,13 @@ import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useFeatureFlag } from '~/libs/featureFlags';
+
 import { store } from '~/store';
 import { beginTicketPurchase, setCinemas } from '~/store/ticketPurchase';
+
 import { selectPurchaseHall } from '~/modules/tickets/flows/buyTickets/tasks/selectPurchaseHall';
 import { selectPurchaseShowtime } from '~/modules/tickets/flows/buyTickets/tasks/selectPurchaseShowtime';
 import { togglePurchaseSeat } from '~/modules/tickets/flows/buyTickets/tasks/togglePurchaseSeat';
-
-import { useBuyTicketPage } from '../logic/useBuyTicketPage';
 
 import {
   cinema,
@@ -20,6 +20,7 @@ import {
   setPathname,
   show,
 } from '../../../tests/flowHarness';
+import { useBuyTicketPage } from '../logic/useBuyTicketPage';
 
 vi.mock('react-router-dom', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react-router-dom')>();

@@ -1,5 +1,5 @@
-import { memo } from 'react';
 import { ShieldCheck } from 'lucide-react';
+import { memo } from 'react';
 
 import { CreateFlagPanel } from '../CreateFlagPanel';
 

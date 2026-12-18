@@ -1,14 +1,15 @@
 import { useCallback, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 
-import { useCinemas } from '~/modules/tickets/flows/buyTickets/hooks/useCinemas';
-import { selectPurchaseHall } from '~/modules/tickets/flows/buyTickets/tasks/selectPurchaseHall';
 import { selectPurchaseHallId } from '~/store/ticketPurchase';
+
+import { useCinemas } from '~/modules/tickets/flows/buyTickets/hooks/useCinemas';
+
+import { selectPurchaseHall } from '~/modules/tickets/flows/buyTickets/tasks/selectPurchaseHall';
+
 import { isReady } from '~/utils/request-state/isReady';
-
-import { getHallMeta } from './utils/getHallMeta';
-
 import type { HallCardModel } from '../types';
+import { getHallMeta } from './utils/getHallMeta';
 
 /**
  * The hall-step presenter: reads the cached catalog (fetching it on a cold

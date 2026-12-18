@@ -1,5 +1,4 @@
 import { isReady } from '~/utils/request-state/isReady';
-
 import type { HistoryStateParams } from './types';
 
 /**

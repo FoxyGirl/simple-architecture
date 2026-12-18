@@ -1,16 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { STATUS } from '~/constants';
 import { requestJson } from '~/libs/api';
+
 import { store } from '~/store';
 import {
   selectAnalyticsUsers,
   selectAnalyticsUsersStatus,
   setAnalyticsUsers,
 } from '~/store/analytics';
-import { apiCalls } from '~/test/api-mock';
+
 import type { AnalyticsUserSummary } from '~/types/analytics';
 
+import { STATUS } from '~/constants';
+
+import { apiCalls } from '~/test/api-mock';
 import { loadAnalyticsUsers } from '../loadAnalyticsUsers';
 import {
   clearToasts,

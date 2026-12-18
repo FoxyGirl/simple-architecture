@@ -1,5 +1,5 @@
-import { memo } from 'react';
 import { ShieldCheck, TriangleAlert } from 'lucide-react';
+import { memo } from 'react';
 
 import { AdminSidePanel } from './AdminSidePanel';
 import { FlagListPanel } from './FlagListPanel';

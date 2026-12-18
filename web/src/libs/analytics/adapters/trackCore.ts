@@ -1,6 +1,5 @@
 import { getAnalyticsConfig } from '../core/configure';
 import { trackEvent } from '../core/trackEvent';
-
 import type { AnalyticsEventName } from './events';
 import { getVisitorId } from './visitorId';
 

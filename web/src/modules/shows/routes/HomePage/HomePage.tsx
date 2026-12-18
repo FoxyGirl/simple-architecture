@@ -1,11 +1,10 @@
-import { memo } from 'react';
 import { Sparkles } from 'lucide-react';
+import { memo } from 'react';
 
+import { FavoritesCountButton } from './FavoritesCountButton';
 import { useHomePage } from './logic/useHomePage';
-
 import { ShowSearchResults } from './ShowSearchResults';
 import { ShowsSearchField } from './ShowsSearchField';
-import { FavoritesCountButton } from './FavoritesCountButton';
 
 import styles from './HomePage.module.css';
 

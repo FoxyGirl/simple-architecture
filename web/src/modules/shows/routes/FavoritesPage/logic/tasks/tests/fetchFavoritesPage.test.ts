@@ -1,16 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { STATUS } from '~/constants';
-
 import { requestJson } from '~/libs/api';
+
 import { store } from '~/store';
 import {
   selectFavoriteShows,
   selectFavoritesTotalCount,
 } from '~/store/favorites';
-import { favoritesPageRequests, stubApi } from '~/test/api-mock';
+
 import type { FavoritesListPage, Show } from '~/types/show';
 
+import { STATUS } from '~/constants';
+
+import { favoritesPageRequests, stubApi } from '~/test/api-mock';
 import { fetchFavoritesPage } from '../fetchFavoritesPage';
 
 vi.mock('~/libs/api', async (importOriginal) => {

@@ -10,11 +10,13 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/libs/api';
-import { store } from '~/store';
-import { stubApi } from '~/test/api-mock';
-import buttonStyles from '~/ui-kit/Button/Button.module.css';
 
+import { store } from '~/store';
+
+import { stubApi } from '~/test/api-mock';
 import { SignInPage } from '../SignInPage';
+
+import buttonStyles from '~/ui-kit/Button/Button.module.css';
 
 vi.mock('~/libs/api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~/libs/api')>();

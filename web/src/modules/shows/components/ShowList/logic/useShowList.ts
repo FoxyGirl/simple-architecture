@@ -1,8 +1,9 @@
 import { useCallback } from 'react';
 import { useSelector } from 'react-redux';
 
-import { selectIsAuthenticated } from '~/store/session';
 import { selectFavoriteIds, selectPendingFavoriteIds } from '~/store/favorites';
+import { selectIsAuthenticated } from '~/store/session';
+
 import { useFavoriteToggle } from '~/modules/shows/hooks/useFavoriteToggle';
 
 import type { ShowListProps } from '../types';

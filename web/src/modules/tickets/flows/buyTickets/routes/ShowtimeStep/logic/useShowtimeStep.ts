@@ -1,14 +1,16 @@
 import { useCallback, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 
-import { useCinemas } from '~/modules/tickets/flows/buyTickets/hooks/useCinemas';
-import { selectPurchaseShowtime } from '~/modules/tickets/flows/buyTickets/tasks/selectPurchaseShowtime';
 import {
   selectPurchaseHall,
   selectPurchaseShowtimeId,
 } from '~/store/ticketPurchase';
-import { isReady } from '~/utils/request-state/isReady';
 
+import { useCinemas } from '~/modules/tickets/flows/buyTickets/hooks/useCinemas';
+
+import { selectPurchaseShowtime } from '~/modules/tickets/flows/buyTickets/tasks/selectPurchaseShowtime';
+
+import { isReady } from '~/utils/request-state/isReady';
 import type { ShowtimeChipModel } from '../types';
 import { splitShowtimeLabel } from './utils/splitShowtimeLabel';
 

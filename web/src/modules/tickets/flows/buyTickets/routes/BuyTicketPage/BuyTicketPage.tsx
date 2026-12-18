@@ -2,7 +2,6 @@ import { memo } from 'react';
 import { Outlet } from 'react-router-dom';
 
 import { Button } from '~/ui-kit/Button';
-
 import { useBuyTicketPage } from './logic/useBuyTicketPage';
 import { StepIndicator } from './StepIndicator';
 

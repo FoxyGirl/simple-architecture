@@ -1,10 +1,12 @@
 import { requestJson, toErrorMessage } from '~/libs/api';
-import { STATUS } from '~/constants';
+
 import { store } from '~/store';
 import { setSeatMap, setSeatMapError } from '~/store/ticketPurchase';
-import type { SeatMap } from '~/types/tickets';
 
+import type { SeatMap } from '~/types/tickets';
 import type { SeatMapFetchResult } from './types';
+
+import { STATUS } from '~/constants';
 
 /** The seat-map read of this Task: the backend owns the hardcoded
  * availability, so the request only names the hall. */

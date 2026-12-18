@@ -1,17 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { STATUS } from '~/constants';
-
 import { requestJson } from '~/libs/api';
+
 import { store } from '~/store';
 import {
   setFavoritesIds,
   selectFavoriteIds,
   selectPendingFavoriteIds,
 } from '~/store/favorites';
-import { stubApi } from '~/test/api-mock';
+
 import type { FavoritesSummary, Show } from '~/types/show';
 
+import { STATUS } from '~/constants';
+
+import { stubApi } from '~/test/api-mock';
 import { toggleShowFavorite } from '../toggleShowFavorite';
 
 // The optimistic overlay while a write is in flight: the Task marks the

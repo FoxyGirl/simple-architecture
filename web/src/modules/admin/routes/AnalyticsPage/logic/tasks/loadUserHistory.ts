@@ -1,14 +1,16 @@
 import { requestJson, toErrorMessage } from '~/libs/api';
-import { STATUS } from '~/constants';
+
 import { store } from '~/store';
 import {
   setAnalyticsEvents,
   setAnalyticsEventsStatus,
 } from '~/store/analytics';
+
 import type { AnalyticsEvent } from '~/types/analytics';
 import { isAbortError } from '~/utils/isAbortError';
-
 import type { AnalyticsLoadResult } from './types';
+
+import { STATUS } from '~/constants';
 
 /** The read operation of this Task: one identity's ascending history. */
 const requestHistory = (

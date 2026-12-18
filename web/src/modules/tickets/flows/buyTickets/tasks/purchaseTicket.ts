@@ -1,11 +1,13 @@
 import { requestJson, toErrorMessage } from '~/libs/api';
-import { STATUS } from '~/constants';
+
 import { store } from '~/store';
 import { appendTicket } from '~/store/tickets';
+
 import type { Show } from '~/types/show';
 import type { SeatRef, Ticket } from '~/types/tickets';
-
 import type { TicketPurchaseResult } from './types';
+
+import { STATUS } from '~/constants';
 
 /** The purchase write of this Task: the backend owns the ticket storage, so
  * the request carries the whole draft and the response is the stored

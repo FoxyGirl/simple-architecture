@@ -1,8 +1,7 @@
-import { memo } from 'react';
 import clsx from 'clsx';
+import { memo } from 'react';
 
 import type { SeatRef } from '~/types/tickets';
-
 import type { SeatButtonModel } from '../types';
 
 import styles from './SeatButton.module.css';

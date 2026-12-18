@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { STATUS } from '~/constants';
 import type { AnalyticsUserSummary } from '~/types/analytics';
+
+import { STATUS } from '~/constants';
 
 import {
   selectAnalyticsEvents,

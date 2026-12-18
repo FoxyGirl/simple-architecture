@@ -1,5 +1,5 @@
-import { memo } from 'react';
 import { BarChart3 } from 'lucide-react';
+import { memo } from 'react';
 
 import { HistoryTimeline } from './HistoryTimeline';
 import { useAnalyticsPage } from './logic/useAnalyticsPage';

@@ -2,20 +2,20 @@ import { act, cleanup } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiError, requestJson } from '~/libs/api';
-import { notify } from '~/features/notification';
+
 import { store } from '~/store';
 import {
   selectPurchaseSeats,
   selectPurchaseShow,
 } from '~/store/ticketPurchase';
-import { stubTicketsApi } from '~/test/tickets-api-mock';
 
+import { notify } from '~/features/notification';
+import { stubTicketsApi } from '~/test/tickets-api-mock';
 import {
   navigate,
   resetPurchaseStore,
   resetFlowRouter,
 } from '../../../tests/flowHarness';
-
 import { prepareDraft, renderStep } from './summaryHarness';
 
 vi.mock('react-router-dom', async (importOriginal) => {

@@ -2,9 +2,9 @@ import { act, cleanup, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiError, requestJson } from '~/libs/api';
-import { apiCalls } from '~/test/api-mock';
-import { stubAdminApi } from '~/test/admin-api-mock';
 
+import { stubAdminApi } from '~/test/admin-api-mock';
+import { apiCalls } from '~/test/api-mock';
 import { checkbox, renderAdminPage, resetAdminPage } from './adminPageHarness';
 
 vi.mock('~/libs/api', async (importOriginal) => {

@@ -4,7 +4,6 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { resetFeatureFlagsHarness } from '~/libs/featureFlags/adapters/tests/useFeatureFlagHarness';
 
 import { webChannel } from '../../tests/show';
-
 import { renderDetails } from './detailsHarness';
 
 const openWebChannel = () => {

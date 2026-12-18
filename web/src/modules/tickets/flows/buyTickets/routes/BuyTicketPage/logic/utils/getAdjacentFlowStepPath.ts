@@ -1,6 +1,7 @@
+import { getBuyTicketStepPath } from '~/utils/buy-ticket-state/getBuyTicketStepPath';
+
 import type { BuyTicketStep } from '~/constants';
 import { FLOW_STEPS } from '~/modules/tickets/flows/buyTickets/constants';
-import { getBuyTicketStepPath } from '~/utils/buy-ticket-state/getBuyTicketStepPath';
 
 type AdjacentFlowStepPathParams = {
   showId: number | null;

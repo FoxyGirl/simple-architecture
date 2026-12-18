@@ -1,6 +1,7 @@
 import type { AnalyticsEvent } from '~/types/analytics';
 
 import type { AnalyticsEventKind } from '../../constants';
+
 import { eventKind } from './eventKind';
 
 /**

@@ -8,9 +8,8 @@ import {
   selectPurchaseShowtimeId,
   setCinemas,
 } from '~/store/ticketPurchase';
-import { selectPurchaseHall } from '~/modules/tickets/flows/buyTickets/tasks/selectPurchaseHall';
 
-import { useShowtimeStep } from '../logic/useShowtimeStep';
+import { selectPurchaseHall } from '~/modules/tickets/flows/buyTickets/tasks/selectPurchaseHall';
 
 import {
   cinema,
@@ -19,6 +18,7 @@ import {
   resetFlowRouter,
   show,
 } from '../../../tests/flowHarness';
+import { useShowtimeStep } from '../logic/useShowtimeStep';
 
 vi.mock('react-router-dom', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react-router-dom')>();

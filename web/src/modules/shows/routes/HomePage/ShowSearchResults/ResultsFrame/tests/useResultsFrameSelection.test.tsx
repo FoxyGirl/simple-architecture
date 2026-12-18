@@ -2,10 +2,11 @@ import { act } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/libs/api';
+
 import { store } from '~/store';
 import { selectSearchState, selectShowsError } from '~/store/shows';
-import { lastSearchCall, searchSelection, stubApi } from '~/test/api-mock';
 
+import { lastSearchCall, searchSelection, stubApi } from '~/test/api-mock';
 import { envelope, renderFrame, resetFrame, show } from './frameHarness';
 
 vi.mock('~/libs/api', async (importOriginal) => {

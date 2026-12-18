@@ -1,9 +1,9 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
-import { STATUS } from '~/constants';
 import type { AnalyticsEvent, AnalyticsUserSummary } from '~/types/analytics';
-
 import type { AnalyticsRegionStatus, AnalyticsState } from './types';
+
+import { STATUS } from '~/constants';
 
 const EMPTY_STATE: AnalyticsState = {
   users: [],

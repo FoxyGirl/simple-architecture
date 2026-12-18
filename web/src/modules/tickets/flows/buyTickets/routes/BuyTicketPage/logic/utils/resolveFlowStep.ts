@@ -1,7 +1,6 @@
 import { BUY_TICKET_STEP } from '~/constants';
-import { FLOW_STEPS } from '~/modules/tickets/flows/buyTickets/constants';
-
 import type { BuyTicketStep } from '~/constants';
+import { FLOW_STEPS } from '~/modules/tickets/flows/buyTickets/constants';
 
 /**
  * Resolves the flow step a pathname names: the route segment is the step

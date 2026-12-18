@@ -2,14 +2,15 @@ import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/libs/api';
+
 import { store } from '~/store';
 import { clearSession, setSession, selectSessionEmail } from '~/store/session';
-import { stubApi } from '~/test/api-mock';
-import buttonStyles from '~/ui-kit/Button/Button.module.css';
 
+import { stubApi } from '~/test/api-mock';
 import { decorativeIcon, location, renderBar } from './accountBarHarness';
 
 import styles from '../AccountBar.module.css';
+import buttonStyles from '~/ui-kit/Button/Button.module.css';
 
 vi.mock('~/libs/api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~/libs/api')>();

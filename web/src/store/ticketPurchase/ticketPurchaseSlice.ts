@@ -2,7 +2,6 @@ import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
 import type { Show } from '~/types/show';
 import type { Cinema, SeatCell, SeatRef } from '~/types/tickets';
-
 import type { TicketPurchaseDraft, TicketPurchaseState } from './types';
 
 const createEmptyDraft = (): TicketPurchaseDraft => ({

@@ -2,10 +2,12 @@ import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/libs/api';
+
 import { store } from '~/store';
-import { searchCalls, stubApi } from '~/test/api-mock';
+
 import type { SearchPage } from '~/types/show';
 
+import { searchCalls, stubApi } from '~/test/api-mock';
 import {
   office,
   page,

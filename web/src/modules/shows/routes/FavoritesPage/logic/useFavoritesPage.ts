@@ -2,26 +2,28 @@ import { useCallback, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 
-import { FAVORITES_PATH, STATUS } from '~/constants';
-import { syncFavoritesSummary } from '../../../tasks/syncFavoritesSummary';
 import {
   selectFavoriteShows,
   selectFavoritesCount,
   selectFavoritesPage,
   selectFavoritesTotalCount,
 } from '~/store/favorites';
-import { notify } from '~/features/notification';
-import { toFavoritesParams } from '~/utils/favorites-state/toFavoritesParams';
-import { pluralize } from '~/utils/pluralize';
 
-import { RESULTS_PER_PAGE } from '../constants';
-
+import { syncFavoritesSummary } from '../../../tasks/syncFavoritesSummary';
 import { applyFavoritesPage } from './tasks/applyFavoritesPage';
 import { initialGetFavorites } from './tasks/initialGetFavorites';
-import { useSoftRemoval } from './useSoftRemoval';
+
+import { toFavoritesParams } from '~/utils/favorites-state/toFavoritesParams';
+import { pluralize } from '~/utils/pluralize';
 import { getIsFavoritesListEmpty } from './utils/getIsFavoritesListEmpty';
 import { getIsFavoritesVisible } from './utils/getIsFavoritesVisible';
 import { getIsPaginationVisible } from './utils/getIsPaginationVisible';
+
+import { FAVORITES_PATH, STATUS } from '~/constants';
+import { RESULTS_PER_PAGE } from '../constants';
+
+import { notify } from '~/features/notification';
+import { useSoftRemoval } from './useSoftRemoval';
 
 export const useFavoritesPage = () => {
   const navigate = useNavigate();

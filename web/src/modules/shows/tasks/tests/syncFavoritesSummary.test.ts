@@ -1,13 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { STATUS } from '~/constants';
-
 import { requestJson } from '~/libs/api';
+
 import { store } from '~/store';
 import { selectFavoriteIds, selectFavoritesCount } from '~/store/favorites';
-import { apiCalls, stubApi } from '~/test/api-mock';
+
 import type { FavoritesSummary } from '~/types/show';
 
+import { STATUS } from '~/constants';
+
+import { apiCalls, stubApi } from '~/test/api-mock';
 import { syncFavoritesSummary } from '../syncFavoritesSummary';
 
 // The established boundary mock: the Task under test is a plain function,

@@ -1,18 +1,19 @@
 import { useState, useMemo, useCallback } from 'react';
 import { useSelector } from 'react-redux';
 
+import { trackFlagToggle } from '~/libs/analytics';
+
 import { selectFeatureFlags } from '~/store/featureFlags';
 import { selectSessionEmail } from '~/store/session';
 
-import { STATUS } from '~/constants';
-import { trackFlagToggle } from '~/libs/analytics';
-import { notify } from '~/features/notification';
-
 import { toggleFeatureFlag } from './tasks/toggleFeatureFlag';
 
+import type { FeatureFlagRow } from '../../types';
 import { isAdminEmail } from '../../utils/isAdminEmail';
 
-import type { FeatureFlagRow } from '../../types';
+import { STATUS } from '~/constants';
+
+import { notify } from '~/features/notification';
 
 /**
  * The FlagListPanel presenter: owns the delete-confirmation selection for the

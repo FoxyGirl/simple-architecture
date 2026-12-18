@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/libs/api';
+
 import { store } from '~/store';
 import {
   beginTicketPurchase,
@@ -11,13 +12,12 @@ import {
   selectPurchaseShowtimeId,
   setCinemas,
 } from '~/store/ticketPurchase';
-import { stubTicketsApi } from '~/test/tickets-api-mock';
 
+import { stubTicketsApi } from '~/test/tickets-api-mock';
 import { resetPurchaseDraft } from '../resetPurchaseDraft';
 import { selectPurchaseHall } from '../selectPurchaseHall';
 import { selectPurchaseShowtime } from '../selectPurchaseShowtime';
 import { togglePurchaseSeat as toggleSeat } from '../togglePurchaseSeat';
-
 import { cinema, show } from './fixtures';
 
 vi.mock('~/libs/api', async (importOriginal) => {

@@ -4,14 +4,16 @@ import { useNavigate } from 'react-router-dom';
 
 import { useFeatureFlag } from '~/libs/featureFlags';
 
-import { FEATURE_FLAG, HOME_PATH } from '~/constants';
 import { selectSessionEmail } from '~/store/session';
 import { selectMyTickets, selectMyTicketsError } from '~/store/tickets';
-import { isFailed } from '~/utils/request-state/isFailed';
 
 import { fetchMyTickets } from './tasks/fetchMyTickets';
+
+import { isFailed } from '~/utils/request-state/isFailed';
 import { buildTicketCards } from './utils/buildTicketCards';
 import { getIsEmptyTickets } from './utils/getIsEmptyTickets';
+
+import { FEATURE_FLAG, HOME_PATH } from '~/constants';
 
 /**
  * The My Tickets presenter: runs the list Task on mount, reads the

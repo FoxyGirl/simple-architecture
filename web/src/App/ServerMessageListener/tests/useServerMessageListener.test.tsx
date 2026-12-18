@@ -2,13 +2,13 @@ import { act, cleanup, render, screen } from '@testing-library/react';
 import { StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { FEATURE_FLAG, SERVER_MESSAGE_TYPE } from '~/constants';
 import { configureApi, resetApi } from '~/libs/api';
 import { useFeatureFlag } from '~/libs/featureFlags';
 import { resetFeatureFlagsHarness } from '~/libs/featureFlags/adapters/tests/useFeatureFlagHarness';
 
-import { ServerMessageListener } from '../ServerMessageListener';
+import { FEATURE_FLAG, SERVER_MESSAGE_TYPE } from '~/constants';
 
+import { ServerMessageListener } from '../ServerMessageListener';
 import {
   createServerMessageHarness,
   type ServerMessageHarness,

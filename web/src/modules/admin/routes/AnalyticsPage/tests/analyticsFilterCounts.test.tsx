@@ -9,13 +9,16 @@ import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ANALYTICS_EVENT } from '~/libs/analytics';
-import { ANALYTICS_USER_KIND } from '~/constants';
 import { requestJson } from '~/libs/api';
+
 import { store } from '~/store';
 import { clearSession } from '~/store/session';
-import { stubAnalyticsApi } from '~/test/analytics-api-mock';
+
 import type { AnalyticsEvent, AnalyticsUserSummary } from '~/types/analytics';
 
+import { ANALYTICS_USER_KIND } from '~/constants';
+
+import { stubAnalyticsApi } from '~/test/analytics-api-mock';
 import { AnalyticsPage } from '../AnalyticsPage';
 
 vi.mock('~/libs/api', async (importOriginal) => {

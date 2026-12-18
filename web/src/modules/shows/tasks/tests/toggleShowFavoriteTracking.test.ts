@@ -2,11 +2,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import * as analytics from '~/libs/analytics';
 import { requestJson } from '~/libs/api';
+
 import { store } from '~/store';
 import { setFavoritesIds } from '~/store/favorites';
-import { stubApi } from '~/test/api-mock';
+
 import type { FavoritesSummary, Show } from '~/types/show';
 
+import { stubApi } from '~/test/api-mock';
 import { toggleShowFavorite } from '../toggleShowFavorite';
 
 vi.mock('~/libs/api', async (importOriginal) => {

@@ -3,12 +3,6 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import type { Show } from '~/types/show';
 
-import { analyticsReducer } from '../../analytics';
-import { featureFlagsReducer } from '../../featureFlags';
-import { showsReducer } from '../../shows';
-import { sessionReducer } from '../../session';
-import { ticketPurchaseReducer } from '../../ticketPurchase';
-import { ticketsReducer } from '../../tickets';
 import {
   favoritesReducer,
   setFavorites,
@@ -21,6 +15,12 @@ import {
   selectPendingFavoriteIds,
   setPendingToggleIds,
 } from '..';
+import { analyticsReducer } from '../../analytics';
+import { featureFlagsReducer } from '../../featureFlags';
+import { sessionReducer } from '../../session';
+import { showsReducer } from '../../shows';
+import { ticketPurchaseReducer } from '../../ticketPurchase';
+import { ticketsReducer } from '../../tickets';
 
 const show = (id: number, name: string): Show =>
   ({ id, name, genres: ['Drama'] }) as Show;

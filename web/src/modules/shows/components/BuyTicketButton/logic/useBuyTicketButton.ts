@@ -2,13 +2,15 @@ import { useCallback } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 
-import { BUY_TICKET_STEP, LOGIN_PATH } from '~/constants';
 import { selectIsAuthenticated } from '~/store/session';
-import { getBuyTicketStepPath } from '~/utils/buy-ticket-state/getBuyTicketStepPath';
-import type { SignInRedirectState } from '~/utils/resolveSignInReturnPath';
-import type { Show } from '~/types/show';
 
 import { startTicketPurchase } from './tasks/startTicketPurchase';
+
+import type { Show } from '~/types/show';
+import { getBuyTicketStepPath } from '~/utils/buy-ticket-state/getBuyTicketStepPath';
+import type { SignInRedirectState } from '~/utils/resolveSignInReturnPath';
+
+import { BUY_TICKET_STEP, LOGIN_PATH } from '~/constants';
 
 type UseBuyTicketButtonParams = {
   show: Show;

@@ -3,8 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/libs/api';
-import { stubApi } from '~/test/api-mock';
 
+import { stubApi } from '~/test/api-mock';
 import { renderHomePage } from '../../../../../test/home-flow';
 
 // An unmounted HomePage still syncs the favorites summary; keep the suite off

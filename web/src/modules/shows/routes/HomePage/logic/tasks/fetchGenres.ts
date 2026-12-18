@@ -1,11 +1,13 @@
 import { requestJson, toErrorMessage } from '~/libs/api';
-import { STATUS } from '~/constants';
+
 import { store } from '~/store';
 import { setShowsGenres, setShowsGenresError } from '~/store/shows';
+
 import type { GenresResponse } from '~/types/show';
 import { isAbortError } from '~/utils/isAbortError';
-
 import type { GenresFetchResult } from '../../types';
+
+import { STATUS } from '~/constants';
 
 /**
  * The newest run's controller — task-owned in-flight coordination, kept

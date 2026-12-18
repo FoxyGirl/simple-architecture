@@ -1,7 +1,7 @@
 import { ArrowLeft, LogIn } from 'lucide-react';
 
-import { useGuestAction } from './logic/useGuestAction';
 import { Button } from '~/ui-kit/Button';
+import { useGuestAction } from './logic/useGuestAction';
 
 export const GuestAction = () => {
   const { isSignInPage, goToHome, goToSignIn } = useGuestAction();

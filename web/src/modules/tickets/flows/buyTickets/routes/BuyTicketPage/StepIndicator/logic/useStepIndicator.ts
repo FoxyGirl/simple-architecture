@@ -1,12 +1,11 @@
+import type { StepIndicatorItem } from '../types';
+import { getIsStepDisabled } from './utils/getIsStepDisabled';
+
 import type { BuyTicketStep } from '~/constants';
 import {
   FLOW_STEPS,
   FLOW_STEP_LABEL,
 } from '~/modules/tickets/flows/buyTickets/constants';
-
-import { getIsStepDisabled } from './utils/getIsStepDisabled';
-
-import type { StepIndicatorItem } from '../types';
 
 type StepIndicatorParams = {
   currentStep: BuyTicketStep;

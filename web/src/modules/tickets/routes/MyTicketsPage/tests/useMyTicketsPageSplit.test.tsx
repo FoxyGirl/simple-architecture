@@ -3,18 +3,17 @@ import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/libs/api';
+
 import { store } from '~/store';
 import { clearSession, setSession } from '~/store/session';
 import { clearTickets } from '~/store/tickets';
-import { stubTicketsApi } from '~/test/tickets-api-mock';
-
-import { useMyTicketsPage } from '../logic/useMyTicketsPage';
 
 import {
   navigate,
   resetFlowRouter,
 } from '~/modules/tickets/flows/buyTickets/tests/flowHarness';
-
+import { stubTicketsApi } from '~/test/tickets-api-mock';
+import { useMyTicketsPage } from '../logic/useMyTicketsPage';
 import { ticket } from './fixtures';
 
 vi.mock('react-router-dom', async (importOriginal) => {

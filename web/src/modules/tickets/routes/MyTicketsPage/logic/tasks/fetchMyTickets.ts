@@ -1,10 +1,12 @@
 import { requestJson, toErrorMessage } from '~/libs/api';
-import { STATUS } from '~/constants';
+
 import { store } from '~/store';
 import { setTickets, setTicketsError } from '~/store/tickets';
-import type { TicketsList } from '~/types/tickets';
 
+import type { TicketsList } from '~/types/tickets';
 import type { MyTicketsFetchResult } from './types';
+
+import { STATUS } from '~/constants';
 
 /** The list read of this Task: the backend owns the purchases and answers
  * only the session email's own, so the request carries nothing. */

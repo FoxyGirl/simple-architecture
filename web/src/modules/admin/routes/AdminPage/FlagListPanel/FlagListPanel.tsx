@@ -1,8 +1,7 @@
-import { memo } from 'react';
 import { Trash2 } from 'lucide-react';
+import { memo } from 'react';
 
 import { AdminToggle } from '../components/AdminToggle';
-
 import { DeleteFlagDialog } from './DeleteFlagDialog';
 import { useFlagListPanel } from './logic/useFlagListPanel';
 

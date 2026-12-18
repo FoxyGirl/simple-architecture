@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
-import { vi } from 'vitest';
 import type { ChangeEvent } from 'react';
+import { vi } from 'vitest';
 
 import { useSearchDraft } from '../logic/useSearchDraft';
 

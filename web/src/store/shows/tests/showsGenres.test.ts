@@ -3,12 +3,6 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import type { SearchPage, Show } from '~/types/show';
 
-import { analyticsReducer } from '../../analytics';
-import { favoritesReducer } from '../../favorites';
-import { featureFlagsReducer } from '../../featureFlags';
-import { sessionReducer } from '../../session';
-import { ticketPurchaseReducer } from '../../ticketPurchase';
-import { ticketsReducer } from '../../tickets';
 import {
   setShowsGenres,
   setShowsGenresError,
@@ -18,6 +12,12 @@ import {
   selectShowsError,
   showsReducer,
 } from '..';
+import { analyticsReducer } from '../../analytics';
+import { favoritesReducer } from '../../favorites';
+import { featureFlagsReducer } from '../../featureFlags';
+import { sessionReducer } from '../../session';
+import { ticketPurchaseReducer } from '../../ticketPurchase';
+import { ticketsReducer } from '../../tickets';
 
 const show = (id: number, name: string): Show =>
   ({ id, name, genres: ['Drama'] }) as Show;

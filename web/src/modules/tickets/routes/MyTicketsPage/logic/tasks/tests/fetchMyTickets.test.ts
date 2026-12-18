@@ -1,8 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { STATUS } from '~/constants';
-
 import { requestJson } from '~/libs/api';
+
 import { store } from '~/store';
 import {
   clearTickets,
@@ -10,11 +9,12 @@ import {
   selectMyTicketsError,
   selectMyTicketsHasLoaded,
 } from '~/store/tickets';
+
+import { STATUS } from '~/constants';
+
 import { apiCalls } from '~/test/api-mock';
 import { stubTicketsApi } from '~/test/tickets-api-mock';
-
 import { ticket } from '../../../tests/fixtures';
-
 import { fetchMyTickets } from '../fetchMyTickets';
 
 vi.mock('~/libs/api', async (importOriginal) => {

@@ -54,6 +54,33 @@ compiler options live in `tsconfig.app.json` (the app) and `tsconfig.node.json`
   import { STATUS } from './constants';
   ```
 
+### Import order
+
+`perfectionist/sort-imports` enforces the import order, and `eslint --fix`
+(also wired into lint-staged) applies it — never sort imports by hand. The
+blocks are separated by a blank line and go in this order:
+
+| #   | Block       | What lands there                                                           |
+| --- | ----------- | -------------------------------------------------------------------------- |
+| 1   | Third-party | Node builtins and installed packages (`react`, `clsx`, `vitest`, …)        |
+| 2   | Libraries   | `~/libs/...` — app-agnostic code shared like a third-party package         |
+| 3   | Stores      | `~/store`, `**/store/...`                                                  |
+| 4   | Hooks       | `**/hooks/...`                                                             |
+| 5   | Tasks       | `**/tasks/...`                                                             |
+| 6   | Utilities   | `~/utils`, `~/types`, `**/utils/...`, `**/types`                           |
+| 7   | Constants   | `~/constants`, `**/constants/...`                                          |
+| 8   | Components  | Everything else: `~/App`, `~/features`, `~/modules`, `~/ui-kit`, `@server` |
+| 9   | Styles      | `~/styles/...`, `**/*.css`                                                 |
+
+- Within every block absolute imports (`~/...`, `@server/...`) come before
+  relative ones (`./...`, `../...`); each of those subgroups is sorted
+  alphabetically, and they are not separated by a blank line — a block stays
+  a single visual unit.
+- The patterns live in `eslint/import-order.js` — extend that file when a new
+  folder joins one of the blocks.
+- `web/src/main.tsx` disables the rule on purpose: `react-scan` must load
+  before `react`/`react-dom` to observe every render.
+
 ### API layer
 
 - `src/libs/api/` owns all server communication — a public `index.ts` barrel
@@ -270,6 +297,8 @@ and ESLint flat config. Notable ESLint rules:
   prefixed with `_` are ignored. In TypeScript files the rule is
   `@typescript-eslint/no-unused-vars`, with the same ignore patterns.
 - `import-x/no-unresolved` is an error — verify import paths.
+- `perfectionist/sort-imports` is an error — the import blocks and their order
+  are documented under [Import order](#import-order).
 - `import-x/named` and `import-x/default` are errors — the imported module
   must actually export what you import. They only work on files the plugin can
   parse, which is why `settings['import-x/extensions']` lists `.ts` and

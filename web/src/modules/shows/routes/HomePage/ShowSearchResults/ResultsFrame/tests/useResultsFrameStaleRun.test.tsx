@@ -2,8 +2,8 @@ import { act } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/libs/api';
-import { stubApi } from '~/test/api-mock';
 
+import { stubApi } from '~/test/api-mock';
 import { deferred, envelope, renderFrame, resetFrame } from './frameHarness';
 
 vi.mock('~/libs/api', async (importOriginal) => {

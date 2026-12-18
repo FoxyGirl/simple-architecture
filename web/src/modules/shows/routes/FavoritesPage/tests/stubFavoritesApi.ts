@@ -1,7 +1,6 @@
 import type { Mock } from 'vitest';
 
 import { stubApi, type ApiRoutes } from '~/test/api-mock';
-
 import type { FavoritesBackend } from './favoritesHarness';
 
 /**

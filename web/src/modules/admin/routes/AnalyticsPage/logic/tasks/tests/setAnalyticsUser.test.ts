@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { STATUS } from '~/constants';
 import { store } from '~/store';
 import {
   selectAnalyticsEvents,
@@ -9,6 +8,8 @@ import {
   setAnalyticsEvents,
   setAnalyticsSelection,
 } from '~/store/analytics';
+
+import { STATUS } from '~/constants';
 
 import { setAnalyticsUser } from '../setAnalyticsUser';
 import { SENTINEL_EVENTS } from './helpers';

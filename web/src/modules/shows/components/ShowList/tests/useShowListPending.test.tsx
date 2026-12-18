@@ -3,10 +3,11 @@ import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/libs/api';
+
 import { store } from '~/store';
 import { setFavoritesIds, setPendingToggleIds } from '~/store/favorites';
-import { stubApi } from '~/test/api-mock';
 
+import { stubApi } from '~/test/api-mock';
 import { useShowList } from '../logic/useShowList';
 
 vi.mock('~/libs/api', async (importOriginal) => {

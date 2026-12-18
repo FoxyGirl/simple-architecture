@@ -1,21 +1,24 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { Provider } from 'react-redux';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import * as analytics from '~/libs/analytics';
-import { ANALYTICS_USER_KIND } from '~/constants';
 import { ApiError, requestJson } from '~/libs/api';
-import { notify } from '~/features/notification';
+
 import { store } from '~/store';
 import {
   selectAnalyticsEvents,
   selectAnalyticsSelectedUserId,
   setAnalyticsSelection,
 } from '~/store/analytics';
-import { stubAnalyticsApi } from '~/test/analytics-api-mock';
-import type { AnalyticsEvent, AnalyticsUserSummary } from '~/types/analytics';
 
+import type { AnalyticsEvent } from '~/types/analytics';
+
+import { ANALYTICS_USER_KIND } from '~/constants';
+
+import { notify } from '~/features/notification';
+import { stubAnalyticsApi } from '~/test/analytics-api-mock';
 import { useAnalyticsPage } from '../logic/useAnalyticsPage';
+import { at, USERS, wrapper } from './fixtures';
 
 vi.mock('~/libs/api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~/libs/api')>();
@@ -40,19 +43,6 @@ vi.mock('~/features/notification', () => ({
 
 const api = vi.mocked(requestJson);
 
-const at = (h: number, m: number, s: number): number =>
-  new Date(2026, 11, 11, h, m, s).getTime();
-
-const USERS: AnalyticsUserSummary[] = [
-  {
-    id: 'admin@test.dev',
-    kind: ANALYTICS_USER_KIND.USER,
-    label: 'admin@test.dev',
-    eventCount: 3,
-    lastEventAt: at(12, 4, 33),
-  },
-];
-
 const EVENTS: AnalyticsEvent[] = [
   {
     id: 'e1',
@@ -63,10 +53,6 @@ const EVENTS: AnalyticsEvent[] = [
     timestamp: at(10, 2, 41),
   },
 ];
-
-const wrapper = ({ children }: { children: React.ReactNode }) => (
-  <Provider store={store}>{children}</Provider>
-);
 
 describe('useAnalyticsPage selection', () => {
   beforeEach(() => {

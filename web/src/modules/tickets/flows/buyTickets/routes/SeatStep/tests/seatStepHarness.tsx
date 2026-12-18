@@ -1,16 +1,17 @@
-import type { ReactNode } from 'react';
 import { renderHook } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import { Provider } from 'react-redux';
 
 import { store } from '~/store';
 import { beginTicketPurchase, setCinemas } from '~/store/ticketPurchase';
+
 import { selectPurchaseHall } from '~/modules/tickets/flows/buyTickets/tasks/selectPurchaseHall';
 import { selectPurchaseShowtime } from '~/modules/tickets/flows/buyTickets/tasks/selectPurchaseShowtime';
+
 import type { SeatCell } from '~/types/tickets';
 
-import { useSeatStep } from '../logic/useSeatStep';
-
 import { cinema, show } from '../../../tests/flowHarness';
+import { useSeatStep } from '../logic/useSeatStep';
 
 const wrapper = ({ children }: { children: ReactNode }) => (
   <Provider store={store}>{children}</Provider>

@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { AnalyticsEvent } from '../../types';
+
 import { configureAnalytics, resetAnalytics } from '../../core/configure';
 import { flushAnalytics } from '../../core/flush';
-import type { AnalyticsEvent } from '../../types';
 import { ANALYTICS_EVENT } from '../events';
 import {
   trackAnalyticsUserSelect,
@@ -23,20 +24,7 @@ import {
   trackSignOut,
   trackTicketPurchased,
 } from '../track';
-
-const ADA = 'ada@example.com';
-const FLAG = 'isNeonCardsEnabled';
-const SHOW = { id: 1, name: 'Show One' };
-const IMDB = 'https://www.imdb.com/title/tt0903747';
-const TICKET = {
-  show: SHOW,
-  hallName: 'Hall 1 · Nova',
-  showtimeLabel: 'Sat, Dec 19 · 18:30',
-  seats: [
-    { row: 'C', number: 7 },
-    { row: 'C', number: 8 },
-  ],
-};
+import { ADA, FLAG, IMDB, SHOW, TICKET } from './fixtures';
 
 // Drive the real lib through its configuration seam with a fake transport
 // and a signed-in session reader; no request leaves the suite.

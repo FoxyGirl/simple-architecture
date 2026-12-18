@@ -1,13 +1,12 @@
 import { memo } from 'react';
 
+import { RESULTS_PER_PAGE } from '../constants';
+
 import { Pagination } from '~/modules/shows/components/Pagination';
 import { ShowList } from '~/modules/shows/components/ShowList';
 import { SkeletonCards } from '~/modules/shows/components/SkeletonCards';
-
-import { RESULTS_PER_PAGE } from '../constants';
 import { GenreFilter } from '../GenreFilter';
 import { ResultsHead } from '../ResultsHead';
-
 import { useResultsFrame } from './logic/useResultsFrame';
 
 /**

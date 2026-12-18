@@ -1,6 +1,6 @@
-import { STATUS } from '~/constants';
-
 import type { ShowsResultParams } from './types';
+
+import { STATUS } from '~/constants';
 
 /**
  * Whether a successful query produced a renderable results frame — at least

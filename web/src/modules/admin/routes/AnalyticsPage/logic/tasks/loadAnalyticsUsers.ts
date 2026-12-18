@@ -1,11 +1,13 @@
 import { requestJson, toErrorMessage } from '~/libs/api';
-import { STATUS } from '~/constants';
+
 import { store } from '~/store';
 import { setAnalyticsUsers, setAnalyticsUsersStatus } from '~/store/analytics';
+
 import type { AnalyticsUserSummary } from '~/types/analytics';
 import { isAbortError } from '~/utils/isAbortError';
-
 import type { AnalyticsLoadResult } from './types';
+
+import { STATUS } from '~/constants';
 
 /** The read operation of this Task: the viewer's identity list. */
 const requestUsers = (signal: AbortSignal): Promise<AnalyticsUserSummary[]> =>

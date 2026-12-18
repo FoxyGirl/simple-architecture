@@ -2,15 +2,18 @@ import { useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 
-import { ADMIN_PATH, ANALYTICS_PATH } from '~/constants';
 import { selectIsAuthenticated, selectSessionEmail } from '~/store/session';
+
+import { restoreSession } from './tasks/restoreSession';
+
 import { isAnalyticsViewerEmail } from '~/utils/isAnalyticsViewerEmail';
 import {
   resolveSignInReturnPath,
   type SignInRedirectState,
 } from '~/utils/resolveSignInReturnPath';
 
-import { restoreSession } from './tasks/restoreSession';
+import { ADMIN_PATH, ANALYTICS_PATH } from '~/constants';
+
 import { usePageViewTracking } from './usePageViewTracking';
 
 const redirectState = (from: string): SignInRedirectState => ({ from });

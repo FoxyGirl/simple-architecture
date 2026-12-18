@@ -1,8 +1,10 @@
-import { STATUS } from '~/constants';
 import { trackFlagDelete } from '~/libs/analytics';
-import { notify } from '~/features/notification';
 
 import { deleteFeatureFlag } from './tasks/deleteFeatureFlag';
+
+import { STATUS } from '~/constants';
+
+import { notify } from '~/features/notification';
 
 type UseDeleteFlagDialogParams = {
   flagName: string;

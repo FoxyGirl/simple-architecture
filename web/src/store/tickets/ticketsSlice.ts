@@ -1,7 +1,6 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
 import type { Ticket } from '~/types/tickets';
-
 import type { TicketsState } from './types';
 
 const EMPTY_STATE: TicketsState = {

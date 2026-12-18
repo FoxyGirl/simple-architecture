@@ -1,14 +1,14 @@
 import { firstMatching } from '~/utils/firstMatching';
 import { isFailed } from '~/utils/request-state/isFailed';
 import { isReady } from '~/utils/request-state/isReady';
-
-import { FLASH_GUARD_DELAY_MS } from '../constants';
-import { useDelayedFlag } from './useDelayedFlag';
 import { getIsAwaitingSelection } from './utils/getIsAwaitingSelection';
 import { getIsEmptyFilteredHistory } from './utils/getIsEmptyFilteredHistory';
 import { getIsEmptyHistory } from './utils/getIsEmptyHistory';
-
 import type { HistoryStateParams } from './utils/types';
+
+import { FLASH_GUARD_DELAY_MS } from '../constants';
+
+import { useDelayedFlag } from './useDelayedFlag';
 
 /**
  * The state-interpretation aspect of the HistoryTimeline presenter: reads the

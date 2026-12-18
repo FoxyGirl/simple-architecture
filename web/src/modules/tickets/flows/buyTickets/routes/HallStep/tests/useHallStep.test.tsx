@@ -9,8 +9,6 @@ import {
   setCinemas,
 } from '~/store/ticketPurchase';
 
-import { useHallStep } from '../logic/useHallStep';
-
 import {
   cinema,
   navigate,
@@ -18,6 +16,7 @@ import {
   resetFlowRouter,
   show,
 } from '../../../tests/flowHarness';
+import { useHallStep } from '../logic/useHallStep';
 
 vi.mock('react-router-dom', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react-router-dom')>();

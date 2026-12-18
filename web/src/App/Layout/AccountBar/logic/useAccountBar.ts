@@ -1,14 +1,17 @@
 import { useSelector } from 'react-redux';
 
-import { STATUS } from '~/constants';
 import { trackSignOut } from '~/libs/analytics';
-import { notify } from '~/features/notification';
-import { selectSessionEmail } from '~/store/session';
-import { isAnalyticsViewerEmail } from '~/utils/isAnalyticsViewerEmail';
 
-import type { AccountBarAccount } from '../types';
+import { selectSessionEmail } from '~/store/session';
 
 import { logout } from './tasks/logout';
+
+import { isAnalyticsViewerEmail } from '~/utils/isAnalyticsViewerEmail';
+import type { AccountBarAccount } from '../types';
+
+import { STATUS } from '~/constants';
+
+import { notify } from '~/features/notification';
 
 /**
  * The account-bar presenter: it reads the signed-in email from the session

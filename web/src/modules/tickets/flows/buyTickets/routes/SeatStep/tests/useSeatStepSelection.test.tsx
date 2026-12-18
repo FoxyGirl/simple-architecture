@@ -14,7 +14,6 @@ import {
   resetFlowRouter,
   show,
 } from '../../../tests/flowHarness';
-
 import { prepareDraft, renderStep, seats } from './seatStepHarness';
 
 vi.mock('react-router-dom', async (importOriginal) => {

@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import * as analytics from '~/libs/analytics';
 import { requestJson } from '~/libs/api';
-import { stubApi } from '~/test/api-mock';
 
+import { stubApi } from '~/test/api-mock';
 import { envelope, renderFrame, resetFrame, show } from './frameHarness';
 
 vi.mock('~/libs/api', async (importOriginal) => {

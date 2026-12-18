@@ -1,12 +1,14 @@
 import { requestJson, toErrorMessage } from '~/libs/api';
-import { STATUS } from '~/constants';
-import { store } from '~/store';
-import { setSession } from '~/store/session';
-import { clearFavorites } from '~/store/favorites';
-import { clearTickets } from '~/store/tickets';
-import type { AuthSession } from '~/types/auth';
 
+import { store } from '~/store';
+import { clearFavorites } from '~/store/favorites';
+import { setSession } from '~/store/session';
+import { clearTickets } from '~/store/tickets';
+
+import type { AuthSession } from '~/types/auth';
 import type { SignInResult } from './types';
+
+import { STATUS } from '~/constants';
 
 /** The write operation of this Task: start a session for the address. */
 const login = (email: string): Promise<AuthSession> =>

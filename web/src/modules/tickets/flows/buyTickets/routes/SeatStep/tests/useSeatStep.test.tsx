@@ -2,16 +2,16 @@ import { cleanup, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/libs/api';
+
 import { store } from '~/store';
 import { setSeatMap } from '~/store/ticketPurchase';
+
 import { apiCalls } from '~/test/api-mock';
 import { stubTicketsApi } from '~/test/tickets-api-mock';
-
 import {
   resetPurchaseStore,
   resetFlowRouter,
 } from '../../../tests/flowHarness';
-
 import { prepareDraft, renderStep, seats } from './seatStepHarness';
 
 vi.mock('react-router-dom', async (importOriginal) => {

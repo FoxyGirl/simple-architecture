@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import type { FeatureFlags } from '../../types';
+
 import { applyFeatureFlags } from '../applyFeatureFlags';
 import {
   getFlag,

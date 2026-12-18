@@ -1,12 +1,11 @@
-import { memo } from 'react';
 import clsx from 'clsx';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { memo } from 'react';
 
 import { useIsDesktop } from '~/libs/breakpointManager';
 
-import { usePagination } from './logic/usePagination';
-
 import { ArrowButton } from './ArrowButton';
+import { usePagination } from './logic/usePagination';
 
 import styles from './Pagination.module.css';
 

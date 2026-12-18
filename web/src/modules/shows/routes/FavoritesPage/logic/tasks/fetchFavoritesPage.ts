@@ -1,10 +1,12 @@
 import { requestJson, toErrorMessage } from '~/libs/api';
-import { STATUS } from '~/constants';
+
 import { store } from '~/store';
 import { setFavorites } from '~/store/favorites';
-import type { FavoritesListPage } from '~/types/show';
 
+import type { FavoritesListPage } from '~/types/show';
 import type { FavoritesListResult } from '../../types';
+
+import { STATUS } from '~/constants';
 
 /**
  * The read operation of this Task: the backend serves one favorites list

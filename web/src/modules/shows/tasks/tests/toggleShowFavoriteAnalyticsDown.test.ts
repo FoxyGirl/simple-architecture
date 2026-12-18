@@ -1,14 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { STATUS } from '~/constants';
-import { requestJson } from '~/libs/api';
 import { configureAnalytics, resetAnalytics } from '~/libs/analytics';
-import { notify } from '~/features/notification';
+import { requestJson } from '~/libs/api';
+
 import { store } from '~/store';
 import { setFavoritesIds } from '~/store/favorites';
-import { stubApi } from '~/test/api-mock';
+
 import type { Show } from '~/types/show';
 
+import { STATUS } from '~/constants';
+
+import { notify } from '~/features/notification';
+import { stubApi } from '~/test/api-mock';
 import { toggleShowFavorite } from '../toggleShowFavorite';
 
 vi.mock('~/libs/api', async (importOriginal) => {

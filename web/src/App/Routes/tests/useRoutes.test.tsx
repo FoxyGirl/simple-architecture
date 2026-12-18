@@ -4,10 +4,11 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiError, requestJson } from '~/libs/api';
+
 import { store } from '~/store';
 import { clearSession } from '~/store/session';
-import { apiCalls, stubApi } from '~/test/api-mock';
 
+import { apiCalls, stubApi } from '~/test/api-mock';
 import { useRoutes } from '../logic/useRoutes';
 
 vi.mock('~/libs/api', async (importOriginal) => {

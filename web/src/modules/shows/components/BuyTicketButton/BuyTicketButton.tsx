@@ -1,6 +1,6 @@
-import { memo } from 'react';
 import clsx from 'clsx';
 import { Ticket } from 'lucide-react';
+import { memo } from 'react';
 
 import type { Show } from '~/types/show';
 

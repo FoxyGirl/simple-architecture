@@ -1,19 +1,20 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 
-import { ANALYTICS_USER_KIND } from '~/constants';
 import {
   selectAnalyticsSelectedUserId,
   selectAnalyticsUsers,
 } from '~/store/analytics';
+
+import type { AnalyticsUserSummary } from '~/types/analytics';
 import { pluralize } from '~/utils/pluralize';
 import { isFailed } from '~/utils/request-state/isFailed';
 import { formatTime } from '~/utils/time/formatTime';
+import type { AnalyticsIdentityRow } from '../../types';
 import { getHasUsers } from './utils/getHasUsers';
 import { getIsEmptyUserList } from './utils/getIsEmptyUserList';
 
-import type { AnalyticsUserSummary } from '~/types/analytics';
-import type { AnalyticsIdentityRow } from '../../types';
+import { ANALYTICS_USER_KIND } from '~/constants';
 
 export type UserListPanelParams = {
   isUsersLoading: boolean;

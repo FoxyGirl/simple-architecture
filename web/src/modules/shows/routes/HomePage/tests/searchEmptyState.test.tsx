@@ -2,11 +2,13 @@ import { cleanup, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/libs/api';
+
 import { store } from '~/store';
-import { searchCalls, stubApi } from '~/test/api-mock';
+
 import type { SearchPage } from '~/types/show';
 import { IDLE_SEARCH_STATE } from '~/utils/search-state/idleSearchState';
 
+import { searchCalls, stubApi } from '~/test/api-mock';
 import {
   click,
   officeGenres,

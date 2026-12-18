@@ -2,10 +2,12 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ANALYTICS_USER_KIND, type AnalyticsUserKind } from '~/constants';
 import { store } from '~/store';
 import { setAnalyticsSelection, setAnalyticsUsers } from '~/store/analytics';
+
 import type { AnalyticsUserSummary } from '~/types/analytics';
+
+import { ANALYTICS_USER_KIND, type AnalyticsUserKind } from '~/constants';
 
 import { UserListPanel } from '../UserListPanel';
 

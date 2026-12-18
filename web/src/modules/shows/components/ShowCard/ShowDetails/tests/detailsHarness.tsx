@@ -1,12 +1,12 @@
 import { render } from '@testing-library/react';
 
-import { FEATURE_FLAG } from '~/constants';
 import { setUpFeatureFlags } from '~/libs/featureFlags/adapters/tests/useFeatureFlagHarness';
 
 import type { Show } from '~/types/show';
 
-import { ShowDetails } from '..';
+import { FEATURE_FLAG } from '~/constants';
 
+import { ShowDetails } from '..';
 import { show } from '../../tests/show';
 
 /**

@@ -1,11 +1,13 @@
 import { trackFavoriteToggle } from '~/libs/analytics';
 import { requestJson, toErrorMessage } from '~/libs/api';
-import { STATUS } from '~/constants';
+
 import { store } from '~/store';
 import { setFavoritesIds, setPendingToggleIds } from '~/store/favorites';
-import type { FavoritesSummary, Show } from '~/types/show';
 
+import type { FavoritesSummary, Show } from '~/types/show';
 import type { FavoritesSummaryResult } from './types';
+
+import { STATUS } from '~/constants';
 
 /**
  * The write operations of this Task: the backend owns the favorites storage,

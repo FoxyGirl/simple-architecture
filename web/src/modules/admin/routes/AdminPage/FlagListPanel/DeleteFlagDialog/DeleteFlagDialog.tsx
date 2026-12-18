@@ -1,7 +1,6 @@
 import { Trash2 } from 'lucide-react';
 
 import { Modal } from '~/ui-kit/Modal';
-
 import { useDeleteFlagDialog } from './logic/useDeleteFlagDialog';
 
 import styles from './DeleteFlagDialog.module.css';

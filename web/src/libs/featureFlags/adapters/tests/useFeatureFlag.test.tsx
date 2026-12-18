@@ -2,7 +2,6 @@ import { cleanup, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { useFeatureFlag } from '../useFeatureFlag';
-
 import {
   resetFeatureFlagsHarness,
   setUpFeatureFlags,

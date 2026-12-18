@@ -2,9 +2,10 @@ import { cleanup, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/libs/api';
-import { ALL_GENRES } from '~/constants';
-import { searchCalls } from '~/test/api-mock';
 
+import { ALL_GENRES } from '~/constants';
+
+import { searchCalls } from '~/test/api-mock';
 import {
   arrow,
   card,

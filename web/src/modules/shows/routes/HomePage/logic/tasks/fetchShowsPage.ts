@@ -1,11 +1,13 @@
 import { requestJson, toErrorMessage, type QueryParam } from '~/libs/api';
-import { STATUS } from '~/constants';
+
 import { store } from '~/store';
 import { setShowsError, setShowsResult } from '~/store/shows';
+
 import type { SearchPage } from '~/types/show';
 import { isAbortError } from '~/utils/isAbortError';
-
 import type { SearchRequest, ShowsFetchResult } from '../../types';
+
+import { STATUS } from '~/constants';
 
 /**
  * The search HTTP operation of this Task: the backend owns the TVmaze

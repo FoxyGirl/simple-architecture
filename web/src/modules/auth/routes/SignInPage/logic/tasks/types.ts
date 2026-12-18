@@ -1,5 +1,6 @@
-import type { STATUS } from '~/constants';
 import type { AuthSession } from '~/types/auth';
+
+import type { STATUS } from '~/constants';
 
 /**
  * The outcome of the sign-in Task, returned to the page presenter.

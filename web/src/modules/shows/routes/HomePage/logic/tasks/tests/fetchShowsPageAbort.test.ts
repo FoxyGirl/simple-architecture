@@ -1,14 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { STATUS } from '~/constants';
-
 import { requestJson } from '~/libs/api';
+
 import { store } from '~/store';
 import { selectShowsError, setShowsError, setShowsResult } from '~/store/shows';
+
+import { STATUS } from '~/constants';
+
 import { lastSearchCall, stubApi } from '~/test/api-mock';
-
 import { abortShowsFetch, fetchShowsPage } from '../fetchShowsPage';
-
 import {
   PAGE_NEWER,
   PAGE_OK,

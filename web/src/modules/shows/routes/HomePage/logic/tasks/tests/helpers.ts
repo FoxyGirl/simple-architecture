@@ -1,5 +1,4 @@
 import type { GenresResponse, SearchPage, Show } from '~/types/show';
-
 import type { SearchRequest } from '../../../types';
 
 // Shared fixtures for the shows-fetch and genres-fetch Task suites.

@@ -5,7 +5,6 @@ import {
   requireAnalyticsViewer,
   resolveSessionEmail,
 } from '@server/auth';
-
 import { addEvent, getUserEvents, listUserSummaries } from './storage';
 import {
   isBatchWithinSizeLimit,

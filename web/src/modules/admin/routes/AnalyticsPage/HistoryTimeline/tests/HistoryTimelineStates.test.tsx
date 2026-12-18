@@ -5,6 +5,7 @@ import { store } from '~/store';
 import { setAnalyticsEvents, setAnalyticsSelection } from '~/store/analytics';
 
 import { FLASH_GUARD_DELAY_MS } from '../constants';
+
 import { seedHistory, setup } from './helpers';
 
 const advance = async (ms: number) => {

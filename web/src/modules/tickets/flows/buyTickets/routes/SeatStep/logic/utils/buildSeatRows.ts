@@ -1,5 +1,4 @@
 import type { SeatCell, SeatRef } from '~/types/tickets';
-
 import type { SeatButtonModel, SeatRowModel } from '../../types';
 
 const getSeatAddress = (seat: SeatRef): string => `${seat.row}${seat.number}`;

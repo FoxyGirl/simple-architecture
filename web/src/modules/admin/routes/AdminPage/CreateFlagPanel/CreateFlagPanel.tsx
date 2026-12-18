@@ -1,8 +1,7 @@
-import { memo } from 'react';
 import { Plus } from 'lucide-react';
+import { memo } from 'react';
 
 import { AdminToggle } from '../components/AdminToggle';
-
 import { useCreateFlagPanel } from './logic/useCreateFlagPanel';
 
 import styles from './CreateFlagPanel.module.css';

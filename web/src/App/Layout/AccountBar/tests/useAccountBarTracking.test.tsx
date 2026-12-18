@@ -4,11 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import * as analytics from '~/libs/analytics';
 import { ApiError, requestJson } from '~/libs/api';
-import { notify } from '~/features/notification';
+
 import { store } from '~/store';
 import { clearSession, setSession } from '~/store/session';
-import { stubApi } from '~/test/api-mock';
 
+import { notify } from '~/features/notification';
+import { stubApi } from '~/test/api-mock';
 import { useAccountBar } from '../logic/useAccountBar';
 
 vi.mock('~/libs/api', async (importOriginal) => {

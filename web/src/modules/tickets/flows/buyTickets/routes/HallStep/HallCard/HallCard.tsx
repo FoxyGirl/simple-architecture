@@ -1,6 +1,6 @@
-import { memo } from 'react';
 import clsx from 'clsx';
 import { Check, Clapperboard } from 'lucide-react';
+import { memo } from 'react';
 
 import type { HallCardModel } from '../types';
 

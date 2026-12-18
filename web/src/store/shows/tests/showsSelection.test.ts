@@ -3,12 +3,6 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import type { SearchPage } from '~/types/show';
 
-import { analyticsReducer } from '../../analytics';
-import { favoritesReducer } from '../../favorites';
-import { featureFlagsReducer } from '../../featureFlags';
-import { sessionReducer } from '../../session';
-import { ticketPurchaseReducer } from '../../ticketPurchase';
-import { ticketsReducer } from '../../tickets';
 import {
   setShowsResult,
   setShowsSelection,
@@ -18,6 +12,12 @@ import {
   selectSelectedPage,
   showsReducer,
 } from '..';
+import { analyticsReducer } from '../../analytics';
+import { favoritesReducer } from '../../favorites';
+import { featureFlagsReducer } from '../../featureFlags';
+import { sessionReducer } from '../../session';
+import { ticketPurchaseReducer } from '../../ticketPurchase';
+import { ticketsReducer } from '../../tickets';
 
 const createTestStore = () =>
   configureStore({

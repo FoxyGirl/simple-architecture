@@ -6,7 +6,6 @@ import {
   getFavoritesSummary,
   removeFavorite,
 } from '../storage';
-
 import { ADA, clearAll, GRACE, show } from './fixtures';
 
 describe('favorites storage', () => {

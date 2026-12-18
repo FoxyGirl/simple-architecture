@@ -1,5 +1,5 @@
-import { memo } from 'react';
 import { Eraser, RotateCcw, SearchX, TriangleAlert } from 'lucide-react';
+import { memo } from 'react';
 
 import type { SearchStatus } from '../types';
 

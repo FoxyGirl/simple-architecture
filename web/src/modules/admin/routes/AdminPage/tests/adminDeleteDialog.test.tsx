@@ -2,9 +2,9 @@ import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/libs/api';
-import { apiCalls } from '~/test/api-mock';
-import { stubAdminApi } from '~/test/admin-api-mock';
 
+import { stubAdminApi } from '~/test/admin-api-mock';
+import { apiCalls } from '~/test/api-mock';
 import {
   deleteButton,
   renderAdminPage,

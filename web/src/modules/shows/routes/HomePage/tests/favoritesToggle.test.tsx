@@ -2,15 +2,16 @@ import { cleanup, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/libs/api';
-import { notify } from '~/features/notification';
+
 import { store } from '~/store';
 import {
   setFavoritesIds,
   selectFavoriteIds,
   selectPendingFavoriteIds,
 } from '~/store/favorites';
-import { favoriteWrites, stubApi } from '~/test/api-mock';
 
+import { notify } from '~/features/notification';
+import { favoriteWrites, stubApi } from '~/test/api-mock';
 import {
   click,
   page1,

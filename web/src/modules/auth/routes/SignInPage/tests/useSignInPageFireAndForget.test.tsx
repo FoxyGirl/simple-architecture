@@ -1,12 +1,13 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { requestJson } from '~/libs/api';
 import { configureAnalytics, resetAnalytics } from '~/libs/analytics';
+import { requestJson } from '~/libs/api';
+
 import { store } from '~/store';
 import { clearSession, selectSessionEmail } from '~/store/session';
-import { stubApi } from '~/test/api-mock';
 
+import { stubApi } from '~/test/api-mock';
 import { useSignInPage } from '../logic/useSignInPage';
 import { change, navigate, resetRouter, submit } from './signInHarness';
 

@@ -1,6 +1,6 @@
-import type { Show } from '@server/types';
-
 import type { SeatRef } from './types';
+
+import type { Show } from '@server/types';
 
 // Recorded decision: the accepted show snapshot is validated by identity —
 // a finite numeric `id` and a non-empty `name` — exactly like the favorites

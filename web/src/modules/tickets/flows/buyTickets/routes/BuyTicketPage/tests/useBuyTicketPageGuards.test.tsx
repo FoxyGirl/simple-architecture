@@ -3,10 +3,9 @@ import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useFeatureFlag } from '~/libs/featureFlags';
+
 import { store } from '~/store';
 import { beginTicketPurchase } from '~/store/ticketPurchase';
-
-import { useBuyTicketPage } from '../logic/useBuyTicketPage';
 
 import {
   navigate,
@@ -16,6 +15,7 @@ import {
   setPathname,
   show,
 } from '../../../tests/flowHarness';
+import { useBuyTicketPage } from '../logic/useBuyTicketPage';
 
 vi.mock('react-router-dom', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react-router-dom')>();

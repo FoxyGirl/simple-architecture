@@ -1,5 +1,6 @@
-import { PAGE_PARAM } from './constants';
 import type { FavoritesPageSelection } from './types';
+
+import { PAGE_PARAM } from './constants';
 
 /**
  * The favorites selection serialized as the query string of its URL mirror

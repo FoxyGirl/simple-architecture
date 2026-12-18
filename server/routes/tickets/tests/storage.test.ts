@@ -6,7 +6,6 @@ import {
   resetTickets,
   ticketsByEmail,
 } from '../storage';
-
 import { ADA, clearAll, GRACE, ticket } from './fixtures';
 
 describe('tickets storage', () => {

@@ -9,8 +9,8 @@ import {
   HOME_PATH,
   TICKETS_PATH,
 } from '~/constants';
-import { Button } from '~/ui-kit/Button';
 
+import { Button } from '~/ui-kit/Button';
 import { GuestAction } from './GuestAction';
 import { useAccountBar } from './logic/useAccountBar';
 

@@ -1,8 +1,8 @@
 import { memo } from 'react';
 
-import { SkeletonCards } from '~/modules/shows/components/SkeletonCards';
 import { RESULTS_PER_PAGE } from '../constants';
 
+import { SkeletonCards } from '~/modules/shows/components/SkeletonCards';
 import { SkeletonFilter } from './SkeletonFilter';
 import { SkeletonHead } from './SkeletonHead';
 import { SkeletonPagination } from './SkeletonPagination';

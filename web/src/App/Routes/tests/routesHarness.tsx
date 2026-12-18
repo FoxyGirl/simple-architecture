@@ -3,8 +3,8 @@ import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
 
 import { store } from '~/store';
-import { LocationProbe } from '~/test/location-probe';
 
+import { LocationProbe } from '~/test/location-probe';
 import { Routes } from '..';
 
 // Shared render helpers for the Routes guard suites: the Routes component

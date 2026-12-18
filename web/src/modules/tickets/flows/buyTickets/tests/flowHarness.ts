@@ -3,6 +3,7 @@ import { vi } from 'vitest';
 import { store } from '~/store';
 import { clearSession } from '~/store/session';
 import { clearTicketPurchase } from '~/store/ticketPurchase';
+
 import type { Show } from '~/types/show';
 import type { Cinema } from '~/types/tickets';
 

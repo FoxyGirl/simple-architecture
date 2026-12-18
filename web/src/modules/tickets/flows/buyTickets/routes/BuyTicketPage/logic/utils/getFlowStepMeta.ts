@@ -1,12 +1,13 @@
+import type { Show } from '~/types/show';
+import type { Cinema, SeatRef, Showtime } from '~/types/tickets';
+import { formatNetwork } from '~/utils/show-format/formatNetwork';
+import { formatYear } from '~/utils/show-format/formatYear';
+
 import { BUY_TICKET_STEP, type BuyTicketStep } from '~/constants';
 import {
   FLOW_STEPS,
   FLOW_STEP_TITLE,
 } from '~/modules/tickets/flows/buyTickets/constants';
-import { formatNetwork } from '~/utils/show-format/formatNetwork';
-import { formatYear } from '~/utils/show-format/formatYear';
-import type { Show } from '~/types/show';
-import type { Cinema, SeatRef, Showtime } from '~/types/tickets';
 
 type FlowStepMetaParams = {
   step: BuyTicketStep;

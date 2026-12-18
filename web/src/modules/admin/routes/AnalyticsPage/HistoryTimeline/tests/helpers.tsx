@@ -3,14 +3,17 @@ import { Provider } from 'react-redux';
 import { expect } from 'vitest';
 
 import { ANALYTICS_EVENT } from '~/libs/analytics';
-import { ANALYTICS_USER_KIND } from '~/constants';
+
 import { store } from '~/store';
 import {
   setAnalyticsEvents,
   setAnalyticsSelection,
   setAnalyticsUsers,
 } from '~/store/analytics';
+
 import type { AnalyticsEvent, AnalyticsUserSummary } from '~/types/analytics';
+
+import { ANALYTICS_USER_KIND } from '~/constants';
 
 import { HistoryTimeline } from '../HistoryTimeline';
 

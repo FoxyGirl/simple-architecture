@@ -1,10 +1,12 @@
 import type { Mock } from 'vitest';
 import { expect, vi } from 'vitest';
 
+import type { AnalyticsEvent, AnalyticsUserSummary } from '~/types/analytics';
+
 import { ANALYTICS_USER_KIND } from '~/constants';
+
 import { notify } from '~/features/notification';
 import { toCall, type ApiCall } from '~/test/api-call';
-import type { AnalyticsEvent, AnalyticsUserSummary } from '~/types/analytics';
 
 // Shared fixtures for the analytics viewer Task suites.
 

@@ -1,8 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { STATUS } from '~/constants';
-
 import { requestJson } from '~/libs/api';
+
 import { store } from '~/store';
 import {
   selectGenres,
@@ -10,11 +9,13 @@ import {
   setShowsGenres,
   setShowsGenresError,
 } from '~/store/shows';
-import { genresCalls, lastGenresCall, stubApi } from '~/test/api-mock';
+
 import type { GenresResponse } from '~/types/show';
 
-import { abortGenresFetch, fetchGenres } from '../fetchGenres';
+import { STATUS } from '~/constants';
 
+import { genresCalls, lastGenresCall, stubApi } from '~/test/api-mock';
+import { abortGenresFetch, fetchGenres } from '../fetchGenres';
 import {
   abortError,
   deferred,

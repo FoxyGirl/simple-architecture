@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 
 import type { AnalyticsEvent } from '~/types/analytics';
+import { filterEventsByKinds } from './utils/filterEventsByKinds';
 
 import { LEGEND_KINDS, type AnalyticsEventKind } from '../constants';
-import { filterEventsByKinds } from './utils/filterEventsByKinds';
 
 type EventKindFilterParams = {
   events: AnalyticsEvent[];

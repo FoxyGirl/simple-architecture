@@ -2,15 +2,16 @@ import { act } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/libs/api';
+
 import { store } from '~/store';
 import { selectSearchState } from '~/store/shows';
+
 import {
   lastSearchCall,
   searchCalls,
   searchSelection,
   stubApi,
 } from '~/test/api-mock';
-
 import {
   deferred,
   envelope,

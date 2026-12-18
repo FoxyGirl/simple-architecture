@@ -1,5 +1,4 @@
 import type { Show } from '@server/types';
-
 import { favoritesByEmail } from '../storage';
 
 export const ADA = 'ada@example.com';

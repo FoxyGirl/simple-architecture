@@ -8,10 +8,10 @@ import {
   clearTicketPurchase,
   selectPurchaseShow,
 } from '~/store/ticketPurchase';
+
 import type { Show } from '~/types/show';
 
 import { useBuyTicketButton } from '../logic/useBuyTicketButton';
-
 import { navigate, resetBuyTicketRouter } from './buyTicketHarness';
 
 vi.mock('react-router-dom', async (importOriginal) => {

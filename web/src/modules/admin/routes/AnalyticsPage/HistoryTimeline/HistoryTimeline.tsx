@@ -7,6 +7,7 @@ import {
   KIND_ICONS,
   KIND_LABELS,
 } from './constants';
+
 import { useHistoryTimeline } from './logic/useHistoryTimeline';
 
 import styles from './HistoryTimeline.module.css';

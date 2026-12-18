@@ -10,10 +10,11 @@ import {
   selectPurchaseShowtimeId,
 } from '~/store/ticketPurchase';
 
-import { useFlowGuard } from './useFlowGuard';
-import { useStepNavigation } from './useStepNavigation';
 import { getFlowStepMeta } from './utils/getFlowStepMeta';
 import { resolveFlowStep } from './utils/resolveFlowStep';
+
+import { useFlowGuard } from './useFlowGuard';
+import { useStepNavigation } from './useStepNavigation';
 
 /**
  * The flow shell presenter: guards the draft show and the flow flag through

@@ -1,8 +1,9 @@
-import { STATUS } from '~/constants';
 import { store } from '~/store';
 import { selectSearchState } from '~/store/shows';
 
 import type { SearchApplyResult } from '../../types';
+
+import { STATUS } from '~/constants';
 
 import { applySearchState } from './applySearchState';
 

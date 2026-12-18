@@ -2,9 +2,10 @@ import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/libs/api';
-import { notify } from '~/features/notification';
+
 import type { FavoritesSummary, Show } from '~/types/show';
 
+import { notify } from '~/features/notification';
 import {
   createFavoritesBackend,
   mountFavorites,

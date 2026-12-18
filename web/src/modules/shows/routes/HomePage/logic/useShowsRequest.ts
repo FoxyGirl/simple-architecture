@@ -1,14 +1,13 @@
 import { useCallback, useRef, useState } from 'react';
 
+import { applySearchState } from './tasks/applySearchState';
+import { abortGenresFetch } from './tasks/fetchGenres';
+import { abortShowsFetch } from './tasks/fetchShowsPage';
+
 import { isSameRequest } from '~/utils/search-state/isSameRequest';
 import { toRequest } from '~/utils/search-state/toRequest';
 import type { SearchState } from '~/utils/search-state/types';
-
 import type { SearchRequest } from '../types';
-
-import { applySearchState } from './tasks/applySearchState';
-import { abortShowsFetch } from './tasks/fetchShowsPage';
-import { abortGenresFetch } from './tasks/fetchGenres';
 
 export const useShowsRequest = () => {
   const requestRef = useRef<SearchRequest | null>(null);

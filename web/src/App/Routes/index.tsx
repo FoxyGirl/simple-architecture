@@ -1,5 +1,8 @@
 import { Navigate, Route, Routes as RoutesWrapper } from 'react-router-dom';
 
+import { firstMatching } from '~/utils/firstMatching';
+import type { SignInRedirectState } from '~/utils/resolveSignInReturnPath';
+
 import {
   ADMIN_PATH,
   ANALYTICS_PATH,
@@ -11,22 +14,18 @@ import {
   TICKETS_PATH,
 } from '~/constants';
 
-import type { SignInRedirectState } from '~/utils/resolveSignInReturnPath';
-import { firstMatching } from '~/utils/firstMatching';
-
-import { useRoutes } from './logic/useRoutes';
-
 import { AdminPage } from '~/modules/admin/routes/AdminPage';
 import { AnalyticsPage } from '~/modules/admin/routes/AnalyticsPage';
+import { SignInPage } from '~/modules/auth/routes/SignInPage';
 import { FavoritesPage } from '~/modules/shows/routes/FavoritesPage';
 import { HomePage } from '~/modules/shows/routes/HomePage';
-import { SignInPage } from '~/modules/auth/routes/SignInPage';
 import { BuyTicketPage } from '~/modules/tickets/flows/buyTickets/routes/BuyTicketPage';
 import { HallStep } from '~/modules/tickets/flows/buyTickets/routes/HallStep';
 import { SeatStep } from '~/modules/tickets/flows/buyTickets/routes/SeatStep';
 import { ShowtimeStep } from '~/modules/tickets/flows/buyTickets/routes/ShowtimeStep';
 import { SummaryStep } from '~/modules/tickets/flows/buyTickets/routes/SummaryStep';
 import { MyTicketsPage } from '~/modules/tickets/routes/MyTicketsPage';
+import { useRoutes } from './logic/useRoutes';
 
 const signInRedirect = (state: SignInRedirectState) => (
   <Navigate to={LOGIN_PATH} state={state} replace />

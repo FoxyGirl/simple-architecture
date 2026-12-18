@@ -1,5 +1,4 @@
 import type { SeatRef, Ticket } from '~/types/tickets';
-
 import type { TicketCardModel } from '../../types';
 
 import { getIsPastVisit } from './getIsPastVisit';

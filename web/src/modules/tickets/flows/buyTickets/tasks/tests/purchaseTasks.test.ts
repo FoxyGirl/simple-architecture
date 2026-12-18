@@ -1,15 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { STATUS } from '~/constants';
-
 import { ApiError, requestJson } from '~/libs/api';
+
 import { store } from '~/store';
 import { clearTickets, selectMyTickets } from '~/store/tickets';
+
+import { STATUS } from '~/constants';
+
 import { apiCalls } from '~/test/api-mock';
 import { stubTicketsApi } from '~/test/tickets-api-mock';
-
 import { purchaseTicket } from '../purchaseTicket';
-
 import { show, ticket } from './fixtures';
 
 vi.mock('~/libs/api', async (importOriginal) => {

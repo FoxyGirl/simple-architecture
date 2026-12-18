@@ -3,9 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import * as analytics from '~/libs/analytics';
 import { ApiError, requestJson } from '~/libs/api';
+
 import { clearTrackers, expectNoTracking } from '~/test/analytics-mock';
 import { stubApi } from '~/test/api-mock';
-
 import { useSignInPage } from '../logic/useSignInPage';
 import { change, navigate, resetRouter, submit } from './signInHarness';
 

@@ -2,10 +2,11 @@ import { cleanup, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestJson } from '~/libs/api';
+
 import { store } from '~/store';
 import { setFavoritesIds, selectFavoriteIds } from '~/store/favorites';
-import { apiCalls, stubApi } from '~/test/api-mock';
 
+import { apiCalls, stubApi } from '~/test/api-mock';
 import {
   page1,
   renderHomePage,

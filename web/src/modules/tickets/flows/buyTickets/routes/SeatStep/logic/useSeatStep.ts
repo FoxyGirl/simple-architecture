@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 
-import { fetchHallSeats } from '~/modules/tickets/flows/buyTickets/tasks/fetchHallSeats';
-import { togglePurchaseSeat } from '~/modules/tickets/flows/buyTickets/tasks/togglePurchaseSeat';
 import {
   selectPurchaseHall,
   selectPurchaseSeats,
@@ -11,9 +9,12 @@ import {
   selectSeatMapError,
 } from '~/store/ticketPurchase';
 import type { RootState } from '~/store/types';
-import { isReady } from '~/utils/request-state/isReady';
-import type { SeatRef } from '~/types/tickets';
 
+import { fetchHallSeats } from '~/modules/tickets/flows/buyTickets/tasks/fetchHallSeats';
+import { togglePurchaseSeat } from '~/modules/tickets/flows/buyTickets/tasks/togglePurchaseSeat';
+
+import type { SeatRef } from '~/types/tickets';
+import { isReady } from '~/utils/request-state/isReady';
 import { buildSeatRows } from './utils/buildSeatRows';
 import { getIsSeatStepEmpty } from './utils/getIsSeatStepEmpty';
 

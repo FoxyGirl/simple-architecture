@@ -1,13 +1,12 @@
-import { memo } from 'react';
 import { ArrowLeft, Heart, HeartOff } from 'lucide-react';
+import { memo } from 'react';
 
-import { useFavoritesPage } from './logic/useFavoritesPage';
+import { RESULTS_PER_PAGE } from './constants';
 
 import { Pagination } from '../../components/Pagination';
 import { ShowList } from '../../components/ShowList';
 import { SkeletonCards } from '../../components/SkeletonCards';
-
-import { RESULTS_PER_PAGE } from './constants';
+import { useFavoritesPage } from './logic/useFavoritesPage';
 
 import styles from './FavoritesPage.module.css';
 

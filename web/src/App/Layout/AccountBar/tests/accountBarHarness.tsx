@@ -3,8 +3,8 @@ import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
 
 import { store } from '~/store';
-import { LocationProbe } from '~/test/location-probe';
 
+import { LocationProbe } from '~/test/location-probe';
 import { AccountBar } from '../AccountBar';
 
 export type BarEntry = string | { pathname: string };

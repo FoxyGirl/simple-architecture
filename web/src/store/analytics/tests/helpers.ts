@@ -1,7 +1,8 @@
 import { configureStore } from '@reduxjs/toolkit';
 
-import { ANALYTICS_USER_KIND } from '~/constants';
 import type { AnalyticsEvent, AnalyticsUserSummary } from '~/types/analytics';
+
+import { ANALYTICS_USER_KIND } from '~/constants';
 
 import { analyticsReducer } from '../../analytics';
 import { favoritesReducer } from '../../favorites';

@@ -3,15 +3,16 @@ import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { FEATURE_FLAG } from '~/constants';
 import {
   resetFeatureFlagsHarness,
   setUpFeatureFlags,
 } from '~/libs/featureFlags/adapters/tests/useFeatureFlagHarness';
+
 import { store } from '~/store';
 
-import { ShowCard } from '..';
+import { FEATURE_FLAG } from '~/constants';
 
+import { ShowCard } from '..';
 import { show } from './show';
 
 const renderCard = () =>

@@ -1,5 +1,6 @@
-import type { AnalyticsUserKind } from '~/constants';
 import type { RequestState } from '~/utils/request-state/types';
+
+import type { AnalyticsUserKind } from '~/constants';
 
 /** The selection gate the Timeline's empty states share. */
 export type AwaitingSelectionParams = RequestState & {

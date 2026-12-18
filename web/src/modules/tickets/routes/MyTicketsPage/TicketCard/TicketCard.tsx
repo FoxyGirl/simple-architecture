@@ -1,6 +1,6 @@
-import { memo } from 'react';
 import clsx from 'clsx';
 import { Armchair, Clock, MapPin } from 'lucide-react';
+import { memo } from 'react';
 
 import type { TicketCardModel } from '../types';
 

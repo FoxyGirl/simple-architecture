@@ -1,17 +1,18 @@
-import { STATUS } from '~/constants';
 import { store } from '~/store';
 import {
   setShowsError,
   setShowsGenresError,
   setShowsSelection,
 } from '~/store/shows';
+
 import { toRequest } from '~/utils/search-state/toRequest';
 import type { SearchState } from '~/utils/search-state/types';
-
 import type { SearchApplyResult } from '../../types';
 
-import { abortShowsFetch, fetchShowsPage } from './fetchShowsPage';
+import { STATUS } from '~/constants';
+
 import { abortGenresFetch, fetchGenres } from './fetchGenres';
+import { abortShowsFetch, fetchShowsPage } from './fetchShowsPage';
 
 export const applySearchState = async (
   next: SearchState,

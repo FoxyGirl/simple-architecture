@@ -1,5 +1,6 @@
 import { store } from '~/store';
 import { beginTicketPurchase } from '~/store/ticketPurchase';
+
 import type { Show } from '~/types/show';
 
 /**

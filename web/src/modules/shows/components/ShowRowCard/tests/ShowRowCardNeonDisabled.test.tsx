@@ -1,7 +1,6 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { FEATURE_FLAG } from '~/constants';
 import {
   resetFeatureFlagsHarness,
   setUpFeatureFlags,
@@ -9,10 +8,11 @@ import {
 
 import type { Show } from '~/types/show';
 
+import { FEATURE_FLAG } from '~/constants';
+
 import { ShowRowCard } from '..';
 
 import neonStyles from '../../NeonCardsStyles/NeonCardsStyles.module.css';
-
 import styles from '../ShowRowCard.module.css';
 
 const show = (): Show =>

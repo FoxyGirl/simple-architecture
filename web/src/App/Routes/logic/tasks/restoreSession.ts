@@ -1,13 +1,15 @@
 import { requestJson, toErrorMessage } from '~/libs/api';
-import { STATUS } from '~/constants';
+
 import { store } from '~/store';
-import { clearSession, setSession } from '~/store/session';
 import { clearFavorites } from '~/store/favorites';
+import { clearSession, setSession } from '~/store/session';
 import { clearTicketPurchase } from '~/store/ticketPurchase';
 import { clearTickets } from '~/store/tickets';
-import type { AuthSession } from '~/types/auth';
 
+import type { AuthSession } from '~/types/auth';
 import type { RestoreSessionResult } from './types';
+
+import { STATUS } from '~/constants';
 
 /** The read operation of this Task: resolve the current session cookie. */
 const fetchSession = (): Promise<AuthSession> =>

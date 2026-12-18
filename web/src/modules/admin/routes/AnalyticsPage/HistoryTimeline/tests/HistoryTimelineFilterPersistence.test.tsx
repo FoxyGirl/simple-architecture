@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { ANALYTICS_EVENT } from '~/libs/analytics';
-import { ANALYTICS_USER_KIND } from '~/constants';
+
 import { store } from '~/store';
 import {
   selectAnalyticsEvents,
@@ -11,9 +11,12 @@ import {
   setAnalyticsSelection,
   setAnalyticsUsers,
 } from '~/store/analytics';
+
 import type { AnalyticsEvent, AnalyticsUserSummary } from '~/types/analytics';
 
+import { ANALYTICS_USER_KIND } from '~/constants';
 import { ALL_EVENTS_LABEL } from '../constants';
+
 import {
   USERS,
   at,

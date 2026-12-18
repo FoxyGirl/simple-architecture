@@ -3,12 +3,13 @@ import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiError, requestJson } from '~/libs/api';
-import { notify } from '~/features/notification';
-import { store } from '~/store';
-import { clearSession, setSession, selectSessionEmail } from '~/store/session';
-import { setFavoritesIds, selectFavoriteIds } from '~/store/favorites';
-import { apiCalls, stubApi } from '~/test/api-mock';
 
+import { store } from '~/store';
+import { setFavoritesIds, selectFavoriteIds } from '~/store/favorites';
+import { clearSession, setSession, selectSessionEmail } from '~/store/session';
+
+import { notify } from '~/features/notification';
+import { apiCalls, stubApi } from '~/test/api-mock';
 import { useAccountBar } from '../logic/useAccountBar';
 
 vi.mock('~/libs/api', async (importOriginal) => {

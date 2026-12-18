@@ -1,6 +1,6 @@
-import { memo } from 'react';
 import clsx from 'clsx';
 import type { LucideIcon } from 'lucide-react';
+import { memo } from 'react';
 
 import styles from './StatusPanel.module.css';
 

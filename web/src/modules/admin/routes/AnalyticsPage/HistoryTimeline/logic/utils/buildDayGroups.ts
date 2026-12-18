@@ -1,8 +1,8 @@
 import type { AnalyticsEvent } from '~/types/analytics';
 import { formatDayLabel } from '~/utils/time/formatDayLabel';
 import { formatTime } from '~/utils/time/formatTime';
-
 import type { AnalyticsDayGroup } from '../../types';
+
 import { describeEvent } from './describeEvent';
 import { eventKind } from './eventKind';
 

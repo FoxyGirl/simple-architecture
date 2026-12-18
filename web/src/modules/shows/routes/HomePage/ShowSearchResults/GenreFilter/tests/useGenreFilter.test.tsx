@@ -2,9 +2,10 @@ import { renderHook } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { describe, expect, it } from 'vitest';
 
-import { ALL_GENRES } from '~/constants';
 import { store } from '~/store';
 import { setShowsGenres, setShowsSelection } from '~/store/shows';
+
+import { ALL_GENRES } from '~/constants';
 
 import { useGenreFilter } from '../logic/useGenreFilter';
 

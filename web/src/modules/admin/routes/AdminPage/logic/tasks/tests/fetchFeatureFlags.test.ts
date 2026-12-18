@@ -1,13 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { STATUS } from '~/constants';
-
 import { ApiError, requestJson } from '~/libs/api';
+
 import { store } from '~/store';
 import { selectFeatureFlags, setFeatureFlags } from '~/store/featureFlags';
-import { apiCalls } from '~/test/api-mock';
-import { stubAdminApi } from '~/test/admin-api-mock';
 
+import { STATUS } from '~/constants';
+
+import { stubAdminApi } from '~/test/admin-api-mock';
+import { apiCalls } from '~/test/api-mock';
 import { fetchFeatureFlags } from '../fetchFeatureFlags';
 
 vi.mock('~/libs/api', async (importOriginal) => {

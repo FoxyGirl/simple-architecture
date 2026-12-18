@@ -6,9 +6,10 @@ import {
   setAnalyticsEventsStatus,
 } from '~/store/analytics';
 
+import type { AnalyticsLoadResult } from '~/modules/admin/tasks/types';
+
 import type { AnalyticsEvent } from '~/types/analytics';
 import { isAbortError } from '~/utils/isAbortError';
-import type { AnalyticsLoadResult } from './types';
 
 import { STATUS } from '~/constants';
 

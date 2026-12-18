@@ -37,8 +37,10 @@ describe('store', () => {
       users: [],
       selectedUserId: null,
       events: [],
+      funnel: null,
       usersStatus: 'idle',
       eventsStatus: 'idle',
+      funnelStatus: 'idle',
     });
     expect(store.getState().ticketPurchase).toEqual({
       draft: { show: null, hallId: null, showtimeId: null, seats: [] },

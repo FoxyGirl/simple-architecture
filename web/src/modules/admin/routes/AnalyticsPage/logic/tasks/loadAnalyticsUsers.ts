@@ -3,9 +3,10 @@ import { requestJson, toErrorMessage } from '~/libs/api';
 import { store } from '~/store';
 import { setAnalyticsUsers, setAnalyticsUsersStatus } from '~/store/analytics';
 
+import type { AnalyticsLoadResult } from '~/modules/admin/tasks/types';
+
 import type { AnalyticsUserSummary } from '~/types/analytics';
 import { isAbortError } from '~/utils/isAbortError';
-import type { AnalyticsLoadResult } from './types';
 
 import { STATUS } from '~/constants';
 

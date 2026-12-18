@@ -2,6 +2,8 @@ export {
   analyticsReducer,
   setAnalyticsEvents,
   setAnalyticsEventsStatus,
+  setAnalyticsFunnel,
+  setAnalyticsFunnelStatus,
   setAnalyticsSelection,
   setAnalyticsUsers,
   setAnalyticsUsersStatus,
@@ -9,6 +11,8 @@ export {
 export {
   selectAnalyticsEvents,
   selectAnalyticsEventsStatus,
+  selectAnalyticsFunnel,
+  selectAnalyticsFunnelStatus,
   selectAnalyticsSelectedUserId,
   selectAnalyticsUsers,
   selectAnalyticsUsersStatus,

@@ -72,24 +72,24 @@
 
 **Tasks:**
 
-- [ ] `web/src/types/analytics.ts`: mirror the funnel wire types (`TicketFunnel`, `FunnelStageCount`, `FunnelOutcomeCounts`, `FunnelStopReason`, `FunnelErrorReason`).
-- [ ] `web/src/store/analytics/`: `types.ts` gains `funnel: TicketFunnel | null` and `funnelStatus`; `analyticsSlice.ts` gains the region in `EMPTY_STATE` plus `setAnalyticsFunnel` / `setAnalyticsFunnelStatus` (payload writes settle the region, mirroring the users/events reducers); `selectors.ts` and `index.ts` export them.
-- [ ] Promote `AnalyticsLoadResult` from `AnalyticsPage/logic/tasks/types.ts` to `web/src/modules/admin/tasks/types.ts` — the nearest common ancestor of the two viewer pages — and update the existing task imports.
-- [ ] `web/src/modules/admin/routes/AnalyticsTicketsPage/logic/tasks/loadFunnel.ts`: `GET /api/analytics/funnel` through `requestJson`, aborting the previous in-flight run, marking the region loading up front and settled on every outcome, returning the shared load result (the page folder is created here; its View lands in Phase 4).
+- [x] `web/src/types/analytics.ts`: mirror the funnel wire types (`TicketFunnel`, `FunnelStageCount`, `FunnelOutcomeCounts`, `FunnelStopReason`, `FunnelErrorReason`). (The stage/outcome unions derive from the new `FUNNEL_STAGE` / `FUNNEL_OUTCOME` constants in `web/src/constants/analytics.ts`, mirroring the server vocabulary per the constants convention.)
+- [x] `web/src/store/analytics/`: `types.ts` gains `funnel: TicketFunnel | null` and `funnelStatus`; `analyticsSlice.ts` gains the region in `EMPTY_STATE` plus `setAnalyticsFunnel` / `setAnalyticsFunnelStatus` (payload writes settle the region, mirroring the users/events reducers); `selectors.ts` and `index.ts` export them.
+- [x] Promote `AnalyticsLoadResult` from `AnalyticsPage/logic/tasks/types.ts` to `web/src/modules/admin/tasks/types.ts` — the nearest common ancestor of the two viewer pages — and update the existing task imports.
+- [x] `web/src/modules/admin/routes/AnalyticsTicketsPage/logic/tasks/loadFunnel.ts`: `GET /api/analytics/funnel` through `requestJson`, aborting the previous in-flight run, marking the region loading up front and settled on every outcome, returning the shared load result (the page folder is created here; its View lands in Phase 4).
 
 **Tests:**
 
-- [ ] `loadFunnel.test.ts`: a success stores the payload verbatim and settles the region; a failure keeps the stored funnel and sets the error status with the backend message.
-- [ ] `loadFunnelAbort.test.ts`: a superseded run returns `ABORTED` and never overwrites the newer payload (mirroring `loadAnalyticsUsersAbort.test.ts`).
-- [ ] The existing `AnalyticsPage` task suites stay green after the `AnalyticsLoadResult` move.
+- [x] `loadFunnel.test.ts`: a success stores the payload verbatim and settles the region; a failure keeps the stored funnel and sets the error status with the backend message. (The success case also asserts the loading status up front; the shared fixtures live in `tests/helpers.ts`.)
+- [x] `loadFunnelAbort.test.ts`: a superseded run returns `ABORTED` and never overwrites the newer payload (mirroring `loadAnalyticsUsersAbort.test.ts`).
+- [x] The existing `AnalyticsPage` task suites stay green after the `AnalyticsLoadResult` move. (The analytics Entity and store smoke suites also gained the new funnel fields and the Entity funnel round-trip.)
 
 **When ready:** `npm run test:unit -w web` and `npm run typecheck` are green; the funnel region and its Task are covered; no UI exists yet.
 
 **Acceptance Criteria:**
 
-- [ ] The analytics Entity exposes `funnel` / `funnelStatus` with selectors, and a fresh app holds `null` and `idle`.
-- [ ] `loadFunnel` aborts a superseded run, settles the region on every outcome and stores the backend payload verbatim.
-- [ ] The shared load-result type lives in `modules/admin/tasks/` and both viewer pages' tasks import it from there.
+- [x] The analytics Entity exposes `funnel` / `funnelStatus` with selectors, and a fresh app holds `null` and `idle`.
+- [x] `loadFunnel` aborts a superseded run, settles the region on every outcome and stores the backend payload verbatim.
+- [x] The shared load-result type lives in `modules/admin/tasks/` and both viewer pages' tasks import it from there.
 
 ### Phase 4: AnalyticsTicketsPage and FunnelPanel
 

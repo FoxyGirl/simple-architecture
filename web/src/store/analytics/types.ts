@@ -1,4 +1,8 @@
-import type { AnalyticsEvent, AnalyticsUserSummary } from '~/types/analytics';
+import type {
+  AnalyticsEvent,
+  AnalyticsUserSummary,
+  TicketFunnel,
+} from '~/types/analytics';
 
 import type { STATUS } from '~/constants';
 
@@ -16,11 +20,12 @@ export type AnalyticsRegionStatus =
   | typeof STATUS.ERROR;
 
 /**
- * The analytics Entity state: the identity list and the selected identity's
- * history, both stored verbatim as the backend served them, the applied
- * selection and the load status of each region. The two regions settle
- * independently — a users run never touches the history and vice versa — and
- * a new selection invalidates the history of the previous identity.
+ * The analytics Entity state: the identity list, the selected identity's
+ * history and the ticket funnel, all stored verbatim as the backend served
+ * them, the applied selection and the load status of each region. The three
+ * regions settle independently — a users run never touches the history or the
+ * funnel and vice versa — and a new selection invalidates the history of the
+ * previous identity.
  */
 export type AnalyticsState = {
   /** The last fetched identity list, users first then anonymous visitors. */
@@ -29,8 +34,12 @@ export type AnalyticsState = {
   selectedUserId: string | null;
   /** The last fetched history of the selected identity, ascending. */
   events: AnalyticsEvent[];
+  /** The last fetched ticket purchase funnel; null before the first run. */
+  funnel: TicketFunnel | null;
   /** The load status of the identity-list region. */
   usersStatus: AnalyticsRegionStatus;
   /** The load status of the selected identity's history region. */
   eventsStatus: AnalyticsRegionStatus;
+  /** The load status of the ticket funnel region. */
+  funnelStatus: AnalyticsRegionStatus;
 };

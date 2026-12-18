@@ -2,6 +2,8 @@ import { act, cleanup, renderHook } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { trackTicketShowtimeSelect } from '~/libs/analytics';
+
 import { store } from '~/store';
 import {
   beginTicketPurchase,
@@ -26,6 +28,14 @@ vi.mock('react-router-dom', async (importOriginal) => {
   return { ...actual, useNavigate: () => navigate };
 });
 
+vi.mock('~/libs/analytics', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~/libs/analytics')>();
+
+  return { ...actual, trackTicketShowtimeSelect: vi.fn() };
+});
+
+const trackShowtimeSelect = vi.mocked(trackTicketShowtimeSelect);
+
 const wrapper = ({ children }: { children: React.ReactNode }) => (
   <Provider store={store}>{children}</Provider>
 );
@@ -36,6 +46,7 @@ describe('useShowtimeStep', () => {
   beforeEach(() => {
     resetFlowRouter();
     resetPurchaseStore();
+    trackShowtimeSelect.mockClear();
   });
 
   afterEach(cleanup);
@@ -72,6 +83,11 @@ describe('useShowtimeStep', () => {
     act(() => result.current.onSelectShowtime('hall-1-st-2'));
 
     expect(selectPurchaseShowtimeId(store.getState())).toBe('hall-1-st-2');
+    expect(trackShowtimeSelect).toHaveBeenCalledWith(
+      'Hall 1 · Nova',
+      'hall-1-st-2',
+      'Sat, Dec 19 · 18:30',
+    );
     expect(navigate).not.toHaveBeenCalled();
   });
 });

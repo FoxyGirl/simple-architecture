@@ -1,8 +1,7 @@
+import type { TrackedShow } from '../types';
+
 import { ANALYTICS_EVENT } from './events';
 import { track } from './trackCore';
-
-/** The show fields the events carry: the id and the human-readable name. */
-type TrackedShow = { id: number; name: string };
 
 const showPayload = (show: TrackedShow): Record<string, unknown> => ({
   showId: show.id,
@@ -79,23 +78,3 @@ export const trackFlagDelete = (flagName: string): void =>
 /** A user or visitor entry was selected on the analytics page. */
 export const trackAnalyticsUserSelect = (userId: string): void =>
   track(ANALYTICS_EVENT.ANALYTICS_USER_SELECT, { userId });
-
-/** The ticket a completed purchase produced: the screening and seats snapshot
- * the viewer describes. */
-type TrackedTicket = {
-  show: TrackedShow;
-  hallName: string;
-  showtimeLabel: string;
-  seats: { row: string; number: number }[];
-};
-
-/** A purchase was confirmed; carries the show, screening and every seat. */
-export const trackTicketPurchased = (ticket: TrackedTicket): void =>
-  track(ANALYTICS_EVENT.TICKET_PURCHASED, {
-    showId: ticket.show.id,
-    showName: ticket.show.name,
-    hallName: ticket.hallName,
-    showtimeLabel: ticket.showtimeLabel,
-    seats: ticket.seats.map((seat) => `${seat.row}${seat.number}`).join(', '),
-    ticketCount: ticket.seats.length,
-  });

@@ -25,7 +25,8 @@ const EVENTS: AnalyticsEvent[] = [
   event('e3', ANALYTICS_EVENT.FAVORITE_ADD),
   event('e4', ANALYTICS_EVENT.SIGN_OUT),
   event('e5', ANALYTICS_EVENT.FLAG_CREATE),
-  event('e6', 'legacy_ping'),
+  event('e6', ANALYTICS_EVENT.TICKET_PURCHASED),
+  event('e7', 'legacy_ping'),
 ];
 
 const ids = (events: AnalyticsEvent[]) => events.map(({ id }) => id);
@@ -41,6 +42,9 @@ describe('filterEventsByKinds', () => {
     ]);
     expect(ids(filterEventsByKinds(EVENTS, [EVENT_KIND.FLAGS]))).toEqual([
       'e5',
+    ]);
+    expect(ids(filterEventsByKinds(EVENTS, [EVENT_KIND.TICKETS]))).toEqual([
+      'e6',
     ]);
   });
 

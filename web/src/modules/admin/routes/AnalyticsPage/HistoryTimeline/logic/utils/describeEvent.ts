@@ -61,6 +61,23 @@ export const describeEvent = (
   if (name === ANALYTICS_EVENT.ANALYTICS_USER_SELECT) {
     return `Selected "${text(payload, 'userId')}" in Analytics`;
   }
+  if (name === ANALYTICS_EVENT.TICKET_FLOW_START) {
+    return `Started buying a ticket for ${text(payload, 'showName')}`;
+  }
+  if (name === ANALYTICS_EVENT.TICKET_HALL_SELECT) {
+    return `Chose the hall ${text(payload, 'hallName')}`;
+  }
+  if (name === ANALYTICS_EVENT.TICKET_SHOWTIME_SELECT) {
+    return `Chose the showtime ${text(payload, 'showtimeLabel')}`;
+  }
+  if (name === ANALYTICS_EVENT.TICKET_SEAT_SELECT) {
+    const verb = payload['selected'] === false ? 'Deselected' : 'Selected';
+
+    return `${verb} seat ${text(payload, 'seat')} (${text(payload, 'seatCount')} selected)`;
+  }
+  if (name === ANALYTICS_EVENT.TICKET_PURCHASE_ERROR) {
+    return `Ticket purchase failed: ${text(payload, 'message')}`;
+  }
   if (name === ANALYTICS_EVENT.TICKET_PURCHASED) {
     const seats = text(payload, 'seats') || text(payload, 'seat');
     const count = text(payload, 'ticketCount');

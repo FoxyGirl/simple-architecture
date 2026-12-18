@@ -1,6 +1,8 @@
 import { useCallback, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 
+import { trackTicketHallSelect } from '~/libs/analytics';
+
 import { selectPurchaseHallId } from '~/store/ticketPurchase';
 
 import { useCinemas } from '~/modules/tickets/flows/buyTickets/hooks/useCinemas';
@@ -14,16 +16,22 @@ import { getHallMeta } from './utils/getHallMeta';
 /**
  * The hall-step presenter: reads the cached catalog (fetching it on a cold
  * cache through `useCinemas`), prepares the hall cards and records the chosen
- * hall. The selection only updates the draft — the shell's footer opens the
- * showtime step.
+ * hall, tracking the selection with its display name. The selection only
+ * updates the draft — the shell's footer opens the showtime step.
  */
 export const useHallStep = () => {
   const selectedHallId = useSelector(selectPurchaseHallId);
   const { cinemas, isLoading, isError, errorMessage, retry } = useCinemas();
 
-  const onSelectHall = useCallback((hallId: string) => {
-    selectPurchaseHall(hallId);
-  }, []);
+  const onSelectHall = useCallback(
+    (hallId: string) => {
+      const hall = cinemas?.find((entry) => entry.id === hallId);
+
+      selectPurchaseHall(hallId);
+      trackTicketHallSelect(hallId, hall?.name ?? '');
+    },
+    [cinemas],
+  );
 
   const hallCards = useMemo<HallCardModel[]>(
     () =>

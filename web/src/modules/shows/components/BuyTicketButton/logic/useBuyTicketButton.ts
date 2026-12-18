@@ -2,6 +2,8 @@ import { useCallback } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 
+import { trackTicketFlowStart } from '~/libs/analytics';
+
 import { selectIsAuthenticated } from '~/store/session';
 
 import { startTicketPurchase } from './tasks/startTicketPurchase';
@@ -23,6 +25,7 @@ type UseBuyTicketButtonParams = {
  * with the wizard path stored in the location state, so the existing sign-in
  * return path lands them back on the flow. The draft is started before the
  * redirect, which is why a successful sign-in can resume the same purchase.
+ * The flow start is tracked either way; the flag marks the sign-in detour.
  */
 export const useBuyTicketButton = ({ show }: UseBuyTicketButtonParams) => {
   const isAuthenticated = useSelector(selectIsAuthenticated);
@@ -30,6 +33,7 @@ export const useBuyTicketButton = ({ show }: UseBuyTicketButtonParams) => {
 
   const onBuyTicket = useCallback(() => {
     startTicketPurchase(show);
+    trackTicketFlowStart(show, !isAuthenticated);
 
     const hallPath = getBuyTicketStepPath(show.id, BUY_TICKET_STEP.HALL);
 

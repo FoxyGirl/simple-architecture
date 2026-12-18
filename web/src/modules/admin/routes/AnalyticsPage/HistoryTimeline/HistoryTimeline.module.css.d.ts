@@ -6,6 +6,7 @@ declare const classes: {
   readonly badgeFavorites: 'badgeFavorites';
   readonly badgeFlags: 'badgeFlags';
   readonly badgeSearch: 'badgeSearch';
+  readonly badgeTickets: 'badgeTickets';
   readonly badgeUnknown: 'badgeUnknown';
   readonly chip: 'chip';
   readonly chipActive: 'chipActive';
@@ -18,6 +19,7 @@ declare const classes: {
   readonly dotFavorites: 'dotFavorites';
   readonly dotFlags: 'dotFlags';
   readonly dotSearch: 'dotSearch';
+  readonly dotTickets: 'dotTickets';
   readonly dotUnknown: 'dotUnknown';
   readonly empty: 'empty';
   readonly entries: 'entries';

@@ -21,8 +21,8 @@ describe('analytics event catalog', () => {
   it('declares the catalog names, unique and snake_case', () => {
     const names = Object.values(ANALYTICS_EVENT);
 
-    expect(names).toHaveLength(18);
-    expect(new Set(names).size).toBe(18);
+    expect(names).toHaveLength(23);
+    expect(new Set(names).size).toBe(23);
 
     for (const name of names) {
       expect(name).toMatch(/^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/);

@@ -2,7 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 
-import { trackTicketPurchased } from '~/libs/analytics';
+import {
+  trackTicketPurchaseError,
+  trackTicketPurchased,
+} from '~/libs/analytics';
 
 import {
   selectPurchaseHall,
@@ -26,8 +29,9 @@ import { notify } from '~/features/notification';
  * the labelled rows and confirms the purchase through the Task. An
  * incomplete draft renders an empty state instead of a redirect. Success
  * reports the toast, tracks the purchase, drops the draft and opens My
- * Tickets; a failure keeps the draft and exposes the backend message for
- * the View, so the visitor can retry without reselecting.
+ * Tickets; a failure tracks the attempt, keeps the draft and exposes the
+ * backend message for the View, so the visitor can retry without
+ * reselecting.
  */
 export const useSummaryStep = () => {
   const navigate = useNavigate();
@@ -79,6 +83,7 @@ export const useSummaryStep = () => {
     if (result.status === STATUS.ERROR) {
       setErrorMessage(result.message);
       notify.error(result.message);
+      trackTicketPurchaseError(result.message, show, seats.length);
       setIsSubmitting(false);
       return;
     }

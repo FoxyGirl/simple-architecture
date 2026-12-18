@@ -19,8 +19,15 @@ export {
   trackSignIn,
   trackSignInError,
   trackSignOut,
-  trackTicketPurchased,
 } from './adapters/track';
+export {
+  trackTicketFlowStart,
+  trackTicketHallSelect,
+  trackTicketPurchaseError,
+  trackTicketPurchased,
+  trackTicketSeatSelect,
+  trackTicketShowtimeSelect,
+} from './adapters/trackTickets';
 export { configureAnalytics, resetAnalytics } from './core/configure';
 export { flushAnalytics } from './core/flush';
 export { trackEvent } from './core/trackEvent';
@@ -29,4 +36,5 @@ export type {
   AnalyticsConfig,
   AnalyticsEvent,
   AnalyticsTransport,
+  TrackedShow,
 } from './types';

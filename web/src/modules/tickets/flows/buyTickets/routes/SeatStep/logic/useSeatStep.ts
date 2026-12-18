@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 
+import { trackTicketSeatSelect } from '~/libs/analytics';
+
 import {
   selectPurchaseHall,
   selectPurchaseSeats,
@@ -63,9 +65,19 @@ export const useSeatStep = () => {
 
       if (cell === undefined || cell.occupied) return;
 
+      const isSelected = !selectedSeats.some(
+        (selected) =>
+          selected.row === cell.row && selected.number === cell.number,
+      );
+
       togglePurchaseSeat({ row: cell.row, number: cell.number });
+      trackTicketSeatSelect(
+        { row: cell.row, number: cell.number },
+        isSelected,
+        selectedSeats.length + (isSelected ? 1 : -1),
+      );
     },
-    [seats],
+    [seats, selectedSeats],
   );
 
   const seatRows = useMemo(

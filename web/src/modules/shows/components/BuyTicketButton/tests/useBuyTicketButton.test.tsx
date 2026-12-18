@@ -2,6 +2,8 @@ import { act, renderHook } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { trackTicketFlowStart } from '~/libs/analytics';
+
 import { store } from '~/store';
 import { clearSession, setSession } from '~/store/session';
 import {
@@ -20,6 +22,14 @@ vi.mock('react-router-dom', async (importOriginal) => {
   return { ...actual, useNavigate: () => navigate };
 });
 
+vi.mock('~/libs/analytics', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~/libs/analytics')>();
+
+  return { ...actual, trackTicketFlowStart: vi.fn() };
+});
+
+const trackFlowStart = vi.mocked(trackTicketFlowStart);
+
 const show = (id: number): Show =>
   ({ id, name: `Show ${id}`, genres: ['Drama'] }) as Show;
 
@@ -35,6 +45,7 @@ describe('useBuyTicketButton', () => {
     resetBuyTicketRouter();
     store.dispatch(clearSession());
     store.dispatch(clearTicketPurchase());
+    trackFlowStart.mockClear();
   });
 
   it('starts the draft and opens the hall step when signed in', () => {
@@ -45,6 +56,7 @@ describe('useBuyTicketButton', () => {
 
     expect(selectPurchaseShow(store.getState())).toEqual(show(11));
     expect(navigate).toHaveBeenCalledWith('/buy-ticket/11/hall');
+    expect(trackFlowStart).toHaveBeenCalledWith(show(11), false);
   });
 
   it('starts the draft and books the wizard return path through sign-in', () => {
@@ -55,5 +67,6 @@ describe('useBuyTicketButton', () => {
     expect(navigate).toHaveBeenCalledWith('/login', {
       state: { from: '/buy-ticket/11/hall' },
     });
+    expect(trackFlowStart).toHaveBeenCalledWith(show(11), true);
   });
 });

@@ -2,6 +2,8 @@ import { act, cleanup, renderHook } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { trackTicketHallSelect } from '~/libs/analytics';
+
 import { store } from '~/store';
 import {
   beginTicketPurchase,
@@ -24,6 +26,14 @@ vi.mock('react-router-dom', async (importOriginal) => {
   return { ...actual, useNavigate: () => navigate };
 });
 
+vi.mock('~/libs/analytics', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~/libs/analytics')>();
+
+  return { ...actual, trackTicketHallSelect: vi.fn() };
+});
+
+const trackHallSelect = vi.mocked(trackTicketHallSelect);
+
 const wrapper = ({ children }: { children: React.ReactNode }) => (
   <Provider store={store}>{children}</Provider>
 );
@@ -34,6 +44,7 @@ describe('useHallStep', () => {
   beforeEach(() => {
     resetFlowRouter();
     resetPurchaseStore();
+    trackHallSelect.mockClear();
   });
 
   afterEach(cleanup);
@@ -77,6 +88,7 @@ describe('useHallStep', () => {
     act(() => result.current.onSelectHall('hall-1'));
 
     expect(selectPurchaseHallId(store.getState())).toBe('hall-1');
+    expect(trackHallSelect).toHaveBeenCalledWith('hall-1', 'Hall 1 · Nova');
     expect(navigate).not.toHaveBeenCalled();
   });
 });

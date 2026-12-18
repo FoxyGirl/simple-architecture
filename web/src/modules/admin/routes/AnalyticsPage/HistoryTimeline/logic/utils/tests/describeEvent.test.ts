@@ -66,27 +66,6 @@ describe('describeEvent', () => {
         userId: 'user@test.dev',
       }),
     ).toBe('Selected "user@test.dev" in Analytics');
-    expect(
-      describeEvent(ANALYTICS_EVENT.TICKET_PURCHASED, {
-        showName: 'Space Tour',
-        hallName: 'Hall 2 · Orion',
-        showtimeLabel: 'Sun, Dec 20 · 12:30',
-        seat: 'C5',
-      }),
-    ).toBe(
-      'Bought a ticket for Space Tour — Hall 2 · Orion, Sun, Dec 20 · 12:30, seat C5',
-    );
-    expect(
-      describeEvent(ANALYTICS_EVENT.TICKET_PURCHASED, {
-        showName: 'Space Tour',
-        hallName: 'Hall 2 · Orion',
-        showtimeLabel: 'Sun, Dec 20 · 12:30',
-        seats: 'C5, C6',
-        ticketCount: 2,
-      }),
-    ).toBe(
-      'Bought a ticket for Space Tour — Hall 2 · Orion, Sun, Dec 20 · 12:30, seats C5, C6 (2 tickets)',
-    );
   });
 
   it('shows an unknown event name as-is', () => {

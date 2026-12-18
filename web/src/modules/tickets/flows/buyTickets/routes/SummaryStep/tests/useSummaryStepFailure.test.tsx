@@ -1,6 +1,10 @@
 import { act, cleanup } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import {
+  trackTicketPurchaseError,
+  trackTicketPurchased,
+} from '~/libs/analytics';
 import { ApiError, requestJson } from '~/libs/api';
 
 import { store } from '~/store';
@@ -15,6 +19,7 @@ import {
   navigate,
   resetPurchaseStore,
   resetFlowRouter,
+  show,
 } from '../../../tests/flowHarness';
 import { prepareDraft, renderStep } from './summaryHarness';
 
@@ -37,10 +42,16 @@ vi.mock('~/features/notification', () => ({
 vi.mock('~/libs/analytics', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~/libs/analytics')>();
 
-  return { ...actual, trackTicketPurchased: vi.fn() };
+  return {
+    ...actual,
+    trackTicketPurchaseError: vi.fn(),
+    trackTicketPurchased: vi.fn(),
+  };
 });
 
 const api = vi.mocked(requestJson);
+const trackError = vi.mocked(trackTicketPurchaseError);
+const trackPurchase = vi.mocked(trackTicketPurchased);
 
 describe('useSummaryStep failure and guard', () => {
   beforeEach(() => {
@@ -48,6 +59,8 @@ describe('useSummaryStep failure and guard', () => {
     resetPurchaseStore();
     api.mockReset();
     vi.mocked(notify.error).mockClear();
+    trackError.mockClear();
+    trackPurchase.mockClear();
   });
 
   afterEach(cleanup);
@@ -69,6 +82,8 @@ describe('useSummaryStep failure and guard', () => {
     expect(result.current.errorMessage).toBe('Seats are gone');
     expect(result.current.isSubmitting).toBe(false);
     expect(notify.error).toHaveBeenCalledWith('Seats are gone');
+    expect(trackError).toHaveBeenCalledWith('Seats are gone', show(11), 1);
+    expect(trackPurchase).not.toHaveBeenCalled();
     expect(navigate).not.toHaveBeenCalled();
     expect(selectPurchaseShow(store.getState())).not.toBeNull();
     expect(selectPurchaseSeats(store.getState())).toEqual([

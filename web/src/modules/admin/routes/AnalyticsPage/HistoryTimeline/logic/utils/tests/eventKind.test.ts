@@ -18,9 +18,24 @@ describe('eventKind', () => {
     expect(eventKind(ANALYTICS_EVENT.FLAG_CREATE)).toBe(EVENT_KIND.FLAGS);
   });
 
-  it('keeps the new ticket event on the unknown kind', () => {
+  it('maps every ticket event onto the tickets kind', () => {
+    expect(eventKind(ANALYTICS_EVENT.TICKET_FLOW_START)).toBe(
+      EVENT_KIND.TICKETS,
+    );
+    expect(eventKind(ANALYTICS_EVENT.TICKET_HALL_SELECT)).toBe(
+      EVENT_KIND.TICKETS,
+    );
+    expect(eventKind(ANALYTICS_EVENT.TICKET_SHOWTIME_SELECT)).toBe(
+      EVENT_KIND.TICKETS,
+    );
+    expect(eventKind(ANALYTICS_EVENT.TICKET_SEAT_SELECT)).toBe(
+      EVENT_KIND.TICKETS,
+    );
+    expect(eventKind(ANALYTICS_EVENT.TICKET_PURCHASE_ERROR)).toBe(
+      EVENT_KIND.TICKETS,
+    );
     expect(eventKind(ANALYTICS_EVENT.TICKET_PURCHASED)).toBe(
-      EVENT_KIND.UNKNOWN,
+      EVENT_KIND.TICKETS,
     );
   });
 

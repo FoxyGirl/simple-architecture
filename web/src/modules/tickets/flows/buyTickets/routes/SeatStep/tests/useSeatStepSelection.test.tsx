@@ -1,6 +1,8 @@
 import { act, cleanup } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { trackTicketSeatSelect } from '~/libs/analytics';
+
 import { store } from '~/store';
 import {
   beginTicketPurchase,
@@ -28,10 +30,19 @@ vi.mock('~/libs/api', async (importOriginal) => {
   return { ...actual, requestJson: vi.fn() };
 });
 
+vi.mock('~/libs/analytics', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~/libs/analytics')>();
+
+  return { ...actual, trackTicketSeatSelect: vi.fn() };
+});
+
+const trackSeatSelect = vi.mocked(trackTicketSeatSelect);
+
 describe('useSeatStep selection', () => {
   beforeEach(() => {
     resetFlowRouter();
     resetPurchaseStore();
+    trackSeatSelect.mockClear();
   });
 
   afterEach(cleanup);
@@ -63,6 +74,24 @@ describe('useSeatStep selection', () => {
       { row: 'A', number: 1 },
     ]);
     expect(result.current.selectionLabel).toBe('1 seat selected');
+    expect(trackSeatSelect).toHaveBeenNthCalledWith(
+      1,
+      { row: 'C', number: 5 },
+      true,
+      1,
+    );
+    expect(trackSeatSelect).toHaveBeenNthCalledWith(
+      2,
+      { row: 'A', number: 1 },
+      true,
+      2,
+    );
+    expect(trackSeatSelect).toHaveBeenNthCalledWith(
+      3,
+      { row: 'C', number: 5 },
+      false,
+      1,
+    );
     expect(navigate).not.toHaveBeenCalled();
   });
 
@@ -76,6 +105,7 @@ describe('useSeatStep selection', () => {
 
     expect(selectPurchaseSeats(store.getState())).toEqual([]);
     expect(result.current.selectionLabel).toBe('0 seats selected');
+    expect(trackSeatSelect).not.toHaveBeenCalled();
     expect(navigate).not.toHaveBeenCalled();
   });
 

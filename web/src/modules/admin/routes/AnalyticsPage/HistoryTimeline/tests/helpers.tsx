@@ -106,6 +106,7 @@ export const CHIP_KIND_LABELS = [
   'Favorites',
   'Account',
   'Flags',
+  'Tickets',
 ];
 
 /** One chip's pressed state and accent outline, which must agree. */

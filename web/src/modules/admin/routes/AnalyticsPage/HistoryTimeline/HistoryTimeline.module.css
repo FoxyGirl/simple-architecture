@@ -107,6 +107,10 @@
   background: var(--in-dev);
 }
 
+.dotTickets {
+  background: var(--favorite);
+}
+
 .dotUnknown {
   background: var(--ended);
 }
@@ -227,6 +231,11 @@
 .badgeFlags {
   background: var(--in-dev-soft);
   color: var(--in-dev);
+}
+
+.badgeTickets {
+  background: color-mix(in srgb, var(--favorite) 10%, transparent);
+  color: var(--favorite);
 }
 
 .badgeUnknown {

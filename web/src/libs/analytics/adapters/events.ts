@@ -23,6 +23,11 @@ export const ANALYTICS_EVENT = {
   FLAG_TOGGLE: 'flag_toggle',
   FLAG_DELETE: 'flag_delete',
   ANALYTICS_USER_SELECT: 'analytics_user_select',
+  TICKET_FLOW_START: 'ticket_flow_start',
+  TICKET_HALL_SELECT: 'ticket_hall_select',
+  TICKET_SHOWTIME_SELECT: 'ticket_showtime_select',
+  TICKET_SEAT_SELECT: 'ticket_seat_select',
+  TICKET_PURCHASE_ERROR: 'ticket_purchase_error',
   TICKET_PURCHASED: 'ticket_purchased',
 } as const;
 

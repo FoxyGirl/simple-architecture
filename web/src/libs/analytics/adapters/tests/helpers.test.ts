@@ -1,8 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import type { AnalyticsEvent } from '../../types';
-
-import { configureAnalytics, resetAnalytics } from '../../core/configure';
 import { flushAnalytics } from '../../core/flush';
 import { ANALYTICS_EVENT } from '../events';
 import {
@@ -22,33 +19,23 @@ import {
   trackSignIn,
   trackSignInError,
   trackSignOut,
-  trackTicketPurchased,
 } from '../track';
-import { ADA, FLAG, IMDB, SHOW, TICKET } from './fixtures';
+import { ADA, FLAG, IMDB, SHOW } from './fixtures';
+import { createHelpersHarness } from './helpersHarness';
+
+// The ticket helpers own their own suite; this one covers the rest of the
+// catalog in its declared order.
+const NON_TICKET_EVENTS = Object.values(ANALYTICS_EVENT).filter(
+  (name) => !name.startsWith('ticket_'),
+);
 
 // Drive the real lib through its configuration seam with a fake transport
 // and a signed-in session reader; no request leaves the suite.
 describe('analytics typed helpers', () => {
-  let sent: AnalyticsEvent[][];
+  const harness = createHelpersHarness();
 
-  beforeEach(() => {
-    vi.useFakeTimers();
-    resetAnalytics();
-    sent = [];
-    configureAnalytics({
-      endpoint: '/api/analytics/events',
-      flushThreshold: 100,
-      getSessionEmail: () => ADA,
-      transport: async (_path, events) => {
-        sent.push(events);
-      },
-    });
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-    resetAnalytics();
-  });
+  beforeEach(harness.setup);
+  afterEach(harness.teardown);
 
   it('emits one catalog event per helper, in catalog order', () => {
     trackAppBoot();
@@ -68,15 +55,12 @@ describe('analytics typed helpers', () => {
     trackFlagToggle(FLAG);
     trackFlagDelete(FLAG);
     trackAnalyticsUserSelect('user-1');
-    trackTicketPurchased(TICKET);
 
     flushAnalytics();
 
-    const batch = sent[0] ?? [];
+    const batch = harness.batches[0] ?? [];
 
-    expect(batch.map((event) => event.name)).toEqual(
-      Object.values(ANALYTICS_EVENT),
-    );
+    expect(batch.map((event) => event.name)).toEqual(NON_TICKET_EVENTS);
     expect(batch.map((event) => event.payload)).toEqual([
       {},
       { path: '/home' },
@@ -95,14 +79,6 @@ describe('analytics typed helpers', () => {
       { flagName: FLAG },
       { flagName: FLAG },
       { userId: 'user-1' },
-      {
-        showId: 1,
-        showName: 'Show One',
-        hallName: 'Hall 1 · Nova',
-        showtimeLabel: 'Sat, Dec 19 · 18:30',
-        seats: 'C7, C8',
-        ticketCount: 2,
-      },
     ]);
   });
 });

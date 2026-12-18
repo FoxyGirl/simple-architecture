@@ -20,8 +20,7 @@ export const useCinemas = () => {
 
   const retry = useCallback(async () => {
     setIsLoading(true);
-    await fetchCinemas();
-    setIsLoading(false);
+    await fetchCinemas().finally(() => setIsLoading(false));
   }, []);
 
   useEffect(() => {
@@ -31,7 +30,7 @@ export const useCinemas = () => {
     // StrictMode re-run cannot cascade a render from the effect itself. It
     // must not depend on the effect still being mounted: the success dispatch
     // updates `cinemas`, which re-runs this effect before the promise settles.
-    void fetchCinemas().then(() => setIsLoading(false));
+    void fetchCinemas().finally(() => setIsLoading(false));
   }, [cinemas]);
 
   return {

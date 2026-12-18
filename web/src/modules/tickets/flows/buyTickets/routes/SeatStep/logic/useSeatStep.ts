@@ -43,7 +43,7 @@ export const useSeatStep = () => {
     if (hall === null || seats !== null || hasFetched.current) return;
     hasFetched.current = true;
 
-    void fetchHallSeats(hall.id).then(() => setIsLoading(false));
+    void fetchHallSeats(hall.id).finally(() => setIsLoading(false));
   }, [hall, seats]);
 
   const onRetry = useCallback(async () => {

@@ -6,10 +6,9 @@ import { selectPurchaseHall } from '~/modules/tickets/flows/buyTickets/tasks/sel
 import { selectPurchaseHallId } from '~/store/ticketPurchase';
 import { isReady } from '~/utils/request-state/isReady';
 
-import type { HallCardModel } from '../types';
+import { getHallMeta } from './utils/getHallMeta';
 
-const getHallMeta = (rows: number, seatsPerRow: number): string =>
-  `${rows} rows · ${rows * seatsPerRow} seats`;
+import type { HallCardModel } from '../types';
 
 /**
  * The hall-step presenter: reads the cached catalog (fetching it on a cold

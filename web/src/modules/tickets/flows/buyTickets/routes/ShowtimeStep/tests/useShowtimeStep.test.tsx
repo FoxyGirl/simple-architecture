@@ -83,11 +83,24 @@ describe('useShowtimeStep', () => {
     act(() => result.current.onSelectShowtime('hall-1-st-2'));
 
     expect(selectPurchaseShowtimeId(store.getState())).toBe('hall-1-st-2');
-    expect(trackShowtimeSelect).toHaveBeenCalledWith(
-      'Hall 1 · Nova',
-      'hall-1-st-2',
-      'Sat, Dec 19 · 18:30',
-    );
+    expect(trackShowtimeSelect).toHaveBeenCalledWith({
+      show: show(11),
+      hallName: 'Hall 1 · Nova',
+      showtimeId: 'hall-1-st-2',
+      showtimeLabel: 'Sat, Dec 19 · 18:30',
+    });
     expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('records the showtime but tracks nothing without a draft show', () => {
+    store.dispatch(setCinemas([cinema('hall-1', 'Hall 1 · Nova')]));
+    selectPurchaseHall('hall-1');
+
+    const { result } = renderStep();
+
+    act(() => result.current.onSelectShowtime('hall-1-st-2'));
+
+    expect(selectPurchaseShowtimeId(store.getState())).toBe('hall-1-st-2');
+    expect(trackShowtimeSelect).not.toHaveBeenCalled();
   });
 });

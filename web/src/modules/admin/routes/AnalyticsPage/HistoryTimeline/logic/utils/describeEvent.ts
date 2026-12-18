@@ -78,6 +78,9 @@ export const describeEvent = (
   if (name === ANALYTICS_EVENT.TICKET_PURCHASE_ERROR) {
     return `Ticket purchase failed: ${text(payload, 'message')}`;
   }
+  if (name === ANALYTICS_EVENT.TICKET_SUMMARY_OPEN) {
+    return `Opened the purchase summary for ${text(payload, 'showName')} — ${text(payload, 'hallName')}, ${text(payload, 'showtimeLabel')}, ${text(payload, 'seatCount')} seats`;
+  }
   if (name === ANALYTICS_EVENT.TICKET_PURCHASED) {
     const seats = text(payload, 'seats') || text(payload, 'seat');
     const count = text(payload, 'ticketCount');

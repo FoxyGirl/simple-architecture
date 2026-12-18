@@ -14,28 +14,28 @@
 
 **Tasks:**
 
-- [ ] `web/src/libs/analytics/adapters/events.ts`: add `TICKET_SUMMARY_OPEN: 'ticket_summary_open'` immediately before `TICKET_PURCHASED`, keeping the funnel order of the catalog (23 -> 24 names).
-- [ ] `web/src/libs/analytics/adapters/trackTickets.ts`: switch `trackTicketHallSelect`, `trackTicketShowtimeSelect` and `trackTicketSeatSelect` to a single object parameter that carries the flow's show, and add `showId` / `showName` to their payloads; add `trackTicketSummaryOpen({ show, hallName, showtimeLabel, seatCount })`; export it from `web/src/libs/analytics/index.ts`.
-- [ ] `useHallStep`, `useShowtimeStep`, `useSeatStep`: read the draft show through `selectPurchaseShow`, pass it to the helpers and skip tracking while it is `null` (an incomplete draft renders the step's empty state).
-- [ ] `useSummaryStep`: fire `trackTicketSummaryOpen` once per mount through a `useRef` guard and only when `hasSummary`, so a StrictMode double-mount and an incomplete draft never duplicate or fake the stage.
-- [ ] `HistoryTimeline/logic/utils/eventKind.ts`: add `TICKET_SUMMARY_OPEN` to the `TICKETS` group; `describeEvent.ts`: add its template ("Opened the purchase summary for {showName} — {hallName}, {showtimeLabel}, {seatCount} seats").
+- [x] `web/src/libs/analytics/adapters/events.ts`: add `TICKET_SUMMARY_OPEN: 'ticket_summary_open'` immediately before `TICKET_PURCHASED`, keeping the funnel order of the catalog (23 -> 24 names).
+- [x] `web/src/libs/analytics/adapters/trackTickets.ts`: switch `trackTicketHallSelect`, `trackTicketShowtimeSelect` and `trackTicketSeatSelect` to a single object parameter that carries the flow's show, and add `showId` / `showName` to their payloads; add `trackTicketSummaryOpen({ show, hallName, showtimeLabel, seatCount })`; export it from `web/src/libs/analytics/index.ts`.
+- [x] `useHallStep`, `useShowtimeStep`, `useSeatStep`: read the draft show through `selectPurchaseShow`, pass it to the helpers and skip tracking while it is `null` (an incomplete draft renders the step's empty state).
+- [x] `useSummaryStep`: fire `trackTicketSummaryOpen` once per mount through a `useRef` guard and only when `hasSummary`, so a StrictMode double-mount and an incomplete draft never duplicate or fake the stage. (Landed as the `SummaryStep/logic/useTrackSummaryOpen.ts` helper hook the presenter calls with `hasSummary` — the inline effect pushed `useSummaryStep.ts` past the 120-line limit; mirrors the `useStepNavigation` precedent.)
+- [x] `HistoryTimeline/logic/utils/eventKind.ts`: add `TICKET_SUMMARY_OPEN` to the `TICKETS` group; `describeEvent.ts`: add its template ("Opened the purchase summary for {showName} — {hallName}, {showtimeLabel}, {seatCount} seats").
 
 **Tests:**
 
-- [ ] `adapters/tests/catalog.test.ts`: catalog size 23 -> 24 (the literal-scan case keeps passing).
-- [ ] `adapters/tests/trackTickets.test.ts`: the three selection payloads carry `showId` / `showName`; the `ticket_summary_open` payload and the catalog order of the ticket helpers.
-- [ ] `eventKind.test.ts` and `describeEventTickets.test.ts`: the new name maps to the Tickets kind and renders its description.
-- [ ] `useSummaryStep.test.tsx`: `trackTicketSummaryOpen` fires once with a complete draft; the incomplete-draft case fires neither the summary event nor a purchase event.
-- [ ] `useHallStep.test.tsx` / `useShowtimeStep.test.tsx` / `useSeatStepSelection.test.tsx`: updated helper arguments (with the show) and one no-show case per step where nothing is tracked.
+- [x] `adapters/tests/catalog.test.ts`: catalog size 23 -> 24 (the literal-scan case keeps passing).
+- [x] `adapters/tests/trackTickets.test.ts`: the three selection payloads carry `showId` / `showName`; the `ticket_summary_open` payload and the catalog order of the ticket helpers.
+- [x] `eventKind.test.ts` and `describeEventTickets.test.ts`: the new name maps to the Tickets kind and renders its description.
+- [x] `useSummaryStep.test.tsx`: `trackTicketSummaryOpen` fires once with a complete draft; the incomplete-draft case fires neither the summary event nor a purchase event. (Landed in the new `useSummaryStepTracking.test.tsx` — `useSummaryStep.test.tsx` was at the 120-line limit; both existing summary suites moved to the shared `analyticsSpiesFactory` mock.)
+- [x] `useHallStep.test.tsx` / `useShowtimeStep.test.tsx` / `useSeatStepSelection.test.tsx`: updated helper arguments (with the show) and one no-show case per step where nothing is tracked. (The seat-step tracking cases live in the new `useSeatStepTracking.test.tsx` — `useSeatStepSelection.test.tsx` was at the 120-line limit and keeps the draft-behavior cases.)
 
 **When ready:** `npm run test:unit -w web` and `npm run typecheck` are green; a completed purchase shows `ticket_summary_open` in the identity timeline with the Tickets accent; the flow behavior is unchanged.
 
 **Acceptance Criteria:**
 
-- [ ] `ticket_hall_select`, `ticket_showtime_select` and `ticket_seat_select` payloads carry `showId` and `showName`.
-- [ ] No selection event is tracked while the draft has no show.
-- [ ] `ticket_summary_open` is emitted exactly once per Summary step mount with a complete draft and never for an incomplete one.
-- [ ] The event name literal exists only in the analytics catalog; the timeline shows the new event with the Tickets kind and a description.
+- [x] `ticket_hall_select`, `ticket_showtime_select` and `ticket_seat_select` payloads carry `showId` and `showName`.
+- [x] No selection event is tracked while the draft has no show.
+- [x] `ticket_summary_open` is emitted exactly once per Summary step mount with a complete draft and never for an incomplete one.
+- [x] The event name literal exists only in the analytics catalog; the timeline shows the new event with the Tickets kind and a description.
 
 ### Phase 2: Backend funnel aggregate
 

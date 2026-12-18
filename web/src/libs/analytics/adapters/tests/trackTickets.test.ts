@@ -9,6 +9,7 @@ import {
   trackTicketPurchased,
   trackTicketSeatSelect,
   trackTicketShowtimeSelect,
+  trackTicketSummaryOpen,
 } from '../trackTickets';
 import { SHOW, TICKET } from './fixtures';
 import { createHelpersHarness } from './helpersHarness';
@@ -18,8 +19,9 @@ const TICKET_EVENTS = Object.values(ANALYTICS_EVENT).filter((name) =>
 );
 
 // The ticket helpers decompose the purchase funnel into one event per
-// action; the batch travels through the same recording transport as the
-// rest of the catalog helpers.
+// action; every selection carries the flow's show identity, so the backend
+// can attribute it to a concrete attempt. The batch travels through the
+// same recording transport as the rest of the catalog helpers.
 describe('analytics ticket helpers', () => {
   const harness = createHelpersHarness();
 
@@ -28,14 +30,30 @@ describe('analytics ticket helpers', () => {
 
   it('emits one ticket event per helper, in catalog order', () => {
     trackTicketFlowStart(SHOW, false);
-    trackTicketHallSelect('hall-1', 'Hall 1 · Nova');
-    trackTicketShowtimeSelect(
-      'Hall 1 · Nova',
-      'hall-1-st-2',
-      'Sat, Dec 19 · 18:30',
-    );
-    trackTicketSeatSelect({ row: 'C', number: 7 }, true, 1);
+    trackTicketHallSelect({
+      show: SHOW,
+      hallId: 'hall-1',
+      hallName: 'Hall 1 · Nova',
+    });
+    trackTicketShowtimeSelect({
+      show: SHOW,
+      hallName: 'Hall 1 · Nova',
+      showtimeId: 'hall-1-st-2',
+      showtimeLabel: 'Sat, Dec 19 · 18:30',
+    });
+    trackTicketSeatSelect({
+      show: SHOW,
+      seat: { row: 'C', number: 7 },
+      selected: true,
+      seatCount: 1,
+    });
     trackTicketPurchaseError('Seats are gone', SHOW, 2);
+    trackTicketSummaryOpen({
+      show: SHOW,
+      hallName: 'Hall 1 · Nova',
+      showtimeLabel: 'Sat, Dec 19 · 18:30',
+      seatCount: 2,
+    });
     trackTicketPurchased(TICKET);
 
     flushAnalytics();
@@ -45,18 +63,38 @@ describe('analytics ticket helpers', () => {
     expect(batch.map((event) => event.name)).toEqual(TICKET_EVENTS);
     expect(batch.map((event) => event.payload)).toEqual([
       { showId: 1, showName: 'Show One', requiresSignIn: false },
-      { hallId: 'hall-1', hallName: 'Hall 1 · Nova' },
       {
+        showId: 1,
+        showName: 'Show One',
+        hallId: 'hall-1',
+        hallName: 'Hall 1 · Nova',
+      },
+      {
+        showId: 1,
+        showName: 'Show One',
         hallName: 'Hall 1 · Nova',
         showtimeId: 'hall-1-st-2',
         showtimeLabel: 'Sat, Dec 19 · 18:30',
       },
-      { seat: 'C7', selected: true, seatCount: 1 },
+      {
+        showId: 1,
+        showName: 'Show One',
+        seat: 'C7',
+        selected: true,
+        seatCount: 1,
+      },
       {
         message: 'Seats are gone',
         showId: 1,
         showName: 'Show One',
         ticketCount: 2,
+      },
+      {
+        showId: 1,
+        showName: 'Show One',
+        hallName: 'Hall 1 · Nova',
+        showtimeLabel: 'Sat, Dec 19 · 18:30',
+        seatCount: 2,
       },
       {
         showId: 1,

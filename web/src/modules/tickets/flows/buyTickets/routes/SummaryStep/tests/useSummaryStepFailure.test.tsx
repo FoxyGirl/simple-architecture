@@ -1,10 +1,7 @@
 import { act, cleanup } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-  trackTicketPurchaseError,
-  trackTicketPurchased,
-} from '~/libs/analytics';
+import * as analytics from '~/libs/analytics';
 import { ApiError, requestJson } from '~/libs/api';
 
 import { store } from '~/store';
@@ -39,19 +36,13 @@ vi.mock('~/features/notification', () => ({
   notify: { success: vi.fn(), info: vi.fn(), error: vi.fn() },
 }));
 
-vi.mock('~/libs/analytics', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('~/libs/analytics')>();
-
-  return {
-    ...actual,
-    trackTicketPurchaseError: vi.fn(),
-    trackTicketPurchased: vi.fn(),
-  };
-});
+vi.mock('~/libs/analytics', async (importOriginal) =>
+  (await import('~/test/analytics-mock')).analyticsSpiesFactory(importOriginal),
+);
 
 const api = vi.mocked(requestJson);
-const trackError = vi.mocked(trackTicketPurchaseError);
-const trackPurchase = vi.mocked(trackTicketPurchased);
+const trackError = vi.mocked(analytics.trackTicketPurchaseError);
+const trackPurchase = vi.mocked(analytics.trackTicketPurchased);
 
 describe('useSummaryStep failure and guard', () => {
   beforeEach(() => {

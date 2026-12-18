@@ -25,9 +25,13 @@ export const seats = (): SeatCell[] => [
   { row: 'C', number: 5, occupied: false },
 ];
 
-export const prepareDraft = ({ withShowtime = true } = {}) => {
+export const prepareDraft = ({ withShow = true, withShowtime = true } = {}) => {
   store.dispatch(setCinemas([cinema('hall-1', 'Hall 1 · Nova')]));
-  store.dispatch(beginTicketPurchase(show(11)));
+
+  if (withShow) {
+    store.dispatch(beginTicketPurchase(show(11)));
+  }
+
   selectPurchaseHall('hall-1');
 
   if (withShowtime) {

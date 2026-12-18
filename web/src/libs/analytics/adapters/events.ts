@@ -28,6 +28,7 @@ export const ANALYTICS_EVENT = {
   TICKET_SHOWTIME_SELECT: 'ticket_showtime_select',
   TICKET_SEAT_SELECT: 'ticket_seat_select',
   TICKET_PURCHASE_ERROR: 'ticket_purchase_error',
+  TICKET_SUMMARY_OPEN: 'ticket_summary_open',
   TICKET_PURCHASED: 'ticket_purchased',
 } as const;
 

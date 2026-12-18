@@ -27,6 +27,7 @@ export {
   trackTicketPurchased,
   trackTicketSeatSelect,
   trackTicketShowtimeSelect,
+  trackTicketSummaryOpen,
 } from './adapters/trackTickets';
 export { configureAnalytics, resetAnalytics } from './core/configure';
 export { flushAnalytics } from './core/flush';

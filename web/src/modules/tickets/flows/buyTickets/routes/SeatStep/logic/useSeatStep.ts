@@ -6,6 +6,7 @@ import { trackTicketSeatSelect } from '~/libs/analytics';
 import {
   selectPurchaseHall,
   selectPurchaseSeats,
+  selectPurchaseShow,
   selectPurchaseShowtime,
   selectSeatMap,
   selectSeatMapError,
@@ -25,9 +26,11 @@ import { getIsSeatStepEmpty } from './utils/getIsSeatStepEmpty';
  * map renders first), the flattened seats become per-row prepared models,
  * and an available seat toggles in the draft — the shell's footer opens the
  * summary. Without the hall or showtime the step shows an empty state;
- * occupied seats never reach the selection Task.
+ * occupied seats never reach the selection Task, and a toggle is tracked
+ * with the draft's show identity only — without a show nothing is tracked.
  */
 export const useSeatStep = () => {
+  const show = useSelector(selectPurchaseShow);
   const hall = useSelector(selectPurchaseHall);
   const showtime = useSelector(selectPurchaseShowtime);
   const selectedSeats = useSelector(selectPurchaseSeats);
@@ -71,13 +74,17 @@ export const useSeatStep = () => {
       );
 
       togglePurchaseSeat({ row: cell.row, number: cell.number });
-      trackTicketSeatSelect(
-        { row: cell.row, number: cell.number },
-        isSelected,
-        selectedSeats.length + (isSelected ? 1 : -1),
-      );
+
+      if (show === null) return;
+
+      trackTicketSeatSelect({
+        show,
+        seat: { row: cell.row, number: cell.number },
+        selected: isSelected,
+        seatCount: selectedSeats.length + (isSelected ? 1 : -1),
+      });
     },
-    [seats, selectedSeats],
+    [seats, selectedSeats, show],
   );
 
   const seatRows = useMemo(

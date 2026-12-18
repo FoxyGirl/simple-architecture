@@ -23,15 +23,16 @@ import { getHasPurchaseSummary } from './utils/getHasPurchaseSummary';
 import { STATUS, TICKETS_PATH } from '~/constants';
 
 import { notify } from '~/features/notification';
+import { useTrackSummaryOpen } from './useTrackSummaryOpen';
 
 /**
  * The summary-step presenter: reads the draft, prepares the show card and
- * the labelled rows and confirms the purchase through the Task. An
- * incomplete draft renders an empty state instead of a redirect. Success
- * reports the toast, tracks the purchase, drops the draft and opens My
- * Tickets; a failure tracks the attempt, keeps the draft and exposes the
- * backend message for the View, so the visitor can retry without
- * reselecting.
+ * the labelled rows, tracks the Summary arrival through the funnel hook
+ * and confirms the purchase through the Task. An incomplete draft renders
+ * an empty state instead of a redirect. Success reports the toast, tracks
+ * the purchase, drops the draft and opens My Tickets; a failure tracks the
+ * attempt, keeps the draft and exposes the backend message for the View,
+ * so the visitor can retry without reselecting.
  */
 export const useSummaryStep = () => {
   const navigate = useNavigate();
@@ -61,6 +62,14 @@ export const useSummaryStep = () => {
     hasHall: hall !== null,
     hasShowtime: showtime !== null,
     hasSeats: seats.length > 0,
+  });
+
+  useTrackSummaryOpen({
+    hasSummary,
+    show,
+    hall,
+    showtime,
+    seatCount: seats.length,
   });
 
   const onConfirm = async () => {

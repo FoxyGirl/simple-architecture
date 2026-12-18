@@ -88,7 +88,22 @@ describe('useHallStep', () => {
     act(() => result.current.onSelectHall('hall-1'));
 
     expect(selectPurchaseHallId(store.getState())).toBe('hall-1');
-    expect(trackHallSelect).toHaveBeenCalledWith('hall-1', 'Hall 1 · Nova');
+    expect(trackHallSelect).toHaveBeenCalledWith({
+      show: show(11),
+      hallId: 'hall-1',
+      hallName: 'Hall 1 · Nova',
+    });
     expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('records the hall but tracks nothing without a show in the draft', () => {
+    store.dispatch(setCinemas([cinema('hall-1', 'Hall 1 · Nova')]));
+
+    const { result } = renderStep();
+
+    act(() => result.current.onSelectHall('hall-1'));
+
+    expect(selectPurchaseHallId(store.getState())).toBe('hall-1');
+    expect(trackHallSelect).not.toHaveBeenCalled();
   });
 });

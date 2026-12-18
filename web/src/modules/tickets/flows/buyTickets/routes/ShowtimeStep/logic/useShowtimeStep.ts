@@ -5,6 +5,7 @@ import { trackTicketShowtimeSelect } from '~/libs/analytics';
 
 import {
   selectPurchaseHall,
+  selectPurchaseShow,
   selectPurchaseShowtimeId,
 } from '~/store/ticketPurchase';
 
@@ -20,9 +21,11 @@ import { splitShowtimeLabel } from './utils/splitShowtimeLabel';
  * The showtime-step presenter: the catalog (cache first) resolves the chosen
  * hall, whose showtimes become the chip list. Without a hall the step offers
  * an empty state instead of a redirect; selecting a showtime only records it
- * and tracks the choice — the shell's footer opens the seat step.
+ * and tracks the choice with the draft's show identity — without a show in
+ * the draft nothing is tracked. The shell's footer opens the seat step.
  */
 export const useShowtimeStep = () => {
+  const show = useSelector(selectPurchaseShow);
   const hall = useSelector(selectPurchaseHall);
   const selectedShowtimeId = useSelector(selectPurchaseShowtimeId);
   const { isLoading, isError, errorMessage, retry } = useCinemas();
@@ -34,13 +37,17 @@ export const useShowtimeStep = () => {
       const showtime = hall?.showtimes.find((entry) => entry.id === showtimeId);
 
       selectPurchaseShowtime(showtimeId);
-      trackTicketShowtimeSelect(
-        hall?.name ?? '',
+
+      if (show === null) return;
+
+      trackTicketShowtimeSelect({
+        show,
+        hallName: hall?.name ?? '',
         showtimeId,
-        showtime?.label ?? '',
-      );
+        showtimeLabel: showtime?.label ?? '',
+      });
     },
-    [hall],
+    [hall, show],
   );
 
   const showtimeCards = useMemo<ShowtimeChipModel[]>(

@@ -47,6 +47,19 @@ describe('describeEvent ticket events', () => {
     ).toBe('Ticket purchase failed: Seats are gone');
   });
 
+  it('describes the summary arrival before the outcome', () => {
+    expect(
+      describeEvent(ANALYTICS_EVENT.TICKET_SUMMARY_OPEN, {
+        showName: 'Space Tour',
+        hallName: 'Hall 2 · Orion',
+        showtimeLabel: 'Sun, Dec 20 · 12:30',
+        seatCount: 2,
+      }),
+    ).toBe(
+      'Opened the purchase summary for Space Tour — Hall 2 · Orion, Sun, Dec 20 · 12:30, 2 seats',
+    );
+  });
+
   it('describes a confirmed single- and multi-seat purchase', () => {
     expect(
       describeEvent(ANALYTICS_EVENT.TICKET_PURCHASED, {

@@ -34,6 +34,9 @@ describe('eventKind', () => {
     expect(eventKind(ANALYTICS_EVENT.TICKET_PURCHASE_ERROR)).toBe(
       EVENT_KIND.TICKETS,
     );
+    expect(eventKind(ANALYTICS_EVENT.TICKET_SUMMARY_OPEN)).toBe(
+      EVENT_KIND.TICKETS,
+    );
     expect(eventKind(ANALYTICS_EVENT.TICKET_PURCHASED)).toBe(
       EVENT_KIND.TICKETS,
     );

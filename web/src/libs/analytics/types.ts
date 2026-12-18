@@ -13,6 +13,13 @@ export type AnalyticsEvent = {
 };
 
 /**
+ * The show fields the analytics events carry: the numeric id and the
+ * human-readable name. The typed helpers accept any object with this shape,
+ * so the app's `Show` passes without the lib importing app types.
+ */
+export type TrackedShow = { id: number; name: string };
+
+/**
  * The minimal contract the flush path needs from a batch transport — the
  * injectable seam the app wires to its HTTP layer at boot (the api lib's
  * `requestJson`): `path` is the configured ingest endpoint, and the

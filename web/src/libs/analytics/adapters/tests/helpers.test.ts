@@ -1,8 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { configureAnalytics, resetAnalytics } from '../../core/configure';
 import { flushAnalytics } from '../../core/flush';
-import type { AnalyticsEvent } from '../../types';
 import { ANALYTICS_EVENT } from '../events';
 import {
   trackAnalyticsUserSelect,
@@ -22,37 +20,22 @@ import {
   trackSignInError,
   trackSignOut,
 } from '../track';
+import { ADA, FLAG, IMDB, SHOW } from './fixtures';
+import { createHelpersHarness } from './helpersHarness';
 
-const ADA = 'ada@example.com';
-const FLAG = 'isNeonCardsEnabled';
-const SHOW = { id: 1, name: 'Show One' };
-const IMDB = 'https://www.imdb.com/title/tt0903747';
+// The ticket helpers own their own suite; this one covers the rest of the
+// catalog in its declared order.
+const NON_TICKET_EVENTS = Object.values(ANALYTICS_EVENT).filter(
+  (name) => !name.startsWith('ticket_'),
+);
 
-// The helper suites drive the real lib through its configuration seam with
-// a fake transport — no request leaves the suite, and the injected session
-// reader is signed in so attribution adds no `anonymousId` noise to the
-// asserted contract.
+// Drive the real lib through its configuration seam with a fake transport
+// and a signed-in session reader; no request leaves the suite.
 describe('analytics typed helpers', () => {
-  let sent: AnalyticsEvent[][];
+  const harness = createHelpersHarness();
 
-  beforeEach(() => {
-    vi.useFakeTimers();
-    resetAnalytics();
-    sent = [];
-    configureAnalytics({
-      endpoint: '/api/analytics/events',
-      flushThreshold: 100,
-      getSessionEmail: () => ADA,
-      transport: async (_path, events) => {
-        sent.push(events);
-      },
-    });
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-    resetAnalytics();
-  });
+  beforeEach(harness.setup);
+  afterEach(harness.teardown);
 
   it('emits one catalog event per helper, in catalog order', () => {
     trackAppBoot();
@@ -75,11 +58,9 @@ describe('analytics typed helpers', () => {
 
     flushAnalytics();
 
-    const batch = sent[0] ?? [];
+    const batch = harness.batches[0] ?? [];
 
-    expect(batch.map((event) => event.name)).toEqual(
-      Object.values(ANALYTICS_EVENT),
-    );
+    expect(batch.map((event) => event.name)).toEqual(NON_TICKET_EVENTS);
     expect(batch.map((event) => event.payload)).toEqual([
       {},
       { path: '/home' },
@@ -98,17 +79,6 @@ describe('analytics typed helpers', () => {
       { flagName: FLAG },
       { flagName: FLAG },
       { userId: 'user-1' },
-    ]);
-  });
-
-  it('picks favorite_add or favorite_remove from the toggle direction', () => {
-    trackFavoriteToggle(SHOW, true);
-    trackFavoriteToggle(SHOW, false);
-    flushAnalytics();
-
-    expect((sent[0] ?? []).map((event) => event.name)).toEqual([
-      ANALYTICS_EVENT.FAVORITE_ADD,
-      ANALYTICS_EVENT.FAVORITE_REMOVE,
     ]);
   });
 });

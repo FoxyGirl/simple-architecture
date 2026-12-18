@@ -2,12 +2,6 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { store } from '~/store';
 import {
-  clearSession,
-  setSession,
-  selectIsAuthenticated,
-  selectSessionEmail,
-} from '~/store/session';
-import {
   clearFavorites,
   setFavorites,
   setFavoritesSelection,
@@ -18,6 +12,13 @@ import {
   selectFavoritesTotalCount,
   setPendingToggleIds,
 } from '~/store/favorites';
+import {
+  clearSession,
+  setSession,
+  selectIsAuthenticated,
+  selectSessionEmail,
+} from '~/store/session';
+
 import type { Show } from '~/types/show';
 
 const show = (id: number): Show => ({ id, name: `Show ${id}` }) as Show;

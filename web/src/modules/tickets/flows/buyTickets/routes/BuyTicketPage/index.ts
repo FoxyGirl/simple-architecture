@@ -1,0 +1,1 @@
+export { BuyTicketPage } from './BuyTicketPage';

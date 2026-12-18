@@ -1,19 +1,23 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { STATUS } from '~/constants';
 import type { AnalyticsUserSummary } from '~/types/analytics';
+
+import { STATUS } from '~/constants';
 
 import {
   selectAnalyticsEvents,
   selectAnalyticsEventsStatus,
+  selectAnalyticsFunnel,
+  selectAnalyticsFunnelStatus,
   selectAnalyticsUsers,
   selectAnalyticsUsersStatus,
   setAnalyticsEvents,
   setAnalyticsEventsStatus,
+  setAnalyticsFunnel,
   setAnalyticsUsers,
   setAnalyticsUsersStatus,
 } from '..';
-import { createTestStore, EVENTS, USERS } from './helpers';
+import { createTestStore, EVENTS, FUNNEL, USERS } from './helpers';
 
 describe('analytics entity', () => {
   let store: ReturnType<typeof createTestStore>;
@@ -22,13 +26,15 @@ describe('analytics entity', () => {
     store = createTestStore();
   });
 
-  it('starts with no identities, no selection and both regions idle', () => {
+  it('starts with no identities, no selection, no funnel and idle regions', () => {
     expect(store.getState().analytics).toEqual({
       users: [],
       selectedUserId: null,
       events: [],
+      funnel: null,
       usersStatus: STATUS.IDLE,
       eventsStatus: STATUS.IDLE,
+      funnelStatus: STATUS.IDLE,
     });
   });
 
@@ -59,6 +65,13 @@ describe('analytics entity', () => {
 
     expect(selectAnalyticsEvents(store.getState())).toEqual(EVENTS);
     expect(selectAnalyticsEventsStatus(store.getState())).toBe(STATUS.SUCCESS);
+  });
+
+  it('stores the fetched funnel verbatim and settles its region', () => {
+    store.dispatch(setAnalyticsFunnel(FUNNEL));
+
+    expect(selectAnalyticsFunnel(store.getState())).toEqual(FUNNEL);
+    expect(selectAnalyticsFunnelStatus(store.getState())).toBe(STATUS.SUCCESS);
   });
 
   it('keeps the users and events regions independent', () => {

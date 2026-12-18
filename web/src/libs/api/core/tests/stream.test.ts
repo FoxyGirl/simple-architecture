@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ServerMessage, ServerMessageHandler } from '../../types';
+
 import { configureApi, resetApi } from '../configure';
 import { subscribeToServerMessages } from '../stream';
-
 import {
   createMessageSourceHarness,
   type MessageSourceHarness,

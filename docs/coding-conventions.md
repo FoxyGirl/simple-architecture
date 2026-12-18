@@ -23,7 +23,10 @@ compiler options live in `tsconfig.app.json` (the app) and `tsconfig.node.json`
   };
   ```
 
-- Runtime constants stay in `constants.ts`. A union derived from a constant
+- Runtime constants stay in the `constants/` folder (`web/src/constants/`):
+  one file per meaning (`routes.ts`, `status.ts`, `featureFlags.ts`, …),
+  all re-exported through its `index.ts` barrel, so consumers keep
+  importing from `~/constants`. A union derived from a constant
   MUST be derived from the constant, never re-declared by hand:
 
   ```ts
@@ -51,6 +54,33 @@ compiler options live in `tsconfig.app.json` (the app) and `tsconfig.node.json`
   import { STATUS } from './constants';
   ```
 
+### Import order
+
+`perfectionist/sort-imports` enforces the import order, and `eslint --fix`
+(also wired into lint-staged) applies it — never sort imports by hand. The
+blocks are separated by a blank line and go in this order:
+
+| #   | Block       | What lands there                                                           |
+| --- | ----------- | -------------------------------------------------------------------------- |
+| 1   | Third-party | Node builtins and installed packages (`react`, `clsx`, `vitest`, …)        |
+| 2   | Libraries   | `~/libs/...` — app-agnostic code shared like a third-party package         |
+| 3   | Stores      | `~/store`, `**/store/...`                                                  |
+| 4   | Hooks       | `**/hooks/...`                                                             |
+| 5   | Tasks       | `**/tasks/...`                                                             |
+| 6   | Utilities   | `~/utils`, `~/types`, `**/utils/...`, `**/types`                           |
+| 7   | Constants   | `~/constants`, `**/constants/...`                                          |
+| 8   | Components  | Everything else: `~/App`, `~/features`, `~/modules`, `~/ui-kit`, `@server` |
+| 9   | Styles      | `~/styles/...`, `**/*.css`                                                 |
+
+- Within every block absolute imports (`~/...`, `@server/...`) come before
+  relative ones (`./...`, `../...`); each of those subgroups is sorted
+  alphabetically, and they are not separated by a blank line — a block stays
+  a single visual unit.
+- The patterns live in `eslint/import-order.js` — extend that file when a new
+  folder joins one of the blocks.
+- `web/src/main.tsx` disables the rule on purpose: `react-scan` must load
+  before `react`/`react-dom` to observe every render.
+
 ### API layer
 
 - `src/libs/api/` owns all server communication — a public `index.ts` barrel
@@ -61,7 +91,7 @@ compiler options live in `tsconfig.app.json` (the app) and `tsconfig.node.json`
   public shapes live in the library's `types.ts`.
 - The library is app-agnostic and MUST NOT read `import.meta.env`: the app
   composes the base URL, the messages path and the event types once at boot
-  in `main.tsx` through a single `configureApi` call. With the default empty
+  in `App.tsx` through a single `configureApi` call. With the default empty
   base URL requests stay same-origin relative; with the default empty
   messages path the push stream stays inert.
 - Endpoint-specific request composition — path, HTTP method, body, query
@@ -150,7 +180,8 @@ Readability, maintainability, and clear separation of responsibilities MUST take
 out of the box — no config needed.
 
 - One `Component.module.css` per component, next to the component file
-  (`src/App.module.css`, `src/pages/HomePage/HomePage.module.css`).
+  (`src/App/Layout/Layout.module.css`,
+  `src/modules/shows/routes/HomePage/HomePage.module.css`).
 - Import it as the default export and use it via `className`:
 
   ```jsx
@@ -168,8 +199,9 @@ out of the box — no config needed.
 - Class names are hashed at build time — never reference a module class from a
   global stylesheet or with a raw string (`className="hero"` will not match).
   Global styles are for element defaults, not for styling components.
-- The only non-module CSS files are `src/index.css` (global reset) and
-  `src/styles/tokens.css` (custom properties). Both must stay global —
+- The only non-module CSS files are `src/App/App.css` (global reset,
+  imported by `App.tsx`) and `src/styles/tokens.css` (custom properties).
+  Both must stay global —
   `:root` variables and element resets cannot be scoped to a module.
 
 ### Conditional class names — `clsx`
@@ -217,13 +249,13 @@ import styles from './ShowCard.module.css';
   layout (`--card-poster-aspect`, `--gutter`), spacing (`--space-2xs` …
   `--space-xl`), elevation (`--shadow-card`, `--focus-ring`), motion
   (`--duration-*`, `--ease-out`).
-- `src/index.css` imports `tokens.css` first — keep that import first, CSS
+- `src/App/App.css` imports `tokens.css` first — keep that import first, CSS
   requires it.
 
 ## Fonts
 
 Sora (display), Inter (body) and JetBrains Mono (code snippets) are
-self-hosted with the `@fontsource/*` packages: `src/index.css` imports only
+self-hosted with the `@fontsource/*` packages: `src/App/App.css` imports only
 the weights the app uses (Sora and Inter 400/500/600/700, JetBrains Mono
 400/600) and Vite bundles the woff2 files into `dist/`, so no third-party
 font CDN is contacted at runtime. Use `var(--font-display)` for headings and
@@ -265,6 +297,8 @@ and ESLint flat config. Notable ESLint rules:
   prefixed with `_` are ignored. In TypeScript files the rule is
   `@typescript-eslint/no-unused-vars`, with the same ignore patterns.
 - `import-x/no-unresolved` is an error — verify import paths.
+- `perfectionist/sort-imports` is an error — the import blocks and their order
+  are documented under [Import order](#import-order).
 - `import-x/named` and `import-x/default` are errors — the imported module
   must actually export what you import. They only work on files the plugin can
   parse, which is why `settings['import-x/extensions']` lists `.ts` and

@@ -1,11 +1,13 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import { featureFlagsReducer, selectFeatureFlags, setFeatureFlags } from '..';
 import { analyticsReducer } from '../../analytics';
 import { favoritesReducer } from '../../favorites';
 import { sessionReducer } from '../../session';
 import { showsReducer } from '../../shows';
-import { featureFlagsReducer, selectFeatureFlags, setFeatureFlags } from '..';
+import { ticketPurchaseReducer } from '../../ticketPurchase';
+import { ticketsReducer } from '../../tickets';
 
 // A store owning the feature-flags entity: the Entity is independent of any
 // other module, so its suite exercises it in isolation. The other reducers are
@@ -19,6 +21,8 @@ const createTestStore = () =>
       session: sessionReducer,
       shows: showsReducer,
       analytics: analyticsReducer,
+      ticketPurchase: ticketPurchaseReducer,
+      tickets: ticketsReducer,
     },
   });
 

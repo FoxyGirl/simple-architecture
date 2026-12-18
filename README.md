@@ -79,7 +79,7 @@ favorites, flags, sessions and analytics):
 With `npm run server` stopped, searches show the app's error panel and
 recover via "Retry request" once it is up again.
 
-## Pages and access rules
+## Routes and access rules
 
 | Route          | Page      | Access                                                                                                                  |
 | -------------- | --------- | ----------------------------------------------------------------------------------------------------------------------- |
@@ -172,16 +172,12 @@ The repository is an npm-workspaces monorepo with a shared tooling root:
 ```
 web/            # frontend workspace: the Vite + React app
   src/
-    analytics/  # event catalog, visitor id, typed tracking helpers
-    App/        # shell: AccountBar, Toaster, ServerMessageListener, routes
-    components/ # shared components (ShowCard, Pagination, SkeletonCards, ...)
-    hooks/      # shared hooks (useFavoriteToggle, ...)
+    App/        # composition root: Layout (AccountBar), Routes (guards), ServerMessageListener
+    features/   # cross-cutting features (notification: notify API + Toaster outlet)
     libs/       # app-agnostic libs (api, analytics, featureFlags, keyboardManager, breakpointManager)
-    notification/ # sonner-based notify API
-    pages/      # HomePage, FavoritesPage, SignInPage, AdminPage, AnalyticsPage
+    modules/    # domain modules: shows, auth, admin (routes/, components/, hooks/, tasks/)
     store/      # Redux store + slices (shows, favorites, session, featureFlags, analytics)
     styles/     # design tokens (tokens.css)
-    tasks/      # shared Tasks (toggleShowFavorite, syncFavoritesSummary)
     ui-kit/     # presentational primitives
     utils/
   scripts/      # CSS Module type declaration generator
@@ -236,8 +232,8 @@ import styles from './HomePage.module.css';
 <section className={styles.hero}>…</section>;
 ```
 
-Only `web/src/index.css` (reset) and `web/src/styles/tokens.css` (design tokens
-as `:root` custom properties) are global. Always style with tokens — never
+Only `web/src/App/App.css` (reset) and `web/src/styles/tokens.css` (design
+tokens as `:root` custom properties) are global. Always style with tokens — never
 hard-code a colour, radius, spacing value or shadow:
 
 ```css

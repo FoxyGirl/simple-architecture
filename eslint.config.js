@@ -3,25 +3,24 @@ import { fileURLToPath } from 'node:url';
 import js from '@eslint/js';
 import globals from 'globals';
 import importX, { createNodeResolver } from 'eslint-plugin-import-x';
+import perfectionist from 'eslint-plugin-perfectionist';
 import react from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 import prettier from 'eslint-config-prettier';
 import tseslint from 'typescript-eslint';
 import { defineConfig, globalIgnores } from 'eslint/config';
+import { importOrder } from './eslint/import-order.js';
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
-
 // Keep in sync with the vite/vitest/tsconfig alias and paths maps.
 const aliases = {
   '~': path.join(rootDir, 'web/src'),
   '@server': path.join(rootDir, 'server'),
 };
-
 const nodeResolver = createNodeResolver({
   extensions: ['.js', '.jsx', '.ts', '.tsx', '.css'],
 });
-
 const aliasResolver = {
   interfaceVersion: 3,
   name: 'alias',
@@ -74,6 +73,7 @@ export default defineConfig([
       'react-hooks': reactHooks,
       'react-refresh': reactRefresh,
       'import-x': importX,
+      perfectionist,
     },
     settings: {
       react: { version: 'detect' },
@@ -100,6 +100,7 @@ export default defineConfig([
       'react/no-danger-with-children': 'error',
       'react/no-direct-mutation-state': 'error',
       'import-x/no-unresolved': 'error',
+      'perfectionist/sort-imports': importOrder,
       'import-x/no-cycle': 'error',
       'import-x/no-duplicates': 'warn',
       'import-x/named': 'error',

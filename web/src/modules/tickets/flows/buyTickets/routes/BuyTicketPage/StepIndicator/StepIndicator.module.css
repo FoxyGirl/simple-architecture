@@ -1,0 +1,110 @@
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 28px;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.current,
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.link:hover .label {
+  color: var(--text-primary);
+}
+
+/* Locked steps: the same muted read as the disabled Next button. */
+.link:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.link:disabled:hover .label {
+  color: var(--text-muted);
+}
+
+.link:focus-visible {
+  outline: none;
+  border-radius: var(--radius-pill);
+  box-shadow: var(--focus-ring);
+}
+
+.connector {
+  width: 40px;
+  height: 2px;
+  margin-right: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--border);
+}
+
+.connectorDone {
+  background: var(--accent);
+}
+
+.dot {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--text-muted);
+}
+
+.dotDone {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--text-on-accent);
+}
+
+.dotCurrent {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+}
+
+.number {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: var(--weight-bold);
+}
+
+.label {
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: var(--weight-medium);
+}
+
+.labelDone {
+  color: var(--text-secondary);
+}
+
+.labelCurrent {
+  color: var(--text-primary);
+  font-weight: var(--weight-semibold);
+}

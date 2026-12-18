@@ -10,7 +10,6 @@ import {
 import { useCurrentWidthLabel } from '../useCurrentWidthLabel';
 import { useIsDesktop } from '../useIsDesktop';
 import { useMediaQuery } from '../useMediaQuery';
-
 import { stubViewport } from './mediaQueryHarness';
 import { setInnerWidth } from './windowSizeHarness';
 

@@ -1,7 +1,7 @@
+import type { FavoritesListPage, FavoritesSummary } from './types';
+
 import { clampPage, getPageCount, getPageShows } from '@server/pagination';
 import type { Show } from '@server/types';
-
-import type { FavoritesListPage, FavoritesSummary } from './types';
 
 // The in-memory favorites storage required by the PRD: a plain object keyed
 // by the normalized email, each value a plain object keyed by the TVmaze

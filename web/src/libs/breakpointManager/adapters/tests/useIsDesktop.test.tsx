@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getDesktopQuery } from '../../core/breakpoints';
 import { useIsDesktop } from '../useIsDesktop';
-
 import { stubViewport } from './mediaQueryHarness';
 import { setInnerWidth } from './windowSizeHarness';
 

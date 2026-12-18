@@ -5,7 +5,6 @@ import { getDesktopQuery, getLabelQueries } from '../../core/breakpoints';
 import { getCurrentWidthLabel } from '../getCurrentWidthLabel';
 import { useCurrentWidthLabel } from '../useCurrentWidthLabel';
 import { useIsDesktop } from '../useIsDesktop';
-
 import { stubViewport } from './mediaQueryHarness';
 import { setInnerWidth } from './windowSizeHarness';
 

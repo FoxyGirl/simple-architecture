@@ -1,7 +1,6 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
 import type { AuthSession } from '~/types/auth';
-
 import type { SessionState } from './types';
 
 const EMPTY_STATE: SessionState = { email: null };

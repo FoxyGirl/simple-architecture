@@ -1,8 +1,9 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import styles from '../Modal.module.css';
 import { Modal } from '../Modal';
+
+import styles from '../Modal.module.css';
 
 afterEach(cleanup);
 

@@ -4,7 +4,6 @@ import { configureAnalytics, resetAnalytics } from '../configure';
 import { flushAnalytics } from '../flush';
 import { getQueueSize } from '../queue';
 import { trackEvent } from '../trackEvent';
-
 import { createAnalyticsHarness } from './analyticsHarness';
 
 describe('analytics resilience', () => {

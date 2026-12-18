@@ -259,9 +259,74 @@ The rules below govern two contracts: the View ↔ its Presenter
 A Presenter's unit suite asserts its public interface — the prepared flags
 and narrowed payloads — not its internals: the interface IS the contract.
 
+## The App shell (`web/src/App/`)
+
+`App` is the composition root; it owns no route table and no presenter
+logic itself:
+
+- `App.tsx` composes the shared libs once at boot (`configureApi`,
+  `configureAnalytics` and the first `trackAppBoot` event) and renders the
+  provider stack — the Redux `Provider`, the `BrowserRouter` — around
+  `Layout`, `Routes`, `Toaster` and `ServerMessageListener`. `main.tsx`
+  only mounts `<App />` inside `StrictMode`.
+- `Layout/` is the static chrome around every route: the sticky
+  `AccountBar` and the `<main>` content slot (`Layout.module.css`); it
+  receives the routed content as `children`.
+- `Routes/` owns the route table and its guards: Home, sign-in, favorites,
+  My Tickets, the purchase-flow steps, the admin page, the analytics viewer
+  and the tickets funnel. Its presenter `useRoutes` restores the session once
+  at boot and exposes the prepared flags (`isSessionReady`, `isAuthenticated`,
+  `isAnalyticsViewer`, `signInReturnPath`) the guards branch on, plus the
+  sign-in redirect states that carry each guarded route's return path;
+  `usePageViewTracking` and the boot `tasks/` (`restoreSession`) live in its
+  `logic/`. The two analytics routes share the viewer matrix — a viewer email
+  renders the page, an authenticated non-viewer lands on Home and a guest is
+  sent to sign-in with the route's return path — and the tickets funnel page
+  itself redirects Home while the buy-ticket flag is off.
+- `Toaster` (the sonner outlet, owned by the notification feature in
+  `features/notification/`) and `ServerMessageListener` stay direct
+  children of `App`, outside the `Layout`.
+
+## Domain modules (`web/src/modules/`) — optional grouping level
+
+> This layer is OPTIONAL. A small app may keep its screens directly in
+> `web/src/routes/`; introduce `modules/` when the flat grouping level
+> outgrows readability. It is the grouping of choice for large monolith
+> frontends: it slices the app vertically by domain without changing any
+> View/Presenter/Task rule.
+
+A module is a domain-named vertical slice of the app (`shows`, `auth`,
+`admin`). Like every grouping level, it is not a component: it has no View,
+no Presenter, no barrel and no `logic/` folder.
+
+- A module publishes itself through kind-named folders:
+  `modules/<module>/routes/` (its screens), `modules/<module>/components/`
+  (components reused by several screens of the module),
+  `modules/<module>/hooks/` (Presenter-level hooks reused inside the
+  module), `modules/<module>/tasks/` (Tasks reused inside the module).
+- The nearest-common-ancestor rules apply with the module as the ancestor:
+  code and shared constants used by two screens of one module live in the
+  module's kind-named folders, never at the app root.
+- A module MUST be self-contained in the import graph: module code MAY
+  import the app-level shared layer (`ui-kit/`, `store/`, `utils/`,
+  `types/`, `libs/`, `features/`, and app-root `tasks/` when a Task is
+  shared by several modules) and its own files, but MUST NOT import another
+  module. Code needed by two modules is promoted to the app-level shared
+  layer — a lateral module-to-module import is forbidden; conversely,
+  app-root code used by a single module moves into it.
+- `App/Routes/` is the routing layer — the route table and its guards — and
+  the only consumer of module screens: it imports the screen Views as
+  `~/modules/<module>/routes/<Page>` and mounts them under their URLs. A
+  module MUST NOT own the route table, and the routing layer MUST NOT
+  render screen markup itself.
+- A screen follows the component rules like any other component: its View is
+  published through the directory's `index.ts`, its Presenter lives in
+  `logic/`, and its exclusive Tasks and helpers stay inside it (see
+  [Component Organization](component-organization.md)).
+
 ## The analytics lib (`web/src/libs/analytics/`)
 
-Event tracking is a shared lib composed once at boot in `main.tsx`
+Event tracking is a shared lib composed once at boot in `App.tsx`
 (`configureAnalytics` next to `configureApi`). Its `core/` owns the
 write-only transport (queue/batching); its `adapters/` layer owns the
 project-facing analytics domain — the event catalog, the visitor id, the
@@ -284,3 +349,9 @@ attribution rules and the typed helpers (see
   regular Task/Entity/Presenter flow; access is limited to signed-in emails
   containing `admin` (any case) — a client-side UX gate that the backend
   re-enforces as the source of truth.
+- The `/analytics/tickets` funnel page reads the backend aggregate served by
+  `GET /api/analytics/funnel` — per-stage attempts and identities, outcomes,
+  stop stages, purchase error reasons and sign-in detours — through the same
+  Task/Entity/Presenter flow and the same viewer guard. It additionally
+  follows the buy-ticket flag and redirects Home while the flag is off; the
+  aggregate endpoint itself does not depend on the flag.

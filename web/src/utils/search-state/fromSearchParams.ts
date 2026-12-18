@@ -1,8 +1,9 @@
-import { ALL_GENRES } from '~/constants';
-
-import { GENRE_PARAM, PAGE_PARAM, SEARCH_PARAM } from './constants';
-import { IDLE_SEARCH_STATE } from './idleSearchState';
 import type { SearchState } from './types';
+
+import { ALL_GENRES } from '~/constants';
+import { GENRE_PARAM, PAGE_PARAM, SEARCH_PARAM } from './constants';
+
+import { IDLE_SEARCH_STATE } from './idleSearchState';
 
 /**
  * The selection a mirrored query string describes. Missing, empty or invalid

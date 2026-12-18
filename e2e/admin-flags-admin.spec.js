@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 
+import { ADMIN_EMAIL } from './admin-email.js';
 import { signIn, signedIn } from './auth-helpers';
 
 const flagCheckbox = (page, name) =>
@@ -8,7 +9,7 @@ const flagCheckbox = (page, name) =>
 test('an admin creates, deletes and cannot duplicate flags', async ({
   page,
 }) => {
-  const email = '!23admin@example.com';
+  const email = ADMIN_EMAIL;
 
   await page.goto('/');
   await signIn(page, email);

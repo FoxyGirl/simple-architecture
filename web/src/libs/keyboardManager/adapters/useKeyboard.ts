@@ -4,8 +4,10 @@ import {
   useCallback,
   useSyncExternalStore,
 } from 'react';
-import { addCallback } from '../core';
+
 import type { Key, Callback, WrappedCallback } from '../types';
+
+import { addCallback } from '../core';
 
 type Props = {
   key: Key;

@@ -1,9 +1,9 @@
 import { act } from '@testing-library/react';
 
+import type { FeatureFlags } from '../../types';
+
 import { applyFeatureFlags } from '../../core/applyFeatureFlags';
 import { resetFlagsStore } from '../../core/flagsStore';
-
-import type { FeatureFlags } from '../../types';
 
 export type FeatureFlagHarness = {
   emit: (flags: FeatureFlags) => void;

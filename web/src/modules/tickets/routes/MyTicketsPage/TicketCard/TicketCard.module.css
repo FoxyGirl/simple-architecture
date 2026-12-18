@@ -1,0 +1,164 @@
+.card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  transition:
+    border-color var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out);
+}
+
+.card:hover {
+  border-color: var(--accent);
+  box-shadow: var(--glow-accent-soft);
+}
+
+/* The past visit card reads muted: reduced emphasis and no hover glow. */
+.cardPast {
+  opacity: 0.65;
+}
+
+.cardPast:hover {
+  border-color: var(--border);
+  box-shadow: var(--shadow-card);
+}
+
+.poster {
+  flex: none;
+  overflow: hidden;
+  width: 60px;
+  height: 84px;
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.posterImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.posterFallback {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    115deg,
+    var(--surface-2) 0%,
+    var(--border-strong) 50%,
+    var(--surface-2) 100%
+  );
+}
+
+.info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 220px;
+}
+
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.title {
+  margin: 0;
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+}
+
+/*
+ * The status badge carries its dot colour through --badge-dot, mirroring the
+ * ShowStatusBadge pattern: the default is the green "Confirmed" tone, while
+ * the past modifier switches the dot to the grey status colour and mutes the
+ * label.
+ */
+.badge {
+  --badge-dot: var(--running);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: var(--weight-medium);
+}
+
+.badgePast {
+  --badge-dot: var(--ended);
+
+  color: var(--text-muted);
+}
+
+.badgeDot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--badge-dot);
+}
+
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.metaItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: var(--leading-tight);
+}
+
+.metaIcon {
+  flex: none;
+  color: var(--text-muted);
+}
+
+.rightCol {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.code {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: var(--weight-bold);
+  letter-spacing: 1px;
+}
+
+.purchased {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+@media (max-width: 640px) {
+  .rightCol {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+    width: 100%;
+    margin-left: 0;
+  }
+}

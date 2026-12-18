@@ -2,7 +2,6 @@ import { Router, type Request, type Response } from 'express';
 
 import { parseSessionCookie, resolveSessionEmail } from '@server/auth';
 import type { Show } from '@server/types';
-
 import {
   addFavorite,
   getFavoritesListPage,

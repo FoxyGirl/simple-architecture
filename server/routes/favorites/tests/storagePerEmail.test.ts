@@ -6,7 +6,6 @@ import {
   getFavoritesListPage,
   getFavoritesSummary,
 } from '../storage';
-
 import { ADA, clearAll, GRACE, show } from './fixtures';
 
 describe('per-email favorites storage', () => {

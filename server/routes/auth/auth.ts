@@ -1,5 +1,7 @@
 import { Router } from 'express';
 
+import type { AuthSession } from './types';
+
 import {
   clearedSessionCookie,
   createSession,
@@ -10,8 +12,6 @@ import {
   resolveSessionEmail,
   sessionCookieHeader,
 } from '@server/auth';
-
-import type { AuthSession } from './types';
 
 /**
  * Email-only authentication routes. Mounted under `/api` by `app.ts`, so

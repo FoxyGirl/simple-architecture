@@ -7,6 +7,7 @@ import { featureFlags, resetFeatureFlags } from '@server/routes/feature-flags';
 const SEEDED = {
   isNeonCardsEnabled: true,
   isShowDetailsEnabled: true,
+  isBuyTicketEnabled: true,
 };
 
 describe('GET /api/feature-flags', () => {
@@ -35,6 +36,7 @@ describe('GET /api/feature-flags', () => {
     const mutated = await request(createApp()).get('/api/feature-flags');
 
     expect(mutated.body).toEqual({
+      isBuyTicketEnabled: true,
       isNeonCardsEnabled: false,
       isRuntimeAdded: true,
       isShowDetailsEnabled: true,

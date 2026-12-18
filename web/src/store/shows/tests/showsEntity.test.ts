@@ -3,10 +3,6 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import type { SearchPage, Show } from '~/types/show';
 
-import { analyticsReducer } from '../../analytics';
-import { favoritesReducer } from '../../favorites';
-import { featureFlagsReducer } from '../../featureFlags';
-import { sessionReducer } from '../../session';
 import {
   setShowsError,
   setShowsResult,
@@ -17,6 +13,12 @@ import {
   selectTotalCount,
   showsReducer,
 } from '..';
+import { analyticsReducer } from '../../analytics';
+import { favoritesReducer } from '../../favorites';
+import { featureFlagsReducer } from '../../featureFlags';
+import { sessionReducer } from '../../session';
+import { ticketPurchaseReducer } from '../../ticketPurchase';
+import { ticketsReducer } from '../../tickets';
 
 const show = (id: number, name: string): Show =>
   ({ id, name, genres: ['Drama'] }) as Show;
@@ -40,6 +42,8 @@ const createTestStore = () =>
       featureFlags: featureFlagsReducer,
       session: sessionReducer,
       analytics: analyticsReducer,
+      ticketPurchase: ticketPurchaseReducer,
+      tickets: ticketsReducer,
     },
   });
 
@@ -62,7 +66,6 @@ describe('shows entity', () => {
 
   it('keeps the selection, the result, the genres and the errors apart', () => {
     store.dispatch(setShowsResult(result));
-
     expect(Object.keys(store.getState().shows).sort()).toEqual([
       'error',
       'genres',
@@ -86,7 +89,6 @@ describe('shows entity', () => {
 
   it('leaves the selection untouched when a result lands', () => {
     const selection = store.getState().shows.selection;
-
     store.dispatch(setShowsResult(result));
 
     expect(store.getState().shows.selection).toBe(selection);

@@ -1,11 +1,12 @@
-import { memo } from 'react';
 import clsx from 'clsx';
 import { X } from 'lucide-react';
+import { memo } from 'react';
 import { createPortal } from 'react-dom';
+
+import type { ModalProps } from './types';
 
 import { useModal } from './logic/useModal';
 
-import type { ModalProps } from './types';
 import styles from './Modal.module.css';
 
 /**

@@ -105,7 +105,9 @@ The barrel at the lib root is the public surface of the library.
   both transports arrive through the configuration seam and the app wires
   them to the `api` lib at boot (`requestJson` for the batches,
   `sendBeaconJson` for `pagehide`); a refused or unavailable beacon falls
-  back to the regular transport with the same batch. Reaching the queue
+  back to the regular transport with the same batch, and the app composes
+  that transport with `keepalive` so the fallback survives the teardown as
+  well. Reaching the queue
   bound flushes the accumulated batch and starts a fresh queue, so an
   overflow costs an extra send instead of dropped events; while the
   transport is inert the bound drops the incoming event instead, and
@@ -149,7 +151,7 @@ They are the only lib layer that MAY know project specifics.
   attribution and delegates to `trackEvent`).
 - MUST NOT touch browser APIs directly — browser plumbing stays in core
   (`matchMedia`, keydown, `sendBeacon`); an adapter consumes it.
-- MUST NOT import app code (`store/`, `pages/`, `components/`,
+- MUST NOT import app code (`store/`, `routes/`, `components/`,
   `src/types.ts`) or another lib: the project-dependent parts arrive through
   configuration seams — the app injects `getSessionEmail` into
   `configureAnalytics`, and the adapter reads it through the internal config
@@ -180,7 +182,7 @@ expose a configuration seam instead of reading the environment itself.
   (`configureAnalytics` throws on an empty `endpoint`), so a mis-composed
   boot fails loudly instead of silently dropping every event.
 - MUST NOT read `import.meta.env` or any app config. The app composes libs
-  once at boot in `main.tsx` through a single
+  once at boot in `App.tsx` through a single
   `configureApi({ baseUrl, messagesPath, eventTypes })` call — the app owns
   the base URL, the stream path and its wire event names.
 - An injectable factory in the config (`createMessageSource`) is the test
@@ -211,7 +213,7 @@ expose a configuration seam instead of reading the environment itself.
 
 - App code → lib barrel → `adapters/` → `core/` → `types.ts`. Nothing points
   the other way: core MUST NOT import adapters, and no lib file MUST import
-  app code (`store/`, `pages/`, `components/`, `src/types.ts`) or another lib.
+  app code (`store/`, `routes/`, `components/`, `src/types.ts`) or another lib.
 - Project-dependent values reach the lib only through configuration seams:
   the app injects `getSessionEmail` into `configureAnalytics` and the
   analytics adapter reads it through the internal config getter — no lib
@@ -220,7 +222,7 @@ expose a configuration seam instead of reading the environment itself.
 - Imports inside a lib are relative (`../core/flagsStore`, `../types`);
   consumers reach the lib only through the `~/libs/<lib>` specifier.
 - Libs do not import each other. The app supplies the app-specific
-  composition at boot: `main.tsx` configures the API base URL, the message
+  composition at boot: `App.tsx` configures the API base URL, the message
   path and the event types in one `configureApi` call, injects the analytics
   transports built on the api lib (`requestJson`, `sendBeaconJson`) through
   `configureAnalytics`, and the featureFlags store is fed by the app's

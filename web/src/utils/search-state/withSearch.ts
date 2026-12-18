@@ -1,6 +1,6 @@
-import { ALL_GENRES } from '~/constants';
-
 import type { SearchState } from './types';
+
+import { ALL_GENRES } from '~/constants';
 
 /**
  * A new search invalidates the previous genre and page: the next state keeps

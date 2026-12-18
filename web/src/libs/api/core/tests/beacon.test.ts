@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { sendBeaconJson } from '../beacon';
 import { configureApi, resetApi } from '../configure';
-
 import { createBeaconHarness } from './beaconHarness';
 
 // A neutral fixture name: catalog event-name literals must stay inside the

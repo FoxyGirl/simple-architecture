@@ -3,19 +3,19 @@ import type { Server } from 'node:http';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { resetFeatureFlags } from '@server/routes/feature-flags';
-
+import { deleteFlag, login, patchFlag, postFlag } from './feature-flags-probe';
 import {
   openFlagStream,
   startServer,
   stopServer,
   type FlagStream,
 } from './feature-flags-sse-probe';
-import { deleteFlag, login, patchFlag, postFlag } from './feature-flags-probe';
 
 const ADMIN = 'admin@example.com';
 const SEEDED = {
   isNeonCardsEnabled: true,
   isShowDetailsEnabled: true,
+  isBuyTicketEnabled: true,
 };
 
 describe('GET /api/feature-flags/events', () => {

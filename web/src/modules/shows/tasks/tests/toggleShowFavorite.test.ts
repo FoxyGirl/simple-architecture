@@ -70,7 +70,10 @@ describe('toggleShowFavorite task', () => {
   });
 
   it('stores the summary returned by the backend', async () => {
-    stubApi(api, { addFavorite: () => added });
+    // The store already mirrors another favorite the server has since dropped,
+    // so the optimistic ids ([9, 1]) differ from the authoritative summary.
+    store.dispatch(setFavoritesIds({ count: 1, ids: [9] }));
+    stubApi(api, { addFavorite: () => ({ count: 1, ids: [1] }) });
 
     await toggleShowFavorite(show(1, 'Show One'), false);
 

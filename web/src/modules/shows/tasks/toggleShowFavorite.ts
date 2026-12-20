@@ -65,6 +65,10 @@ export const toggleShowFavorite = async (
       ? await removeFavoriteShow(show.id)
       : await addFavoriteShow(show);
 
+    // The backend owns the favorites storage: store its summary verbatim so a
+    // response that disagrees with the optimistic ids wins.
+    store.dispatch(setFavoritesIds(summary));
+
     return { status: STATUS.SUCCESS, summary };
   } catch (error) {
     const restoredSummary: FavoritesSummary = {

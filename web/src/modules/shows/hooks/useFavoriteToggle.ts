@@ -15,6 +15,12 @@ const TOAST_MESSAGES = {
 
 type FavoriteToggleCallback = (show: Show, wasFavorite: boolean) => void;
 
+type UseFavoriteToggleParams = {
+  isFavorite: (showId: number) => boolean;
+  onToggled?: FavoriteToggleCallback;
+  onToggleFailed?: FavoriteToggleCallback;
+};
+
 /**
  * The favorite-toggle aspect shared by the HomePage and Favorites page
  * presenters: the toggle itself is the shared Task's business rule, while the
@@ -27,11 +33,11 @@ type FavoriteToggleCallback = (show: Show, wasFavorite: boolean) => void;
  * handler, which resolves with the card's previous favorite state on success
  * and with `null` when the operation failed.
  */
-export const useFavoriteToggle = (
-  isFavorite: (showId: number) => boolean,
-  onToggled?: FavoriteToggleCallback,
-  onToggleFailed?: FavoriteToggleCallback,
-) => {
+export const useFavoriteToggle = ({
+  isFavorite,
+  onToggled,
+  onToggleFailed,
+}: UseFavoriteToggleParams) => {
   const toggleFavorite = useCallback(
     async (show: Show): Promise<boolean | null> => {
       const wasFavorite = isFavorite(show.id);

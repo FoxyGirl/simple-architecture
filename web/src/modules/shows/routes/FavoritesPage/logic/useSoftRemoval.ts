@@ -57,11 +57,11 @@ export const useSoftRemoval = (shows: Show[]) => {
     [updateRemovedIds],
   );
 
-  const toggleFavorite = useFavoriteToggle(
+  const toggleFavorite = useFavoriteToggle({
     isFavorite,
-    markRemoved,
-    revertRemoval,
-  );
+    onToggled: markRemoved,
+    onToggleFailed: revertRemoval,
+  });
 
   return { isFavorite, isRemoved, toggleFavorite };
 };

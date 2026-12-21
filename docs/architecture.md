@@ -1,6 +1,6 @@
 # Architecture
 
-ScreenScout follows a **Simple Architecture** pattern.
+The current project follows a **Simple Architecture** pattern.
 Architecture documentation MUST define the rules and principles governing code organization, implementation, and placement.
 All code MUST comply with the documented architecture.
 
@@ -10,12 +10,14 @@ Components follow the View/Presenter pattern when presentation logic is encapsul
 
 ### View
 
+The View rules are written in React terms (component, JSX). In another project following Simple Architecture, the View MAY be a component of an equivalent UI framework (Vue SFC, Svelte component, Angular component): the JSX-specific wording maps onto that framework's template syntax, while the responsibilities and every MUST/MUST NOT rule stay identical. In this repository, React is mandatory.
+
 - MUST be responsible for rendering JSX.
 - MUST NOT contain business logic, manage application state, perform side effects, fetch data, validate input, transform data, etc.
 - MUST receive prepared data, derived values, handlers and actions from the corresponding hook usePresenter (`use<Component>.ts`) when it's needed.
 - MUST NOT perform business-level data processing, including filtering, sorting, aggregating, mapping API responses.
 - MUST NOT access Redux Store directly or use application-level hooks for data fetching, state management, or side effects. It MUST delegate these responsibilities to its Presenter.
-- MAY import child components, UI primitives from ui-kit, shared constants, utils, the API client library and hooks.
+- MAY import child components, UI primitives from ui-kit, shared constants (route paths and display constants), formatting-only utils, its own Presenter hook and other presentational hooks.
 - MAY use .map() to render prepared data, as well as conditional rendering and early returns to control the UI.
 - MAY be purely presentational and does not require a usePresenter(`use<Component>.ts`) hook when no behavior or data preparation is needed.
 
@@ -23,15 +25,15 @@ Components follow the View/Presenter pattern when presentation logic is encapsul
 
 Presenter is responsible for presentation logic, application state coordination, and orchestrating interactions between the View and Tasks.
 
-- MUST be implemented as a React custom hook.
+The Presenter rules are written in React terms (custom hook, effects, component lifecycle). In another project, the Presenter MAY use that framework's equivalent composition mechanism — a Vue composable, Svelte reactive state, an Angular service bound to the component — and references to Redux selectors map onto the chosen store's read API. The Presenter's responsibilities and its boundary with the View do not change with the framework. In this repository, a React custom hook (`use<Component>.ts`) is mandatory.
+
+- MUST be implemented as a custom React hook.
 - MUST have a descriptive name reflecting the component it serves: `use<Component>.ts`.
 - MUST be placed inside the component's `logic` folder.
 - MUST be imported only by its associated View. A Presenter MUST NOT import another component's Presenter.
 - MUST encapsulate all presentation logic required by its associated View.
 - MUST prepare and expose all data, derived values, event handlers, and actions needed by the View.
 - MUST manage component-level state required for presentation purposes, such as loading, submitting, and UI interaction states.
-- MUST hold the request-scoped metadata of a fetched page — for example its
-  page and page count for pagination — as component-level state.
 - MUST coordinate application state by consuming data from the Redux Store through selectors.
 - MUST orchestrate business operations and data fetching by invoking Tasks.
 - MUST determine when and under which conditions Tasks should be executed, based on component lifecycle and user interactions.
@@ -39,9 +41,8 @@ Presenter is responsible for presentation logic, application state coordination,
 - MUST NOT implement business logic or duplicate business rules encapsulated in Tasks.
 - MUST NOT perform data fetching directly or make HTTP requests. All data fetching MUST be initiated through Tasks.
 - MUST NOT dispatch Redux actions directly. Redux state mutations MUST be performed by Tasks using `store.dispatch`.
-- MUST NOT contain low-level implementation details of business operations.
 - MAY delegate specific responsibilities to smaller, specialized hooks and pure utility functions.
-- SHOULD expose a minimal, explicit interface containing only what the View needs to render and handle user interactions.
+- MUST expose a minimal, explicit interface containing only what the View needs to render and handle user interactions.
 - MUST use the Router for navigation. Navigation decisions and programmatic actions MUST be handled at the Presenter level; a View may render a declarative `Link` only for a fixed in-app destination (see Router).
 - MUST NOT read URL query parameters to carry selection state — the Redux
   store is the single source of truth, and requests start only from explicit
@@ -50,38 +51,46 @@ Presenter is responsible for presentation logic, application state coordination,
   with an effect (`history.replaceState` — no history entry, no navigation)
   after every selection change, and the store hydrates itself from the
   mirror once at boot, before the first render.
-- MUST obtain application data from Entity through Redux selectors.
 - MUST pass the data the interaction provides to Tasks explicitly through
   function arguments.
-- MAY invoke Tasks that derive the next applied state from the store's
-  current state; the Presenter then passes only the
-  changed value. Reading state the View renders MUST NOT be delegated to a
-  Task — that data arrives through selectors.
+- MAY invoke Tasks that derive the next applied state from the store's current
+  state, passing only the value the interaction changed; MUST NOT delegate
+  reading state the View renders to a Task — that data arrives through
+  selectors.
 
 ### Interactor / Task
 
 Task is an implementation of a business operation or user-system interaction scenario. It encapsulates business logic and executes operations independently of React and the View layer. A Task is the only place where a business operation meets the shared request layer and the Entity: the Presenter decides when an operation runs, the Task decides how it completes.
 
+The Task layer is framework-neutral by design: an ordinary TypeScript function is a Task in any stack. Where its rules name React or Redux (`store.dispatch`, `store.getState()`, "no React Hooks"), in another project they map onto the chosen store's write/read mechanisms and mean "no framework reactivity primitives inside a Task" — a Task stays plain, non-reactive code that any UI framework can call. In this repository, Tasks write to the Redux store directly, as documented.
+
 - We use the term `Task` to refer to an Interactor in the current architecture.
 - MUST be implemented as an ordinary JavaScript/TypeScript function, not a React component or hook.
 - MUST have a descriptive name reflecting the business operation or interaction scenario it implements.
-- MUST start with a verb that names the operation — `fetchShowsPage`, `syncFavoritesSummary`, `toggleShowFavorite`. Noun and gerund phrases name Entities or Presenters, never Tasks.
-- MUST live in a file named after the exported Task (`fetchShowsPage.ts`). A Task file MAY also export a tightly coupled control for the same operation (for example `abortShowsFetch`), but MUST NOT collect unrelated operations.
+- MUST start with a verb that names the operation (E.g. `fetchItemsPage`, `syncSummary`, `toggleItemFavorite`). Noun and gerund phrases name Entities or Presenters, never Tasks.
+- MUST live in a file with the same name as the Task (`fetchItemsPage` →
+  `fetchItemsPage.ts`). The Task file MAY also export a tightly coupled control
+  for the same operation (for example `abortItemsFetch`), but MUST NOT
+  collect unrelated operations.
 - MUST be placed inside a `tasks` folder within the `logic` folder. E.g. `/<Component>/logic/tasks`.
 - Reusable Tasks shared across multiple components MUST be placed in a `tasks` directory at the nearest common ancestor level of those components.
 - MUST encapsulate a single high-level business operation or user-system interaction scenario.
 - MUST represent an operation at a high level of abstraction, hiding low-level implementation details from the Presenter.
 - MUST contain all business logic required to execute its operation.
 - MUST handle data fetching when it is part of the operation.
-- MUST delegate HTTP requests and low-level network communication to the shared API library (`libs/api`).
-- MUST compose the endpoint-specific request — path, query parameters, method and JSON body — inside the Task.
-- MUST NOT add per-endpoint API modules: `libs/api/` contains only the common request plumbing plus the push-message stream (`core/configure.ts`, `core/errors.ts`, `core/request.ts`, `core/stream.ts`, `core/sseMessageSource.ts`).
+- MUST delegate HTTP requests and low-level network communication to the
+  shared API library (`libs/api`) — never call `fetch` directly.
+- MUST compose the endpoint-specific request — path, query parameters, method
+  and JSON body — inside the Task, never in a per-endpoint API module:
+  `libs/api/` contains only the common request plumbing plus the
+  push-message stream (see [Shared Libraries](libs.md)).
 - MUST use `store.dispatch` directly when application state needs to be updated.
 - MUST store the payload the backend returned when the backend owns the data, instead of merging or recomputing it from client-side state.
-- MUST NOT depend on Redux Hooks.
-- MUST NOT use React Hooks or depend on React components, component lifecycle, or React Context.
+- MUST NOT use React Hooks (including the Redux hooks) or depend on React
+  components, component lifecycle, or React Context.
 - MUST receive the operation's input — the data the interaction provides —
-  through explicit function arguments.
+  through explicit function arguments, and only the data required to execute
+  the operation.
 - MAY read the current applied application state from the Redux Store
   (`store.getState()`) when the operation derives its next
   state from it — the initial-restore Tasks, the selection Tasks that
@@ -94,63 +103,74 @@ Task is an implementation of a business operation or user-system interaction sce
   either: the boot hydration of the store is the only place the URL is
   read, so the store stays the single source of truth for the lifetime of
   the app and the mirror never feeds a Task.
-- MUST NOT depend on Views or Presenters.
-- MUST NOT contain presentation logic, UI state, navigation, or UI-related side effects.
-- MUST NOT call `fetch` directly; the shared request layer owns the transport, so a Task composes the request and delegates the call.
+- MUST NOT depend on Views or Presenters, and MUST NOT contain presentation
+  logic, UI state, navigation or UI-related side effects.
 - MAY contain private helper functions (subtasks) to decompose its implementation; endpoint helpers MUST stay private to the Task file.
 - MAY own non-application coordination state in module scope — for example the `AbortController` of the newest in-flight request. Such coordination state MUST NOT be stored in Redux.
 - MUST treat a superseded or cancelled run as a distinct outcome (`status: 'aborted'`) and MUST NOT dispatch a stale response into the Entity.
-- MAY be asynchronous.
-- MUST catch expected failures and return them as part of the result instead of throwing across the Task boundary.
-- MUST expose a clear function interface, accepting only the input data required to execute the operation.
-- SHOULD return the result of the operation when it is needed by the Presenter.
-- MUST return a discriminated outcome — `{ status: 'success', ... } | { status: 'error', message }` — when the Presenter reacts to the result, normalizing the caught error into `message` (`toErrorMessage`).
+- MUST return the operation's result only when the Presenter consumes it —
+  and then as a discriminated outcome
+  (`{ status: 'success', ... } | { status: 'error', message }`, plus
+  `'aborted'` for a superseded run): expected failures are caught and
+  normalized into `message` (`toErrorMessage`), never thrown across the Task
+  boundary.
 - MUST NOT translate an outcome into user feedback: the Task reports the message, the Presenter decides whether it becomes a toast, an error panel or a log.
-- SHOULD declare the outcome type in the `types.ts` of the folder that owns the Task and reuse a shared type instead of redeclaring an identical shape.
-- SHOULD be covered by a colocated suite that stubs the shared request boundary (`requestJson`), proving the Task runs without React and without a live server.
+- MUST declare the outcome type in the `types.ts` of the folder that owns the Task and reuse a shared type instead of redeclaring an identical shape.
+- SHOULD be covered by a colocated suite that stubs the Task's external
+  boundaries (the shared request layer — `requestJson` — for a network
+  Task), proving the Task runs without React and without a live server.
 
 ### Entity
 
-Entity represents the application data layer and is implemented using Redux Toolkit.
+Entity represents the application data layer and is implemented using Redux Toolkit in the current project.
 
-It is responsible for storing, managing, and providing access to application data through the Redux Store.
+The rules below are written in Redux terms (store, slice, selector,
+`store.dispatch`). In another project following Simple Architecture, the
+Entity MAY be implemented with an alternative store (for example Zustand,
+Jotai, MobX, Valtio) as long as it keeps the same responsibilities and the
+same cross-layer contract: the store stays the single source of truth, Tasks
+remain its only writers, Presenters read through the store's read API
+(selectors or their equivalent), and the Entity stays independent of React.
+In this repository, Redux Toolkit is mandatory.
 
-- MUST use Redux Toolkit for application state management.
-- MUST own and maintain the application data stored in the Redux Store.
-- MUST own the applied selection state as application state — the applied
-  search term, genre and page of the HomePage, and the favorites list page.
-  The store is the single source of truth for these values; a fresh app
-  starts from the documented default selection, and the store hydrates the
-  applied selection once from the URL mirror when it is created — the only
-  URL read of the whole app, performed before the first render.
-- MUST NOT write the URL: mirroring the applied selection into the query
-  string (`history.replaceState` — no history entry, no navigation) is owned
-  by an effect of the page Presenter the route belongs to, so a mirror only
-  ever exists while its page is mounted and a selection change can never
-  rewrite the URL of another route. The mirror is write-only: nothing in
-  the app reads it back after boot.
-- MUST store backend-owned payloads verbatim (for example the favorite ids,
-  and the shows and total count of the fetched favorites page), and MUST NOT
-  store the request-scoped pagination metadata of a fetched envelope (the page
-  and page count the backend returned) — the Presenter owns that.
-- MAY store the message of the last failed request for the data it owns (for
-  example the shows search error) as backend-owned outcome data, exposed
-  through a selector, so any Presenter can read it without prop threading.
-  Loading flags and the decision whether that message renders as a panel, a
-  toast or nothing stay with the Presenter.
-- MUST expose data to Presenters through Redux selectors.
-- MUST provide actions and reducers for updating application state.
-- MUST define and maintain the types of its state and data models.
-- MUST encapsulate state-related logic, including reducers and selectors.
-- MUST be independent of React components and the View layer.
-- MUST NOT contain presentation logic or UI-related state.
-- MUST NOT depend on Presenters, Views, or Tasks.
-- MUST NOT perform navigation or UI-related side effects.
-- MUST expose a clear public API for accessing and updating its data.
+It is responsible for storing, managing, and providing access to application data
+through the Redux Store.
+
+- MUST own the application data, including the applied selection state of
+  each data-driven page (for example its query, filters and page). A fresh
+  app starts from the documented default selection.
+- MUST store backend-owned payloads verbatim, replacing the written region
+  wholesale — never merged or recomputed from client-side state. When the
+  backend serves a corrected value, the stored payload is the truth the
+  selection follows. The store stays the only copy:
+  Presenters read server-owned values through selectors or derive display
+  values from the stored payload, never snapshotting them into component
+  state.
+- MAY own optimistic-overlay regions separate from the verbatim ones,
+  written and settled by the Task that owns the operation.
+- MAY store the message of the last failed request, exposed through a
+  selector; a success for a region clears its error, and independently
+  settling regions keep independent error regions. Loading flags and how the
+  message surfaces stay with the Presenter.
+- MUST hydrate the applied selection from the URL mirror once, when the store
+  is created — the app's only URL read, performed before the first render.
+  Afterwards the mirror is write-only and owned by the page Presenter's
+  effect; the boot hydration and the Tasks' `store.dispatch` are the only
+  writers of the store.
+- MUST NOT duplicate what a shared lib owns through its own subscription (a
+  live server-pushed snapshot); the Entity keeps only the data the app reads
+  and mutates through Tasks.
+- MUST own its state types in the slice; backend model shapes stay in the
+  app-wide types module.
+- MUST be independent of React, Presenters, Views and Tasks — the documented
+  exception is the boot hydration's URL read — and MUST NOT contain
+  presentation logic or UI state.
 
 ### Router
 
 Router is navigation.
+
+The Router rules are written in React Router terms (`useNavigate`, `Navigate`, `Link`). In another project following Simple Architecture, the Router MAY be an equivalent routing solution (vue-router, TanStack Router, Angular Router, SvelteKit routing): the named APIs map onto that router's programmatic-navigation, redirect and link primitives, while the responsibility split stays identical — the Presenter owns navigation decisions, the View never computes destinations. In this repository, React Router is mandatory.
 
 - Programmatic navigation and destination decisions MUST be initiated and
   coordinated at the Presenter level.
@@ -160,22 +180,9 @@ Router is navigation.
   fixed in-app route, such as the header brand pointing Home. The link itself
   carries no navigation logic.
 
-### Listener
+## Contracts between the parts
 
-A Listener is a component that bridges an external event stream into the
-application: it renders `null` and its Presenter subscribes to the api lib's
-server message stream. A subscription is not data fetching — the component
-requests nothing; the stream delivers normalized `{ type, data }` messages.
-
-- MUST render `null` and MUST NOT own a CSS Module.
-- MUST subscribe in its Presenter through `subscribeToServerMessages` and
-  return the unsubscribe from its effect, so the shared connection is
-  ref-counted and closes with the last listener.
-- MUST route every message to the domain Task that owns its type
-  (`sortMessages`); unknown message types are ignored.
-- MUST mount once at the level that owns the subscription:
-  `ServerMessageListener` lives in `App` and feeds the featureFlags store
-  through `sortMessages` -> `saveFeatureFlags`.
+The five parts above are roles; the sections below are the contracts that bind them — what crosses a component's boundary, which side owns which decision, and how narrow the interface between them must be.
 
 ### Public Contract
 
@@ -185,8 +192,8 @@ presenter, styles and helper modules stay private, so the View/Presenter
 separation stays visible in the import graph.
 
 - The `index.ts` MUST re-export the View only.
-- Consumers MUST import from the component directory (`./ShowCard`), never from
-  the file inside it (`./ShowCard/ShowCard`).
+- Consumers MUST import from the component directory (`./ItemCard`), never from
+  the file inside it (`./ItemCard/ItemCard`).
 - Shared pure helpers are the exception: a `utils/` directory (including
   `logic/utils/`) MUST NOT contain an `index.ts`; consumers import the helper
   file directly (`../utils/resolveSelection`).
@@ -216,24 +223,34 @@ The rules below govern two contracts: the View ↔ its Presenter
    pre-processes them for the Presenter.
 3. Every value the View branches on MUST arrive prepared:
    - a named flag per UI state (`isIdle`, `isLoading`, `isError`,
-     `isEmptyResponse`, …);
-   - payloads narrowed to what actually renders (`frameData: SearchPage | null`), so the View never writes null guards, status comparisons or `.length` checks of its own.
+     `isEmptyRows`, …) — emptiness arrives as a flag, never as a `.length`
+     test;
+   - payloads narrowed to what actually renders (`rows: Row[]`); a genuinely
+     optional payload MAY stay nullable and be guarded by an early return.
+     Rendering a prepared list's size as text is display, not branching.
 4. The View MUST NOT derive presentation values: no comparisons against
    domain constants (`STATUS`), no membership or arithmetic checks on
    Presenter data, no re-combining of raw inputs. Derivation lives in the
-   Presenter; the View only composes already prepared flags when one branch
-   needs several of them (`isLoading && !isSelectionLoad`).
+   Presenter; the View only composes prepared flags for a branch
+   (`isLoading && !isSelectionLoad`) and MAY format prepared values for
+   display (`formatYear`) — formatting never changes which branch renders.
 5. The View MUST NOT import domain constants or Redux selectors to interpret
    its inputs. Raw inputs such as `status` cross the View boundary only to
-   be handed to the View's own Presenter untouched.
+   be handed to its own Presenter untouched. Exception: a presentational
+   leaf MAY map a domain value to display tokens through its own display
+   constants, with no Presenter.
 6. Handlers arrive named and ready (`onRetry`, `clearQuery`); the View wires
    them to DOM events and MUST NOT add behavior — no debouncing, aborting,
-   navigation or state writes inside the View.
+   imperative navigation or state writes. A declarative `Link` stays allowed
+   (see Router).
 7. Rendering decisions stay in the View: conditional rendering, early
    returns, component composition and a11y attributes — built from the
    prepared interface and nothing else.
 
 #### Presenter ↔ internal hooks
+
+The rules below govern the project's internal hooks;
+lib adapter hooks follow their contract in [Shared Libraries](libs.md).
 
 1. An internal (specialized) hook exposes ONLY the values and handlers its
    consuming Presenter needs. Coordination internals — mutable refs, timers,
@@ -242,14 +259,15 @@ The rules below govern two contracts: the View ↔ its Presenter
    MUST NOT reach into any other state of the consuming Presenter.
 3. Behavior owned by a hook is triggered through the hook's own API, never by
    the Presenter inspecting hook internals: rules fire via callbacks
-   (`onToggleFailed`), skipped work reports through a documented result
-   (`null` = no run started), and focus-on-clear and abort handling stay
+   (`onToggleFailed`), outcomes report through a documented result (a failed
+   toggle resolves `null`), and focus-on-clear and abort handling stay
    inside the hook.
 4. The Presenter destructures only the fields it consumes from each hook;
    forwarding a hook's whole return object is a leak of its internals.
 5. Hooks expose named handlers (`onQueryChange`, `clearQuery`), never raw
    setters (`setDraft`). A DOM handle (`inputRef`) is exposed only when the
-   hook owns an effect that cannot attach it itself.
+   hook owns a DOM-side effect (focus) but cannot attach the ref itself —
+   the View does.
 6. A Presenter-level hook MUST NOT import another component's Presenter.
    Behavior shared by several Presenters lives in a shared hook or Task at
    their nearest common ancestor.
@@ -258,100 +276,13 @@ The rules below govern two contracts: the View ↔ its Presenter
 
 A Presenter's unit suite asserts its public interface — the prepared flags
 and narrowed payloads — not its internals: the interface IS the contract.
+An internal hook is covered either directly (`renderHook`) or through its
+consuming Presenter's suite.
 
-## The App shell (`web/src/App/`)
+## App-level structure
 
-`App` is the composition root; it owns no route table and no presenter
-logic itself:
-
-- `App.tsx` composes the shared libs once at boot (`configureApi`,
-  `configureAnalytics` and the first `trackAppBoot` event) and renders the
-  provider stack — the Redux `Provider`, the `BrowserRouter` — around
-  `Layout`, `Routes`, `Toaster` and `ServerMessageListener`. `main.tsx`
-  only mounts `<App />` inside `StrictMode`.
-- `Layout/` is the static chrome around every route: the sticky
-  `AccountBar` and the `<main>` content slot (`Layout.module.css`); it
-  receives the routed content as `children`.
-- `Routes/` owns the route table and its guards: Home, sign-in, favorites,
-  My Tickets, the purchase-flow steps, the admin page, the analytics viewer
-  and the tickets funnel. Its presenter `useRoutes` restores the session once
-  at boot and exposes the prepared flags (`isSessionReady`, `isAuthenticated`,
-  `isAnalyticsViewer`, `signInReturnPath`) the guards branch on, plus the
-  sign-in redirect states that carry each guarded route's return path;
-  `usePageViewTracking` and the boot `tasks/` (`restoreSession`) live in its
-  `logic/`. The two analytics routes share the viewer matrix — a viewer email
-  renders the page, an authenticated non-viewer lands on Home and a guest is
-  sent to sign-in with the route's return path — and the tickets funnel page
-  itself redirects Home while the buy-ticket flag is off.
-- `Toaster` (the sonner outlet, owned by the notification feature in
-  `features/notification/`) and `ServerMessageListener` stay direct
-  children of `App`, outside the `Layout`.
-
-## Domain modules (`web/src/modules/`) — optional grouping level
-
-> This layer is OPTIONAL. A small app may keep its screens directly in
-> `web/src/routes/`; introduce `modules/` when the flat grouping level
-> outgrows readability. It is the grouping of choice for large monolith
-> frontends: it slices the app vertically by domain without changing any
-> View/Presenter/Task rule.
-
-A module is a domain-named vertical slice of the app (`shows`, `auth`,
-`admin`). Like every grouping level, it is not a component: it has no View,
-no Presenter, no barrel and no `logic/` folder.
-
-- A module publishes itself through kind-named folders:
-  `modules/<module>/routes/` (its screens), `modules/<module>/components/`
-  (components reused by several screens of the module),
-  `modules/<module>/hooks/` (Presenter-level hooks reused inside the
-  module), `modules/<module>/tasks/` (Tasks reused inside the module).
-- The nearest-common-ancestor rules apply with the module as the ancestor:
-  code and shared constants used by two screens of one module live in the
-  module's kind-named folders, never at the app root.
-- A module MUST be self-contained in the import graph: module code MAY
-  import the app-level shared layer (`ui-kit/`, `store/`, `utils/`,
-  `types/`, `libs/`, `features/`, and app-root `tasks/` when a Task is
-  shared by several modules) and its own files, but MUST NOT import another
-  module. Code needed by two modules is promoted to the app-level shared
-  layer — a lateral module-to-module import is forbidden; conversely,
-  app-root code used by a single module moves into it.
-- `App/Routes/` is the routing layer — the route table and its guards — and
-  the only consumer of module screens: it imports the screen Views as
-  `~/modules/<module>/routes/<Page>` and mounts them under their URLs. A
-  module MUST NOT own the route table, and the routing layer MUST NOT
-  render screen markup itself.
-- A screen follows the component rules like any other component: its View is
-  published through the directory's `index.ts`, its Presenter lives in
-  `logic/`, and its exclusive Tasks and helpers stay inside it (see
-  [Component Organization](component-organization.md)).
-
-## The analytics lib (`web/src/libs/analytics/`)
-
-Event tracking is a shared lib composed once at boot in `App.tsx`
-(`configureAnalytics` next to `configureApi`). Its `core/` owns the
-write-only transport (queue/batching); its `adapters/` layer owns the
-project-facing analytics domain — the event catalog, the visitor id, the
-attribution rules and the typed helpers (see
-[Shared Libraries](libs.md)).
-
-- The event catalog (`adapters/events.ts`) is the single source of the event
-  names — an event-name string literal MUST NOT appear anywhere else in
-  `web/src` (the app-agnostic `core/` kernel excepted, where the names are
-  arbitrary fixture strings).
-- The typed helpers (`trackPageView`, `trackSearchSubmit`, …) delegate to
-  the core's `trackEvent` and stamp attribution at track time. The session
-  email arrives through the `getSessionEmail` reader injected in
-  `configureAnalytics`, so the lib never imports the store; an event tracked
-  before sign-in and flushed after it stays anonymous (`anonymousId` = the
-  localStorage visitor id).
-- Tracking is fire-and-forget: it MUST NOT affect operation outcomes, show
-  toasts or block rendering — a failing transport changes no UI behavior.
-- The `/analytics` viewer page reads the collected events back through the
-  regular Task/Entity/Presenter flow; access is limited to signed-in emails
-  containing `admin` (any case) — a client-side UX gate that the backend
-  re-enforces as the source of truth.
-- The `/analytics/tickets` funnel page reads the backend aggregate served by
-  `GET /api/analytics/funnel` — per-stage attempts and identities, outcomes,
-  stop stages, purchase error reasons and sign-in detours — through the same
-  Task/Entity/Presenter flow and the same viewer guard. It additionally
-  follows the buy-ticket flag and redirects Home while the flag is off; the
-  aggregate endpoint itself does not depend on the flag.
+The structure beyond a single component — the App shell composition root
+and its headless Listener singleton, the optional domain modules
+(`src/modules/`), multi-screen flows, the cross-cutting features
+(`src/features/` and module `features/`), and the shared libs (`src/libs/`)
+— lives in [App Structure](app-structure.md).

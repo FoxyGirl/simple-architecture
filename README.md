@@ -175,8 +175,8 @@ web/            # frontend workspace: the Vite + React app
     App/        # composition root: Layout (AccountBar), Routes (guards), ServerMessageListener
     features/   # cross-cutting features (notification: notify API + Toaster outlet)
     libs/       # app-agnostic libs (api, analytics, featureFlags, keyboardManager, breakpointManager)
-    modules/    # domain modules: shows, auth, admin (routes/, components/, hooks/, tasks/)
-    store/      # Redux store + slices (shows, favorites, session, featureFlags, analytics)
+    modules/    # domain modules: shows, auth, admin, tickets (routes/, components/, hooks/, tasks/; flows/ for multi-screen scenarios)
+    store/      # Redux store + slices (shows, favorites, session, featureFlags, analytics, ticketPurchase)
     styles/     # design tokens (tokens.css)
     ui-kit/     # presentational primitives
     utils/
@@ -254,7 +254,9 @@ The tokens mirror the `Design System` frame of the pen.dev canvas
 The docs are the source of truth for implementation decisions:
 
 - [docs/architecture.md](docs/architecture.md) — the View/Presenter/Task/
-  Entity/Router rules, data flow and the analytics domain
+  Entity/Router rules and the contracts between the parts
+- [docs/app-structure.md](docs/app-structure.md) — the App shell, domain
+  modules, multi-screen flows, cross-cutting features and the shared libs
 - [docs/component-organization.md](docs/component-organization.md) — directory
   structure, ownership and reuse rules
 - [docs/coding-conventions.md](docs/coding-conventions.md) — styling, design

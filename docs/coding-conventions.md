@@ -167,7 +167,9 @@ className={clsx(styles.chip, { [styles.chipActive]: isActive })}
 - Application source files MUST NOT exceed 120 lines of code.
 - When a file grows beyond this limit, consider splitting it into smaller modules with clear, cohesive responsibilities.
 - Prefer meaningful abstractions that improve readability, reusability, or separation of concerns over code compression.
-- Extract independent logic into dedicated hooks or utility functions when it improves code organization.
+- Code that qualifies as a utility MUST be extracted into a utility function — it MUST NOT stay inline in a View, Presenter or Task. Code qualifies as a utility when it is a pure computation: a deterministic result derived only from its inputs, with no side effects, no I/O and no React (no JSX, no hooks). The extracted function gets a name that states the intent, so the caller reads **what** it gets instead of **how** — this is the readability gain the rule exists for.
+- Extracted utilities MUST be placed per [Component Organization](component-organization.md): exclusive to a component → its `logic/utils/`; shared by several components → the nearest common `utils/`.
+- Extract independent React logic into dedicated hooks when it improves code organization.
 - MUST NOT introduce unnecessary abstractions, indirection, or additional files solely to meet the line limit.
 - Generated UI-kit components and third-party code are exempt from this constraint.
 

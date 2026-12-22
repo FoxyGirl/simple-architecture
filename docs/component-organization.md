@@ -171,6 +171,7 @@ barrel file. The barrel is the public surface of the directory.
 - Tasks shared by multiple components MUST be placed in the `tasks/` folder at their nearest common ancestor level.
 - Pure utility functions used exclusively by a component MUST be placed in its `logic/utils/` folder.
 - Pure utility functions shared by multiple components MUST be placed in the nearest appropriate `utils/` folder.
+- Logic that qualifies as a pure utility MUST NOT remain inline in a component, Presenter or Task — it MUST be extracted to a `utils/` folder per the placement rules above (criteria: [Coding Conventions](coding-conventions.md#file-size-and-modularity)).
 - Purely presentational components MUST NOT have an unnecessary `logic/` folder.
 - Components without a Presenter MUST receive all required data, values, and handlers through props.
 - A component's `index.ts` MUST export its View only. Internal implementation details MUST remain private.

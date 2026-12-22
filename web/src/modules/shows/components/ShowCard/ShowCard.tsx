@@ -2,6 +2,7 @@ import clsx from 'clsx';
 import { Star } from 'lucide-react';
 import { memo } from 'react';
 
+import { formatGenres } from '~/utils/show-format/formatGenres';
 import { formatNetwork } from '~/utils/show-format/formatNetwork';
 import { formatRating } from '~/utils/show-format/formatRating';
 import { formatYear } from '~/utils/show-format/formatYear';
@@ -83,7 +84,7 @@ export const ShowCard = memo((props: ShowCardProps) => {
           <span className={styles.network}>{formatNetwork(props.show)}</span>
         </div>
 
-        <p className={styles.genres}>{props.show.genres.join(' · ')}</p>
+        <p className={styles.genres}>{formatGenres(props.show.genres)}</p>
       </div>
     </article>
   );

@@ -4,6 +4,9 @@ import { requestJson, toErrorMessage } from '~/libs/api';
 import { store } from '~/store';
 import { setFavoritesIds, setPendingToggleIds } from '~/store/favorites';
 
+import { buildFavoritesSummary } from '~/modules/shows/utils/buildFavoritesSummary';
+import { getIdsWith } from '~/modules/shows/utils/getIdsWith';
+import { getIdsWithout } from '~/modules/shows/utils/getIdsWithout';
 import type { FavoritesSummary, Show } from '~/types/show';
 import type { FavoritesSummaryResult } from './types';
 
@@ -48,17 +51,14 @@ export const toggleShowFavorite = async (
 
   const favoriteIds = store.getState().favorites.ids;
   const optimisticIds = isFavorite
-    ? favoriteIds.filter((id) => id !== show.id)
-    : [...favoriteIds, show.id];
-  const optimisticSummary: FavoritesSummary = {
-    count: optimisticIds.length,
-    ids: optimisticIds,
-  };
-  store.dispatch(setFavoritesIds(optimisticSummary));
+    ? getIdsWithout({ ids: favoriteIds, id: show.id })
+    : getIdsWith({ ids: favoriteIds, id: show.id });
+  store.dispatch(setFavoritesIds(buildFavoritesSummary(optimisticIds)));
 
   const pendingToggleIds = store.getState().favorites.pendingToggleIds;
-  const newPendingToggleIds = [...pendingToggleIds, show.id];
-  store.dispatch(setPendingToggleIds(newPendingToggleIds));
+  store.dispatch(
+    setPendingToggleIds(getIdsWith({ ids: pendingToggleIds, id: show.id })),
+  );
 
   try {
     const summary = isFavorite
@@ -71,17 +71,15 @@ export const toggleShowFavorite = async (
 
     return { status: STATUS.SUCCESS, summary };
   } catch (error) {
-    const restoredSummary: FavoritesSummary = {
-      count: favoriteIds.length,
-      ids: favoriteIds,
-    };
-
-    store.dispatch(setFavoritesIds(restoredSummary));
+    store.dispatch(setFavoritesIds(buildFavoritesSummary(favoriteIds)));
 
     return { status: STATUS.ERROR, message: toErrorMessage(error) };
   } finally {
     const pendingToggleIds = store.getState().favorites.pendingToggleIds;
-    const restoredPendingIds = pendingToggleIds.filter((id) => id !== show.id);
-    store.dispatch(setPendingToggleIds(restoredPendingIds));
+    store.dispatch(
+      setPendingToggleIds(
+        getIdsWithout({ ids: pendingToggleIds, id: show.id }),
+      ),
+    );
   }
 };

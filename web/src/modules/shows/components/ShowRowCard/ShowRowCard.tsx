@@ -3,6 +3,7 @@ import { ChevronRight, Star } from 'lucide-react';
 import { memo } from 'react';
 
 import type { Show } from '~/types/show';
+import { formatGenres } from '~/utils/show-format/formatGenres';
 import { formatNetwork } from '~/utils/show-format/formatNetwork';
 import { formatRating } from '~/utils/show-format/formatRating';
 import { formatYear } from '~/utils/show-format/formatYear';
@@ -58,7 +59,7 @@ export const ShowRowCard = memo(
             {formatYear(show)} · {formatNetwork(show)}
           </p>
 
-          <p className={styles.genres}>{show.genres.join(' · ')}</p>
+          <p className={styles.genres}>{formatGenres(show.genres)}</p>
 
           <div className={styles.ratingRow}>
             <span className={styles.rating}>

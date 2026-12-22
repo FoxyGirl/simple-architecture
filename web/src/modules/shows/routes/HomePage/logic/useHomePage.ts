@@ -11,9 +11,9 @@ import { initialGetShows } from './tasks/initialGetShows';
 
 import { toSearchParams } from '~/utils/search-state/toSearchParams';
 import { withSearch } from '~/utils/search-state/withSearch';
-import type { SearchStatus } from '../types';
+import { getSearchStatus } from './utils/getSearchStatus';
 
-import { HOME_PATH, STATUS } from '~/constants';
+import { HOME_PATH } from '~/constants';
 
 import { useSearchDraft } from './useSearchDraft';
 import { useShowsRequest } from './useShowsRequest';
@@ -86,20 +86,13 @@ export const useHomePage = () => {
       abortSearch,
     });
 
-  const getSearchStatus = (): SearchStatus => {
-    if (pendingDraft === '' || (pendingDraft === null && !search)) {
-      return STATUS.IDLE;
-    }
-    if (pendingDraft || isLoading || isRestoring) {
-      return STATUS.LOADING;
-    }
-    if (errorMessage) {
-      return STATUS.ERROR;
-    }
-    return STATUS.SUCCESS;
-  };
-
-  const status = getSearchStatus();
+  const status = getSearchStatus({
+    pendingDraft,
+    search,
+    isLoading,
+    isRestoring,
+    errorMessage,
+  });
 
   const retry = useCallback(
     () => retrySelection(selection),

@@ -16,6 +16,7 @@ import type { RootState } from '~/store/types';
 import { fetchHallSeats } from '~/modules/tickets/flows/buyTickets/tasks/fetchHallSeats';
 import { togglePurchaseSeat } from '~/modules/tickets/flows/buyTickets/tasks/togglePurchaseSeat';
 
+import { formatSeatCountLabel } from '~/modules/tickets/flows/buyTickets/utils/formatSeatCountLabel';
 import type { SeatRef } from '~/types/tickets';
 import { isReady } from '~/utils/request-state/isReady';
 import { buildSeatRows } from './utils/buildSeatRows';
@@ -91,8 +92,7 @@ export const useSeatStep = () => {
     () => buildSeatRows(seats ?? [], selectedSeats),
     [seats, selectedSeats],
   );
-  const selectedCount = selectedSeats.length;
-  const selectionLabel = `${selectedCount} seat${selectedCount === 1 ? '' : 's'} selected`;
+  const selectionLabel = formatSeatCountLabel(selectedSeats.length);
   const isError = seatMapError !== null;
 
   return {

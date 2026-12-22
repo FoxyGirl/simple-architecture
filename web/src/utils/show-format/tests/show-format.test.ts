@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { formatCountry } from '../formatCountry';
+import { formatGenres } from '../formatGenres';
 import { formatSummary } from '../formatSummary';
 
 describe('formatSummary', () => {
@@ -16,6 +17,22 @@ describe('formatSummary', () => {
 
   it('returns an empty string for a missing summary', () => {
     expect(formatSummary(null)).toBe('');
+  });
+});
+
+describe('formatGenres', () => {
+  it('joins the genres with the dot separator', () => {
+    expect(formatGenres(['Drama', 'Science-Fiction'])).toBe(
+      'Drama · Science-Fiction',
+    );
+  });
+
+  it('renders a single genre as-is', () => {
+    expect(formatGenres(['Comedy'])).toBe('Comedy');
+  });
+
+  it('renders an empty genre list as an empty string', () => {
+    expect(formatGenres([])).toBe('');
   });
 });
 

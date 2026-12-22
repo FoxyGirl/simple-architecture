@@ -13,8 +13,7 @@ import { useCinemas } from '~/modules/tickets/flows/buyTickets/hooks/useCinemas'
 import { selectPurchaseHall } from '~/modules/tickets/flows/buyTickets/tasks/selectPurchaseHall';
 
 import { isReady } from '~/utils/request-state/isReady';
-import type { HallCardModel } from '../types';
-import { getHallMeta } from './utils/getHallMeta';
+import { buildHallCards } from './utils/buildHallCards';
 
 /**
  * The hall-step presenter: reads the cached catalog (fetching it on a cold
@@ -42,15 +41,8 @@ export const useHallStep = () => {
     [cinemas, show],
   );
 
-  const hallCards = useMemo<HallCardModel[]>(
-    () =>
-      (cinemas ?? []).map((hall) => ({
-        id: hall.id,
-        name: hall.name,
-        meta: getHallMeta(hall.rows, hall.seatsPerRow),
-        features: hall.features,
-        isSelected: hall.id === selectedHallId,
-      })),
+  const hallCards = useMemo(
+    () => buildHallCards({ cinemas: cinemas ?? [], selectedHallId }),
     [cinemas, selectedHallId],
   );
 

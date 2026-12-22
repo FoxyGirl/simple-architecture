@@ -18,6 +18,7 @@ import { pluralize } from '~/utils/pluralize';
 import { getIsFavoritesListEmpty } from './utils/getIsFavoritesListEmpty';
 import { getIsFavoritesVisible } from './utils/getIsFavoritesVisible';
 import { getIsPaginationVisible } from './utils/getIsPaginationVisible';
+import { getPageCount } from './utils/getPageCount';
 
 import { FAVORITES_PATH, STATUS } from '~/constants';
 import { RESULTS_PER_PAGE } from '../constants';
@@ -32,7 +33,7 @@ export const useFavoritesPage = () => {
   const favoritesCount = useSelector(selectFavoritesCount);
   const totalCount = useSelector(selectFavoritesTotalCount);
   const page = useSelector(selectFavoritesPage);
-  const pageCount = Math.max(1, Math.ceil(totalCount / RESULTS_PER_PAGE));
+  const pageCount = getPageCount({ totalCount, perPage: RESULTS_PER_PAGE });
 
   // URL reflection of the current page state: while the component is mounted,
   // any change to the selection updates the query string.

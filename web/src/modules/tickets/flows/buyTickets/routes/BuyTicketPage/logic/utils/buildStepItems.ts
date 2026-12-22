@@ -1,5 +1,4 @@
-import type { StepIndicatorItem } from '../types';
-import { getIsStepDisabled } from './utils/getIsStepDisabled';
+import type { StepIndicatorItem } from '../../StepIndicator/types';
 
 import type { BuyTicketStep } from '~/constants';
 import {
@@ -7,7 +6,9 @@ import {
   FLOW_STEP_LABEL,
 } from '~/modules/tickets/flows/buyTickets/constants';
 
-type StepIndicatorParams = {
+import { getIsStepDisabled } from './getIsStepDisabled';
+
+export type BuildStepItemsParams = {
   currentStep: BuyTicketStep;
   hasHall: boolean;
   hasShowtime: boolean;
@@ -15,17 +16,16 @@ type StepIndicatorParams = {
 };
 
 /**
- * The step-indicator presenter: turns the ordered step vocabulary, the
- * current step and the draft's completed selections into the prepared items
- * the View maps — done, current, the upcoming steps, the locked steps after
- * the first incomplete one and each connector's filled state.
+ * The ordered step-rail items: each step's index against the current one
+ * drives its done/current state and the connector fills, while the draft's
+ * completed selections lock every step after the first incomplete one.
  */
-export const useStepIndicator = ({
+export const buildStepItems = ({
   currentStep,
   hasHall,
   hasShowtime,
   hasSeat,
-}: StepIndicatorParams): StepIndicatorItem[] => {
+}: BuildStepItemsParams): StepIndicatorItem[] => {
   const currentIndex = FLOW_STEPS.indexOf(currentStep);
 
   return FLOW_STEPS.map((step, index) => ({

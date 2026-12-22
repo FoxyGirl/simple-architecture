@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 
 import { useFeatureFlag } from '~/libs/featureFlags';
 
+import { getIsFlowBlocked } from './utils/getIsFlowBlocked';
+
 import { FEATURE_FLAG, HOME_PATH } from '~/constants';
 
 /**
@@ -16,9 +18,11 @@ export const useFlowGuard = (isDraftMissing: boolean) => {
 
   const canBuyTicket = useFeatureFlag(FEATURE_FLAG.BUY_TICKET);
 
+  const isFlowBlocked = getIsFlowBlocked({ isDraftMissing, canBuyTicket });
+
   useEffect(() => {
-    if (isDraftMissing || !canBuyTicket) {
+    if (isFlowBlocked) {
       navigate(HOME_PATH, { replace: true });
     }
-  }, [canBuyTicket, isDraftMissing, navigate]);
+  }, [isFlowBlocked, navigate]);
 };

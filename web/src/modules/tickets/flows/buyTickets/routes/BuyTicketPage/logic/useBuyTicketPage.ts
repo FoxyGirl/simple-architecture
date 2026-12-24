@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 
@@ -10,6 +11,7 @@ import {
   selectPurchaseShowtimeId,
 } from '~/store/ticketPurchase';
 
+import { buildStepItems } from './utils/buildStepItems';
 import { getFlowStepMeta } from './utils/getFlowStepMeta';
 import { resolveFlowStep } from './utils/resolveFlowStep';
 
@@ -19,9 +21,10 @@ import { useStepNavigation } from './useStepNavigation';
 /**
  * The flow shell presenter: guards the draft show and the flow flag through
  * `useFlowGuard`, resolves the mounted step from the route, prepares the
- * header meta and delegates the Back/Next and step-rail navigation to
- * `useStepNavigation`. The purchase draft itself lives in the store, so the
- * shell survives the navigation between the step routes.
+ * header meta and the step-rail items, and delegates the Back/Next and
+ * step-rail navigation to `useStepNavigation`. The purchase draft itself
+ * lives in the store, so the shell survives the navigation between the step
+ * routes.
  */
 export const useBuyTicketPage = () => {
   const { pathname } = useLocation();
@@ -54,18 +57,22 @@ export const useBuyTicketPage = () => {
   const { backPath, nextPath, canGoNext, onBack, onNext, onSelectStep } =
     useStepNavigation({ step, showId, hasHall, hasShowtime, hasSeat });
 
+  // Memoized so the purely presentational rail keeps its memo between the
+  // shell re-renders that change neither the step nor the draft.
+  const stepItems = useMemo(
+    () => buildStepItems({ currentStep: step, hasHall, hasShowtime, hasSeat }),
+    [step, hasHall, hasShowtime, hasSeat],
+  );
+
   return {
     isDraftMissing,
-    step,
     overline,
     title,
     subhead,
     backPath,
     nextPath,
     canGoNext,
-    hasHall,
-    hasShowtime,
-    hasSeat,
+    stepItems,
     onBack,
     onNext,
     onSelectStep,

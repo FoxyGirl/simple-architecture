@@ -16,16 +16,13 @@ import styles from './BuyTicketPage.module.css';
 export const BuyTicketPage = memo(() => {
   const {
     isDraftMissing,
-    step,
     overline,
     title,
     subhead,
     backPath,
     nextPath,
     canGoNext,
-    hasHall,
-    hasShowtime,
-    hasSeat,
+    stepItems,
     onBack,
     onNext,
     onSelectStep,
@@ -41,13 +38,7 @@ export const BuyTicketPage = memo(() => {
         <p className={styles.subhead}>{subhead}</p>
       </header>
 
-      <StepIndicator
-        currentStep={step}
-        hasHall={hasHall}
-        hasShowtime={hasShowtime}
-        hasSeat={hasSeat}
-        onSelectStep={onSelectStep}
-      />
+      <StepIndicator items={stepItems} onSelectStep={onSelectStep} />
 
       <div className={styles.stepBody}>
         <Outlet />

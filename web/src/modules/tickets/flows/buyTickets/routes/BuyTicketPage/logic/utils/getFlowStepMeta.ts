@@ -1,3 +1,4 @@
+import { formatSeatCountLabel } from '~/modules/tickets/flows/buyTickets/utils/formatSeatCountLabel';
 import type { Show } from '~/types/show';
 import type { Cinema, SeatRef, Showtime } from '~/types/tickets';
 import { formatNetwork } from '~/utils/show-format/formatNetwork';
@@ -36,8 +37,7 @@ const SUBHEAD_BUILDERS: Record<
     `${show.name} · ${hall?.name ?? 'the selected hall'} — choose when you want to watch.`,
   [BUY_TICKET_STEP.SEAT]: ({ show, hall, showtime, selectedSeats }) => {
     const showtimeLabel = showtime === null ? '' : ` · ${showtime.label}`;
-    const count = selectedSeats.length;
-    const seatLabel = `${count} seat${count === 1 ? '' : 's'} selected`;
+    const seatLabel = formatSeatCountLabel(selectedSeats.length);
 
     return `${show.name} · ${hall?.name ?? 'the selected hall'}${showtimeLabel} — ${seatLabel}. Darkened seats are already taken.`;
   },

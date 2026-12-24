@@ -37,7 +37,9 @@ export const useShowList = ({
     (showId: number) => favoriteIds.includes(showId),
     [favoriteIds],
   );
-  const storedToggleFavorite = useFavoriteToggle(storedIsFavorite);
+  const storedToggleFavorite = useFavoriteToggle({
+    isFavorite: storedIsFavorite,
+  });
   const isPending = (showId: number) => pendingFavoriteIds.includes(showId);
 
   return {

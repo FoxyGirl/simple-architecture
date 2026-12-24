@@ -14,8 +14,7 @@ import { useCinemas } from '~/modules/tickets/flows/buyTickets/hooks/useCinemas'
 import { selectPurchaseShowtime } from '~/modules/tickets/flows/buyTickets/tasks/selectPurchaseShowtime';
 
 import { isReady } from '~/utils/request-state/isReady';
-import type { ShowtimeChipModel } from '../types';
-import { splitShowtimeLabel } from './utils/splitShowtimeLabel';
+import { buildShowtimeCards } from './utils/buildShowtimeCards';
 
 /**
  * The showtime-step presenter: the catalog (cache first) resolves the chosen
@@ -50,13 +49,12 @@ export const useShowtimeStep = () => {
     [hall, show],
   );
 
-  const showtimeCards = useMemo<ShowtimeChipModel[]>(
+  const showtimeCards = useMemo(
     () =>
-      (hall?.showtimes ?? []).map((showtime) => ({
-        id: showtime.id,
-        ...splitShowtimeLabel(showtime.label),
-        isSelected: showtime.id === selectedShowtimeId,
-      })),
+      buildShowtimeCards({
+        showtimes: hall?.showtimes ?? [],
+        selectedShowtimeId,
+      }),
     [hall, selectedShowtimeId],
   );
 

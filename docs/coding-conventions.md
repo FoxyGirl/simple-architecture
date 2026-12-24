@@ -9,21 +9,21 @@ compiler options live in `tsconfig.app.json` (the app) and `tsconfig.node.json`
 ### Where types live
 
 - MUST declare types in a `types.ts` file next to the code that owns them.
-  `src/types.ts` holds the app-wide TVmaze and backend response shapes, a
-  page's `types.ts` holds the types shared inside that page's directory.
+  `src/types.ts` holds the app-wide backend and upstream-API response shapes,
+  a page's `types.ts` holds the types shared inside that page's directory.
 - MUST NOT duplicate a type in several places — import it from its owner.
 - Component prop types are declared locally in the component file and are not
   exported; a component file exports the component only.
 - MUST declare every object shape as a `type` alias, never as an `interface`:
 
   ```ts
-  export type Show = {
+  export type Item = {
     id: number;
-    name: string;
+    title: string;
   };
   ```
 
-- Runtime constants stay in the `constants/` folder (`web/src/constants/`):
+- Runtime constants stay in the `constants/` folder (`src/constants/`):
   one file per meaning (`routes.ts`, `status.ts`, `featureFlags.ts`, …),
   all re-exported through its `index.ts` barrel, so consumers keep
   importing from `~/constants`. A union derived from a constant
@@ -49,8 +49,8 @@ compiler options live in `tsconfig.app.json` (the app) and `tsconfig.node.json`
   specifier onto a `.ts` file:
 
   ```ts
-  import type { Show } from '~/types';
-  import { useFavoriteToggle } from '~/hooks/useFavoriteToggle';
+  import type { Item } from '~/types';
+  import { useItemToggle } from '~/hooks/useItemToggle';
   import { STATUS } from './constants';
   ```
 
@@ -78,17 +78,16 @@ blocks are separated by a blank line and go in this order:
   a single visual unit.
 - The patterns live in `eslint/import-order.js` — extend that file when a new
   folder joins one of the blocks.
-- `web/src/main.tsx` disables the rule on purpose: `react-scan` must load
-  before `react`/`react-dom` to observe every render.
+- The app entry file MAY disable the rule when a diagnostic import must load
+  before `react`/`react-dom` — for example a render tracer that observes every
+  render.
 
 ### API layer
 
 - `src/libs/api/` owns all server communication — a public `index.ts` barrel
-  over a framework-agnostic `core/` (`configure.ts`, `errors.ts`,
-  `request.ts`, `beacon.ts`, `stream.ts`, `sseMessageSource.ts`: URL
-  building, JSON parsing, error normalization, the fire-and-forget beacon
-  send, the ref-counted push-message stream and its SSE transport). Its
-  public shapes live in the library's `types.ts`.
+  over a framework-agnostic `core/`: URL building, JSON parsing, error
+  normalization, the fire-and-forget beacon send and the ref-counted
+  push-message stream. Its public shapes live in the library's `types.ts`.
 - The library is app-agnostic and MUST NOT read `import.meta.env`: the app
   composes the base URL, the messages path and the event types once at boot
   in `App.tsx` through a single `configureApi` call. With the default empty
@@ -168,7 +167,9 @@ className={clsx(styles.chip, { [styles.chipActive]: isActive })}
 - Application source files MUST NOT exceed 120 lines of code.
 - When a file grows beyond this limit, consider splitting it into smaller modules with clear, cohesive responsibilities.
 - Prefer meaningful abstractions that improve readability, reusability, or separation of concerns over code compression.
-- Extract independent logic into dedicated hooks or utility functions when it improves code organization.
+- Code that qualifies as a utility MUST be extracted into a utility function — it MUST NOT stay inline in a View, Presenter or Task. Code qualifies as a utility when it is a pure computation: a deterministic result derived only from its inputs, with no side effects, no I/O and no React (no JSX, no hooks). The extracted function gets a name that states the intent, so the caller reads **what** it gets instead of **how** — this is the readability gain the rule exists for.
+- Extracted utilities MUST be placed per [Component Organization](component-organization.md): exclusive to a component → its `logic/utils/`; shared by several components → the nearest common `utils/`.
+- Extract independent React logic into dedicated hooks when it improves code organization.
 - MUST NOT introduce unnecessary abstractions, indirection, or additional files solely to meet the line limit.
 - Generated UI-kit components and third-party code are exempt from this constraint.
 
@@ -181,7 +182,7 @@ out of the box — no config needed.
 
 - One `Component.module.css` per component, next to the component file
   (`src/App/Layout/Layout.module.css`,
-  `src/modules/shows/routes/HomePage/HomePage.module.css`).
+  `src/modules/<module>/routes/<Page>/<Page>.module.css`).
 - Import it as the default export and use it via `className`:
 
   ```jsx
@@ -212,7 +213,7 @@ string concatenation:
 ```jsx
 import clsx from 'clsx';
 
-import styles from './ShowCard.module.css';
+import styles from './ItemCard.module.css';
 
 <div className={clsx(styles.dot, statusClass)} />;
 <div
@@ -243,41 +244,39 @@ import styles from './ShowCard.module.css';
 }
 ```
 
-- Token groups: colours (`--bg`, `--surface`, `--accent`, `--text-*`,
-  `--running`, `--star`, …), typography (`--font-display`, `--font-body`,
-  `--weight-*`, `--leading-*`), radius (`--radius-btn`, `--radius-card`, …),
-  layout (`--card-poster-aspect`, `--gutter`), spacing (`--space-2xs` …
-  `--space-xl`), elevation (`--shadow-card`, `--focus-ring`), motion
-  (`--duration-*`, `--ease-out`).
+- Token groups: colours, typography (`--font-display`, `--font-body`,
+  `--weight-*`, `--leading-*`), radius, layout, spacing (`--space-*`),
+  elevation, motion (`--duration-*`, `--ease-*`) — whatever the project's
+  design system defines in `src/styles/tokens.css`.
 - `src/App/App.css` imports `tokens.css` first — keep that import first, CSS
   requires it.
 
 ## Fonts
 
-Sora (display), Inter (body) and JetBrains Mono (code snippets) are
-self-hosted with the `@fontsource/*` packages: `src/App/App.css` imports only
-the weights the app uses (Sora and Inter 400/500/600/700, JetBrains Mono
-400/600) and Vite bundles the woff2 files into `dist/`, so no third-party
-font CDN is contacted at runtime. Use `var(--font-display)` for headings and
-`var(--font-body)` for everything else.
+Fonts are self-hosted with the `@fontsource/*` packages: the global
+stylesheet imports only the weights the app uses and the bundler ships the
+woff2 files, so no third-party font CDN is contacted at runtime. Use
+`var(--font-display)` for headings, `var(--font-body)` for everything else
+and the code-family token for snippets; the concrete families are design
+tokens owned by the project's design system.
 
 ## Import aliases
 
 Imports that cross directory boundaries MUST use an alias instead of a deep relative path.
 
-| Alias     | Target         | Example                                                        |
-| --------- | -------------- | -------------------------------------------------------------- |
-| `~`       | `web/src`      | `import { formatYear } from '~/utils/show-format/formatYear';` |
-| `@server` | `server/` root | `import { getCachedShows } from '@server/cache';`              |
+| Alias     | Target               | Example                                                  |
+| --------- | -------------------- | -------------------------------------------------------- |
+| `~`       | frontend `src/` root | `import { firstMatching } from '~/utils/firstMatching';` |
+| `@server` | `server/` root       | `import { getCachedItems } from '@server/cache';`        |
 
-- `~` is the frontend source root (`web/src`), so any file can cross folders
+- `~` is the frontend source root, so any file can cross folders
   with `~/...`. `@server` is the backend alias and always resolves to the
   `server/` workspace root, so a route folder such as
   `server/routes/search/` writes `'@server/cache'` and `'@server/types'`
   instead of `'../../cache'` and `'../../types'`.
 - Relative imports remain the default for files in the same directory or in a
   directly owned sibling component — and for a colocated `tests/` folder
-  importing the private files of the folder it covers (`'../shows'`).
+  importing the private files of the folder it covers (`'../helpers'`).
 - The frontend alias `~` is declared in `vite.config.ts` (`resolve.alias`) and
   MUST be mirrored in `vitest.config.ts`, `eslint.config.js` (alias resolver)
   and `tsconfig.app.json` (`compilerOptions.paths`, editor support).

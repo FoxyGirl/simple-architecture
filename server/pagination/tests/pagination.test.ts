@@ -6,6 +6,7 @@ import {
   clampPage,
   getPageCount,
   getPageShows,
+  parseAdvisoryPage,
 } from '../pagination';
 
 const show = (id: number): Show =>
@@ -33,5 +34,16 @@ describe('pagination helpers', () => {
     expect(clampPage(2, 3)).toBe(2);
     expect(clampPage(-5, 1)).toBe(1);
     expect(clampPage(999, 3)).toBe(3);
+  });
+
+  it('parses an advisory page query value', () => {
+    expect(parseAdvisoryPage('2')).toBe(2);
+  });
+
+  it('falls back to page 1 for absent or unparseable values', () => {
+    expect(parseAdvisoryPage(undefined)).toBe(1);
+    expect(parseAdvisoryPage('')).toBe(1);
+    expect(parseAdvisoryPage('abc')).toBe(1);
+    expect(parseAdvisoryPage(['2'])).toBe(1);
   });
 });

@@ -6,9 +6,7 @@ import {
   selectTotalCount,
 } from '~/store/shows';
 
-import { pluralize } from '~/utils/pluralize';
-
-import { ALL_GENRES } from '../../constants';
+import { buildResultsHeadLabels } from './utils/buildResultsHeadLabels';
 
 /**
  * The results-head presenter: it reads the served result and the applied
@@ -20,13 +18,5 @@ export const useResultsHead = () => {
   const genre = useSelector(selectSearchGenre);
   const queryEcho = useSelector(selectSearchQuery);
 
-  const showWord = pluralize(totalCount, 'show');
-  const countLabel = `${totalCount} ${showWord} found`;
-  const compactCountLabel = `${totalCount} ${showWord}`;
-  const resultsEcho = {
-    query: `for “${queryEcho}”`,
-    filter: genre === ALL_GENRES ? null : `filtered by ${genre}`,
-  };
-
-  return { countLabel, compactCountLabel, resultsEcho };
+  return buildResultsHeadLabels({ totalCount, genre, queryEcho });
 };

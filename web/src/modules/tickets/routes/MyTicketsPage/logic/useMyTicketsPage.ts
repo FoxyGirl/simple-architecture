@@ -12,6 +12,7 @@ import { fetchMyTickets } from './tasks/fetchMyTickets';
 import { isFailed } from '~/utils/request-state/isFailed';
 import { buildTicketCards } from './utils/buildTicketCards';
 import { getIsEmptyTickets } from './utils/getIsEmptyTickets';
+import { splitTicketCards } from './utils/splitTicketCards';
 
 import { FEATURE_FLAG, HOME_PATH } from '~/constants';
 
@@ -61,14 +62,8 @@ export const useMyTicketsPage = () => {
     [tickets, visitNow],
   );
 
-  // The split keeps the server order (soonest first) for upcoming visits and
-  // reverses the past ones, so the history reads most recent first.
-  const upcomingCards = useMemo(
-    () => ticketCards.filter((card) => !card.isPast),
-    [ticketCards],
-  );
-  const pastCards = useMemo(
-    () => ticketCards.filter((card) => card.isPast).reverse(),
+  const { upcomingCards, pastCards } = useMemo(
+    () => splitTicketCards(ticketCards),
     [ticketCards],
   );
 

@@ -1,5 +1,5 @@
 ---
-description: Create a Product Requirements Document (PRD) for a feature and save it in the features directory.
+description: Create a Product Requirements Document (PRD) for a feature and save it in the 'docs_features' directory.
 ---
 
 # PRD Generator
@@ -29,17 +29,17 @@ $ARGUMENTS
 
 - Translate the feature name into English.
 - Convert it to kebab-case.
-- Scan the `features` directory (if it exists) for existing files matching the pattern `^\d{3}-prd-.*\.md$`.
+- Scan the `docs_features` directory (if it exists) for existing files matching the pattern `^\d{3}-prd-.*\.md$`.
 - Determine the next sequential 3-digit number:
   - If no matching files exist, start with `001`.
   - Otherwise, find the highest existing number and increment it by 1, padding with leading zeros to 3 digits (e.g., `001` -> `002`).
 - Use the following naming convention:
 
-`features/{NNN}-prd-{feature-name}.md`
+`docs_features/{NNN}-prd-{feature-name}.md`
 
 - Check whether the target file already exists.
 - Never overwrite an existing PRD without explicit permission.
-- Create the `features` directory if it does not exist.
+- Create the `docs_features` directory if it does not exist.
 
 ### 4. Create the PRD
 

@@ -6,15 +6,10 @@ import {
   selectAnalyticsUsers,
 } from '~/store/analytics';
 
-import type { AnalyticsUserSummary } from '~/types/analytics';
-import { pluralize } from '~/utils/pluralize';
 import { isFailed } from '~/utils/request-state/isFailed';
-import { formatTime } from '~/utils/time/formatTime';
-import type { AnalyticsIdentityRow } from '../../types';
+import { buildIdentityRows } from './utils/buildIdentityRows';
 import { getHasUsers } from './utils/getHasUsers';
 import { getIsEmptyUserList } from './utils/getIsEmptyUserList';
-
-import { ANALYTICS_USER_KIND } from '~/constants';
 
 export type UserListPanelParams = {
   isUsersLoading: boolean;
@@ -39,23 +34,10 @@ export const useUserListPanel = ({
   const selectedUserId = useSelector(selectAnalyticsSelectedUserId);
   const [isAnonymousOpen, setIsAnonymousOpen] = useState(true);
 
-  const [userRows, anonymousRows] = useMemo(() => {
-    const toRow = (summary: AnalyticsUserSummary): AnalyticsIdentityRow => ({
-      id: summary.id,
-      label: summary.label,
-      metaLabel: `${summary.eventCount} ${pluralize(summary.eventCount, 'event')} · last ${formatTime(summary.lastEventAt)}`,
-      isSelected: summary.id === selectedUserId,
-    });
-
-    return [
-      users
-        .filter((summary) => summary.kind === ANALYTICS_USER_KIND.USER)
-        .map(toRow),
-      users
-        .filter((summary) => summary.kind === ANALYTICS_USER_KIND.ANONYMOUS)
-        .map(toRow),
-    ];
-  }, [users, selectedUserId]);
+  const { userRows, anonymousRows } = useMemo(
+    () => buildIdentityRows({ users, selectedUserId }),
+    [users, selectedUserId],
+  );
 
   const onToggleAnonymous = useCallback(
     () => setIsAnonymousOpen((open) => !open),

@@ -56,16 +56,16 @@ Every component directory MUST publish its component through an `index.ts`
 barrel file. The barrel is the public surface of the directory.
 
 - Every component directory MUST contain an `index.ts` that re-exports the
-  component: `export { ShowCard } from './ShowCard.tsx';`.
+  component: `export { ItemCard } from './ItemCard.tsx';`.
 - The barrel file MUST be named `index.ts` — not `index.tsx`.
 - Consumers MUST import a component from its directory
-  (`import { ShowCard } from './ShowCard';`) and MUST NOT reach into the files
-  inside it (`./ShowCard/ShowCard`).
+  (`import { ItemCard } from './ItemCard';`) and MUST NOT reach into the files
+  inside it (`./ItemCard/ItemCard`).
 - Utility folders (`utils/`, `logic/utils/`) and task folders (`logic/tasks/`
   or a shared `tasks/`) are the exception to the directory-import rule: they
   MUST NOT contain an `index.ts`, and consumers import their files directly:
   `import { resolveSelection } from '../utils/selection';`,
-  `import { fetchShowsPage } from './tasks/fetchShowsPage';`.
+  `import { fetchItemsPage } from './tasks/fetchItemsPage';`.
 - The barrel of a component directory MUST export the component only.
   Presenters (`use<Component>.ts`), styles, constants and helper modules stay
   private to their directory.
@@ -171,6 +171,7 @@ barrel file. The barrel is the public surface of the directory.
 - Tasks shared by multiple components MUST be placed in the `tasks/` folder at their nearest common ancestor level.
 - Pure utility functions used exclusively by a component MUST be placed in its `logic/utils/` folder.
 - Pure utility functions shared by multiple components MUST be placed in the nearest appropriate `utils/` folder.
+- Logic that qualifies as a pure utility MUST NOT remain inline in a component, Presenter or Task — it MUST be extracted to a `utils/` folder per the placement rules above (criteria: [Coding Conventions](coding-conventions.md#file-size-and-modularity)).
 - Purely presentational components MUST NOT have an unnecessary `logic/` folder.
 - Components without a Presenter MUST receive all required data, values, and handlers through props.
 - A component's `index.ts` MUST export its View only. Internal implementation details MUST remain private.
@@ -202,15 +203,20 @@ removed.
 
 When the app outgrows a single flat `routes/` + `components/` root, screens
 and their reusable code MAY be grouped into domain modules under
-`src/modules/<module>/` (e.g. `shows`, `auth`, `admin`). A module is a
-grouping level, not a component: it has no View, no Presenter, no barrel and
-no `logic/` folder, and it is built from the same kind-named folders:
+`src/modules/<module>/` (e.g. `catalog`, `auth`, `admin`). A module is a
+grouping level, not a component: the module folder itself has no View, no
+Presenter, no `logic/` and no `index.ts`, and it is built from the same
+kind-named folders:
 
 - `routes/` — the module's screens, each one a component directory named
   after the route it serves;
 - `components/` — components reused by several screens of the module;
 - `hooks/` — Presenter-level hooks reused by several descendants;
 - `tasks/` — Tasks reused by several descendants of the module;
+- `features/` — self-contained cross-cutting functionalities (trigger API +
+  behavior + optional UI outlet) consumed by several screens of the module,
+  each published through its own `index.ts`; a mere reusable component
+  belongs in `components/` instead;
 - `utils/`, `constants.ts` — helpers and constants shared inside the module,
   imported directly from their files.
 
@@ -226,7 +232,7 @@ Ownership rules:
 - Components reused across modules follow the existing scope rule: they move
   to `src/ui-kit/` only when they are presentational and project-wide.
 - The route table (`App/Routes/`) is the only place outside a module that
-  imports module barrels.
+  imports the barrels (`index.ts`) of the module's screens.
 
 ### Flows (multi-screen scenarios)
 
@@ -266,8 +272,8 @@ never from a file inside it.
 - Every HTTP route MUST live in its own folder under `routes/`, named after the
   route (e.g. `routes/search/`).
 - A route folder MUST expose its Express router through `index.ts`; the router
-  module (`<route>.ts`) and the route's private helpers (e.g. `shows.ts`) stay
-  inside the folder and MUST NOT be imported from outside it.
+  module (`<route>.ts`) and the route's private helpers stay inside the folder
+  and MUST NOT be imported from outside it.
 - Helpers used exclusively by one route MUST reside in that route's folder;
   helpers reused by several routes MUST move to the nearest common ancestor's
   folder.
@@ -275,10 +281,11 @@ never from a file inside it.
 - `app.ts` is the single composition point: it creates the Express app and
   mounts the routers from `routes/` under `/api`. Route handlers MUST NOT be
   defined in `app.ts`.
-- Backend modules shared by several routes (e.g. `cache/`, `tvmaze/`) MUST have
-  their own folder with an `index.ts` barrel exposing their public API.
-- Shared TVmaze API shapes stay in `server/types.ts`; types owned by a single
-  route live in that route's folder.
+- Backend modules shared by several routes (e.g. `cache/`, an upstream-API
+  client) MUST have their own folder with an `index.ts` barrel exposing their
+  public API.
+- Shared upstream-API and response shapes stay in `server/types.ts`; types
+  owned by a single route live in that route's folder.
 - An import that leaves the importing file's own folder MUST use the
   `@server` alias for the `server/` root (`'@server/cache'`,
   `'@server/types'`), never a deep relative climb (`'../../cache'`). Imports
@@ -288,8 +295,4 @@ never from a file inside it.
 - Tests follow the frontend rule: each folder keeps the suite for its own code
   in a `tests/` subfolder (e.g. `server/routes/search/tests/`), and suites that
   drive the whole exported app live in `server/tests/`. A colocated suite MAY
-  import the private files of the folder it covers (`'../shows'`).
-
-```
-
-```
+  import the private files of the folder it covers (`'../helpers'`).

@@ -2,6 +2,8 @@ import { useCallback, useMemo, useState } from 'react';
 
 import { useFavoriteToggle } from '~/modules/shows/hooks/useFavoriteToggle';
 
+import { getIdsWith } from '~/modules/shows/utils/getIdsWith';
+import { getIdsWithout } from '~/modules/shows/utils/getIdsWithout';
 import type { Show } from '~/types/show';
 import type { RemovedMarking } from '../types';
 
@@ -42,7 +44,9 @@ export const useSoftRemoval = (shows: Show[]) => {
   const markRemoved = useCallback(
     (show: Show, wasFavorite: boolean) => {
       updateRemovedIds((ids) =>
-        wasFavorite ? [...ids, show.id] : ids.filter((id) => id !== show.id),
+        wasFavorite
+          ? getIdsWith({ ids, id: show.id })
+          : getIdsWithout({ ids, id: show.id }),
       );
     },
     [updateRemovedIds],
@@ -51,7 +55,9 @@ export const useSoftRemoval = (shows: Show[]) => {
   const revertRemoval = useCallback(
     (show: Show, wasFavorite: boolean) => {
       updateRemovedIds((ids) =>
-        wasFavorite ? ids.filter((id) => id !== show.id) : [...ids, show.id],
+        wasFavorite
+          ? getIdsWithout({ ids, id: show.id })
+          : getIdsWith({ ids, id: show.id }),
       );
     },
     [updateRemovedIds],

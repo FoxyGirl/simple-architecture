@@ -1,6 +1,7 @@
 import { Router, type Request, type Response } from 'express';
 
 import { parseSessionCookie, resolveSessionEmail } from '@server/auth';
+import { parseAdvisoryPage } from '@server/pagination';
 import type { Show } from '@server/types';
 import {
   addFavorite,
@@ -34,15 +35,6 @@ const requireEmail = (req: Request, res: Response): string | null => {
   }
 
   return email;
-};
-
-// Page is advisory: an absent or unparseable value falls back to page 1,
-// and the storage helper clamps it into [1, pageCount] — the search
-// route's pattern.
-const parsePage = (value: unknown): number => {
-  const requested = Number.parseInt(typeof value === 'string' ? value : '', 10);
-
-  return Number.isNaN(requested) ? 1 : requested;
 };
 
 // Recorded decision: the accepted snapshot is validated by identity — a
@@ -87,7 +79,9 @@ favoritesRouter.get('/favorites', (req, res) => {
   const email = requireEmail(req, res);
   if (email === null) return;
 
-  res.json(getFavoritesListPage(email, parsePage(req.query.page)));
+  // Page is advisory: an absent or unparseable value falls back to page 1,
+  // and the storage helper clamps it into [1, pageCount].
+  res.json(getFavoritesListPage(email, parseAdvisoryPage(req.query.page)));
 });
 
 favoritesRouter.delete('/favorites/:id', (req, res) => {

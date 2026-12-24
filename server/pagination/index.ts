@@ -3,4 +3,5 @@ export {
   clampPage,
   getPageCount,
   getPageShows,
+  parseAdvisoryPage,
 } from './pagination';

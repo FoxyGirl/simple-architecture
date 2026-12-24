@@ -116,7 +116,10 @@ for implementing and modifying the application.
 documentation.**
 
 - [Architecture](docs/architecture.md) — application architecture,
-  View/Presenter pattern, component responsibilities, and data flow.
+  VIPER pattern, component responsibilities, and data flow.
+- [App Structure](docs/app-structure.md) — the App shell composition root,
+  domain modules, multi-screen flows, cross-cutting features, and the
+  shared libs.
 - [Component Organization](docs/component-organization.md) —
   component directory structure, ownership, reuse rules.
 - [Coding Conventions](docs/coding-conventions.md) —

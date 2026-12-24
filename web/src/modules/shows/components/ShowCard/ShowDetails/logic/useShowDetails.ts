@@ -6,14 +6,12 @@ import {
 } from '~/libs/analytics';
 import { useFeatureFlag } from '~/libs/featureFlags';
 
-import { formatCountry } from '~/utils/show-format/formatCountry';
 import { formatSummary } from '~/utils/show-format/formatSummary';
-import type { ShowDetailsProps, WebChannelDetails } from '../types';
+import type { ShowDetailsProps } from '../types';
+import { buildWebChannelDetails } from './utils/buildWebChannelDetails';
 import { getDetailsSummary } from './utils/getDetailsSummary';
 
 import { FEATURE_FLAG } from '~/constants';
-
-const NO_DATA = '—';
 
 type UseShowDetailsParams = Pick<
   ShowDetailsProps,
@@ -39,12 +37,7 @@ export const useShowDetails = ({
   const [isWebChannelOpen, setIsWebChannelOpen] = useState(false);
 
   const formattedSummary = isDetailsOpen ? formatSummary(summary) : '';
-  const preparedWebChannel: WebChannelDetails = {
-    name: webChannel?.name ?? NO_DATA,
-    country: formatCountry(webChannel?.country),
-    site: webChannel?.officialSite ?? '',
-    hasSite: Boolean(webChannel?.officialSite),
-  };
+  const preparedWebChannel = buildWebChannelDetails({ webChannel });
 
   const openDetails = () => {
     trackShowDetailsOpen({ id: showId, name: showName });

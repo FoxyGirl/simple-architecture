@@ -16,9 +16,12 @@ import type { RootState } from '~/store/types';
 import { fetchHallSeats } from '~/modules/tickets/flows/buyTickets/tasks/fetchHallSeats';
 import { togglePurchaseSeat } from '~/modules/tickets/flows/buyTickets/tasks/togglePurchaseSeat';
 
+import { formatSeatCountLabel } from '~/modules/tickets/flows/buyTickets/utils/formatSeatCountLabel';
 import type { SeatRef } from '~/types/tickets';
 import { isReady } from '~/utils/request-state/isReady';
 import { buildSeatRows } from './utils/buildSeatRows';
+import { findSeatCell } from './utils/findSeatCell';
+import { getIsSeatSelected } from './utils/getIsSeatSelected';
 import { getIsSeatStepEmpty } from './utils/getIsSeatStepEmpty';
 
 /**
@@ -62,16 +65,11 @@ export const useSeatStep = () => {
 
   const onSelectSeat = useCallback(
     (seat: SeatRef) => {
-      const cell = seats?.find(
-        (entry) => entry.row === seat.row && entry.number === seat.number,
-      );
+      const cell = findSeatCell(seats, seat);
 
       if (cell === undefined || cell.occupied) return;
 
-      const isSelected = !selectedSeats.some(
-        (selected) =>
-          selected.row === cell.row && selected.number === cell.number,
-      );
+      const isSelected = !getIsSeatSelected(selectedSeats, cell);
 
       togglePurchaseSeat({ row: cell.row, number: cell.number });
 
@@ -91,8 +89,7 @@ export const useSeatStep = () => {
     () => buildSeatRows(seats ?? [], selectedSeats),
     [seats, selectedSeats],
   );
-  const selectedCount = selectedSeats.length;
-  const selectionLabel = `${selectedCount} seat${selectedCount === 1 ? '' : 's'} selected`;
+  const selectionLabel = formatSeatCountLabel(selectedSeats.length);
   const isError = seatMapError !== null;
 
   return {

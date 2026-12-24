@@ -2,17 +2,14 @@ import clsx from 'clsx';
 import { Check } from 'lucide-react';
 import { memo } from 'react';
 
-import type { BuyTicketStep } from '~/constants';
+import type { StepIndicatorItem } from './types';
 
-import { useStepIndicator } from './logic/useStepIndicator';
+import type { BuyTicketStep } from '~/constants';
 
 import styles from './StepIndicator.module.css';
 
 type StepIndicatorProps = {
-  currentStep: BuyTicketStep;
-  hasHall: boolean;
-  hasShowtime: boolean;
-  hasSeat: boolean;
+  items: StepIndicatorItem[];
   onSelectStep: (step: BuyTicketStep) => void;
 };
 
@@ -21,24 +18,11 @@ type StepIndicatorProps = {
  * completed steps checked, the current step accented and the upcoming steps
  * muted. Every other item is a navigation button; the steps after the first
  * incomplete one are disabled, like the shell's Next button, so the flow
- * cannot be skipped ahead. The state of every item arrives prepared from the
- * presenter.
+ * cannot be skipped ahead. Purely presentational: the state of every item
+ * arrives prepared through props from the shell presenter's `buildStepItems`.
  */
 export const StepIndicator = memo(
-  ({
-    currentStep,
-    hasHall,
-    hasShowtime,
-    hasSeat,
-    onSelectStep,
-  }: StepIndicatorProps) => {
-    const items = useStepIndicator({
-      currentStep,
-      hasHall,
-      hasShowtime,
-      hasSeat,
-    });
-
+  ({ items, onSelectStep }: StepIndicatorProps) => {
     return (
       <ol className={styles.steps} aria-label="Purchase steps">
         {items.map((item) => {

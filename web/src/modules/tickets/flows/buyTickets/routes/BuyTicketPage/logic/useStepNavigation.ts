@@ -2,9 +2,9 @@ import { useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { getBuyTicketStepPath } from '~/utils/buy-ticket-state/getBuyTicketStepPath';
-import { getIsStepDisabled } from '../StepIndicator/logic/utils/getIsStepDisabled';
 import { getAdjacentFlowStepPath } from './utils/getAdjacentFlowStepPath';
 import { getCanGoNext } from './utils/getCanGoNext';
+import { getIsStepDisabled } from './utils/getIsStepDisabled';
 
 import type { BuyTicketStep } from '~/constants';
 import { FLOW_STEPS } from '~/modules/tickets/flows/buyTickets/constants';

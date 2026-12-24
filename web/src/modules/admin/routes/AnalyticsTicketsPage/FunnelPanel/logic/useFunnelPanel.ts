@@ -5,6 +5,7 @@ import { selectAnalyticsFunnel } from '~/store/analytics';
 
 import { pluralize } from '~/utils/pluralize';
 import { buildFunnelRows } from '../../logic/utils/buildFunnelRows';
+import { buildStoppedRows } from '../../logic/utils/buildStoppedRows';
 import { getHasFunnel } from '../../logic/utils/getHasFunnel';
 import { getIsEmptyFunnel } from '../../logic/utils/getIsEmptyFunnel';
 import type { FunnelRow, FunnelStatRow } from '../../types';
@@ -56,17 +57,13 @@ export const useFunnelPanel = ({
     }));
   }, [funnel]);
 
-  const stoppedRows = useMemo<FunnelStatRow[]>(() => {
-    if (funnel === null) return [];
-
-    const labels = new Map(stageRows.map((row) => [row.stage, row.label]));
-
-    return funnel.stoppedAt.map((entry) => ({
-      key: entry.stage,
-      label: labels.get(entry.stage) ?? entry.stage,
-      value: `${entry.attempts} ${pluralize(entry.attempts, 'attempt')}`,
-    }));
-  }, [funnel, stageRows]);
+  const stoppedRows = useMemo<FunnelStatRow[]>(
+    () =>
+      funnel === null
+        ? []
+        : buildStoppedRows({ stoppedAt: funnel.stoppedAt, stageRows }),
+    [funnel, stageRows],
+  );
 
   const errorReasonRows = useMemo<FunnelStatRow[]>(
     () =>

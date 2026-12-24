@@ -1,9 +1,14 @@
-# Shared Libraries (`web/src/libs/`)
+# Shared Libraries (`src/libs/`)
 
 A **lib** is a reusable infrastructure capability that owns a transport or
 browser-API detail so the application never touches it directly. Its `core/`
 is app-agnostic; its `adapters/` layer adapts the capability to the current
-project. Every lib in `web/src/libs/` MUST comply with the rules below.
+project. Every lib in `src/libs/` MUST comply with the rules below.
+
+Each project documents its own lib inventory in this section — one row per
+lib with its name, the capability it owns and its public API — so consumers
+find the entry points without reading the source. The rules that follow are
+project-agnostic.
 
 | Lib                 | Capability                                                                      | Public API                                                                                                                                       |
 | ------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -12,6 +17,23 @@ project. Every lib in `web/src/libs/` MUST comply with the rules below.
 | `featureFlags`      | Live feature-flag store fed by server messages                                  | `useFeatureFlag`, `applyFeatureFlags`                                                                                                            |
 | `keyboardManager`   | Global keydown handling (last-mounted wins)                                     | `useKeyboard`                                                                                                                                    |
 | `breakpointManager` | Responsive breakpoints over `matchMedia`                                        | `useIsDesktop`, `useCurrentWidthLabel`, `getCurrentWidth`, `configureBreakpoints`, `getBreakpoints`, `resetBreakpoints`                          |
+
+Project rules that extend the generic contract for a specific lib are
+documented under the table — for `analytics`:
+
+- The event catalog (`adapters/events.ts`) is the single source of the event
+  names — an event-name string literal MUST NOT appear anywhere else in the
+  app source (the app-agnostic `core/` kernel excepted, where the names are
+  arbitrary fixture strings).
+- Tracking is fire-and-forget: it MUST NOT affect operation outcomes, show
+  toasts or block rendering — a failing transport changes no UI behavior.
+- Analytics viewer pages — the raw-event viewer and the aggregate funnels —
+  read the collected data back through the regular Task/Entity/Presenter
+  flow; access is limited to the authorized viewer role, a client-side UX
+  gate that the backend re-enforces as the source of truth.
+- A funnel page of a flag-gated scenario additionally follows that flag and
+  redirects home while the flag is off; the aggregate endpoint itself does
+  not depend on the flag.
 
 ## What belongs in a lib
 
@@ -36,7 +58,7 @@ project. Every lib in `web/src/libs/` MUST comply with the rules below.
 ## Directory structure
 
 Every lib lives in its own folder under `web/src/libs/`, named in camelCase
-after the capability (`api`, `keyboardManager`).
+after the capability (`api`, `keyboardManager`,`analytics`).
 
 ```
 libs/
@@ -73,7 +95,8 @@ The barrel at the lib root is the public surface of the library.
 
 - MUST contain re-exports only — never logic.
 - MUST export everything consumers need and nothing more: internal building
-  blocks stay private (`breakpointManager` publishes `useIsDesktop` but keeps
+  blocks stay private — a generic hook that a specific published hook composes
+  from, a listener-registration helper behind the hook's API (E.g. `breakpointManager` publishes `useIsDesktop` but keeps
   `useMatches` internal; `keyboardManager` publishes `useKeyboard` and keeps
   `addCallback` private).
 - MUST re-export the public types with `export type { ... } from './types'`
@@ -83,7 +106,7 @@ The barrel at the lib root is the public surface of the library.
   (`import { requestJson } from '~/libs/api';`) and MUST NOT reach into
   files inside it (`~/libs/api/core/request`).
 - The single documented exception is a published test harness
-  (`~/libs/featureFlags/adapters/tests/useFeatureFlagHarness`): a harness that
+  (a `use<Name>Harness` under `adapters/tests/`): a harness that
   consumers' suites need MAY be imported by its full path.
 
 ## `core/` — framework-agnostic kernel
@@ -99,20 +122,16 @@ The barrel at the lib root is the public surface of the library.
 - A write-only lib is the documented exception (`analytics`): with no read
   surface there is no `subscribe`/`getSnapshot` pair — its core owns a
   bounded event queue and the batching around it (threshold + interval
-  flushes through the injected transport, `pagehide` flushed through the
-  injected beacon transport), and transport errors are swallowed instead of
-  being normalized into a readable state. It owns no network detail at all:
-  both transports arrive through the configuration seam and the app wires
-  them to the `api` lib at boot (`requestJson` for the batches,
-  `sendBeaconJson` for `pagehide`); a refused or unavailable beacon falls
-  back to the regular transport with the same batch, and the app composes
-  that transport with `keepalive` so the fallback survives the teardown as
-  well. Reaching the queue
-  bound flushes the accumulated batch and starts a fresh queue, so an
-  overflow costs an extra send instead of dropped events; while the
-  transport is inert the bound drops the incoming event instead, and
-  nothing is ever evicted from the queue. Its `adapters/` still exist and
-  hold the project-facing event catalog, attribution and typed helpers.
+  flushes through the injected transport, the page-teardown flush through
+  the injected beacon transport), and transport errors are swallowed instead
+  of being normalized into a readable state. It owns no network detail at
+  all: both transports arrive through the configuration seam and the app
+  wires them to the `api` lib at boot. Reaching the queue bound flushes the
+  accumulated batch and starts a fresh queue, so an overflow costs an extra
+  send instead of dropped events; while the transport is inert the bound
+  drops the incoming event instead, and nothing is ever evicted from the
+  queue. Its `adapters/` still exist and hold the project-facing event
+  catalog, attribution and typed helpers.
 - MUST own every low-level detail of its domain: `fetch`,
   `navigator.sendBeacon`, URL building and the message-stream transport
   (`api`), the `window` keydown listener (`keyboardManager`), `matchMedia`
@@ -121,14 +140,15 @@ The barrel at the lib root is the public surface of the library.
   first subscription and released on the last unsubscribe — one keydown
   listener, one message-source connection, one `MediaQueryList` store per
   query.
-- SHOULD validate configuration input and fail loudly on misuse
-  (`configureBreakpoints` throws on non-ascending values, `configureAnalytics`
-  on an empty endpoint or a non-positive batching value).
+- SHOULD validate configuration input and fail loudly on misuse — a
+  `configure<Lib>` call throws on values that would silently break the lib
+  (an empty endpoint, a non-positive batching value, a non-ascending numeric
+  range).
 - Malformed external input MUST be ignored, never thrown into consumers: the
-  last good state survives a bad payload (`parseFlags` returns `null` on
+  last good state survives a bad payload (a parser returns `null` on
   invalid JSON, and the snapshot is untouched).
 - MAY expose an internal barrel for its own adapters
-  (`keyboardManager/core/index.ts`); that barrel is still private to the lib.
+  (`<libName>/core/index.ts`); that barrel is still private to the lib.
 
 ## `adapters/` — project adapter layer
 
@@ -136,31 +156,51 @@ Adapters adapt the app-agnostic core to the current project: they bind the
 lib to React, to the project's composition seams and to its conventions.
 They are the only lib layer that MAY know project specifics.
 
+The adapter rules are written in React terms (hooks, `useSyncExternalStore`).
+In another project following Simple Architecture, the adapters layer MAY bind
+the core to that project's framework instead — Vue composables, Svelte
+reactive state, Angular services over signals or RxJS — mapping the hook
+rules onto that framework's subscription and reactivity primitives, while
+the contract stays identical: adapters are the only layer that knows the
+project, and the core stays framework-neutral. In this repository, React is
+mandatory.
+
 - MAY contain React hooks named `use<Name>`, one per file, when the lib
   exposes a React surface.
-- Hooks MUST bind the core store to React with `useSyncExternalStore`: a
-  stable `subscribe` (module-level or wrapped in `useCallback`), a snapshot
-  getter delegating to core, and a `getServerSnapshot` for safe hydration.
+- A store-facing hook MUST bind the core store to React with
+  `useSyncExternalStore`: a stable `subscribe` (module-level or wrapped in
+  `useCallback`), a snapshot getter delegating to core, and a
+  `getServerSnapshot` for safe hydration.
+- A listener-style hook — a lib with no read surface — uses
+  `useSyncExternalStore` purely as a subscription-lifecycle primitive: a
+  stable `subscribe` around the core registration and a constant snapshot
+  that never triggers a re-render. The server getter MAY be omitted — there
+  is no read surface to hydrate; add it back if server rendering is ever
+  introduced. React owns subscribe/cleanup, so the core's ref-counted
+  resource is released exactly on unmount or when a subscription input
+  changes (`keyboardManager`'s `useKeyboard`).
 - MAY contain non-hook helpers and project catalogs next to the hooks
-  (`getCurrentWidthLabel`, `createDebouncer`, `ANALYTICS_EVENT`).
-- MAY contain the basic business logic required to adapt the capability to
-  the project (the event catalog, attribution stamping, payload shapes);
-  deep domain logic — pages, flows, scenario rules — MUST stay in Tasks. An
-  adapter only binds, defaults, narrows and shapes what core provides
-  (`useFeatureFlag` maps `undefined` to `false`; the analytics `track` stamps
-  attribution and delegates to `trackEvent`).
+  (a display-label formatter, a debouncer factory, the event catalog).
+- An adapter only binds, defaults, narrows and shapes what core provides
+  (a flag hook maps undefined to false; a track* helper stamps
+  attribution and delegates to the core's trackEvent).
 - MUST NOT touch browser APIs directly — browser plumbing stays in core
   (`matchMedia`, keydown, `sendBeacon`); an adapter consumes it.
 - MUST NOT import app code (`store/`, `routes/`, `components/`,
   `src/types.ts`) or another lib: the project-dependent parts arrive through
-  configuration seams — the app injects `getSessionEmail` into
+  configuration seams — the app injects a session-identity reader into
   `configureAnalytics`, and the adapter reads it through the internal config
   getter, so the lib stays testable without the store.
-- MUST NOT hold state that core owns; a callback that changes identity on
-  every render SHOULD be kept fresh through a ref so the subscription does
-  not churn (`useKeyboard` wraps the callback in `wrappedCallback.current`).
-- MAY compose another adapter of the same lib (`useIsDesktop` builds on
-  `useMatches`); MUST NOT import adapters of other libs.
+- MUST NOT hold state that core owns — no adapter-local `useState` copy of
+  the core snapshot, config or listener set; the adapter reads core only
+  through `subscribe`/`getSnapshot`.
+- SHOULD keep a consumer callback that is recreated on every render in a
+  `useRef`, updated each render, and subscribe through a stable wrapper
+  reading `ref.current` — otherwise the effect re-subscribes every render
+  and the core releases and re-acquires its ref-counted browser resource
+  (the `useKeyboard` listener-style hook does exactly this).
+- MAY compose another adapter of the same lib (a specific hook builds on a
+  generic internal one); MUST NOT import adapters of other libs.
 
 ## Configuration seam
 
@@ -188,8 +228,11 @@ expose a configuration seam instead of reading the environment itself.
 - An injectable factory in the config (`createMessageSource`) is the test
   seam: suites replace the transport (SSE, WebSocket, GraphQL) without
   touching the network.
-- Reconfiguring after consumers have subscribed SHOULD warn
-  (`configureBreakpoints` logs that mounted hooks keep the previous values).
+- Reconfiguring after consumers have subscribed SHOULD warn when the
+  mounted subscriptions captured the config at subscribe time — they keep
+  the previous values until remount (`configureBreakpoints` logs exactly
+  that). Values re-read at call time need no warning: the next call picks
+  them up.
 
 ## Types
 
@@ -200,7 +243,7 @@ expose a configuration seam instead of reading the environment itself.
   (`AnalyticsEventName` from `ANALYTICS_EVENT`) — `types.ts` sits below the
   adapters and cannot import upwards.
 - MUST be `type` aliases, never `interface`; unions MUST be derived from
-  constants (`WidthLabel` from `LABELS`), per
+  constants (a status union from its `STATUS` constant), per
   [Coding Conventions](coding-conventions.md).
 - A transport contract MUST be declared as the minimal structural type the
   core actually uses (`ServerMessageSource`: one `subscribe`, one `close`),
@@ -215,8 +258,8 @@ expose a configuration seam instead of reading the environment itself.
   the other way: core MUST NOT import adapters, and no lib file MUST import
   app code (`store/`, `routes/`, `components/`, `src/types.ts`) or another lib.
 - Project-dependent values reach the lib only through configuration seams:
-  the app injects `getSessionEmail` into `configureAnalytics` and the
-  analytics adapter reads it through the internal config getter — no lib
+  the app injects a session-identity reader into `configureAnalytics` and
+  the adapter reads it through the internal config getter — no lib
   file imports the store.
 - MUST NOT depend on Redux, the Router or the notification layer.
 - Imports inside a lib are relative (`../core/flagsStore`, `../types`);
@@ -225,8 +268,8 @@ expose a configuration seam instead of reading the environment itself.
   composition at boot: `App.tsx` configures the API base URL, the message
   path and the event types in one `configureApi` call, injects the analytics
   transports built on the api lib (`requestJson`, `sendBeaconJson`) through
-  `configureAnalytics`, and the featureFlags store is fed by the app's
-  message-routing Tasks.
+  `configureAnalytics`, and the live stores (for example a feature-flag
+  store) are fed by the app's message-routing Tasks.
 
 ## Error handling
 
@@ -253,13 +296,13 @@ expose a configuration seam instead of reading the environment itself.
   subfolder (`core/tests/`, `adapters/tests/`), matching the repo-wide rule.
 - Fakes and setup/teardown live in `<name>Harness.ts` files inside `tests/`;
   suites import the harness, never rebuild fakes inline.
-- Module-scope state MUST be reset between tests through the lib's reset
-  seams (`resetApi`, `resetFlagsStore`, `resetBreakpoints`, `resetAnalytics`)
-  — a harness setup SHOULD call them before configuring.
+- Module-scope state MUST be reset between tests through each lib's reset
+  seam (`reset<Lib>` — `resetApi`, `resetAnalytics`, …) — a harness setup
+  SHOULD call them before configuring.
 - Core suites MUST run without React (plain calls against the happy-dom
   browser APIs); hook adapter suites use `renderHook` and flush updates
   inside `act`, helper adapter suites call the helpers directly.
 - A harness consumers need MAY be published as a test seam — the only deep
-  import allowed into a lib (`useFeatureFlagHarness`).
+  import allowed into a lib (a published `use<Name>Harness`).
 - The 120-line file limit of [Coding Conventions](coding-conventions.md)
   applies to lib files as well.

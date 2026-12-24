@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { AnalyticsEvent } from '../../types';
+
 import { configureAnalytics, resetAnalytics } from '../../core/configure';
 import { flushAnalytics } from '../../core/flush';
-import type { AnalyticsEvent } from '../../types';
 import { ANALYTICS_EVENT } from '../events';
 import { trackPageView } from '../track';
 

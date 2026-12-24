@@ -3,10 +3,6 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import type { Show } from '~/types/show';
 
-import { analyticsReducer } from '../../analytics';
-import { featureFlagsReducer } from '../../featureFlags';
-import { showsReducer } from '../../shows';
-import { sessionReducer } from '../../session';
 import {
   clearFavorites,
   favoritesReducer,
@@ -17,6 +13,12 @@ import {
   selectFavoritesCount,
   selectFavoritesPage,
 } from '..';
+import { analyticsReducer } from '../../analytics';
+import { featureFlagsReducer } from '../../featureFlags';
+import { sessionReducer } from '../../session';
+import { showsReducer } from '../../shows';
+import { ticketPurchaseReducer } from '../../ticketPurchase';
+import { ticketsReducer } from '../../tickets';
 
 const createTestStore = () =>
   configureStore({
@@ -26,6 +28,8 @@ const createTestStore = () =>
       shows: showsReducer,
       session: sessionReducer,
       analytics: analyticsReducer,
+      ticketPurchase: ticketPurchaseReducer,
+      tickets: ticketsReducer,
     },
   });
 

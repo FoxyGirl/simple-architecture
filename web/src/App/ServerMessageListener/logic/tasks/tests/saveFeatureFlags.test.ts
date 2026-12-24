@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { SERVER_MESSAGE_TYPE } from '~/constants';
 import type { ServerMessage } from '~/libs/api';
 import { applyFeatureFlags } from '~/libs/featureFlags';
+
+import { SERVER_MESSAGE_TYPE } from '~/constants';
 
 import { saveFeatureFlags } from '../saveFeatureFlags';
 

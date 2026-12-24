@@ -4,14 +4,22 @@ export type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
 /**
  * The options of `requestJson`: the HTTP method (default GET), a JSON body —
  * any defined value is serialized with the matching content type — the query
- * parameters appended to the path, and the abort signal. The request layer
- * also accepts a bare `AbortSignal` where a caller only needs cancellation.
+ * parameters appended to the path, the abort signal and the `keepalive`
+ * request flag. The request layer also accepts a bare `AbortSignal` where a
+ * caller only needs cancellation.
  */
 export type RequestJsonOptions = {
   method?: HttpMethod;
   body?: unknown;
   params?: QueryParam[];
   signal?: AbortSignal;
+  /**
+   * Sets `keepalive` on the underlying `fetch` (default off): the request
+   * outlives the document teardown, so a `pagehide` sender that cannot use
+   * the beacon can still deliver. Browsers cap keepalive bodies (~64 KiB per
+   * origin), so it stays off for ordinary requests.
+   */
+  keepalive?: boolean;
 };
 
 /**

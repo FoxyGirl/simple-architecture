@@ -68,12 +68,16 @@ export const waitForEvent = async (page, id, name) => {
     .toBe(true);
 };
 
-// Viewer-page locators.
+// Viewer-page locators. The link name is exact because the account bar also
+// carries the `Tickets Analytics` link, which the default substring match
+// would resolve alongside `Analytics`.
 export const analyticsLink = (page) =>
-  page.getByRole('banner').getByRole('link', { name: 'Analytics' });
+  page
+    .getByRole('banner')
+    .getByRole('link', { name: 'Analytics', exact: true });
 
 export const analyticsHeading = (page) =>
-  page.getByRole('heading', { name: 'Analytics', level: 1 });
+  page.getByRole('heading', { name: 'Analytics', level: 1, exact: true });
 
 // An identity row is a button (label + count/last-active meta); the
 // accessible name contains the label, and aria-pressed marks the selection.

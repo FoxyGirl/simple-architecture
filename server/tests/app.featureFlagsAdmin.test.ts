@@ -13,6 +13,7 @@ const ADMIN = 'admin@example.com';
 const SEEDED = {
   isNeonCardsEnabled: true,
   isShowDetailsEnabled: true,
+  isBuyTicketEnabled: true,
 };
 const VALID_BODY = { name: 'isXEnabled', value: false };
 

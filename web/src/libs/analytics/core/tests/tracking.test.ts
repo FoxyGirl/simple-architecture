@@ -3,7 +3,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { flushAnalytics } from '../flush';
 import { getQueueSize } from '../queue';
 import { trackEvent } from '../trackEvent';
-
 import { HARNESS_PATH, createAnalyticsHarness } from './analyticsHarness';
 
 describe('analytics tracking and batching', () => {

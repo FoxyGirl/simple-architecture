@@ -1,8 +1,9 @@
 import { useSyncExternalStore } from 'react';
 
+import type { WidthLabel } from '../types';
+
 import { getLabelQueries } from '../core/breakpoints';
 import { subscribeToQuery } from '../core/matchMediaStore';
-import type { WidthLabel } from '../types';
 import { getCurrentWidthLabel } from './getCurrentWidthLabel';
 
 // Mobile-first default; hydration re-reads the client width.

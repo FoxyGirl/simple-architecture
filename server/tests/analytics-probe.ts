@@ -55,6 +55,12 @@ export const getUserHistoryAnonymous = (id: string) =>
     `/api/analytics/users/${encodeURIComponent(id)}/events`,
   );
 
+export const getFunnel = (cookie: string) =>
+  request(createApp()).get('/api/analytics/funnel').set('Cookie', cookie);
+
+export const getFunnelAnonymous = () =>
+  request(createApp()).get('/api/analytics/funnel');
+
 /** The restart stand-in: both in-memory stores lose everything. */
 export const resetStores = (): void => {
   resetAnalyticsEvents();

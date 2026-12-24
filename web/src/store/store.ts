@@ -1,14 +1,17 @@
 import { configureStore } from '@reduxjs/toolkit';
 
-import { FAVORITES_PATH } from '~/constants';
 import { fromFavoritesParams } from '~/utils/favorites-state/fromFavoritesParams';
 import { fromSearchParams } from '~/utils/search-state/fromSearchParams';
+
+import { FAVORITES_PATH } from '~/constants';
 
 import { analyticsReducer } from './analytics';
 import { favoritesReducer, setFavoritesSelection } from './favorites';
 import { featureFlagsReducer } from './featureFlags';
 import { sessionReducer } from './session';
 import { setShowsSelection, showsReducer } from './shows';
+import { ticketPurchaseReducer } from './ticketPurchase';
+import { ticketsReducer } from './tickets';
 
 export const store = configureStore({
   reducer: {
@@ -17,6 +20,8 @@ export const store = configureStore({
     session: sessionReducer,
     featureFlags: featureFlagsReducer,
     analytics: analyticsReducer,
+    ticketPurchase: ticketPurchaseReducer,
+    tickets: ticketsReducer,
   },
 });
 

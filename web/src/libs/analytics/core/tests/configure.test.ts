@@ -10,7 +10,6 @@ import {
 } from '../configure';
 import { getQueueSize } from '../queue';
 import { trackEvent } from '../trackEvent';
-
 import { createAnalyticsHarness } from './analyticsHarness';
 
 describe('analytics configuration', () => {

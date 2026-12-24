@@ -79,7 +79,7 @@ favorites, flags, sessions and analytics):
 With `npm run server` stopped, searches show the app's error panel and
 recover via "Retry request" once it is up again.
 
-## Pages and access rules
+## Routes and access rules
 
 | Route          | Page      | Access                                                                                                                  |
 | -------------- | --------- | ----------------------------------------------------------------------------------------------------------------------- |
@@ -172,16 +172,12 @@ The repository is an npm-workspaces monorepo with a shared tooling root:
 ```
 web/            # frontend workspace: the Vite + React app
   src/
-    analytics/  # event catalog, visitor id, typed tracking helpers
-    App/        # shell: AccountBar, Toaster, ServerMessageListener, routes
-    components/ # shared components (ShowCard, Pagination, SkeletonCards, ...)
-    hooks/      # shared hooks (useFavoriteToggle, ...)
+    App/        # composition root: Layout (AccountBar), Routes (guards), ServerMessageListener
+    features/   # cross-cutting features (notification: notify API + Toaster outlet)
     libs/       # app-agnostic libs (api, analytics, featureFlags, keyboardManager, breakpointManager)
-    notification/ # sonner-based notify API
-    pages/      # HomePage, FavoritesPage, SignInPage, AdminPage, AnalyticsPage
-    store/      # Redux store + slices (shows, favorites, session, featureFlags, analytics)
+    modules/    # domain modules: shows, auth, admin, tickets (routes/, components/, hooks/, tasks/; flows/ for multi-screen scenarios)
+    store/      # Redux store + slices (shows, favorites, session, featureFlags, analytics, ticketPurchase)
     styles/     # design tokens (tokens.css)
-    tasks/      # shared Tasks (toggleShowFavorite, syncFavoritesSummary)
     ui-kit/     # presentational primitives
     utils/
   scripts/      # CSS Module type declaration generator
@@ -236,8 +232,8 @@ import styles from './HomePage.module.css';
 <section className={styles.hero}>…</section>;
 ```
 
-Only `web/src/index.css` (reset) and `web/src/styles/tokens.css` (design tokens
-as `:root` custom properties) are global. Always style with tokens — never
+Only `web/src/App/App.css` (reset) and `web/src/styles/tokens.css` (design
+tokens as `:root` custom properties) are global. Always style with tokens — never
 hard-code a colour, radius, spacing value or shadow:
 
 ```css
@@ -258,7 +254,9 @@ The tokens mirror the `Design System` frame of the pen.dev canvas
 The docs are the source of truth for implementation decisions:
 
 - [docs/architecture.md](docs/architecture.md) — the View/Presenter/Task/
-  Entity/Router rules, data flow and the analytics domain
+  Entity/Router rules and the contracts between the parts
+- [docs/app-structure.md](docs/app-structure.md) — the App shell, domain
+  modules, multi-screen flows, cross-cutting features and the shared libs
 - [docs/component-organization.md](docs/component-organization.md) — directory
   structure, ownership and reuse rules
 - [docs/coding-conventions.md](docs/coding-conventions.md) — styling, design

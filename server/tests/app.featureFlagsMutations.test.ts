@@ -15,7 +15,9 @@ const ADMIN = 'admin@example.com';
 const SEEDED = {
   isNeonCardsEnabled: true,
   isShowDetailsEnabled: true,
+  isBuyTicketEnabled: true,
 };
+const REST_OF_SEEDED = { isNeonCardsEnabled: true, isBuyTicketEnabled: true };
 
 describe('feature-flag mutations', () => {
   beforeEach(() => {
@@ -84,13 +86,11 @@ describe('feature-flag mutations', () => {
 
   describe('DELETE /api/feature-flags/:name', () => {
     it('removes an existing flag for an admin and serves the rest', async () => {
-      const response = await deleteFlag(
-        await login(ADMIN),
-        'isShowDetailsEnabled',
-      );
+      const cookie = await login(ADMIN);
+      const response = await deleteFlag(cookie, 'isShowDetailsEnabled');
 
       expect(response.status).toBe(200);
-      expect(response.body).toEqual({ isNeonCardsEnabled: true });
+      expect(response.body).toEqual(REST_OF_SEEDED);
       expect((await getFlagByName('isShowDetailsEnabled')).status).toBe(404);
     });
 

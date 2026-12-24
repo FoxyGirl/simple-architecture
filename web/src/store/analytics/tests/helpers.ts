@@ -1,13 +1,20 @@
 import { configureStore } from '@reduxjs/toolkit';
 
+import type {
+  AnalyticsEvent,
+  AnalyticsUserSummary,
+  TicketFunnel,
+} from '~/types/analytics';
+
 import { ANALYTICS_USER_KIND } from '~/constants';
-import type { AnalyticsEvent, AnalyticsUserSummary } from '~/types/analytics';
 
 import { analyticsReducer } from '../../analytics';
 import { favoritesReducer } from '../../favorites';
 import { featureFlagsReducer } from '../../featureFlags';
 import { sessionReducer } from '../../session';
 import { showsReducer } from '../../shows';
+import { ticketPurchaseReducer } from '../../ticketPurchase';
+import { ticketsReducer } from '../../tickets';
 
 // Shared fixtures for the analytics entity suites.
 
@@ -36,6 +43,17 @@ export const historyEvent = (
 
 export const USERS = [user('admin@test.dev', 128), user('user@test.dev', 42)];
 export const EVENTS = [historyEvent('e1', 100), historyEvent('e2', 200)];
+export const FUNNEL: TicketFunnel = {
+  stages: [
+    { stage: 'flow_start', attempts: 12, identities: 9 },
+    { stage: 'purchased', attempts: 2, identities: 2 },
+  ],
+  outcomes: { purchased: 2, error: 1, abandoned: 9 },
+  stoppedAt: [{ stage: 'flow_start', attempts: 4 }],
+  errorReasons: [{ message: 'Payment declined', count: 1 }],
+  signInDetours: 3,
+  generatedAt: 1765450000000,
+};
 
 // A store owning the analytics entity: the Entity is independent of any other
 // module, so its suites exercise it in isolation. The other reducers are
@@ -49,5 +67,7 @@ export const createTestStore = () =>
       session: sessionReducer,
       featureFlags: featureFlagsReducer,
       analytics: analyticsReducer,
+      ticketPurchase: ticketPurchaseReducer,
+      tickets: ticketsReducer,
     },
   });

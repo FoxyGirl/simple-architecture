@@ -1,5 +1,5 @@
 ---
-description: Break down a PRD into independent implementation phases and save the development plan in features/.
+description: Break down a PRD into independent implementation phases and save the development plan in 'docs_features' directory.
 ---
 
 # Implementation Plan Generator
@@ -37,7 +37,7 @@ The plan must cover every requirement and acceptance criterion from the PRD.
 - Keep the feature name in English and kebab-case.
 - Save the plan using the following naming convention:
 
-`features/{NNN}-plan-{feature-name}.md`
+`docs_features/{NNN}-plan-{feature-name}.md`
 
 - Check whether the target file already exists.
 - Never overwrite an existing plan without explicit permission.

@@ -6,7 +6,6 @@ import {
   getApiConfig,
   resetApi,
 } from '../configure';
-
 import { createMessageSourceHarness } from './messageSourceHarness';
 
 describe('api client configuration', () => {

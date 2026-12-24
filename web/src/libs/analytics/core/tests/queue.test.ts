@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import type { AnalyticsEvent } from '../../types';
+
 import { clearQueue, drainEvents, getQueueSize, pushEvent } from '../queue';
 
 const event = (name: string): AnalyticsEvent => ({ name, payload: {} });

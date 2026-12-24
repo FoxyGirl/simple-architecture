@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it } from 'vitest';
 import type { Request, Response } from 'express';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import {
   createSession,

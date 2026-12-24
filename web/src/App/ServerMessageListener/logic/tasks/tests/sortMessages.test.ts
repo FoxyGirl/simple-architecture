@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { SERVER_MESSAGE_TYPE } from '~/constants';
 import type { ServerMessage } from '~/libs/api';
+
+import { SERVER_MESSAGE_TYPE } from '~/constants';
 
 import { saveFeatureFlags } from '../saveFeatureFlags';
 import { sortMessages } from '../sortMessages';

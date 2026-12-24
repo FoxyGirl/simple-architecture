@@ -18,11 +18,11 @@ const SOURCES = import.meta.glob<string>(
 );
 
 describe('analytics event catalog', () => {
-  it('declares the 17 PRD names, unique and snake_case', () => {
+  it('declares the catalog names, unique and snake_case', () => {
     const names = Object.values(ANALYTICS_EVENT);
 
-    expect(names).toHaveLength(17);
-    expect(new Set(names).size).toBe(17);
+    expect(names).toHaveLength(24);
+    expect(new Set(names).size).toBe(24);
 
     for (const name of names) {
       expect(name).toMatch(/^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/);

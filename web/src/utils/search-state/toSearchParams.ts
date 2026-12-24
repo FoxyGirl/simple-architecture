@@ -1,7 +1,7 @@
-import { ALL_GENRES } from '~/constants';
-
-import { GENRE_PARAM, PAGE_PARAM, SEARCH_PARAM } from './constants';
 import type { SearchState } from './types';
+
+import { ALL_GENRES } from '~/constants';
+import { GENRE_PARAM, PAGE_PARAM, SEARCH_PARAM } from './constants';
 
 /**
  * The applied selection serialized as the query string of its URL mirror

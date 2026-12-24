@@ -2,7 +2,6 @@ import { cleanup, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { useMatches } from '../useMatches';
-
 import { stubViewport } from './mediaQueryHarness';
 
 const QUERY = '(min-width: 1024px)';

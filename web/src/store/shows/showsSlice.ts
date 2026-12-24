@@ -3,7 +3,6 @@ import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import type { SearchPage } from '~/types/show';
 import { IDLE_SEARCH_STATE } from '~/utils/search-state/idleSearchState';
 import type { SearchState } from '~/utils/search-state/types';
-
 import type { ShowsState } from './types';
 
 const EMPTY_RESULT: SearchPage = {

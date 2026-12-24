@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
+import type { AnalyticsTransport } from '../../types';
+
 import { configureAnalytics, resetAnalytics } from '../../core/configure';
 import { flushAnalytics } from '../../core/flush';
-import type { AnalyticsTransport } from '../../types';
 import {
   trackAnalyticsUserSelect,
   trackAppBoot,

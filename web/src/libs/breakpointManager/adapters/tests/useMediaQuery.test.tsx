@@ -3,7 +3,6 @@ import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { useMediaQuery } from '../useMediaQuery';
-
 import { stubViewport } from './mediaQueryHarness';
 
 const DESKTOP_QUERY = '(min-width: 1024px)';

@@ -1,6 +1,6 @@
-import { ALL_GENRES } from '~/constants';
-
 import type { SearchRequest } from './types';
+
+import { ALL_GENRES } from '~/constants';
 
 /**
  * The genre/page selection mapped onto the request parameters the API

@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { featureFlags, resetFeatureFlags } from '../storage';
 import { broadcastFlags, countStreamClients } from '../stream';
-
 import {
   closeAllStreamStubs,
   dataOf,
@@ -12,6 +11,7 @@ import {
 const SEEDED = {
   isNeonCardsEnabled: true,
   isShowDetailsEnabled: true,
+  isBuyTicketEnabled: true,
 };
 
 describe('feature-flags SSE stream', () => {

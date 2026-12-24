@@ -1,6 +1,7 @@
 import { Router, type Response } from 'express';
 
 import { getCachedShows } from '@server/cache';
+import { parseAdvisoryPage } from '@server/pagination';
 import { buildSearchPage, collectGenres } from './shows';
 
 /**
@@ -31,14 +32,10 @@ searchRouter.get('/search', async (req, res) => {
   // to "no filter" and page 1, and the page is clamped into the filtered
   // result's [1, pageCount] range by buildSearchPage.
   const genre = readQuery(req.query.genre);
-  const requested = Number.parseInt(
-    typeof req.query.page === 'string' ? req.query.page : '',
-    10,
-  );
+  const page = parseAdvisoryPage(req.query.page);
 
   try {
     const shows = await getCachedShows(query);
-    const page = Number.isNaN(requested) ? 1 : requested;
 
     res.json(buildSearchPage(shows, genre, page));
   } catch (error) {

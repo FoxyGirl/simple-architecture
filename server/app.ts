@@ -1,12 +1,14 @@
-import express from 'express';
 import cors from 'cors';
+import express from 'express';
 
 import {
   analyticsRouter,
   authRouter,
+  cinemasRouter,
   favoritesRouter,
   featureFlagsRouter,
   searchRouter,
+  ticketsRouter,
 } from './routes';
 
 const DEV_ORIGINS = ['http://localhost:5173', 'http://127.0.0.1:5173'];
@@ -72,6 +74,8 @@ export const createApp = () => {
   app.use('/api', favoritesRouter);
   app.use('/api', featureFlagsRouter);
   app.use('/api', analyticsRouter);
+  app.use('/api', cinemasRouter);
+  app.use('/api', ticketsRouter);
 
   return app;
 };

@@ -1,5 +1,5 @@
-import type { Show } from '@server/types';
 import { searchShows } from '@server/tvmaze';
+import type { Show } from '@server/types';
 
 /**
  * Caches `searchShows` results for 5 minutes. Failed requests are not cached.

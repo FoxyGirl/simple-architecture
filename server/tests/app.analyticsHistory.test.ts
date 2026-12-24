@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { ANALYTICS_USER_KIND } from '@server/routes/analytics';
-
 import {
   getUserHistory,
   getUserHistoryAnonymous,

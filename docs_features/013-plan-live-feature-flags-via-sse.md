@@ -1,6 +1,6 @@
 # Plan: Live Feature Flags via SSE
 
-**PRD:** features/013-prd-live-feature-flags-via-sse.md
+**PRD:** docs_features/013-prd-live-feature-flags-via-sse.md
 
 **Date:** 2026-12-02
 

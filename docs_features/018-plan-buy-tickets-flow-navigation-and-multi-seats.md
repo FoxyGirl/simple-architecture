@@ -1,6 +1,6 @@
 # Plan: Buy Tickets Flow — Manual Navigation, Multi-Tickets and Restructuring
 
-**PRD:** features/018-prd-buy-tickets-flow-navigation-and-multi-seats.md
+**PRD:** docs_features/018-prd-buy-tickets-flow-navigation-and-multi-seats.md
 
 **Date:** 2026-12-17
 

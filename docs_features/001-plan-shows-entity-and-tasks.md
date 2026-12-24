@@ -1,6 +1,6 @@
 # Plan: Shows Entity (Redux Store) and Fetch Tasks
 
-**PRD:** features/prd-shows-entity-and-tasks.md
+**PRD:** docs_features/prd-shows-entity-and-tasks.md
 
 **Date:** 2026-11-18
 

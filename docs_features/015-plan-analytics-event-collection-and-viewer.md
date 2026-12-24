@@ -1,6 +1,6 @@
 # Plan: Analytics Event Collection and Analytics Viewer Page
 
-**PRD:** features/015-prd-analytics-event-collection-and-viewer.md
+**PRD:** docs_features/015-prd-analytics-event-collection-and-viewer.md
 
 **Date:** 2026-12-11
 

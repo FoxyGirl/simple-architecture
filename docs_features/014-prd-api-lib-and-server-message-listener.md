@@ -270,7 +270,7 @@ Step 0 — rename:
 - [ ] `web/src/libs/api/` exists with the unchanged internal structure and
       `web/src/libs/apiClient/` is gone; a repo-wide search for `apiClient`
       finds no reference in source, tests or `docs/` (the historical PRDs in
-      `features/`, including this one, keep their original wording).
+      `docs_features/`, including this one, keep their original wording).
 - [ ] The barrel exports `configureApi`, `resetApi`, `ApiError`,
       `toErrorMessage`, `requestJson`, `resolveApiUrl` (removed only in
       Step 1) and the public types; `configureApi({ baseUrl })` prefixes

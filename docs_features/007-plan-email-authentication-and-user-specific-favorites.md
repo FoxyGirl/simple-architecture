@@ -1,6 +1,6 @@
 # Plan: Email Authentication and User-Specific Favorites
 
-**PRD:** features/007-prd-email-authentication-and-user-specific-favorites.md
+**PRD:** docs_features/007-prd-email-authentication-and-user-specific-favorites.md
 
 **Date:** 2026-11-22
 
@@ -9,7 +9,7 @@ user request (see the PRD revision): no login route is added, the modal is an
 App-level component opened from the account bar, and a signed-out navigation to
 `/favorites` redirects to the HomePage without opening it. Phases 2-4 updated.
 2026-11-23 — superseded in part by feature 008
-(`features/008-plan-sign-in-page-and-ui-kit-buttons.md`): the sign-in modal is
+(`docs_features/008-plan-sign-in-page-and-ui-kit-buttons.md`): the sign-in modal is
 replaced by a dedicated Sign In page on `/login`; the modal-specific decisions
 here no longer describe the app.
 

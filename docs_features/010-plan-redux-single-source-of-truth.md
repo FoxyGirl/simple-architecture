@@ -1,6 +1,6 @@
 # Plan: Redux Store as the Single Source of Truth for View State
 
-**PRD:** features/010-prd-redux-single-source-of-truth.md
+**PRD:** docs_features/010-prd-redux-single-source-of-truth.md
 
 **Date:** 2026-11-26
 

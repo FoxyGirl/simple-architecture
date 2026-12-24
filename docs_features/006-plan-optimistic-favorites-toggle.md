@@ -1,6 +1,6 @@
 # Plan: Optimistic Favorites Toggle
 
-**PRD:** features/006-prd-optimistic-favorites-toggle.md
+**PRD:** docs_features/006-prd-optimistic-favorites-toggle.md
 
 **Date:** 2026-11-22
 

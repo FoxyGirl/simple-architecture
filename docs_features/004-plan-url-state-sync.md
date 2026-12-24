@@ -1,6 +1,6 @@
 # Plan: URL State Synchronization
 
-**PRD:** features/004-prd-url-state-sync.md
+**PRD:** docs_features/004-prd-url-state-sync.md
 
 **Date:** 2026-11-20
 

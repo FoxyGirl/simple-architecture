@@ -1,6 +1,6 @@
 # Plan: Admin Page for Feature Flags
 
-**PRD:** features/012-prd-admin-page-feature-flags.md
+**PRD:** docs_features/012-prd-admin-page-feature-flags.md
 
 **Date:** 2026-12-02
 

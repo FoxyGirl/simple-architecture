@@ -1,6 +1,6 @@
 # Plan: Adding Favorites
 
-**PRD:** features/prd-adding-favorites.md
+**PRD:** docs_features/prd-adding-favorites.md
 
 **Date:** 2026-11-19
 

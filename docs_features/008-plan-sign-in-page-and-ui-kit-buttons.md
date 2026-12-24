@@ -1,6 +1,6 @@
 # Plan: Sign In Page and UI-Kit Buttons
 
-**PRD:** features/008-prd-sign-in-page-and-ui-kit-buttons.md
+**PRD:** docs_features/008-prd-sign-in-page-and-ui-kit-buttons.md
 
 **Date:** 2026-11-23
 
@@ -149,7 +149,7 @@ post-sign-in navigation work end to end.
       handler wiring; update `types.ts` comments.
 - [x] Delete `web/src/App/AuthModal/` entirely, grep `web/src` and `e2e/` for
       leftover `AuthModal`/`auth-modal` references, and append the revision
-      note to `features/007-prd-email-authentication-and-user-specific-favorites.md`
+      note to `docs_features/007-prd-email-authentication-and-user-specific-favorites.md`
       (and its plan) recording the reversal.
 
 **Tests:**
@@ -250,7 +250,7 @@ migrated.
       untouched) and adjust `e2e/auth-helpers.js` locators only if the
       rendered accessible names changed.
 - [x] Close with the full PRD sweep: re-check every acceptance criterion of
-      `features/008-prd-sign-in-page-and-ui-kit-buttons.md` against the app and
+      `docs_features/008-prd-sign-in-page-and-ui-kit-buttons.md` against the app and
       the suites.
 
 **Tests:**

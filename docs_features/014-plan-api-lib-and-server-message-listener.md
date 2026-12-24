@@ -1,6 +1,6 @@
 # Plan: api Lib and ServerMessageListener
 
-**PRD:** features/014-prd-api-lib-and-server-message-listener.md
+**PRD:** docs_features/014-prd-api-lib-and-server-message-listener.md
 
 **Date:** 2026-12-08
 
@@ -70,7 +70,7 @@ behavior is byte-identical.
 - [x] `npm run typecheck` and `npm run lint` pass; `npm run test:e2e`
       passes as the unchanged regression gate.
 - [x] A repo-wide search for `apiClient` finds no reference in source,
-      tests or `docs/` (the historical PRDs in `features/` keep their
+      tests or `docs/` (the historical PRDs in `docs_features/` keep their
       original wording).
 
 **When ready:**

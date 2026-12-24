@@ -1,6 +1,6 @@
 # Plan: Ticket Purchase Flow
 
-**PRD:** features/017-prd-ticket-purchase-flow.md
+**PRD:** docs_features/017-prd-ticket-purchase-flow.md
 
 **Date:** 2026-12-17
 

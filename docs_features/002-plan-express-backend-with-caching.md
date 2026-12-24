@@ -1,6 +1,6 @@
 # Plan: Express Backend with Caching
 
-**PRD:** features/prd-express-backend-with-caching.md
+**PRD:** docs_features/prd-express-backend-with-caching.md
 
 **Date:** 2026-11-17
 
@@ -235,7 +235,7 @@
 > ├── eslint.config.js     # shared root flat config (covers web/, server/,
 > │                        # e2e/ and playwright.config.js)
 > ├── .prettierrc.json / .prettierignore / .husky/   # shared, unchanged
-> └── docs/ features/ design/                        # unchanged, at root
+> └── docs/ docs_features/ design/                        # unchanged, at root
 > ```
 >
 > Tooling decisions (verified against the current configs):

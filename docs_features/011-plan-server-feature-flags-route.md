@@ -1,6 +1,6 @@
 # Plan: Server Feature Flags Route
 
-**PRD:** features/011-prd-server-feature-flags-route.md
+**PRD:** docs_features/011-prd-server-feature-flags-route.md
 
 **Date:** 2026-12-01
 

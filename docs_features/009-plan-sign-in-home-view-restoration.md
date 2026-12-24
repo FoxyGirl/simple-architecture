@@ -1,6 +1,6 @@
 # Plan: Restore Home View on Sign-In Page Exit
 
-**PRD:** `features/009-prd-sign-in-home-view-restoration.md`
+**PRD:** `docs_features/009-prd-sign-in-home-view-restoration.md`
 
 **Date:** 2026-11-23
 

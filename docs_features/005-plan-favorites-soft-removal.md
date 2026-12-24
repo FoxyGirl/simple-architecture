@@ -1,6 +1,6 @@
 # Plan: Favorites Soft Removal
 
-**PRD:** features/005-prd-favorites-soft-removal.md
+**PRD:** docs_features/005-prd-favorites-soft-removal.md
 
 **Date:** 2026-11-20
 

@@ -1,6 +1,6 @@
 # Plan: Analytics Timeline Reverse Sort and Kind Filter Chips
 
-**PRD:** features/016-prd-analytics-timeline-reverse-sort-and-kind-filter-chips.md
+**PRD:** docs_features/016-prd-analytics-timeline-reverse-sort-and-kind-filter-chips.md
 
 **Date:** 2026-12-12
 

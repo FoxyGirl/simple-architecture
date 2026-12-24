@@ -1,6 +1,6 @@
 # Plan: My Tickets — Upcoming / Past Visits Split
 
-**PRD:** features/019-prd-my-tickets-past-visits-split.md
+**PRD:** docs_features/019-prd-my-tickets-past-visits-split.md
 
 **Date:** 2026-12-17
 

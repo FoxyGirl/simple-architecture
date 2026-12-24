@@ -1,6 +1,6 @@
 # Plan: Ticket Purchase Funnel Analytics
 
-**PRD:** features/020-prd-ticket-purchase-funnel-analytics.md
+**PRD:** docs_features/020-prd-ticket-purchase-funnel-analytics.md
 
 **Date:** 2026-12-18
 
